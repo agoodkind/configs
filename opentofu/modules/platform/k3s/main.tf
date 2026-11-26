@@ -49,6 +49,7 @@ module "runtime" {
   source                       = "../k3s-runtime"
   guest                        = var.guest
   k3s_artifact                 = var.k3s_artifact
+  registry_auth_enabled        = var.registry_auth_enabled
   registry_credentials         = var.registry_credentials
   registry_credentials_version = var.registry_credentials_version
 }
