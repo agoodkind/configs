@@ -7,13 +7,23 @@ variables {
 run "declare_tack_qa_and_prod" {
   command = plan
 
-  assert {
-    condition     = toset(keys(module.vaults.vault_ids)) == toset(["tack"])
-    error_message = "The provisioning root must declare Tack vaults."
+  override_resource {
+    target = module.vaults.opadmin_vault.service["suburban/qa/tack"]
+    values = { id = "qa-vault-id" }
+  }
+
+  override_resource {
+    target = module.vaults.opadmin_vault.service["vault/prod/tack"]
+    values = { id = "prod-vault-id" }
   }
 
   assert {
-    condition     = toset(keys(module.vaults.vault_ids.tack)) == toset(["qa", "prod"])
-    error_message = "Tack QA and production must have separate vaults."
+    condition     = length(module.vaults.vault_ids) == 24
+    error_message = "Every declared credential scope must have a vault."
+  }
+
+  assert {
+    condition     = output.vault_ids["suburban/qa/tack"] == "qa-vault-id" && output.vault_ids["vault/prod/tack"] == "prod-vault-id"
+    error_message = "Tack QA and production must retain their distinct vault IDs."
   }
 }

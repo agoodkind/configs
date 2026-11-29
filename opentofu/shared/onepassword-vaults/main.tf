@@ -1,9 +1,17 @@
 module "vaults" {
   source = "../../modules/shared/onepassword-vaults"
 
-  services = {
-    tack = ["qa", "prod"]
-  }
+  scopes = jsondecode(file("${path.module}/scopes.json"))
+}
+
+moved {
+  from = module.vaults.opadmin_vault.service["tack/qa"]
+  to   = module.vaults.opadmin_vault.service["suburban/qa/tack"]
+}
+
+moved {
+  from = module.vaults.opadmin_vault.service["tack/prod"]
+  to   = module.vaults.opadmin_vault.service["vault/prod/tack"]
 }
 
 module "configuration" {
