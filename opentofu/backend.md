@@ -32,10 +32,10 @@ archive for each required provider in `tofu.provider_releases`. The
 ./configsctl tofu suburban/tack-qa init
 ```
 
-Saved plans retain the provider versions they selected when configsctl created
-them. Applying a saved plan uses those versions. The workspace's
-`.terraform.providers.hcl` file preserves third-party provider versions and
-checksums when configsctl creates the runtime dependency lock.
+configsctl records the exact first-party provider packages with each saved plan
+and uses those packages when applying the plan. When configsctl creates the
+runtime dependency lock, it preserves versions and checksums from the
+workspace's committed third-party lock.
 
 The independent roots use the ownership and migration contract in the
 [workspace separation design](../docs/superpowers/specs/2026-10-23-workspace-separation-design.md).
