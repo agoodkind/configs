@@ -1,0 +1,121 @@
+name: Verify Tack Kubernetes release
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_bundle:
+        description: Tack deployment OCI reference with a sha256 manifest digest
+        required: true
+        type: string
+      settings_path:
+        description: Tracked YAML path containing reviewed deployment settings without credentials
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+  attestations: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate release selection and settings
+        env:
+          DEPLOYMENT_BUNDLE: ${{ inputs.deployment_bundle }}
+          SETTINGS_PATH: ${{ inputs.settings_path }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$DEPLOYMENT_BUNDLE" =~ ^ghcr\.io/agoodkind/tack/deployment@sha256:[0-9a-f]{64}$ ]]; then
+            echo '::error::Select ghcr.io/agoodkind/tack/deployment by its sha256 manifest digest.'
+            exit 1
+          fi
+          if [[ ! "$SETTINGS_PATH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*\.(yaml|yml)$ ]]; then
+            echo '::error::Select a tracked YAML settings file with a repository relative path.'
+            exit 1
+          fi
+          git ls-files --error-unmatch -- "$SETTINGS_PATH"
+          if [[ ! -f "$SETTINGS_PATH" ]]; then
+            echo '::error::The selected settings path must be a regular file.'
+            exit 1
+          fi
+          if [[ -L "$SETTINGS_PATH" ]]; then
+            echo '::error::Select a settings file instead of a symbolic link.'
+            exit 1
+          fi
+          cp "$SETTINGS_PATH" "$RUNNER_TEMP/tack-settings.yaml"
+          printf '%s\n' "$DEPLOYMENT_BUNDLE" > "$RUNNER_TEMP/tack-bundle-reference.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/configs-commit.txt"
+      - uses: oras-project/setup-oras@v2.0.4
+        with:
+          version: 1.4.0
+      - name: Authenticate the registry download
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Download the selected release
+        env:
+          DEPLOYMENT_BUNDLE: ${{ inputs.deployment_bundle }}
+        run: oras pull "$DEPLOYMENT_BUNDLE" --output "$RUNNER_TEMP/tack-download"
+      - name: Verify the release archive attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "$RUNNER_TEMP/tack-download/tack-kubernetes.tgz" \
+            --repo agoodkind/tack \
+            --signer-workflow agoodkind/tack/.github/workflows/_release.yml \
+            --source-ref refs/heads/main \
+            --deny-self-hosted-runners \
+            --format json > "$RUNNER_TEMP/tack-attestation.json"
+      - name: Extract the verified release
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/tack-kubernetes"
+          tar -xzf "$RUNNER_TEMP/tack-download/tack-kubernetes.tgz" \
+            --directory "$RUNNER_TEMP/tack-kubernetes" --no-same-owner --no-same-permissions
+          for required_file in helmfile.yaml.gotmpl images.json upstream.json; do
+            if [[ ! -f "$RUNNER_TEMP/tack-kubernetes/$required_file" ]]; then
+              echo "::error::The verified release must contain $required_file."
+              exit 1
+            fi
+          done
+          if [[ ! -d "$RUNNER_TEMP/tack-kubernetes/charts" ]]; then
+            echo '::error::The verified release must contain its charts directory.'
+            exit 1
+          fi
+      - name: Render the verified release with Configs settings
+        uses: helmfile/helmfile-action@v2.4.9
+        env:
+          KUBECONFIG: /dev/null
+        with:
+          helm-version: v4.3.2
+          helmfile-version: v1.8.6
+          helm-plugins: ''
+          helmfile-workdirectory: ${{ runner.temp }}/tack-kubernetes
+          helmfile-args: >-
+            --file helmfile.yaml.gotmpl
+            --state-values-file ${{ runner.temp }}/tack-settings.yaml
+            template --skip-deps --include-crds --output-dir ${{ runner.temp }}/tack-rendered
+      - name: Save render and verification results
+        uses: actions/upload-artifact@v7
+        with:
+          name: tack-kubernetes-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/tack-rendered
+            ${{ runner.temp }}/tack-settings.yaml
+            ${{ runner.temp }}/tack-bundle-reference.txt
+            ${{ runner.temp }}/configs-commit.txt
+            ${{ runner.temp }}/tack-attestation.json
+            ${{ runner.temp }}/tack-kubernetes/images.json
+            ${{ runner.temp }}/tack-kubernetes/upstream.json
