@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector: {app: kafka}
+  ports:
+    - {name: kafka, port: 9092}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kafka-clients
+  namespace: {{ $.Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels: {app: kafka}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [{{ $.Values.kafka.application }}, audit-consumer, audit-ops]}
+      ports:
+        - {protocol: TCP, port: 9092}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka
+  namespace: {{ $.Release.Namespace }}
+data:
+  server.properties: |
+    {{ $.Files.Get "files/server.properties" | trim | indent 4 | trim }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: kafka}
+  template:
+    metadata:
+      labels: {app: kafka}
+      annotations:
+        tack.goodkind.io/broker-config: "{{ $.Files.Get "files/server.properties" | sha256sum }}"
+    spec:
+      nodeSelector: {{ $.Values.kafka.placement.nodeSelector | toJson }}
+      tolerations: {{ $.Values.kafka.placement.tolerations | toJson }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: kafka
+          image: {{ $.Values.kafka.image }}
+          # Start the broker directly. Its storage must already contain KRaft metadata.
+          command: [/opt/kafka/bin/kafka-server-start.sh, /etc/tack-kafka/server.properties]
+          env:
+            - {name: KAFKA_HEAP_OPTS, value: "-Xms512m -Xmx1g"}
+          resources:
+            requests: {memory: 1Gi}
+            limits: {memory: 2Gi}
+          ports:
+            - {name: kafka, containerPort: 9092}
+          readinessProbe:
+            tcpSocket: {port: kafka}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/kafka/data}
+            - {name: config, mountPath: /etc/tack-kafka, readOnly: true}
+      volumes:
+        - name: data
+          hostPath: {path: /srv/tack/kafka/data, type: Directory}
+        - name: config
+          configMap: {name: kafka}

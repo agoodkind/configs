@@ -1,0 +1,62 @@
+{{ range $check := .Values.checks }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $check.name }}
+  namespace: {{ $.Release.Namespace }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {app: audit-ops}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector: {kubernetes.io/hostname: {{ $check.server }}}
+      hostAliases: {{ $check.aliases | toJson }}
+      containers:
+        - name: audit-ops
+          image: {{ $check.image }}
+          args: {{ $check.arguments | toJson }}
+          env:
+            {{- range $name, $value := $check.environment }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            - {name: ENV, value: production}
+            - {name: DATABASE_URL_FILE, value: /credentials/database}
+            - {name: AUDIT_OPERATOR_DSN_FILE, value: /credentials/operator}
+            - {name: AUDIT_READER_DSN_FILE, value: /credentials/reader}
+            - {name: AUDIT_KAFKA_BROKERS, value: "{{ $check.brokers }}"}
+            - {name: FDB_CLUSTER_FILE, value: /etc/foundationdb/fdb.cluster}
+          volumeMounts:
+            - {name: maintenance, mountPath: /credentials/search-maintenance, readOnly: true}
+            - {name: search, mountPath: /search, readOnly: true}
+            - {name: certificates, mountPath: /etc/tack/runtime, readOnly: true}
+            - {name: database, mountPath: /credentials/database, readOnly: true}
+            - {name: operator, mountPath: /credentials/operator, readOnly: true}
+            - {name: reader, mountPath: /credentials/reader, readOnly: true}
+            - {name: foundationdb, mountPath: /etc/foundationdb}
+            - {name: ledger-ca, mountPath: /etc/tack/ledger-certs, readOnly: true}
+      volumes:
+        - name: maintenance
+          hostPath: {path: {{ $check.maintenance_password }}, type: File}
+        - name: search
+          hostPath: {path: /var/lib/tack/secrets, type: Directory}
+        - name: certificates
+          hostPath: {path: /etc/tack/runtime, type: Directory}
+        - name: database
+          hostPath: {path: /var/lib/tack/secrets/DATABASE_URL, type: File}
+        - name: operator
+          hostPath: {path: /var/lib/tack/secrets/AUDIT_OPERATOR_DSN, type: File}
+        - name: reader
+          hostPath: {path: {{ $check.reader }}, type: File}
+        - name: foundationdb
+          hostPath: {path: /etc/foundationdb, type: Directory}
+        - name: ledger-ca
+          hostPath: {path: /etc/tack/runtime/ledger-certs, type: Directory}
+{{ end }}

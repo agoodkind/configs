@@ -14,3 +14,5 @@ output "application_replicas" { value = 2 }
 output "application_strategy" { value = "RollingUpdate" }
 output "connector_count" { value = 2 }
 output "snapshots_enabled" { value = true }
+
+output "kafka_image" { value = module.artifacts.tack_store_images.kafka }

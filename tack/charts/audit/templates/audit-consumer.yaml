@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-consumer
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: audit-consumer}
+  template:
+    metadata:
+      labels: {app: audit-consumer}
+      annotations:
+        tack.goodkind.io/credentials: "{{ $.Values.consumer.revision }}"
+    spec:
+      nodeSelector: {{ $.Values.consumer.placement.nodeSelector | toJson }}
+      tolerations: {{ $.Values.consumer.placement.tolerations | toJson }}
+      hostAliases: {{ $.Values.consumer.aliases | toJson }}
+      automountServiceAccountToken: false
+      initContainers:
+        - name: foundationdb
+          image: {{ $.Values.consumer.image }}
+          command: [cp, --no-clobber, /credentials/fdb.cluster, /etc/foundationdb/fdb.cluster]
+          volumeMounts:
+            - {name: credentials, mountPath: /credentials, readOnly: true}
+            - {name: foundationdb, mountPath: /etc/foundationdb}
+      containers:
+        - name: audit-consumer
+          image: {{ $.Values.consumer.image }}
+          env:
+            - {name: ENV, value: production}
+            - {name: AUDIT_CONSUMER_KAFKA_BROKERS, value: "{{ $.Values.consumer.brokers }}"}
+            - {name: AUDIT_CONSUMER_YUGABYTE_DSN_FILE, value: /credentials/writer.dsn}
+            - {name: AUDIT_CONSUMER_SIGNING_KEY_PATH, value: /credentials/signing.pem}
+            - {name: AUDIT_CONSUMER_SIGNING_HOST, value: "{{ $.Values.consumer.signing_host }}"}
+            - {name: FDB_CLUSTER_FILE, value: /etc/foundationdb/fdb.cluster}
+          resources:
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: credentials, mountPath: /credentials, readOnly: true}
+            - {name: ledger-ca, mountPath: /etc/tack/ledger-certs, readOnly: true}
+            - {name: foundationdb, mountPath: /etc/foundationdb}
+      volumes:
+        - name: credentials
+          hostPath: {path: {{ $.Values.consumer.credentials }}, type: Directory}
+        - name: ledger-ca
+          hostPath: {path: {{ $.Values.consumer.certificate }}, type: Directory}
+        - name: foundationdb
+          hostPath: {path: /var/lib/tack/foundationdb, type: DirectoryOrCreate}

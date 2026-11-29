@@ -13,7 +13,6 @@ locals {
       secondary_ifname = "vfct100b"
       primary_member   = "vf0"
     }
-    # Remove these VF assignments and the static IPv6 address after all Kafka clients use the replacement broker.
     tack = {
       vmid             = 117
       index            = 4

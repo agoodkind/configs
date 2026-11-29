@@ -13,6 +13,10 @@ module "runtime" {
   registry_credentials_version = var.registry_credentials_version
 }
 
+locals { node_name = "worker-${var.guest.vmid}-${lower(var.build_uuid)}" }
+
+output "node_name" { value = local.node_name }
+
 resource "pveguest_file" "configuration" {
   node = var.guest.node
   vmid = var.guest.vmid
@@ -22,7 +26,7 @@ resource "pveguest_file" "configuration" {
   content = yamlencode({
     server     = "https://[${var.server_ipv6}]:6443"
     token-file = pveguest_file.agent_token.path
-    node-name  = "worker-${var.guest.vmid}-${lower(var.build_uuid)}"
+    node-name  = local.node_name
     node-taint = var.taints
   })
 }

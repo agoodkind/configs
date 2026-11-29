@@ -47,6 +47,7 @@ locals {
 
       "module.vault"                 = "vault"
       "proxmox_hardware_mapping_pci" = "vault"
+      "proxmox_hardware_mapping_dir" = "vault"
       "module.tack_k3s"              = "vault"
     }, local.worker_vm_locks, local.network_lock_hosts, { for address, key in local.static_guest_locks : address => local.locked_guests[key].hostname })
   }
