@@ -10,9 +10,8 @@ waits for the lock.
 Edit [state-backend.json](modules/contracts/state-backend.json) to change the
 shared S3 settings. Each workspace defines its own state key.
 
-Run tofu commands through configsctl, except for the
-[1Password provisioning procedure](../docs/ops/infra/onepassword.md).
-configsctl reads the credentials from the Ansible vault.
+Run tofu commands through configsctl. configsctl reads the credentials from the
+Ansible vault.
 
 ```bash
 ./configsctl tofu suburban/tack-qa plan
