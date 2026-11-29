@@ -1,31 +1,18 @@
-# Manage Vault secrets
+# Manage secrets
 
-Store shared secret values in the encrypted Configs Vault. Each key starts with `vault_`. OpenTofu roots declare matching variables, and configsctl exports their values for the selected workspace. Keep nonsecret settings in native configuration.
+Set `OP_SERVICE_ACCOUNT_TOKEN` before using configsctl to read or update
+1Password secrets.
 
-configsctl is the only sanctioned interface to the vault. Do not
-invoke `ansible`, `ansible-vault`, `ansible-playbook`, `ansible-inventory`, or
-`ansible-console` directly.
-
-List key names without decrypting any value:
+List key names:
 
 ```bash
 ./configsctl keys
 ```
 
-Add or rotate secrets by piping a YAML mapping of key to value into
-`configsctl set-secrets`, which merges the mapping into the vault and prints only
-the added and updated key names. Read a single value with
+Update existing secrets by supplying a YAML mapping on standard input to
+`configsctl set-secrets`. Read a single value with
 `configsctl secret <key>`, which writes it to a tool-owned temp file and prints
 the cleanup command; never cat, paste, log, or commit that file.
-
-The vault password sits at `~/.config/ansible/vault.pass` with mode `600`.
-Vault commands read the password from that file. If decryption fails, verify that
-file exists and stores the current password. If OpenTofu reports a missing
-required secret variable, compare its declared name with the stored key names.
-
-If the password is lost, the vault cannot be decrypted. Restore the password
-from 1Password, or re-create every secret from its original source into a
-fresh vault. Keep the password backed up in 1Password.
 
 The OpenTofu `cloudflare.mwan_manage` provider reads a separate local token from
 `~/.config/mwan/cloudflare-lb-manage.token`. Protect the directory with mode `700`
@@ -34,7 +21,7 @@ in private metadata beside the token. Set `TF_VAR_cloudflare_mwan_manage_token_f
 to another protected file when required. Grant account-scoped monitor and pool
 read/write permissions and zone-scoped load balancer read/write permissions.
 The default Cloudflare provider and the `goodkind.io` DNS provider use
-`vault_cloudflare_api_token` from the Ansible vault. The `silver-flare.com` DNS
+`vault_cloudflare_api_token` from 1Password. The `silver-flare.com` DNS
 provider uses `vault_cloudflare_silver_flare_dns_api_token`. Both variables are
 sensitive and ephemeral.
 

@@ -10,9 +10,6 @@ waits for the lock.
 Edit [state-backend.json](modules/contracts/state-backend.json) to change the
 shared S3 settings. Each workspace defines its own state key.
 
-Run tofu commands through configsctl. configsctl reads the credentials from the
-Ansible vault.
-
 ```bash
 ./configsctl tofu suburban/tack-qa plan
 ./configsctl tofu suburban/tack-qa apply
@@ -46,15 +43,15 @@ The independent roots use the ownership and migration contract in the
 
 ## Secrets
 
-configsctl exports only the vault keys that match one of two rules.
+configsctl exports secret keys that match either rule:
 
-| Vault key | OpenTofu receives |
+| Secret key | OpenTofu receives |
 | --- | --- |
 | Same name as a variable declared in the selected workspace | That variable |
 | `vault_tofu_env_<NAME>` | The environment variable `<NAME>` |
 
 The S3 backend reads its credentials from the environment variables
-`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The vault keys
+`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Secret keys
 `vault_tofu_env_AWS_ACCESS_KEY_ID` and `vault_tofu_env_AWS_SECRET_ACCESS_KEY`
 supply them.
 
@@ -63,8 +60,9 @@ prefix, edit the settings file.
 
 ## Add a secret
 
-1. Add the vault key with `./configsctl set-secrets`.
-2. Declare a variable with the same name in the workspace that reads the
+1. Create a field in the appropriate 1Password vault and add its reference to
+   [secrets.json](../secrets.json).
+2. Declare a variable with the same key name in the workspace that reads the
    secret.
 
 ## Rotate the backend credential
@@ -78,13 +76,13 @@ prefix, edit the settings file.
 ## State encryption
 
 OpenTofu encrypts the state file in R2 and every saved plan file. OpenTofu
-derives the key from the vault key `vault_tofu_state_passphrase`.
+derives the key from the secret `vault_tofu_state_passphrase`.
 
 A checkout without the encryption configuration fails every tofu command.
 Merge main into that checkout.
 
-A lost passphrase makes the state unreadable. The Ansible vault stores the
-passphrase, and 1Password stores the vault password.
+A lost passphrase makes the state unreadable. Preserve its existing value in
+1Password during credential migrations.
 
 Do not rename the `state` key provider or the `state` method in
 [encryption.tf](shared/cloudflare-dns/encryption.tf). OpenTofu writes that name
