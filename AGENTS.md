@@ -2,8 +2,7 @@
 
 Implement deployments through OpenTofu using the existing shared providers and primitives. When a capability is missing, implement it at the appropriate generic boundary.
 
-This repository does not contain a Go module. Deployments install the `opnsensectl` binary from the pinned releases of
-[agoodkind/opnsensectl](https://github.com/agoodkind/opnsensectl). Read
+Read
 [docs/README.md](docs/README.md) for area pages and operator runbooks.
 
 Keep secret values out of chat, logs, and committed files.

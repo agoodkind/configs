@@ -1,8 +1,6 @@
 # SSH and host access
 
-Direct SSH is the normal path to every routed host. WireGuard and Cloudflare
-private access carry the same homelab routes, so the target does not change
-between them.
+Use SSH to connect to routed hosts.
 
 ## Connect directly
 
@@ -13,7 +11,6 @@ Both paths connect directly.
 
 ```bash
 ssh root@<service-hostname-or-ipv6>
-ssh agoodkind@<opnsense-hostname-or-ipv6>
 ```
 
 ## Use break-glass access
@@ -35,9 +32,6 @@ For a QEMU virtual machine with a configured serial console:
 ssh -t root@<proxmox-host> 'qm terminal <vmid>'
 ```
 
-For OPNsense serial access, see
-[the OPNsense out-of-band daemon](../opnsense/daemon.md).
-
 ## Diagnostics-only SSH options
 
 Disable strict host key checking only for automation or diagnostics:
@@ -49,7 +43,6 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@<host>
 ## SSH user conventions
 
 - Proxmox hosts and Linux guests use `root`.
-- OPNsense uses `agoodkind`; run privileged commands with `sudo`.
 
 ## SSH from automation
 

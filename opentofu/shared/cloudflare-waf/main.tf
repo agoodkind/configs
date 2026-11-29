@@ -26,17 +26,6 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
 
   rules = [
     {
-      ref         = "6cf67a4eebbd4ec6aee95c24733f9eec"
-      enabled     = true
-      description = "cloudflared-opnsense-pkg.goodkind.io"
-      expression  = "(http.host wildcard r\"cloudflared-opnsense-pkg.goodkind.io\")"
-      action      = "skip"
-      action_parameters = {
-        phases = local.bot_fight_mode
-      }
-      logging = { enabled = true }
-    },
-    {
       ref         = "2e282671aeab49958f69071f789a27c1"
       enabled     = true
       description = "go-get vanity imports"

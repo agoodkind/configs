@@ -5,8 +5,7 @@ These pages are for running and recovering the homelab.
 Production hosts serve live traffic for people who cannot recover from a bad
 change on their own. Read the live host before you trust repo templates. State a
 hypothesis, test the smallest reversible change, verify that it does not cause a
-regression, and only then codify the change in git. Do not bulk-change OPNsense or the vault
-hypervisor, and do not restart networking services without a rollback path.
+regression, and only then codify the change in git. Avoid bulk changes to the Vault hypervisor, and do not restart networking services without a rollback path.
 
 ```bash
 ./configsctl tofu apply
@@ -36,7 +35,5 @@ instead, because you cannot answer an approval prompt you cannot see. The same
 holds for every other tofu subcommand; only `plan`, `refresh`, and an
 auto-approved `apply` or `destroy` write to a file.
 
-- [OPNsense](opnsense/operations.md)
-- [Deploy and restore Kea configuration](opnsense/kea.md)
 - [Configuration checks](infra/quality.md)
 - [Infrastructure](infra/access.md)

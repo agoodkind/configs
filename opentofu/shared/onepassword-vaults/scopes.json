@@ -84,19 +84,9 @@
     "environment": "shared",
     "concern": "idrac"
   },
-  "opnsense/prod": {
-    "host": "shared",
-    "environment": "prod",
-    "concern": "opnsense"
-  },
   "ssh/shared": {
     "host": "shared",
     "environment": "shared",
     "concern": "ssh"
-  },
-  "suburban/testbed/opnsense": {
-    "host": "suburban",
-    "environment": "testbed",
-    "concern": "opnsense"
   }
 }

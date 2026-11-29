@@ -93,8 +93,7 @@ ssh root@<host> "ip link show eth0 | grep -i link/ether"
 ssh <kea-host> "sudo cat /var/db/kea/kea-leases6.csv | grep -i '<mac>'"
 ```
 
-Open **Services > Kea DHCP > Leases DHCPv6** to inspect leases by address,
-MAC address, and DUID. Compare the lease identifiers with the client and its
+Compare the lease address, MAC address, and DUID with the client and its
 reservation before deleting a lease.
 
 ### 3. Identify DUID instability
@@ -117,9 +116,8 @@ Deleting a lease removes the server's record; it does not remove the address
 from a running client. Confirm that the stale client has stopped using the
 address before deletion.
 
-1. On the router, verify the Control Agent's configured loopback address and
-   port under **Services > Kea DHCP > Control Agent**. The commands below use
-   the existing local endpoint at `http://127.0.0.1:8000/`.
+1. Check the Kea Control Agent configuration for its listen address and port.
+   The example uses the local endpoint.
 2. Query leases for the affected DUID. For a changed DUID, inspect the lease
    page for every DUID associated with the MAC and the affected subnet.
 

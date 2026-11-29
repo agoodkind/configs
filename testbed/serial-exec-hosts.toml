@@ -1,3 +1,0 @@
-[hosts.opnsense]
-device = "unix:///var/run/qemu-server/201.serial0"
-prompt = '(?m)(~|/) # '

@@ -14,7 +14,7 @@ All currently managed resources participate in one coordinated migration. Existi
 
 ## Workspace layout
 
-Host folders organize the roots. The proposed root identifiers are `suburban/host`, `suburban/tack-qa`, `vault/host`, and `vault/tack-prod`. Other existing applications and shared services receive equivalent roots under their current host or a shared-service group. Independently deployed routing simulator scenarios receive their own roots instead of joining the gateway's state.
+Host folders organize the roots. The proposed root identifiers are `suburban/host`, `suburban/tack-qa`, `vault/host`, and `vault/tack-prod`. Other existing applications and shared services receive equivalent roots under their current host or a shared-service group.
 
 Each root declares its own backend key under the existing bucket. Keys use the root identifier plus `.tfstate`. Every current resource must appear once in the migration manifest, including resources that retain their existing workspace. The complete manifest derives from the actual source-state inventory and the frozen configuration revision, not names alone.
 
