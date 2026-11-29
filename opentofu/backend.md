@@ -22,24 +22,20 @@ Each directory with a `backend` block defines a workspace with its own state
 file. A slash-separated selector relative to the workspaces directory selects
 that workspace.
 
-Initialize each selected root before its first plan.
-
-Run `./configsctl providers install` before initializing a root that uses the
-pinned local providers. The command uses the shared mirror that
-`tofu.provider_mirror` selects in [configsctl.yml](../configsctl.yml).
-configsctl resolves that path relative to the settings file and creates a
-private OpenTofu CLI configuration in the user cache directory. Every workspace
-uses that configuration. Public providers retain direct registry installation.
+configsctl automatically initializes providers for new plans and direct
+applies. Both operations, and an explicit `init`, select the newest published
+archive for each required provider in `tofu.provider_releases`. The
+`tofu.provider_mirror` setting selects the shared mirror for those archives.
+[configsctl.yml](../configsctl.yml) defines both settings.
 
 ```bash
-./configsctl providers install
 ./configsctl tofu suburban/tack-qa init
 ```
 
-Run the installer again after a change to [providers.pin](guest/providers.pin).
-Initialize the selected root again after its provider installation changes.
-If a changed pin retains its provider version, remove the selected root's
-provider dependency lock before initializing that root again.
+Saved plans retain the provider versions they selected when configsctl created
+them. Applying a saved plan uses those versions. The workspace's
+`.terraform.providers.hcl` file preserves third-party provider versions and
+checksums when configsctl creates the runtime dependency lock.
 
 The independent roots use the ownership and migration contract in the
 [workspace separation design](../docs/superpowers/specs/2026-10-23-workspace-separation-design.md).

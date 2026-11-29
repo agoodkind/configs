@@ -28,6 +28,6 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
-    pveguest   = { source = "tofu.home.arpa/agoodkind/pveguest", version = "0.1.3" }
+    pveguest   = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.3" }
   }
 }
