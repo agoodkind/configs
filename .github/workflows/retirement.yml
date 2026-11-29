@@ -36,7 +36,7 @@ jobs:
           tofu_version: 1.13.2
           tofu_wrapper: false
       - name: Install the reviewed verifier
-        run: go install goodkind.io/configsctl/cmd/configsctl@v0.0.0-20261117072044-ba92f44e3c31
+        run: go install goodkind.io/configsctl/cmd/configsctl@v0.0.0-20261129003032-044136f6f362
       - name: Prepare retirement verification
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -69,7 +69,7 @@ jobs:
           go-version-file: .go-version
           cache: false
       - name: Install the reviewed verifier
-        run: go install goodkind.io/configsctl/cmd/configsctl@v0.0.0-20261117072044-ba92f44e3c31
+        run: go install goodkind.io/configsctl/cmd/configsctl@v0.0.0-20261129003032-044136f6f362
       - name: Publish retirement verdict
         env:
           GITHUB_TOKEN: ${{ github.token }}
