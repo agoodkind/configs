@@ -1,0 +1,122 @@
+{
+  "cloudflare/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "cloudflare"
+  },
+  "poweredge/shared/cloudflare": {
+    "host": "poweredge",
+    "environment": "shared",
+    "concern": "cloudflare"
+  },
+  "poweredge/shared/proxmox": {
+    "host": "poweredge",
+    "environment": "shared",
+    "concern": "proxmox"
+  },
+  "vault/shared/cloudflare": {
+    "host": "vault",
+    "environment": "shared",
+    "concern": "cloudflare"
+  },
+  "vault/shared/proxmox": {
+    "host": "vault",
+    "environment": "shared",
+    "concern": "proxmox"
+  },
+  "vault/prod/seaweedfs": {
+    "host": "vault",
+    "environment": "prod",
+    "concern": "seaweedfs"
+  },
+  "smtp2go/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "smtp2go"
+  },
+  "suburban/shared/cloudflare": {
+    "host": "suburban",
+    "environment": "shared",
+    "concern": "cloudflare"
+  },
+  "suburban/shared/proxmox": {
+    "host": "suburban",
+    "environment": "shared",
+    "concern": "proxmox"
+  },
+  "vault/prod/tack": {
+    "host": "vault",
+    "environment": "prod",
+    "concern": "tack"
+  },
+  "suburban/qa/tack": {
+    "host": "suburban",
+    "environment": "qa",
+    "concern": "tack"
+  },
+  "r2/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "r2"
+  },
+  "opentofu/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "opentofu"
+  },
+  "suburban/shared/clyde": {
+    "host": "suburban",
+    "environment": "shared",
+    "concern": "clyde"
+  },
+  "idrac/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "idrac"
+  },
+  "mwan/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "mwan"
+  },
+  "nanomdm/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "nanomdm"
+  },
+  "nextdns/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "nextdns"
+  },
+  "poweredge/shared/idrac": {
+    "host": "poweredge",
+    "environment": "shared",
+    "concern": "idrac"
+  },
+  "opnsense/prod": {
+    "host": "shared",
+    "environment": "prod",
+    "concern": "opnsense"
+  },
+  "semaphore/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "semaphore"
+  },
+  "ssh/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "ssh"
+  },
+  "sshpiper/shared": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "sshpiper"
+  },
+  "suburban/testbed/opnsense": {
+    "host": "suburban",
+    "environment": "testbed",
+    "concern": "opnsense"
+  }
+}
