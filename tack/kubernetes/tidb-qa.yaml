@@ -25,7 +25,7 @@ tidb:
   backup:
     schedule: "0 3 * * *"
     retention: 336h
-    endpoint: http://tack-seaweedfs-s3:8333
+    endpoint: http://seaweedfs.vault.goodkind.io:8333
     bucket: tack-backups
     prefix: tack-qa/tidb
     region: us-east-1
