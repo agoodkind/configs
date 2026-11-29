@@ -18,13 +18,18 @@ provider "pveguest" {
   smtp2go_api_key = var.vault_smtp2go_api_key
 }
 
+provider "kubernetes" {
+  config_path = var.k3s_worker_enrollment_kubeconfig
+}
+
 terraform {
-  required_version = ">= 1.11"
+  required_version = ">= 1.13"
   required_providers {
-    http     = { source = "hashicorp/http", version = ">= 3.0" }
-    proxmox  = { source = "bpg/proxmox", version = "0.116.0" }
-    pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = "0.1.10" }
-    remote   = { source = "tenstad/remote", version = ">= 0.2.1" }
-    linux    = { source = "labbs/linux", version = "1.3.0" }
+    http       = { source = "hashicorp/http", version = ">= 3.0" }
+    kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
+    proxmox    = { source = "bpg/proxmox", version = "0.116.0" }
+    pveguest   = { source = "tofu.home.arpa/agoodkind/pveguest", version = "0.1.10" }
+    remote     = { source = "tenstad/remote", version = ">= 0.2.1" }
+    linux      = { source = "labbs/linux", version = "1.3.0" }
   }
 }

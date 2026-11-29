@@ -1,7 +1,9 @@
 terraform {
-  required_version = ">= 1.11"
+  required_version = ">= 1.13"
   required_providers {
-    pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.3" }
+    kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
+    pveguest   = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.3" }
+    random     = { source = "hashicorp/random", version = ">= 3.9.1" }
   }
 }
 
@@ -21,20 +23,18 @@ resource "pveguest_file" "configuration" {
   mode = "0600"
   content = yamlencode({
     server     = "https://[${var.server_ipv6}]:6443"
-    token-file = pveguest_file.agent_token.path
+    token-file = local.token_file
     node-name  = "worker-${var.guest.vmid}-${lower(var.build_uuid)}"
     node-taint = var.taints
   })
 }
 
-resource "pveguest_file" "agent_token" {
-  node               = var.guest.node
-  vmid               = var.guest.vmid
-  kind               = "qemu"
-  path               = "/etc/rancher/k3s/agent-token"
-  mode               = "0600"
-  content_wo         = "${var.agent_token}\n"
-  content_wo_version = var.agent_token_version
+removed {
+  from = pveguest_file.agent_token
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "pveguest_file" "start" {
@@ -62,12 +62,13 @@ resource "pveguest_systemd_unit" "agent" {
   remove_on_delete = true
   enabled          = true
   active           = true
-  restart_on = {
+  restart_on = merge({
     binary        = module.runtime.binary_write_id
     registry      = module.runtime.registry_write_id
     configuration = pveguest_file.configuration.write_id
-    agent_token   = pveguest_file.agent_token.write_id
     start         = pveguest_file.start.write_id
     service       = pveguest_file.service.write_id
-  }
+    }, {
+    for file in pveguest_file.bootstrap_token : "agent_token" => file.write_id
+  })
 }

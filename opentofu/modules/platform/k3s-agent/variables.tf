@@ -21,14 +21,15 @@ variable "taints" {
   type = list(string)
 }
 
-variable "agent_token" {
-  type      = string
-  sensitive = true
-  ephemeral = true
+variable "server_ca_hash" {
+  description = "SHA-256 fingerprint of the K3s server CA."
+  type        = string
 }
 
-variable "agent_token_version" {
-  type = number
+variable "enrollment_expires_at" {
+  description = "RFC3339 deadline for this worker enrollment. Null skips enrollment."
+  type        = string
+  default     = null
 }
 
 variable "build_uuid" {
