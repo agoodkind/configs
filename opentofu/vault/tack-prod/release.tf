@@ -33,15 +33,6 @@ resource "linux_file_line" "compose_image_tag" {
 module "tack_release" {
   source = "../../modules/tack-release"
 
-  node                     = local.guests["tack"].node
-  vmid                     = local.guests["tack"].vmid
-  kind                     = local.guests["tack"].kind
-  additional_compose_files = local.release_compose
-  configuration_revisions = {
-    search_endpoint = linux_file_line.compose_search.line
-    image_tag       = linux_file_line.compose_image_tag.line
-    images          = pveguest_file.release_images.write_id
-  }
 
   commit            = local.tack_release.commit
   accountable_email = local.tack_release.accountable

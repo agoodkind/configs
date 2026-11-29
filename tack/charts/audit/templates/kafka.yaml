@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: kafka
-  namespace: ${namespace}
+  namespace: {{ $.Release.Namespace }}
 spec:
   selector: {app: kafka}
   ports:
@@ -12,7 +12,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: kafka-clients
-  namespace: ${namespace}
+  namespace: {{ $.Release.Namespace }}
 spec:
   podSelector:
     matchLabels: {app: kafka}
@@ -21,7 +21,7 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - {key: app, operator: In, values: [${application}, audit-consumer, audit-ops]}
+              - {key: app, operator: In, values: [{{ $.Values.kafka.application }}, audit-consumer, audit-ops]}
       ports:
         - {protocol: TCP, port: 9092}
 ---
@@ -29,16 +29,16 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: kafka
-  namespace: ${namespace}
+  namespace: {{ $.Release.Namespace }}
 data:
   server.properties: |
-    ${indent(4, trimspace(properties))}
+    {{ $.Files.Get "files/server.properties" | trim | indent 4 | trim }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: kafka
-  namespace: ${namespace}
+  namespace: {{ $.Release.Namespace }}
 spec:
   replicas: 1
   strategy: {type: Recreate}
@@ -48,15 +48,15 @@ spec:
     metadata:
       labels: {app: kafka}
       annotations:
-        tack.goodkind.io/broker-config: "${sha256(properties)}"
+        tack.goodkind.io/broker-config: "{{ $.Files.Get "files/server.properties" | sha256sum }}"
     spec:
-      nodeSelector: ${jsonencode(placement.nodeSelector)}
-      tolerations: ${jsonencode(placement.tolerations)}
+      nodeSelector: {{ $.Values.kafka.placement.nodeSelector | toJson }}
+      tolerations: {{ $.Values.kafka.placement.tolerations | toJson }}
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 120
       containers:
         - name: kafka
-          image: ${image}
+          image: {{ $.Values.kafka.image }}
           # Start the broker directly. Its storage must already contain KRaft metadata.
           command: [/opt/kafka/bin/kafka-server-start.sh, /etc/tack-kafka/server.properties]
           env:

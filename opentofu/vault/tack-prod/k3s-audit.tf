@@ -53,22 +53,3 @@ resource "pveguest_file" "audit_ledger_ca" {
   path    = "/etc/tack/ledger-certs/ca.crt"
   content = file("${path.module}/files/prod-ledger-ca.crt")
 }
-
-resource "pveguest_file" "audit_manifest" {
-  node = module.tack_k3s.node
-  vmid = module.tack_k3s.vmid
-  kind = "qemu"
-  path = "/var/lib/rancher/k3s/server/manifests/tack-audit-consumer.yaml"
-  content = templatefile("${path.module}/files/audit-consumer.yaml.tftpl", {
-    namespace    = local.audit_namespace
-    image        = "ghcr.io/agoodkind/tack-audit-consumer@${local.tack_release.consumer_digest}"
-    placement    = local.audit_placement
-    aliases      = local.audit_ledger_hosts
-    brokers      = module.configuration.tack_k3s_application.environment.AUDIT_KAFKA_BROKERS
-    signing_host = local.audit_worker.hostname
-    credentials  = dirname(pveguest_file.audit_secret["writer"].path)
-    certificate  = dirname(pveguest_file.audit_ledger_ca.path)
-    revision     = sha256(jsonencode([for entry in pveguest_file.audit_secret : entry.write_id]))
-  })
-  depends_on = [pveguest_file.kafka_manifest]
-}

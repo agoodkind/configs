@@ -7,18 +7,3 @@ locals {
     tolerations  = [{ key = "workload", operator = "Equal", value = "opt-in", effect = "NoSchedule" }]
   }
 }
-
-resource "pveguest_file" "kafka_manifest" {
-  node = module.tack_k3s.node
-  vmid = module.tack_k3s.vmid
-  kind = "qemu"
-  path = "/var/lib/rancher/k3s/server/manifests/tack-kafka.yaml"
-  content = templatefile("${path.module}/files/kafka.yaml.tftpl", {
-    namespace   = local.audit_namespace
-    image       = module.configuration.kafka_image
-    placement   = local.audit_placement
-    properties  = file("${path.module}/files/kafka.properties")
-    application = module.configuration.application_identity.name
-  })
-  depends_on = [module.tack_application, pveguest_systemd_unit.kafka_mount]
-}
