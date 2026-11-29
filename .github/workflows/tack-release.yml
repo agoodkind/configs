@@ -6,7 +6,11 @@ on:
   repository_dispatch:
     types: [tack-release-ready]
 
-permissions: {}
+permissions:
+  contents: read
+
+env:
+  TOFU_WORKFLOWS_REPOSITORY: agoodkind/tofu-workflows
 
 concurrency:
   group: tack-release-publisher
@@ -19,6 +23,22 @@ jobs:
     timeout-minutes: 15
     environment: tack-release-publisher
     steps:
+      - name: Select the latest published release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release list --repo "$TOFU_WORKFLOWS_REPOSITORY" --exclude-drafts --limit 1
+          --json tagName --jq 'if length == 0 then
+          error("Publish a tofu-workflows release before running this workflow")
+          else "ref=refs/tags/" + .[0].tagName end' >> "$GITHUB_OUTPUT"
+      - name: Check out the release publisher
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.TOFU_WORKFLOWS_REPOSITORY }}
+          ref: ${{ steps.release.outputs.ref }}
+          path: release-publisher
+          persist-credentials: false
       - name: Create Configs publisher token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: publisher
@@ -30,7 +50,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Publish or reconcile the release PR
-        uses: agoodkind/tofu-workflows/.github/actions/tack-release@77fd1a9ae9be7c919aed40217ba4cb38edec725e
+        uses: ./release-publisher/.github/actions/tack-release
         with:
           publisher-token: ${{ steps.publisher.outputs.token }}
           publisher-slug: ${{ steps.publisher.outputs.app-slug }}
