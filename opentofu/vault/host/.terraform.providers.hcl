@@ -1,9 +1,8 @@
-# This file is maintained automatically by "tofu init".
-# Manual edits may be lost in future updates.
+# This file preserves third-party provider versions.
 
 provider "registry.opentofu.org/bpg/proxmox" {
   version     = "0.116.0"
-  constraints = ">= 0.106.0, 0.116.0"
+  constraints = "0.116.0"
   hashes = [
     "h1:09DlffrNTvHWsp+XuZj4Sw56g/g/df4hgRwpBmcub30=",
     "h1:6E3NlPgUs+EPAeL/XcsjTRXqQH1kwTmaW8wI8kdv7LM=",
@@ -138,16 +137,5 @@ provider "registry.opentofu.org/tenstad/remote" {
     "zh:ed245cd472bcd5e7d1706f52e31646d6639f8c6575d906e8c3cd630d1524e067",
     "zh:f569b65999264a9416862bca5cd2a6177d94ccb0424f3a4ef424428912b9cb3c",
     "zh:fce53a6bbf83b04de7227964c8ae34c3d08b20417e3439d233f96a08e2fc2404",
-  ]
-}
-
-provider "tofu.home.arpa/agoodkind/pveguest" {
-  version     = "0.1.10"
-  constraints = ">= 0.1.1, >= 0.1.3, >= 0.1.10, 0.1.10"
-  hashes = [
-    "h1:8EsdBT58w/Hmbo7Vdb37VCXsyWUpjycy2PM9mSLPXb4=",
-    "h1:Qvxs1RuuB5G9TUMuaUg+Y+gx+irpsHM/6nW8j9UPrxw=",
-    "h1:xGkHzqZ8haI8BKqnA70qQjJTSFLd7zmoefJ36YiIkCU=",
-    "h1:zEu9bCoY6Yr+InMdydc2leesAux4gHPV5kQVw0gChik=",
   ]
 }
