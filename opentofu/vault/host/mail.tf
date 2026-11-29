@@ -14,6 +14,8 @@ module "unattended_upgrades" {
   source = "../../modules/unattended-upgrades"
 
   mail_to = "root"
+
+  depends_on = [module.mail, module.smtp2go]
 }
 
 module "mail" {

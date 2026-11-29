@@ -2,5 +2,5 @@ Unattended-Upgrade::Origins-Pattern {
     "site=download.proxmox.com,codename=trixie,component=pve-no-subscription";
 };
 
-Unattended-Upgrade::Mail "${mail_to}";
-Unattended-Upgrade::MailReport "on-change";
+Unattended-Upgrade::Mail "";
+Unattended-Upgrade::SendEmail::To "${mail_to}";
