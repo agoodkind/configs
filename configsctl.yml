@@ -8,6 +8,9 @@ tofu:
   configuration_root: opentofu/render/configuration
   # Path relative to this settings file. Every workspace uses this mirror.
   provider_mirror: opentofu/terraform.d/plugins
+  provider_releases:
+    tofu.home.arpa/agoodkind/pveguest: agoodkind/terraform-provider-pveguest
+    registry.opentofu.org/agoodkind/opadmin: agoodkind/onepassword-admin
   # `./configsctl tofu` exports a vault key <env_key_prefix><NAME> as the
   # environment variable <NAME>.
   env_key_prefix: vault_tofu_env_
