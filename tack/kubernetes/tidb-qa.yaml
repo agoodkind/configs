@@ -1,0 +1,78 @@
+namespace: tack-qa
+storageClass: proxmox-retain
+seaweedfsVolumeSize: 100Gi
+alertmanagerVolumeSize: 5Gi
+
+tidb:
+  enabled: true
+  faultDomainLabel: topology.kubernetes.io/zone
+  pd:
+    storage: 10Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  tikv:
+    replicas: 3
+    storage: 100Gi
+    requests:
+      cpu: "2"
+      memory: 4Gi
+  tidb:
+    replicas: 2
+    requests:
+      cpu: "1"
+      memory: 2Gi
+  backup:
+    schedule: "0 3 * * *"
+    retention: 336h
+    endpoint: http://tack-seaweedfs-s3:8333
+    bucket: tack-backups
+    prefix: tack-qa/tidb
+    region: us-east-1
+    secretName: tack-tidb-backup
+
+foundationdb:
+  redundancyMode: single
+  storage:
+    class: proxmox-retain
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+kafka:
+  storage:
+    class: proxmox-retain
+opensearch:
+  clusterName: tack-opensearch
+  singleNode: true
+  extraEnvs:
+    - name: OPENSEARCH_INITIAL_ADMIN_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: tack-opensearch
+          key: admin-password
+seaweedfs:
+  s3:
+    existingConfigSecret: tack-object-store
+seaweedfsBackup:
+  enabled: false
+tack:
+  environment: qa
+  app:
+    identity: tack-app
+    secret: tack-app
+    settings:
+      OPENSEARCH_ENDPOINT: https://tack-opensearch-master:9200
+  consumer:
+    secret: tack-consumer
+  migrations:
+    identity: tack-migrations
+    secret: tack-migrator
+tunnel:
+  cloudflare:
+    existingSecret: tack-cloudflared
+  replicaCount: 1
+monitoring:
+  grafana:
+    enabled: false
