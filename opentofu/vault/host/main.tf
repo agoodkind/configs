@@ -48,7 +48,7 @@ locals {
   overlay_hosts = { vault = {
     ssh_host       = local.vault_host.fqdn
     node_name      = "vault"
-    commit         = "9bd8a68b603a42cf2ef6901a8bc4c1b513c0bc19"
+    commit         = "c6427c4f65394859840db51ce3a05fbbf8f9dd82"
     guest_api      = true
     kernel_modules = { allow = ["bonding"] }
 
