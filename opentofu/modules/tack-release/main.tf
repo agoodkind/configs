@@ -47,32 +47,23 @@ variable "additional_compose_files" {
 }
 
 locals {
-  install_dir         = "/root/tack"
-  compose_files       = concat(["docker-compose.yml", "docker-compose.override.yml"], var.additional_compose_files)
-  docker              = join(" ", concat(["/usr/bin/docker compose"], [for path in local.compose_files : "-f ${path}"]))
-  operator_namespace  = "0a6f7572-cafe-dead-beef-000000000004"
-  operator_email      = lower(var.accountable_email)
-  operator_id         = uuidv5(local.operator_namespace, local.operator_email)
-  identity            = "--operator-service tack-release --operator-session ${var.commit} --operator-id ${local.operator_id} --operator-email ${local.operator_email} --deploy-commit ${var.commit}"
-  audit_reader_docker = join(" ", concat(["/usr/bin/docker compose"], [for path in concat(["docker-compose.yml", "docker-compose.override.yml", "docker-compose.audit-reader.yml"], var.additional_compose_files) : "-f ${path}"]))
+  install_dir        = "/root/tack"
+  compose_files      = concat(["docker-compose.yml", "docker-compose.override.yml"], var.additional_compose_files)
+  docker             = join(" ", concat(["/usr/bin/docker compose"], [for path in local.compose_files : "-f ${path}"]))
+  operator_namespace = "0a6f7572-cafe-dead-beef-000000000004"
+  operator_email     = lower(var.accountable_email)
+  operator_id        = uuidv5(local.operator_namespace, local.operator_email)
+  operator_arguments = [
+    "--execute", "--operator-service", "tack-release", "--operator-session", var.commit,
+    "--operator-id", local.operator_id, "--operator-email", local.operator_email,
+    "--deploy-commit", var.commit,
+  ]
 
   stage_units = {
     "tack-release-pull.service" = {
-      description = "Pull Tack audit consumer and operator images"
+      description = "Pull the Tack operator image"
       lines = [
-        "ExecStart=${local.docker} pull audit-consumer tack-ops audit-ops",
-      ]
-    }
-    "tack-release-up.service" = {
-      description = "Start the Tack audit consumer"
-      lines = [
-        "ExecStart=${local.docker} up -d --wait --wait-timeout 60 --no-deps --no-build audit-consumer",
-      ]
-    }
-    "tack-release-verify.service" = {
-      description = "Read audit consumer offsets from Kafka and the Tack ledger"
-      lines = [
-        "ExecStart=${local.audit_reader_docker} run --rm --no-deps audit-ops ops audit consumer-offsets --execute ${local.identity}",
+        "ExecStart=${local.docker} pull tack-ops",
       ]
     }
   }
@@ -81,13 +72,7 @@ locals {
     "tack-release-search-verify.service" = {
       description = "Run ops search verify after the release"
       lines = [
-        "ExecStart=${local.docker} run --rm --no-deps tack-ops ops search verify --execute ${local.identity}",
-      ]
-    }
-    "tack-release-dlq-inspect.service" = {
-      description = "Run ops audit dlq inspect after the release"
-      lines = [
-        "ExecStart=${local.audit_reader_docker} run --rm --no-deps audit-ops ops audit dlq inspect --execute ${local.identity}",
+        "ExecStart=${local.docker} run --rm --no-deps tack-ops ops search verify ${join(" ", local.operator_arguments)}",
       ]
     }
   }
@@ -128,34 +113,6 @@ resource "pveguest_systemd_unit" "pull" {
   restart_on = merge(var.configuration_revisions, { unit = pveguest_file.unit["tack-release-pull.service"].write_id })
 }
 
-resource "pveguest_systemd_unit" "up" {
-  node = var.node
-  vmid = var.vmid
-  kind = var.kind
-
-  name    = "tack-release-up.service"
-  enabled = false
-  active  = true
-
-  restart_on = merge(var.configuration_revisions, { unit = pveguest_file.unit["tack-release-up.service"].write_id })
-
-  depends_on = [pveguest_systemd_unit.pull]
-}
-
-resource "pveguest_systemd_unit" "verify" {
-  node = var.node
-  vmid = var.vmid
-  kind = var.kind
-
-  name    = "tack-release-verify.service"
-  enabled = false
-  active  = true
-
-  restart_on = merge(var.configuration_revisions, { unit = pveguest_file.unit["tack-release-verify.service"].write_id })
-
-  depends_on = [pveguest_systemd_unit.up]
-}
-
 resource "pveguest_systemd_unit" "check" {
   for_each = local.check_units
 
@@ -169,5 +126,7 @@ resource "pveguest_systemd_unit" "check" {
 
   restart_on = merge(var.configuration_revisions, { unit = pveguest_file.unit[each.key].write_id })
 
-  depends_on = [pveguest_systemd_unit.verify]
+  depends_on = [pveguest_systemd_unit.pull]
 }
+
+output "operator_arguments" { value = local.operator_arguments }

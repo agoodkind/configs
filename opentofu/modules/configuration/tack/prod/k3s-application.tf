@@ -18,7 +18,7 @@ locals {
       LOG_MAX_AGE_DAYS                = "0"
       LOG_MAX_SIZE_MB                 = "100"
       AUDIT_VALID_SIGNERS             = "ed25519:f04a5d764fecb815"
-      AUDIT_KAFKA_BROKERS             = "[${cidrhost(module.tack.value.docker_v6_subnet, 4)}]:29092"
+      AUDIT_KAFKA_BROKERS             = "kafka:9092"
     }
     ledger_hosts = {
       yb1 = module.tack_data1.value.ipv6

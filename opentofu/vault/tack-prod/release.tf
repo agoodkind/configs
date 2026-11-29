@@ -1,21 +1,16 @@
 locals {
   tack_release    = module.configuration.release
   server_image    = "ghcr.io/agoodkind/tack-server@${local.tack_release.server_digest}"
-  release_compose = [basename(pveguest_file.k3s_kafka_overlay.path), basename(pveguest_file.release_images.path)]
+  release_compose = [basename(pveguest_file.release_images.path)]
 }
 
 resource "pveguest_file" "release_images" {
-  node = local.k3s_kafka_guest.node
-  vmid = local.k3s_kafka_guest.vmid
-  kind = local.k3s_kafka_guest.kind
+  node = local.guests.tack.node
+  vmid = local.guests.tack.vmid
+  kind = local.guests.tack.kind
   path = "/root/tack/docker-compose.release.yml"
-  content = yamlencode({
-    services = {
-      app            = { image = local.server_image }
-      audit-ops      = { image = local.server_image }
-      audit-consumer = { image = "ghcr.io/agoodkind/tack-audit-consumer@${local.tack_release.consumer_digest}" }
-      tack-ops       = { image = "$${TACK_OPS_IMAGE:-${local.server_image}}" }
-    }
+  content = templatefile("${path.module}/files/operators.compose.yaml.tftpl", {
+    image = local.server_image
   })
 }
 
@@ -50,6 +45,4 @@ module "tack_release" {
 
   commit            = local.tack_release.commit
   accountable_email = local.tack_release.accountable
-
-  depends_on = [pveguest_systemd_unit.k3s_kafka_listener]
 }

@@ -31,11 +31,10 @@ resource "proxmox_virtual_environment_file" "worker_network" {
           dhcp4       = true
           accept-ra   = true
           nameservers = { addresses = module.vault_network.guest.dns_servers }
-          # VM 124 also listens on a private address on this Ethernet segment.
-          routes = [{
-            to    = "${module.configuration.tack_k3s.guest.ipv6}/128"
-            scope = "link"
-          }]
+          routes = [for address in toset(concat(
+            [module.configuration.tack_k3s.guest.ipv6],
+            values(module.configuration.tack_k3s_application.ledger_hosts),
+          )) : { to = "${address}/128", scope = "link" }]
           parameters = {
             mode                    = "active-backup"
             primary                 = each.value.primary_member
@@ -53,6 +52,7 @@ module "k3s_worker_vm" {
   source                = "../../modules/platform/cloud-vm"
   for_each              = module.configuration.k3s_workers
   guest                 = each.value
+  directory_shares      = each.key == local.audit_worker_key ? [proxmox_hardware_mapping_dir.kafka.name] : []
   smbios_family         = "k3s-worker"
   cloud_image           = null
   shared_cloud_image_id = module.tack_k3s_vm.cloud_image_id

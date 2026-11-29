@@ -73,6 +73,10 @@ resource "proxmox_virtual_environment_vm" "server" {
     discard      = "on"
     iothread     = true
   }
+  dynamic "virtiofs" {
+    for_each = var.directory_shares
+    content { mapping = virtiofs.value }
+  }
   dynamic "network_device" {
     for_each = var.guest.bridge == null ? [] : [var.guest.bridge]
     content {

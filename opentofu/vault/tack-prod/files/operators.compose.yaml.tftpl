@@ -1,0 +1,7 @@
+services:
+  app: !reset null
+  audit-ops: !reset null
+  audit-consumer: !reset null
+  kafka: !reset null
+  tack-ops:
+    image: "$${TACK_OPS_IMAGE:-${image}}"

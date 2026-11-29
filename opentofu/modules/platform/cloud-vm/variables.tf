@@ -97,3 +97,9 @@ variable "smbios_family" {
   type        = string
   default     = null
 }
+
+variable "directory_shares" {
+  description = "Proxmox directory mappings to attach through virtiofs."
+  type        = set(string)
+  default     = []
+}
