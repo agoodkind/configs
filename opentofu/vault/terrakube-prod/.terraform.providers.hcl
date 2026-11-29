@@ -1,5 +1,4 @@
-# This file is maintained automatically by "tofu init".
-# Manual edits may be lost in future updates.
+# This file preserves third-party provider versions.
 
 provider "registry.opentofu.org/bpg/proxmox" {
   version     = "0.116.0"
@@ -69,16 +68,5 @@ provider "registry.opentofu.org/hashicorp/http" {
     "zh:d2a2d76caa8256430cae2238f91ca4d5cdb8aa50cccd0c057c97c229ae8508d5",
     "zh:ec3f1132210103816061bcff2043e852d9dc2add1857af4620f49059771e1646",
     "zh:f3294fc74d18ada739f968b4e0b5ec65c0acb6a821c777909c6c54e3c54cf771",
-  ]
-}
-
-provider "tofu.home.arpa/agoodkind/pveguest" {
-  version     = "0.1.9"
-  constraints = ">= 0.1.1, >= 0.1.3, >= 0.1.9, 0.1.9"
-  hashes = [
-    "h1:2vCjzYQK6U0otQKB2PxHc7kihGepyGe9ElYl8yl9aCg=",
-    "h1:enSg1dlJ+YWf1xFrrY54ARstMyfOFWmq16zPExwWCGs=",
-    "h1:l+A3TfCvlcmdgj7mktBuvQRBzDbqHxilnuT7pXT7AiY=",
-    "h1:vFkXrtyMb/i7KKUH6Krmu86I3WTKWJLDdKQfxuUCNdc=",
   ]
 }

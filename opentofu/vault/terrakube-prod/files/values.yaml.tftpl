@@ -53,7 +53,7 @@ valkey:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
 executor:
   image: ghcr.io/agoodkind/tofu-workflows-terrakube-executor
-  version: ${jsonencode(executor_version)}
+  version: latest
   existingSecret: true
   emptyDirSecret: false
   podAnnotations:
