@@ -21,6 +21,13 @@ variable "taints" {
   type = list(string)
 }
 
+variable "node_labels" {
+  description = "Kubernetes labels applied when the agent registers its node."
+  type        = map(string)
+  default     = {}
+  nullable    = false
+}
+
 variable "agent_token" {
   type      = string
   sensitive = true

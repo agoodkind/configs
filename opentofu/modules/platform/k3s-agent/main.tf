@@ -19,12 +19,14 @@ resource "pveguest_file" "configuration" {
   kind = "qemu"
   path = "/etc/rancher/k3s/config.yaml"
   mode = "0600"
-  content = yamlencode({
+  content = yamlencode(merge({
     server     = "https://[${var.server_ipv6}]:6443"
     token-file = pveguest_file.agent_token.path
     node-name  = "worker-${var.guest.vmid}-${lower(var.build_uuid)}"
     node-taint = var.taints
-  })
+    }, length(var.node_labels) == 0 ? {} : {
+    node-label = [for key, value in var.node_labels : "${key}=${value}"]
+  }))
 }
 
 resource "pveguest_file" "agent_token" {
