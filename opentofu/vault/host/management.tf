@@ -17,4 +17,3 @@ variable "management_ipv6_cidr" {
 }
 
 variable "management_ipv4_gateway" { type = string }
-variable "management_ipv6_gateway" { type = string }
