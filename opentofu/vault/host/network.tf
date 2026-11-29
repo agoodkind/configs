@@ -82,7 +82,6 @@ resource "pveguest_host_network_interface" "management" {
   cidr      = var.management_ipv4_cidr
   cidr6     = var.management_ipv6_cidr
   gateway   = var.management_ipv4_gateway
-  gateway6  = var.management_ipv6_gateway
 }
 
 resource "proxmox_network_applier" "management" {
