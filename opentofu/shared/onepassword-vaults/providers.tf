@@ -3,7 +3,7 @@ terraform {
   required_providers {
     opadmin = {
       source  = "registry.opentofu.org/agoodkind/opadmin"
-      version = "0.1.0"
+      version = ">= 0.1.0"
     }
   }
 }
