@@ -1,6 +1,6 @@
 # OPNsense out-of-band daemon
 
-`mwan-opnsense` is the break-glass control channel into the production OPNsense router, and it reaches the router over a serial line with no dependency on the network stack. It exists for the one moment when nothing else works, so it must work every time. This page covers why it is built the way it is, the invariants that must not change, and how to operate it. The code is the source of truth for what it does; this page records the durable reasons so a change is never made blind.
+`opnsensectl` is the break-glass control channel into the production OPNsense router, and it reaches the router over a serial line with no dependency on the network stack. It exists for the one moment when nothing else works, so it must work every time. This page covers why it is built the way it is, the invariants that must not change, and how to operate it. The code is the source of truth for what it does; this page records the durable reasons so a change is never made blind.
 
 ## Why it exists
 
@@ -8,7 +8,7 @@ The daemon gives you gRPC access to OPNsense over a serial channel, so you can r
 
 ## Topology
 
-Three processes connect you to the OPNsense config. A probe, the `opnsensectl` binary, dials a local Unix socket on the Proxmox host. The host bridge, `mwan-opnsense-host`, a systemd service that always restarts and runs `opnsensectl host serve`, forwards that connection over a multiplexed session across the qemu virtio-serial channel. The daemon, the FreeBSD `opnsensectl` binary installed as `mwan-opnsense`, serves gRPC over that session, reading and writing `/conf/config.xml` and running guest commands.
+Three processes connect you to the OPNsense config. A probe, the `opnsensectl` binary, dials a local Unix socket on the Proxmox host. A host systemd service runs `opnsensectl host serve` and forwards that connection over a multiplexed session across the qemu virtio-serial channel. The FreeBSD `opnsensectl` daemon serves gRPC over that session, reading and writing `/conf/config.xml` and running guest commands.
 
 ## The serial transport and its invariants
 

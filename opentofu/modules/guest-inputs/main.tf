@@ -22,37 +22,14 @@ locals {
   # Use the service mapping name as the key.
   authorized_key_lines_overrides = {}
 
-  # This map supplies key-file paths that the module appends after the global
-  # key-file path for individual guests.
-  # Each map key is the service mapping name of the guest.
-  # ISP simulators use /etc/ssh/authorized_keys.d/mwan-testbed.
-  # The MWAN testbed deploy writes that file.
-  authorized_keys_files_overrides = {
-    isp_astound_suburban = local.isp_simulator_key_files
-    isp_att_suburban     = local.isp_simulator_key_files
-    isp_mbrains_suburban = local.isp_simulator_key_files
-    isp_routed_suburban  = local.isp_simulator_key_files
-    isp_webpass_suburban = local.isp_simulator_key_files
-  }
-
-  isp_simulator_key_files = ["/etc/ssh/authorized_keys.d/mwan-testbed"]
+  authorized_keys_files_overrides = {}
 
   scripts_updater_timer_default = {
     activation_run           = true
     randomized_delay_seconds = 300
   }
 
-  scripts_updater_timer_overrides = {
-    mwan = {
-      activation_run           = false
-      randomized_delay_seconds = 3600
-    }
-    mwan_suburban = {
-      activation_run           = false
-      randomized_delay_seconds = 3600
-    }
-  }
-
+  scripts_updater_timer_overrides = {}
 
   guest_kind_values = ["lxc", "qemu"]
 
@@ -77,10 +54,6 @@ locals {
 
   mail_relay_guests = setintersection(local.enrolled, toset([
     "clyde_suburban",
-    "mwan",
-    "mwan_failover",
-    "mwan_failover_suburban",
-    "mwan_suburban",
     "seaweedfs_suburban",
     "tack",
     "tack_app2_suburban",

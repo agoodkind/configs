@@ -74,16 +74,6 @@
     "environment": "shared",
     "concern": "idrac"
   },
-  "mwan/shared": {
-    "host": "shared",
-    "environment": "shared",
-    "concern": "mwan"
-  },
-  "nanomdm/shared": {
-    "host": "shared",
-    "environment": "shared",
-    "concern": "nanomdm"
-  },
   "nextdns/shared": {
     "host": "shared",
     "environment": "shared",
@@ -99,20 +89,10 @@
     "environment": "prod",
     "concern": "opnsense"
   },
-  "semaphore/shared": {
-    "host": "shared",
-    "environment": "shared",
-    "concern": "semaphore"
-  },
   "ssh/shared": {
     "host": "shared",
     "environment": "shared",
     "concern": "ssh"
-  },
-  "sshpiper/shared": {
-    "host": "shared",
-    "environment": "shared",
-    "concern": "sshpiper"
   },
   "suburban/testbed/opnsense": {
     "host": "suburban",

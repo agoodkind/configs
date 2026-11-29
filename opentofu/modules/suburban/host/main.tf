@@ -57,17 +57,6 @@ resource "proxmox_network_linux_bridge" "isp_webpass_suburban" {
   }
 }
 
-resource "proxmox_network_linux_bridge" "mwan_suburban" {
-  node_name = "hypervisor"
-  name      = module.config.bridges.mwan_suburban
-
-  autostart = true
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
 resource "proxmox_network_linux_bridge" "routing_simulator" {
   for_each  = local.routing_created_networks
   node_name = "hypervisor"
@@ -97,7 +86,7 @@ resource "proxmox_network_linux_bridge" "routing_simulator" {
 resource "proxmox_network_linux_bridge" "trunk_suburban" {
   node_name = "hypervisor"
   name      = module.config.bridges.trunk_suburban
-  comment   = "MWAN-140 slice 1: VLAN-aware trunk for OPNsense iavf0 parity"
+  comment   = "VLAN-aware trunk for OPNsense"
 
   vlan_aware = true
   vids       = "64 100 200 300"
@@ -149,7 +138,6 @@ locals {
   }
   routing_existing_bridge_names = [
     proxmox_network_linux_bridge.vm_management_suburban.name,
-    proxmox_network_linux_bridge.mwan_suburban.name,
     proxmox_network_linux_bridge.isp_webpass_suburban.name,
     proxmox_network_linux_bridge.isp_att_suburban.name,
     proxmox_network_linux_bridge.isp_mbrains_suburban.name,

@@ -18,7 +18,7 @@ run "declare_tack_qa_and_prod" {
   }
 
   assert {
-    condition     = length(module.vaults.vault_ids) == 24
+    condition     = length(module.vaults.vault_ids) == 20
     error_message = "Every declared credential scope must have a vault."
   }
 

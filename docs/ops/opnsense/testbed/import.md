@@ -11,7 +11,7 @@ Restore each candidate config onto a wiped or freshly restored OPNsense
 testbed baseline. Do not layer candidate configs on top of an already-mutated
 router state.
 
-Do not use MWN1, the OPNsense gRPC helper exposed by `mwan-opnsense`, as the
+Do not use MWN1, the OPNsense gRPC helper, as the
 reload mechanism during config-import debugging. Use direct console, QEMU Guest
 Agent, or SSH for restore and reload. Test MWN1 only after the router is stable
 again.

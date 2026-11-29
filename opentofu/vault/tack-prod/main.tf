@@ -57,7 +57,6 @@ module "base" {
   scripts_updater_randomized_delay_seconds = each.value.scripts_updater_timer.randomized_delay_seconds
 }
 
-# Ansible created the SMTP2GO user and /etc/msmtprc on each guest.
 # The pveguest provider imports the existing mail configuration and keeps the
 # SMTP2GO password. A new pveguest_mail_relay resource would rotate the
 # password.

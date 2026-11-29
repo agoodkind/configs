@@ -1,14 +1,10 @@
 # OPNsense router
 
-OPNsense is the LAN router and services edge for goodkind.io, the box every household device talks to and that hands all outbound traffic to the MWAN router upstream. It is not the WAN edge. The wide-area links, the failover between them, and the translation onto each provider's space all live on MWAN, so OPNsense treats MWAN as its one gateway for both IPv4 and IPv6. Its interfaces, addresses, VLANs, DHCP reservations, and aliases live in the router's own configuration, not on this page.
+OPNsense provides LAN routing and network services for goodkind.io. Its configuration defines interfaces, addresses, VLANs, DHCP reservations, and aliases.
 
 ## LAN
 
 OPNsense provides the household LAN and separates it into trust zones. It terminates the WireGuard tunnels and runs the NAT64 translator that lets IPv6-only clients reach the IPv4 internet. The guest and captive-portal zone does not support IPv6, by design.
-
-## Upstream routing
-
-Because the WAN links live on MWAN, OPNsense never installs a static default route of its own. Its FRR routing daemon learns the default from MWAN over BGP for both address families and installs it in the kernel, which leaves outbound failover and delegated-prefix handling entirely to MWAN. Downstream, the household uses a stable internal IPv6 block, and MWAN rewrites that block onto each provider's delegated space on the way out.
 
 ## Anchored services
 
