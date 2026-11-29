@@ -18,15 +18,12 @@ run "declare_tack_qa_and_prod" {
   }
 
   assert {
-    condition     = toset(keys(module.vaults.vault_ids)) == toset(["suburban/qa/tack", "vault/prod/tack"])
-    error_message = "Tack QA and production must retain distinct scope keys."
+    condition     = length(module.vaults.vault_ids) == 24
+    error_message = "Every declared credential scope must have a vault."
   }
 
   assert {
-    condition = output.vault_ids == {
-      "suburban/qa/tack" = "qa-vault-id"
-      "vault/prod/tack"  = "prod-vault-id"
-    }
-    error_message = "Root outputs must expose the module's scope-to-vault mapping."
+    condition     = output.vault_ids["suburban/qa/tack"] == "qa-vault-id" && output.vault_ids["vault/prod/tack"] == "prod-vault-id"
+    error_message = "Tack QA and production must retain their distinct vault IDs."
   }
 }

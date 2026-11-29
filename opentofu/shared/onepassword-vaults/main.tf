@@ -1,18 +1,7 @@
 module "vaults" {
   source = "../../modules/shared/onepassword-vaults"
 
-  scopes = {
-    "suburban/qa/tack" = {
-      host        = "suburban"
-      environment = "qa"
-      concern     = "tack"
-    }
-    "vault/prod/tack" = {
-      host        = "vault"
-      environment = "prod"
-      concern     = "tack"
-    }
-  }
+  scopes = jsondecode(file("${path.module}/scopes.json"))
 }
 
 moved {
