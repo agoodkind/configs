@@ -1,54 +1,3 @@
-locals {
-  worker_networks = {
-    for key in keys(module.configuration.k3s_workers) : key => module.vault_network.guest_networks[key]
-  }
-}
-
-resource "proxmox_virtual_environment_file" "worker_network" {
-  for_each     = local.worker_networks
-  node_name    = module.vault_network.node.name
-  datastore_id = module.vault_network.guest.snippet_datastore
-  content_type = "snippets"
-
-  source_raw {
-    file_name = "tack-k3s-${each.value.vmid}-network.yaml"
-    data = yamlencode({
-      version  = 2
-      renderer = "networkd"
-      ethernets = {
-        for name, mac in {
-          vf0 = each.value.mac
-          vf1 = each.value.secondary_mac
-          } : name => {
-          match    = { macaddress = mac }
-          set-name = name
-          optional = true
-        }
-      }
-      bonds = {
-        eth0 = {
-          interfaces  = ["vf0", "vf1"]
-          dhcp4       = true
-          accept-ra   = true
-          nameservers = { addresses = module.vault_network.guest.dns_servers }
-          # VM 124 also listens on a private address on this Ethernet segment.
-          routes = [{
-            to    = "${module.configuration.tack_k3s.guest.ipv6}/128"
-            scope = "link"
-          }]
-          parameters = {
-            mode                    = "active-backup"
-            primary                 = each.value.primary_member
-            mii-monitor-interval    = "100ms"
-            fail-over-mac-policy    = "active"
-            primary-reselect-policy = "failure"
-          }
-        }
-      }
-    })
-  }
-}
-
 module "k3s_worker_vm" {
   source                = "../../modules/platform/cloud-vm"
   for_each              = module.configuration.k3s_workers
@@ -59,8 +8,7 @@ module "k3s_worker_vm" {
   vm_capacity           = module.configuration.vm_capacity
   tags                  = module.configuration.vm_recipe.tags
   pci_mapping           = proxmox_hardware_mapping_pci.guest[each.key].name
-  secondary_pci_mapping = proxmox_hardware_mapping_pci.guest["${each.key}-secondary"].name
-  network_data_file_id  = proxmox_virtual_environment_file.worker_network[each.key].id
+  ipv6_link_routes      = ["${module.configuration.tack_k3s.guest.ipv6}/128"]
   started               = !contains(var.stopped_guest_ids, each.value.vmid)
   initialization = {
     public_keys     = []

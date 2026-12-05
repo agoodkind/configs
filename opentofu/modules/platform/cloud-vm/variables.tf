@@ -21,10 +21,10 @@ variable "guest" {
   validation {
     condition = (
       (var.guest.ipv4_cidr == null || can(cidrnetmask(var.guest.ipv4_cidr))) &&
-      (var.guest.ipv6_cidr == null ? var.network_data_file_id != null : can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":")) &&
+      (var.guest.ipv6_cidr == null ? var.guest.bridge == null : can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":")) &&
       length(var.guest.dns_servers) > 0
     )
-    error_message = "Supply a valid IPv6 CIDR or a cloud-init network file, at least one DNS server, and a valid optional IPv4 CIDR."
+    error_message = "Supply at least one DNS server and valid network CIDRs. Only a PCI guest can use router advertisements alone."
   }
 }
 
@@ -52,10 +52,10 @@ variable "shared_cloud_image_id" {
   default     = null
 }
 
-variable "network_data_file_id" {
-  description = "Proxmox snippet containing the cloud-init network configuration."
-  type        = string
-  default     = null
+variable "ipv6_link_routes" {
+  description = "IPv6 destinations directly accessible from a PCI guest."
+  type        = list(string)
+  default     = []
 }
 
 variable "vm_capacity" {
@@ -75,16 +75,6 @@ variable "tags" { type = list(string) }
 variable "pci_mapping" {
   type    = string
   default = null
-}
-
-variable "secondary_pci_mapping" {
-  type    = string
-  default = null
-
-  validation {
-    condition     = var.secondary_pci_mapping == null || (var.pci_mapping != null && var.secondary_pci_mapping != var.pci_mapping)
-    error_message = "Set a primary PCI mapping and use a different mapping for the secondary PCI device."
-  }
 }
 
 variable "started" {

@@ -36,8 +36,7 @@ locals {
     "module.guest_network[${jsonencode(key)}].${resource}" => "vault"
   }]...)
   worker_vm_locks = merge([for key in keys(local.k3s_workers) : {
-    "module.k3s_worker_vm[${jsonencode(key)}]"                            = "vault"
-    "proxmox_virtual_environment_file.worker_network[${jsonencode(key)}]" = "vault"
+    "module.k3s_worker_vm[${jsonencode(key)}]" = "vault"
   }]...)
   lock_targets = {
     module_hosts = merge({
