@@ -18,3 +18,10 @@ variable "vault_tofu_state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "proxmox_vp6670_token_id" {
+  description = "Proxmox token principal in user@realm!token format."
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+}

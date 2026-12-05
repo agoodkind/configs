@@ -14,10 +14,10 @@ locals {
     server_ca_hash    = local.k3s_server_ca_hash
   }
   k3s_credentials = {
-    server_token = var.vault_tack_k3s_server_token
+    server_token = var.tack_prod_k3s_server_token
     registry = {
       username = module.configuration.vm_recipe.registry_username
-      token    = var.vault_tack_ghcr_pull_token
+      token    = var.tack_prod_ghcr_pull_token
     }
     snapshot = {
       access_key = trimspace(var.vault_seaweedfs_s3_access_key)
@@ -38,6 +38,18 @@ locals {
   provisioned_servers = module.k3s_vp6670.servers
 }
 
+locals {
+  ledger_connection = module.configuration.tack_k3s_application.ledger_connection
+  ledger_addresses = format(
+    "%s:%d/%s?sslmode=%s&sslrootcert=%s",
+    local.ledger_connection.host,
+    local.ledger_connection.port,
+    local.ledger_connection.database,
+    local.ledger_connection.ssl_mode,
+    local.ledger_connection.root_certificate,
+  )
+}
+
 module "tack_application" {
   for_each             = local.k3s_servers
   source               = "../../modules/tack/application"
@@ -53,12 +65,12 @@ module "tack_application" {
   }
   application_secret_versions = module.configuration.tack_k3s_application.secret_versions
   application_secrets = {
-    database_url       = var.vault_tack_k3s_database_url
-    audit_operator_dsn = var.vault_tack_k3s_audit_operator_dsn
-    search_password    = var.vault_tack_search_password
-    search_cursor_key  = var.vault_tack_search_cursor_key
-    search_ca          = var.vault_tack_search_ca
-    fdb_bootstrap      = var.vault_tack_k3s_fdb_bootstrap
+    database_url       = "postgres://${local.ledger_connection.app_username}:${urlencode(var.tack_prod_app_password)}@${local.ledger_addresses}"
+    audit_operator_dsn = "postgres://${local.ledger_connection.audit_operator_username}:${urlencode(var.tack_prod_audit_operator_password)}@${local.ledger_addresses}"
+    search_password    = var.tack_prod_search_password
+    search_cursor_key  = var.tack_prod_search_cursor_key
+    search_ca          = var.tack_prod_search_ca
+    fdb_bootstrap      = var.tack_prod_k3s_fdb_bootstrap
   }
 
   depends_on = [module.k3s_vp6670, pveguest_systemd_unit.k3s_kafka_listener, pveguest_systemd_unit.search_firewall]

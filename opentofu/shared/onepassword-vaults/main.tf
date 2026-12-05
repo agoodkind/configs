@@ -34,6 +34,11 @@ moved {
   to   = module.vaults.opadmin_vault.service["vp6670/prod/seaweedfs"]
 }
 
+moved {
+  from = module.vaults.opadmin_vault.service["suburban/qa/tack"]
+  to   = module.vaults.opadmin_vault.service["tack-qa"]
+}
+
 module "configuration" {
   source = "../../modules/shared/onepassword-vaults/configuration"
 }

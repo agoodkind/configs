@@ -5,13 +5,13 @@ module "tack_artifacts" { source = "../../modules/tack/release-artifacts" }
 locals {
   tack_release = module.tack_artifacts.release
   qa_role_credentials = {
-    app            = { username = "tack_app", password = var.vault_tack_qa_app_password }
-    migrator       = { username = "tack_migrator", password = var.vault_tack_qa_migrator_password }
-    superuser      = { username = "yugabyte", password = var.vault_tack_qa_yugabyte_password }
-    audit_operator = { username = "tack_audit_operator", password = var.vault_tack_qa_audit_operator_password }
-    audit_reader   = { username = "tack_audit_reader", password = var.vault_tack_qa_audit_reader_password }
-    audit_redactor = { username = "tack_audit_redactor", password = var.vault_tack_qa_audit_redactor_password }
-    audit_writer   = { username = "tack_audit_writer", password = var.vault_tack_qa_audit_writer_password }
+    app            = { username = "tack_app", password = var.tack_qa_app_password }
+    migrator       = { username = "tack_migrator", password = var.tack_qa_migrator_password }
+    superuser      = { username = "yugabyte", password = var.tack_qa_yugabyte_password }
+    audit_operator = { username = "tack_audit_operator", password = var.tack_qa_audit_operator_password }
+    audit_reader   = { username = "tack_audit_reader", password = var.tack_qa_audit_reader_password }
+    audit_redactor = { username = "tack_audit_redactor", password = var.tack_qa_audit_redactor_password }
+    audit_writer   = { username = "tack_audit_writer", password = var.tack_qa_audit_writer_password }
   }
   qa_database_urls = {
     for role, credentials in local.qa_role_credentials : role =>
@@ -25,29 +25,29 @@ locals {
     audit_reader_dsn          = local.qa_database_urls.audit_reader
     audit_redactor_dsn        = local.qa_database_urls.audit_redactor
     audit_writer_dsn          = local.qa_database_urls.audit_writer
-    app_password              = var.vault_tack_qa_app_password
-    migrator_password         = var.vault_tack_qa_migrator_password
-    yugabyte_password         = var.vault_tack_qa_yugabyte_password
-    audit_operator_password   = var.vault_tack_qa_audit_operator_password
-    audit_reader_password     = var.vault_tack_qa_audit_reader_password
-    audit_redactor_password   = var.vault_tack_qa_audit_redactor_password
-    audit_writer_password     = var.vault_tack_qa_audit_writer_password
-    signing_key               = var.vault_tack_qa_audit_signing_key
-    seed_token                = var.vault_tack_qa_seed_api_token
+    app_password              = var.tack_qa_app_password
+    migrator_password         = var.tack_qa_migrator_password
+    yugabyte_password         = var.tack_qa_yugabyte_password
+    audit_operator_password   = var.tack_qa_audit_operator_password
+    audit_reader_password     = var.tack_qa_audit_reader_password
+    audit_redactor_password   = var.tack_qa_audit_redactor_password
+    audit_writer_password     = var.tack_qa_audit_writer_password
+    signing_key               = var.tack_qa_audit_signing_key
+    seed_token                = var.tack_qa_seed_api_token
     ledger_ca                 = file("${path.module}/files/qa-ledger-ca.crt")
-    ledger_server_certificate = var.vault_tack_qa_ledger_server_certificate
-    ledger_server_private_key = var.vault_tack_qa_ledger_server_private_key
+    ledger_server_certificate = var.tack_qa_ledger_server_certificate
+    ledger_server_private_key = var.tack_qa_ledger_server_private_key
     registry_config = jsonencode({ auths = { "ghcr.io" = {
-      auth = base64encode("${module.configuration.vm_recipe.registry_username}:${var.vault_tack_qa_ghcr_pull_token}")
+      auth = base64encode("${module.configuration.vm_recipe.registry_username}:${var.tack_qa_ghcr_pull_token}")
     } } })
-    search_ca                = var.vault_tack_qa_search_ca
-    search_certificate       = var.vault_tack_search1_suburban_certificate
-    search_private_key       = var.vault_tack_search1_suburban_private_key
-    search_admin_certificate = var.vault_tack_qa_search_admin_certificate
-    search_admin_private_key = var.vault_tack_qa_search_admin_private_key
-    search_password          = var.vault_tack_qa_search_password
-    search_password_hash     = var.vault_tack_qa_search_password_hash
-    search_cursor_key        = var.vault_tack_qa_search_cursor_key
+    search_ca                = var.tack_qa_search_ca
+    search_certificate       = var.tack_qa_search_node_certificate
+    search_private_key       = var.tack_qa_search_node_private_key
+    search_admin_certificate = var.tack_qa_search_admin_certificate
+    search_admin_private_key = var.tack_qa_search_admin_private_key
+    search_password          = var.tack_qa_search_password
+    search_password_hash     = var.tack_qa_search_password_hash
+    search_cursor_key        = var.tack_qa_search_cursor_key
   }
 }
 

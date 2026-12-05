@@ -43,18 +43,8 @@
   "suburban/shared/proxmox": {
     "host": "suburban",
     "environment": "shared",
-    "concern": "proxmox"
-  },
-  "tack-prod": {
-    "host": "shared",
-    "environment": "prod",
-    "concern": "tack",
-    "title": "tack-prod"
-  },
-  "suburban/qa/tack": {
-    "host": "suburban",
-    "environment": "qa",
-    "concern": "tack"
+    "concern": "proxmox",
+    "title": "proxmox-suburban"
   },
   "r2/shared": {
     "host": "shared",
@@ -90,5 +80,47 @@
     "host": "shared",
     "environment": "shared",
     "concern": "ssh"
+  },
+  "tack-prod": {
+    "host": "shared",
+    "environment": "prod",
+    "concern": "tack",
+    "title": "tack-prod"
+  },
+  "tack-qa": {
+    "host": "shared",
+    "environment": "qa",
+    "concern": "tack",
+    "title": "tack-qa"
+  },
+  "kubernetes-vp6670-tack-prod": {
+    "host": "vp6670",
+    "environment": "prod",
+    "concern": "kubernetes",
+    "title": "kubernetes-vp6670-tack-prod"
+  },
+  "tofu-tack-prod": {
+    "host": "shared",
+    "environment": "prod",
+    "concern": "tofu-tack",
+    "title": "tofu-tack-prod"
+  },
+  "kubernetes-suburban-tack-qa": {
+    "host": "suburban",
+    "environment": "qa",
+    "concern": "kubernetes",
+    "title": "kubernetes-suburban-tack-qa"
+  },
+  "tofu-tack-qa": {
+    "host": "shared",
+    "environment": "qa",
+    "concern": "tofu-tack",
+    "title": "tofu-tack-qa"
+  },
+  "deployment-tools": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "deployment-tools",
+    "title": "deployment-tools"
   }
 }

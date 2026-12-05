@@ -5,7 +5,7 @@ locals {
   connections = {
     vp6670 = {
       endpoint  = local.vp6670_api_host.endpoint
-      api_token = "${local.vp6670_api_host.token_principal}=${var.vp6670_proxmox_token_secret}"
+      api_token = "${var.proxmox_vp6670_token_id}=${var.vp6670_proxmox_token_secret}"
       insecure  = local.vp6670_api_host.insecure
     }
   }

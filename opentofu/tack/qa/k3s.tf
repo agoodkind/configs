@@ -49,12 +49,12 @@ module "tack_k3s" {
   k3s_artifact         = module.configuration.tack_k3s.artifact
   cluster_network      = module.configuration.tack_k3s.cluster_network
   snapshots_enabled    = module.configuration.snapshots_enabled
-  server_token         = trimspace(var.vault_tack_qa_k3s_server_token)
+  server_token         = trimspace(var.tack_qa_k3s_server_token)
   server_token_version = module.configuration.tack_k3s.server_token_version
 
   registry_credentials = {
     username = module.configuration.vm_recipe.registry_username
-    token    = var.vault_tack_qa_ghcr_pull_token
+    token    = var.tack_qa_ghcr_pull_token
   }
   registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
   depends_on                   = [module.tack_k3s_base]
@@ -74,9 +74,9 @@ module "tack_application" {
   application_secrets = {
     database_url       = local.qa_database_urls.app
     audit_operator_dsn = local.qa_database_urls.audit_operator
-    search_password    = var.vault_tack_qa_search_password
-    search_cursor_key  = var.vault_tack_qa_search_cursor_key
-    search_ca          = var.vault_tack_qa_search_ca
+    search_password    = var.tack_qa_search_password
+    search_cursor_key  = var.tack_qa_search_cursor_key
+    search_ca          = var.tack_qa_search_ca
     fdb_bootstrap      = module.tack_qa_services.app_configuration.fdb_cluster_contents
   }
   application_secret_versions = module.configuration.tack_k3s_application.secret_versions
