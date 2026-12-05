@@ -59,8 +59,29 @@ Keep secret values out of chat, logs, and committed files.
 
 8. Handle one-time removals and state moves during a reviewed cutover and keep only current desired infrastructure in OpenTofu configuration.
 
-   - **Good** When operators take over a container, remove its state entry without destroying it, delete its declaration, and verify that an OpenTofu plan does not propose deleting it.
-   - **Bad** Keep a `removed` block for a container after OpenTofu stops tracking it.
+   - **Good** Delete this obsolete DNS record’s resource block and apply a plan that shows OpenTofu will remove it.
+
+     ```diff
+     -resource "cloudflare_dns_record" "old_status" {
+     -  zone_id = var.zone_id
+     -  name    = "old-status.example.com"
+     -  type    = "CNAME"
+     -  content = "status.example.com"
+     -  ttl     = 300
+     -}
+     ```
+
+   - **Bad** Replace its resource block with a permanent record of its removal.
+
+     ```hcl
+     removed {
+       from = cloudflare_dns_record.old_status
+
+       lifecycle {
+         destroy = true
+       }
+     }
+     ```
 
 ## Workspace scope
 
