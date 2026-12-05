@@ -74,8 +74,6 @@ Keep secret values out of chat, logs, and committed files.
   - **Good** Pass a bridge name to `host-a/shop-qa` as an input and plan only that workspace.
   - **Bad** Plan `host-a/host` along with Shop QA just to find a bridge name.
 
-See [workspace separation design](docs/superpowers/specs/2026-10-23-workspace-separation-design.md) for ownership and state boundaries.
-
 ## Credential scope
 
 **Scope a credential to what it controls. Keep deployment location separate.**
@@ -86,4 +84,4 @@ See [workspace separation design](docs/superpowers/specs/2026-10-23-workspace-se
 - Shared tooling credentials belong to the **tool or service**.
 - Addresses and connection settings belong in **configuration**.
 
-A deployment uses application credentials named for its app and environment on any host, along with any infrastructure, state, or tooling credentials it needs.
+Name application credentials by app and environment so moving an app to another host does not require renaming its credentials.
