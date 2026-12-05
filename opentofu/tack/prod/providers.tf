@@ -1,14 +1,34 @@
+# Connect Tack's OpenTofu workspace to Proxmox and its guests.
+
+locals {
+  vp6670_api_host = module.configuration.k3s_hosts.vp6670
+  connections = {
+    vp6670 = {
+      endpoint  = local.vp6670_api_host.endpoint
+      api_token = "${local.vp6670_api_host.token_principal}=${var.vp6670_proxmox_token_secret}"
+      insecure  = local.vp6670_api_host.insecure
+    }
+  }
+  vp6670_nodes = {
+    for key, host in module.configuration.k3s_hosts : key => host
+    if host.installation == "vp6670"
+  }
+}
+
 provider "proxmox" {
-  endpoint  = module.configuration.placement.identity.api_endpoint
-  api_token = "${local.proxmox_token_principal}=${var.vp6670_proxmox_token_secret}"
-  insecure  = true
+  endpoint  = local.connections.vp6670.endpoint
+  api_token = local.connections.vp6670.api_token
+  insecure  = local.connections.vp6670.insecure
 
   ssh {
     agent    = true
-    username = "root"
-    node {
-      name    = module.configuration.placement.node.name
-      address = module.configuration.placement.lock_endpoint.address
+    username = local.vp6670_api_host.lock_endpoint.user
+    dynamic "node" {
+      for_each = local.vp6670_nodes
+      content {
+        name    = node.value.node_name
+        address = node.value.lock_endpoint.address
+      }
     }
   }
 }

@@ -1,13 +1,9 @@
-locals {
-  worker_networks = {
-    for key in keys(module.configuration.k3s_workers) : key => module.configuration.placement.guest_networks[key]
-  }
-}
+# Retain existing K3s worker networking until the replacement server joins.
 
 resource "proxmox_virtual_environment_file" "worker_network" {
-  for_each     = local.worker_networks
-  node_name    = module.configuration.placement.node.name
-  datastore_id = module.configuration.placement.guest.snippet_datastore
+  for_each     = module.configuration.k3s_workers
+  node_name    = each.value.node_name
+  datastore_id = each.value.snippet_datastore
   content_type = "snippets"
 
   source_raw {
@@ -17,8 +13,8 @@ resource "proxmox_virtual_environment_file" "worker_network" {
       renderer = "networkd"
       ethernets = {
         for name, mac in {
-          vf0 = each.value.mac
-          vf1 = each.value.secondary_mac
+          vf0 = each.value.network.mac
+          vf1 = each.value.network.secondary_mac
           } : name => {
           match    = { macaddress = mac }
           set-name = name
@@ -30,7 +26,7 @@ resource "proxmox_virtual_environment_file" "worker_network" {
           interfaces  = ["vf0", "vf1"]
           dhcp4       = true
           accept-ra   = true
-          nameservers = { addresses = module.configuration.placement.guest.dns_servers }
+          nameservers = { addresses = each.value.dns_servers }
           # VM 124 also listens on a private address on this Ethernet segment.
           routes = [{
             to    = "${module.configuration.tack_k3s.guest.ipv6}/128"
@@ -38,7 +34,7 @@ resource "proxmox_virtual_environment_file" "worker_network" {
           }]
           parameters = {
             mode                    = "active-backup"
-            primary                 = each.value.primary_member
+            primary                 = each.value.network.primary_member
             mii-monitor-interval    = "100ms"
             fail-over-mac-policy    = "active"
             primary-reselect-policy = "failure"
@@ -55,7 +51,7 @@ module "k3s_worker_vm" {
   guest                 = each.value
   smbios_family         = "k3s-worker"
   cloud_image           = null
-  shared_cloud_image_id = module.tack_k3s_vm.cloud_image_id
+  shared_cloud_image_id = module.k3s_vp6670.cloud_image_ids[each.value.node]
   vm_capacity           = module.configuration.vm_capacity
   tags                  = module.configuration.vm_recipe.tags
   pci_mapping           = proxmox_hardware_mapping_pci.guest["vm${each.value.vmid}-primary"].name
@@ -83,12 +79,12 @@ module "k3s_worker_base" {
   public_keys                              = []
   authorized_key_lines                     = []
   restricted_key_lines                     = []
-  timezone                                 = local.k3s_preparation.timezone
-  login_dir                                = local.k3s_preparation.login_dir
-  revision                                 = local.k3s_preparation.revision
-  revision_file                            = local.k3s_preparation.revision_file
-  scripts_updater_activation_run           = local.k3s_preparation.scripts_updater_activation_run
-  scripts_updater_randomized_delay_seconds = local.k3s_preparation.scripts_updater_randomized_delay_seconds
+  timezone                                 = module.configuration.vm_recipe.timezone
+  login_dir                                = local.shared_vars.login_dir
+  revision                                 = local.shared_vars.guest_prep_revision
+  revision_file                            = local.shared_vars.guest_prep_revision_file
+  scripts_updater_activation_run           = module.configuration.tack_k3s.scripts_updater_activation_run
+  scripts_updater_randomized_delay_seconds = module.configuration.tack_k3s.scripts_updater_randomized_delay_seconds
 }
 
 module "k3s_agent" {
@@ -106,5 +102,5 @@ module "k3s_agent" {
     token    = var.vault_tack_ghcr_pull_token
   }
   registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
-  depends_on                   = [module.k3s_worker_base, module.tack_k3s]
+  depends_on                   = [module.k3s_worker_base]
 }

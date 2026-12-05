@@ -66,7 +66,10 @@ guest_networks:
     secondary_ifname: "vfct122b"
     secondary_mac: "be:24:11:a3:52:22"
     vmid: 122
-  tack_k3s:
+  tack_k3s_server_1:
+    tack_k3s:
+      role: server
+      peer: null
     addresses: ["3d06:bad:b01::124/64"]
     backend: "netplan"
     driver: "vfio-pci"
@@ -79,6 +82,8 @@ guest_networks:
     secondary_mac: "be:24:11:a3:52:7c"
     vmid: 124
   tack_k3s_worker_1:
+    tack_k3s:
+      role: worker
     addresses: []
     backend: "netplan"
     driver: "vfio-pci"

@@ -29,6 +29,7 @@ module "vm" {
   vm_capacity           = var.vm_capacity
   tags                  = var.recipe.tags
   pci_mapping           = var.pci_mapping
+  single_vf_network     = local.server.bridge == null
   started               = var.started
   initialization = {
     public_keys     = []

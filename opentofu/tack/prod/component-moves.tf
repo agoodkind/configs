@@ -1,3 +1,5 @@
+# Retain production Tack resource identities during Kubernetes configuration changes.
+
 moved {
   from = module.tack_k3s.proxmox_download_file.cloud_image
   to   = module.tack_k3s_vm.proxmox_download_file.cloud_image
@@ -56,4 +58,34 @@ moved {
 moved {
   from = module.tack_k3s.pveguest_systemd_unit.application_files
   to   = module.tack_application.pveguest_systemd_unit.application_files
+}
+
+moved {
+  from = module.tack_k3s_vm
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_1"].module.vm
+}
+
+moved {
+  from = module.tack_k3s_vm.proxmox_download_file.cloud_image[0]
+  to   = module.k3s_vp6670.module.k3s_host["vp6670"].proxmox_download_file.image
+}
+
+moved {
+  from = module.tack_k3s_base
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_1"].module.base
+}
+
+moved {
+  from = pveguest_systemd_unit.networkd_wait_online
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_1"].pveguest_systemd_unit.networkd_wait_online
+}
+
+moved {
+  from = module.tack_k3s
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_1"].module.server
+}
+
+moved {
+  from = proxmox_hardware_mapping_pci.guest["vm124-primary"]
+  to   = module.k3s_vp6670.module.k3s_host["vp6670"].proxmox_hardware_mapping_pci.guest["vm124-primary"]
 }

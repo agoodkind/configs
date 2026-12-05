@@ -12,7 +12,7 @@ variable "stopped_guest_ids" {
 
 module "guest_network" {
   source               = "../../modules/vp6670/guest-network"
-  for_each             = { for key in concat(tolist(module.configuration.guest_keys), ["tack_k3s"]) : key => module.configuration.placement.guest_networks[key] }
+  for_each             = { for key in module.configuration.guest_keys : key => module.configuration.placement.guest_networks[key] }
   guest                = each.value
   phase                = contains(var.staged_guest_ids, each.value.vmid) ? "staged" : "active"
   dns_servers          = module.configuration.placement.guest.dns_servers
