@@ -21,28 +21,30 @@ locals {
     "etcd-s3-region"              = try(var.snapshot.region, null)
     "etcd-s3-endpoint-ca"         = try(var.snapshot.ca_pem, null) == null ? null : "/etc/rancher/k3s/s3-ca.pem"
   }
-  cluster_configuration = merge({
-    "cluster-init"          = true
-    "secrets-encryption"    = true
-    "node-name"             = var.guest.hostname
-    "node-ip"               = local.node_ipv6
-    "advertise-address"     = local.node_ipv6
-    "bind-address"          = "::"
-    "tls-san"               = [var.guest.hostname, local.node_ipv6]
-    "cluster-cidr"          = var.cluster_network.pod_cidr
-    "service-cidr"          = var.cluster_network.service_cidr
-    "cluster-dns"           = var.cluster_network.dns_address
-    "flannel-ipv6-masq"     = true
-    "disable"               = ["traefik", "servicelb"]
-    "token-file"            = "/etc/rancher/k3s/server-token"
-    "write-kubeconfig-mode" = "0600"
-    }, {
-    for key, value in local.snapshot_configuration : key => value
-    if var.snapshots_enabled && value != null
-    }, {
-    for key, value in { "etcd-disable-snapshots" = true } : key => value
-    if !var.snapshots_enabled
-  })
+  cluster_configuration = merge(
+    {
+      "secrets-encryption"    = true
+      "node-name"             = coalesce(var.node_name, var.guest.hostname)
+      "node-ip"               = local.node_ipv6
+      "advertise-address"     = local.node_ipv6
+      "bind-address"          = "::"
+      "tls-san"               = [var.guest.hostname, local.node_ipv6]
+      "cluster-cidr"          = var.cluster_network.pod_cidr
+      "service-cidr"          = var.cluster_network.service_cidr
+      "cluster-dns"           = var.cluster_network.dns_address
+      "flannel-ipv6-masq"     = true
+      "disable"               = ["traefik", "servicelb"]
+      "token-file"            = "/etc/rancher/k3s/server-token"
+      "write-kubeconfig-mode" = "0600"
+    },
+    var.join_url == null ? { "cluster-init" = true } : {},
+    var.join_url == null ? {} : { server = var.join_url },
+    {
+      for key, value in local.snapshot_configuration : key => value
+      if var.snapshots_enabled && value != null
+    },
+    var.snapshots_enabled ? {} : { "etcd-disable-snapshots" = true }
+  )
 }
 
 module "runtime" {
