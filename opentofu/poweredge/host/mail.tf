@@ -1,7 +1,7 @@
 locals {
   host                   = local.service_mapping.poweredge_hypervisor
-  send_email_release_tag = "202611160557-1d-9875b96"
-  send_email_sha256      = "ed240a4dd5baae5cb493861d294a4eed18e973d86615c00d3c279a15440203b4"
+  send_email_release_tag = "202611290342-21-f4b65fc"
+  send_email_sha256      = "645adc73d605d797e257647d0a5641836a45ecc17c8a141f2bfc5c6ea3bffdcc"
 }
 
 provider "linux" {
@@ -22,6 +22,8 @@ module "unattended_upgrades" {
   source = "../../modules/unattended-upgrades"
 
   mail_to = "root"
+
+  depends_on = [module.mail, module.smtp2go]
 }
 
 module "mail" {
