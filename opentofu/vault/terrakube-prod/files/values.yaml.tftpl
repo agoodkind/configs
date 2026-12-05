@@ -34,7 +34,13 @@ api:
     databaseName: ${jsonencode(database.name)}
     databaseUser: ${jsonencode(database.user)}
     databasePort: ${jsonencode(tostring(database.port))}
-  env: ${jsonencode(concat([{ name = "TerraformLoginEnabled", value = "false" }], storage_environment))}
+  env:
+    - name: TerraformLoginEnabled
+      value: "false"
+%{ for entry in storage_environment ~}
+    - name: ${entry.name}
+      value: ${jsonencode(entry.value)}
+%{ endfor ~}
 valkey:
   image:
     tag: ${jsonencode(valkey_image_tag)}
@@ -57,12 +63,20 @@ executor:
   emptyDirSecret: false
   podAnnotations:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
-  env: ${jsonencode(storage_environment)}
+  env:
+%{ for entry in storage_environment ~}
+    - name: ${entry.name}
+      value: ${jsonencode(entry.value)}
+%{ endfor ~}
 registry:
   existingSecret: true
   podAnnotations:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
-  env: ${jsonencode(storage_environment)}
+  env:
+%{ for entry in storage_environment ~}
+    - name: ${entry.name}
+      value: ${jsonencode(entry.value)}
+%{ endfor ~}
 ingress:
   useTls: true
   api:

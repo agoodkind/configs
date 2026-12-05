@@ -22,17 +22,10 @@ resource "terrakube_organization_template" "deploy" {
   name            = local.workspace_names[each.key]
   description     = "Plan and apply a promoted Configs revision with configsctl."
   version         = "1.0.0"
-  content = yamlencode({
-    flow = [{
-      type = "customScripts"
-      name = "Deploy Configs"
-      step = 100
-      commands = [{
-        runtime  = "BASH"
-        priority = 100
-        script   = "exec /usr/local/bin/terrakube-configs ${each.key}"
-      }]
-    }]
+  content = templatefile("${path.module}/files/deploy.yaml.tftpl", {
+    command = indent(10, trimspace(templatefile("${path.module}/files/deploy.sh.tftpl", {
+      selector = each.key
+    })))
   })
 
   lifecycle {

@@ -7,47 +7,15 @@ locals {
   ldap_user   = "cn=operator,ou=users,${local.ldap_root}"
   ldap_admin  = "cn=admin,${local.ldap_root}"
   admin_group = "TERRAKUBE_ADMIN"
-  dex_configuration = {
-    issuer    = local.dex_issuer
-    storage   = { type = "memory" }
-    web       = { http = "[::]:5556" }
-    telemetry = { http = "[::]:5558" }
-    oauth2    = { responseTypes = ["code", "token", "id_token"], skipApprovalScreen = true }
-    staticClients = [{
-      id     = local.dex_client_id
-      name   = "Terrakube"
-      public = true
-      redirectURIs = concat([local.dashboard_url], [
-        for port in local.discovery["login.v1"].ports : "http://localhost:${port}/login"
-      ])
-    }]
-    connectors = [{
-      type = "ldap"
-      name = "Local account"
-      id   = "ldap"
-      config = {
-        host           = "terrakube-openldap-service:1389"
-        insecureNoSSL  = true
-        bindDN         = local.ldap_admin
-        bindPW         = local.credentials.ldap_bind_password
-        usernamePrompt = "Email address"
-        userSearch = {
-          baseDN    = "ou=users,${local.ldap_root}"
-          filter    = "(objectClass=inetOrgPerson)"
-          username  = "mail"
-          idAttr    = "DN"
-          emailAttr = "mail"
-          nameAttr  = "cn"
-        }
-        groupSearch = {
-          baseDN       = "ou=groups,${local.ldap_root}"
-          filter       = "(objectClass=groupOfNames)"
-          nameAttr     = "cn"
-          userMatchers = [{ userAttr = "DN", groupAttr = "member" }]
-        }
-      }
-    }]
-  }
+  dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
+    issuer        = local.dex_issuer
+    client_id     = local.dex_client_id
+    dashboard_url = local.dashboard_url
+    login_ports   = local.login_ports
+    ldap_root     = local.ldap_root
+    ldap_admin    = local.ldap_admin
+    ldap_password = local.credentials.ldap_bind_password
+  })
   signing_secret = base64encode(local.credentials.internal_secret)
   api_storage_credentials = {
     AwsStorageAccessKey = local.credentials.s3_access_key
@@ -76,7 +44,7 @@ locals {
     })
     (local.database.service) = { password = local.credentials.postgres_password }
     terrakube-valkey         = { default = local.credentials.valkey_password }
-    terrakube-dex            = { "config.yaml" = yamlencode(local.dex_configuration) }
+    terrakube-dex            = { "config.yaml" = local.dex_configuration }
     terrakube-ldap = {
       password = local.credentials.ldap_bind_password
       "local.ldif" = templatefile("${path.module}/files/local.ldif.tftpl", {
