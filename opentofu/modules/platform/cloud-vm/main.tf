@@ -1,7 +1,7 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    proxmox = { source = "tofu.home.arpa/agoodkind/proxmox", version = ">= 0.125.1" }
+    proxmox = { source = "bpg/proxmox", version = "0.116.0" }
   }
 }
 
