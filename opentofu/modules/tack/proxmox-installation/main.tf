@@ -71,5 +71,3 @@ module "tack_server" {
 }
 
 output "servers" { value = module.tack_server }
-
-output "cloud_image_ids" { value = { for key, host in module.k3s_host : key => host.cloud_image_id } }

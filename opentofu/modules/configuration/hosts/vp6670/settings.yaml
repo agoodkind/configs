@@ -81,10 +81,11 @@ guest_networks:
     secondary_ifname: null
     secondary_mac: "be:24:11:a3:52:7c"
     vmid: 124
-  tack_k3s_worker_1:
+  tack_k3s_server_2:
     tack_k3s:
-      role: worker
-    addresses: []
+      role: server
+      peer: tack_k3s_server_1
+    addresses: ["3d06:bad:b01::127/64"]
     backend: "netplan"
     driver: "vfio-pci"
     ifname: null
@@ -95,6 +96,18 @@ guest_networks:
     secondary_ifname: null
     secondary_mac: "be:24:11:a3:52:7f"
     vmid: 127
+  tack_k3s_server_3:
+    tack_k3s:
+      role: server
+      peer: tack_k3s_server_1
+    addresses: ["3d06:bad:b01::128/64"]
+    backend: "netplan"
+    driver: "vfio-pci"
+    ifname: null
+    index: 11
+    kind: "qemu"
+    mac: "bc:24:11:a3:52:80"
+    vmid: 128
   tack_search1:
     addresses: ["3d06:bad:b01::125/64"]
     backend: "ifupdown"

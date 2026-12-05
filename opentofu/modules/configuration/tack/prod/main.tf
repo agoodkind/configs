@@ -50,11 +50,13 @@ locals {
   }
   server_lock_hosts = merge([for key, server in local.k3s_servers : {
     "${local.installation_modules[server.node]}.module.tack_server[${jsonencode(key)}]" = server.node
+    "module.tack_application[${jsonencode(key)}]"                                       = server.node
   }]...)
-  worker_vm_locks = merge([for key in keys(local.k3s_workers) : {
-    "module.k3s_worker_vm[${jsonencode(key)}]"                            = module.vp6670_host.node.key
-    "proxmox_virtual_environment_file.worker_network[${jsonencode(key)}]" = module.vp6670_host.node.key
-  }]...)
+  membership_locks = {
+    for key, server in local.k3s_servers :
+    "pveguest_file.server_membership[${jsonencode(key)}]" => local.k3s_servers[server.peer].node
+    if server.peer != null
+  }
   lock_targets = {
     module_hosts = merge(
       {
@@ -66,7 +68,13 @@ locals {
         "module.tack_k3s"              = module.vp6670_host.node.key
         "proxmox_hardware_mapping_pci" = module.vp6670_host.node.key
       },
-      local.worker_vm_locks,
+      {
+        "module.k3s_worker_vm"                            = module.vp6670_host.node.key
+        "module.k3s_worker_base"                          = module.vp6670_host.node.key
+        "module.k3s_agent"                                = module.vp6670_host.node.key
+        "proxmox_virtual_environment_file.worker_network" = module.vp6670_host.node.key
+      },
+      local.membership_locks,
       local.host_locks,
       local.server_lock_hosts,
       local.network_lock_hosts,
@@ -92,7 +100,6 @@ output "lock_targets" { value = merge(local.lock_targets, {
 locals {
   provisioned_guests = merge(
     local.container_services,
-    local.k3s_workers,
     local.k3s_servers,
   )
 }

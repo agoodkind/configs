@@ -16,8 +16,7 @@ locals {
 
   invalid_k3s_roles = [
     for key, guest in local.k3s_inventory : key
-    if(!(guest.role == "server" && startswith(key, "tack_k3s_server_")) &&
-    !(guest.role == "worker" && startswith(key, "tack_k3s_worker_")))
+    if guest.role != "server" || !startswith(key, "tack_k3s_server_")
   ]
 
   k3s_guests = {
@@ -48,10 +47,6 @@ locals {
     }) if guest.role == "server"
   }
 
-  k3s_workers = {
-    for key, guest in local.k3s_guests : key => guest if guest.role == "worker"
-  }
-
   initial_k3s_server = one([for server in values(local.k3s_servers) : server if server.peer == null])
   tack_k3s = {
     guest       = local.initial_k3s_server
@@ -70,8 +65,6 @@ locals {
       insecure = true
     }
     snapshot_credentials_version             = 1
-    worker_token_version                     = 2
-    server_ca_hash                           = "73ae1f9542057e31c1725475a3db55652902c9745ff1eac53b1a358bad408d16"
     server_token_version                     = 2
     scripts_updater_activation_run           = true
     scripts_updater_randomized_delay_seconds = 300
@@ -87,8 +80,6 @@ output "k3s_servers" {
 
   precondition {
     condition     = length(local.invalid_k3s_roles) == 0
-    error_message = "Set the Tack K3s role to match the server or worker key for ${join(", ", local.invalid_k3s_roles)}."
+    error_message = "Set the Tack K3s server role for ${join(", ", local.invalid_k3s_roles)}."
   }
 }
-
-output "k3s_workers" { value = local.k3s_workers }

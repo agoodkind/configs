@@ -89,3 +89,33 @@ moved {
   from = proxmox_hardware_mapping_pci.guest["vm124-primary"]
   to   = module.k3s_vp6670.module.k3s_host["vp6670"].proxmox_hardware_mapping_pci.guest["vm124-primary"]
 }
+
+moved {
+  from = module.k3s_worker_vm["tack_k3s_worker_1"]
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_2"].module.vm
+}
+
+moved {
+  from = module.k3s_worker_base["tack_k3s_worker_1"]
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_2"].module.base
+}
+
+moved {
+  from = module.k3s_agent["tack_k3s_worker_1"].module.runtime
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_2"].module.server.module.runtime
+}
+
+moved {
+  from = module.k3s_agent["tack_k3s_worker_1"].pveguest_file.configuration
+  to   = module.k3s_vp6670.module.tack_server["tack_k3s_server_2"].module.server.pveguest_file.configuration
+}
+
+moved {
+  from = proxmox_hardware_mapping_pci.guest["vm127-primary"]
+  to   = module.k3s_vp6670.module.k3s_host["vp6670"].proxmox_hardware_mapping_pci.guest["vm127-primary"]
+}
+
+moved {
+  from = module.tack_application
+  to   = module.tack_application["tack_k3s_server_1"]
+}

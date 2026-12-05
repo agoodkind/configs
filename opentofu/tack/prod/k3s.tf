@@ -2,12 +2,16 @@
 
 locals {
   k3s_initial_server = module.configuration.tack_k3s.guest.service_key
+  k3s_servers        = module.configuration.k3s_servers
 }
 
 locals {
+  # Record VM 124's verified server CA hash after its bootstrap apply.
+  k3s_server_ca_hash = ""
+
   k3s_deployment = {
     stopped_guest_ids = var.stopped_guest_ids
-    server_ca_hash    = null
+    server_ca_hash    = local.k3s_server_ca_hash
   }
   k3s_credentials = {
     server_token = var.vault_tack_k3s_server_token
@@ -32,6 +36,44 @@ module "k3s_vp6670" {
 
 locals {
   provisioned_servers = module.k3s_vp6670.servers
+}
+
+module "tack_application" {
+  for_each             = local.k3s_servers
+  source               = "../../modules/tack/application"
+  guest                = local.provisioned_servers[each.key].guest
+  identity             = module.configuration.application_identity
+  application_replicas = module.configuration.application_replicas
+  application_strategy = module.configuration.application_strategy
+  application = {
+    image         = "ghcr.io/agoodkind/tack-server@${local.tack_release.server_digest}"
+    environment   = module.configuration.tack_k3s_application.environment
+    ledger_hosts  = module.configuration.tack_k3s_application.ledger_hosts
+    ledger_ca_pem = file("${path.module}/files/prod-ledger-ca.crt")
+  }
+  application_secret_versions = module.configuration.tack_k3s_application.secret_versions
+  application_secrets = {
+    database_url       = var.vault_tack_k3s_database_url
+    audit_operator_dsn = var.vault_tack_k3s_audit_operator_dsn
+    search_password    = var.vault_tack_search_password
+    search_cursor_key  = var.vault_tack_search_cursor_key
+    search_ca          = var.vault_tack_search_ca
+    fdb_bootstrap      = var.vault_tack_k3s_fdb_bootstrap
+  }
+
+  depends_on = [module.k3s_vp6670, pveguest_systemd_unit.k3s_kafka_listener, pveguest_systemd_unit.search_firewall]
+}
+
+# Write each VM's Kubernetes Node manifest on its assigned peer.
+resource "pveguest_file" "server_membership" {
+  for_each = { for key, server in local.k3s_servers : key => server if server.peer != null }
+  node     = local.k3s_servers[each.value.peer].node
+  vmid     = local.provisioned_servers[each.value.peer].vmid
+  kind     = "qemu"
+  path     = "/var/lib/rancher/k3s/server/manifests/member-${each.value.vmid}.yaml"
+  content = templatefile("${path.module}/files/k3s-member.yaml.tftpl", {
+    node_name = local.provisioned_servers[each.key].node_name
+  })
 }
 
 output "tack_k3s" {
