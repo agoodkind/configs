@@ -60,11 +60,19 @@ Keep secret values out of chat, logs, and committed files.
 ## Workspace scope
 
 - Give each independently deployed feature its own OpenTofu root, encrypted state, and state lock for each host and environment.
+
+  - **Good** Give `host-a/shop-qa`, `host-a/shop-prod`, and `host-b/shop-qa` separate workspaces and state files.
+  - **Bad** Put Shop QA and production in one workspace and deploy QA with `-target`.
+
 - Keep shared networking, storage, and permissions in a host workspace, and give shared services their own workspaces.
+
+  - **Good** Manage a shared bridge in `host-a/host` and shared DNS records in `shared/dns`.
+  - **Bad** Make Shop QA own a network bridge and DNS zone that production also uses.
+
 - Pass nonsecret inputs explicitly and limit each plan and apply to its selected workspace.
 
-   - **Good** Plan `host-a/shop-qa` separately from `host-a/host` and `host-b/shop-prod`.
-   - **Bad** Put QA and production in one workspace and use `-target` to select QA resources during deployment.
+  - **Good** Pass a bridge name to `host-a/shop-qa` as an input and plan only that workspace.
+  - **Bad** Plan `host-a/host` along with Shop QA just to find a bridge name.
 
 See [workspace separation design](docs/superpowers/specs/2026-10-23-workspace-separation-design.md) for ownership and state boundaries.
 
@@ -78,4 +86,4 @@ See [workspace separation design](docs/superpowers/specs/2026-10-23-workspace-se
 - Shared tooling credentials belong to the **tool or service**.
 - Addresses and connection settings belong in **configuration**.
 
-A deployment selects the credential sets it needs. Moving an app to another host does not rename its application credentials.
+A deployment uses application credentials named for its app and environment on any host, along with any infrastructure, state, or tooling credentials it needs.
