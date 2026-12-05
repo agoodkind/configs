@@ -1,3 +1,5 @@
+# Vault configures a virtual function on each physical port that a guest uses.
+
 module "vault_network" { source = "../../modules/configuration/hosts/vault" }
 
 resource "linux_sysctl" "guest_pf_ipv6" {
@@ -65,7 +67,7 @@ resource "pveguest_host_sriov" "guests_secondary" {
     mac    = guest.secondary_mac
     driver = guest.driver
     ifname = guest.secondary_ifname
-  } }
+  } if guest.secondary_mac != null }
   depends_on = [proxmox_network_applier.guest_pf_secondary, module.overlay]
 }
 
