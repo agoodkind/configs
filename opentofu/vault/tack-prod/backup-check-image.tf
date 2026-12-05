@@ -1,8 +1,9 @@
+# Use Tack's published server image for backup checks.
+
 locals {
-  backup_check_guest   = local.guests["tack"]
-  backup_check_release = module.configuration.backup_check_release
-  backup_check_tag     = "${local.backup_check_release.commit}@${local.backup_check_release.server_digest}"
-  backup_check_image   = "ghcr.io/agoodkind/tack-server:${local.backup_check_tag}"
+  backup_check_guest = local.guests["tack"]
+  backup_check_tag   = local.tack_release.server_image_tag
+  backup_check_image = local.server_image
 }
 
 resource "pveguest_file" "backup_check_image" {

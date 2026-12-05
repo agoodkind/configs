@@ -1,5 +1,9 @@
+# Deploy Tack's published images and QA data services.
+
+module "tack_artifacts" { source = "../../modules/tack/release-artifacts" }
+
 locals {
-  tack_release = module.configuration.release
+  tack_release = module.tack_artifacts.release
   qa_role_credentials = {
     app            = { username = "tack_app", password = var.vault_tack_qa_app_password }
     migrator       = { username = "tack_migrator", password = var.vault_tack_qa_migrator_password }
@@ -66,8 +70,8 @@ module "tack_qa_services" {
     routing_shards = module.configuration.tack_k3s_application.environment.OPENSEARCH_ROUTING_SHARDS
   }
   release_commit  = local.tack_release.commit
-  server_image    = "ghcr.io/agoodkind/tack-server@${local.tack_release.server_digest}"
-  consumer_image  = "ghcr.io/agoodkind/tack-audit-consumer@${local.tack_release.consumer_digest}"
+  server_image    = local.tack_release.server_image
+  consumer_image  = local.tack_release.consumer_image
   seed_email      = local.tack_release.accountable
   seed_name       = "QA Operator"
   signing_id      = var.tack_qa_signing_id

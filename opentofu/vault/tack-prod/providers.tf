@@ -41,6 +41,8 @@ provider "pveguest" {
 terraform {
   required_version = ">= 1.11"
   required_providers {
+    docker   = { source = "kreuzwerker/docker", version = "4.7.0" }
+    skopeo2  = { source = "bsquare-corp/skopeo2", version = "1.3.0" }
     http     = { source = "hashicorp/http", version = ">= 3.0" }
     proxmox  = { source = "bpg/proxmox", version = "0.125.1" }
     pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.10" }

@@ -71,7 +71,7 @@ module "tack_application" {
   application_replicas = module.configuration.application_replicas
   application_strategy = module.configuration.application_strategy
   application = {
-    image         = "ghcr.io/agoodkind/tack-server@${local.tack_release.server_digest}"
+    image         = local.server_image
     environment   = module.configuration.tack_k3s_application.environment
     ledger_hosts  = module.configuration.tack_k3s_application.ledger_hosts
     ledger_ca_pem = file("${path.module}/files/prod-ledger-ca.crt")

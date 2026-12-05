@@ -46,31 +46,8 @@ output "tack_overlays" {
   }
 }
 
-output "tack_releases" {
-  value = {
-    "74576c94ab9ec6662e9634978d72cb6f06de4470" = {
-      commit          = "74576c94ab9ec6662e9634978d72cb6f06de4470"
-      server_digest   = "sha256:c588661aca86bc3cb943d231b5eb04a0fed76c02fbd4b9eb44e6ca191db2957e"
-      consumer_digest = "sha256:59911e352a6a7012c6b4b95461a4855fb46e11de250a2a210cb623f7e2d0e3e2"
-      accountable     = "alex@goodkind.io"
-    }
-    "779e7618fe694a56f4100bacece9c3cb8d646f1f" = {
-      commit          = "779e7618fe694a56f4100bacece9c3cb8d646f1f"
-      server_digest   = "sha256:96e29f5779dcf796a3ba48ef416686f636cc3b58d1de1a1897ae64a115cfe806"
-      consumer_digest = "sha256:b6ae9690989832ec7dae502bcaa13b06a2cdd368b1083c328f4658fdc9fc478b"
-      accountable     = "alex@goodkind.io"
-    }
-  }
-}
 output "cloudflared_image" {
   value = "docker.io/cloudflare/cloudflared@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba"
-}
-
-output "tack_backup_check_release" {
-  value = {
-    commit        = "717ac163a732593411cc7e5bd6000d36e516be61"
-    server_digest = "sha256:29417aec682992e674f3f6528c9cee2e54560b697df5893ab809064b1c28095d"
-  }
 }
 
 output "debian_lxc_template" {

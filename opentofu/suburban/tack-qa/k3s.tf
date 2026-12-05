@@ -1,3 +1,5 @@
+# Provision K3s and deploy Tack in QA.
+
 module "tack_k3s_vm" {
   source      = "../../modules/platform/cloud-vm"
   providers   = { proxmox = proxmox.suburban }
@@ -64,7 +66,7 @@ module "tack_application" {
   application_replicas = module.configuration.application_replicas
   application_strategy = module.configuration.application_strategy
   application = {
-    image         = "ghcr.io/agoodkind/tack-server@${local.tack_release.server_digest}"
+    image         = local.tack_release.server_image
     environment   = merge(module.configuration.tack_k3s_application.environment, { AUDIT_VALID_SIGNERS = var.tack_qa_signing_id })
     ledger_hosts  = module.configuration.tack_k3s_application.ledger_hosts
     ledger_ca_pem = file("${path.module}/files/qa-ledger-ca.crt")

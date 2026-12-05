@@ -1,6 +1,10 @@
+# Deploy Tack's published images to Vault.
+
+module "tack_artifacts" { source = "../../modules/tack/release-artifacts" }
+
 locals {
-  tack_release    = module.configuration.release
-  server_image    = "ghcr.io/agoodkind/tack-server@${local.tack_release.server_digest}"
+  tack_release    = module.tack_artifacts.release
+  server_image    = local.tack_release.server_image
   release_compose = [basename(pveguest_file.k3s_kafka_overlay.path), basename(pveguest_file.release_images.path)]
 }
 
@@ -13,7 +17,7 @@ resource "pveguest_file" "release_images" {
     services = {
       app            = { image = local.server_image }
       audit-ops      = { image = local.server_image }
-      audit-consumer = { image = "ghcr.io/agoodkind/tack-audit-consumer@${local.tack_release.consumer_digest}" }
+      audit-consumer = { image = local.tack_release.consumer_image }
       tack-ops       = { image = "$${TACK_OPS_IMAGE:-${local.server_image}}" }
     }
   })
