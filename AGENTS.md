@@ -93,6 +93,11 @@ Keep secret values out of chat, logs, and committed files.
      1. Change the address and add a `moved` block in PR 1.
      2. After PR 1 applies successfully, verify that every affected workspace tracks the same resources at their new addresses. Open PR 2 to remove the `moved` block.
 
+9. Each PR that changes deployment configuration must support an automatic OpenTofu apply after merge. Supply all required values through the merged configuration or the workspace’s preconfigured inputs and credentials. Give each rollout stage its own PR and verify that its apply succeeds before merging the next stage.
+
+   - **Good** Merge a PR that starts the first K3s server. After its apply succeeds, merge a second PR that joins the other servers.
+   - **Bad** Merge one PR and require an operator to run it twice with different `-var` arguments.
+
 ## Workspace scope
 
 - Give each independent application deployment its own OpenTofu root, encrypted state, and state lock, with host placement as a configuration input.
