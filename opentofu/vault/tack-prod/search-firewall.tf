@@ -1,10 +1,9 @@
 locals {
   search_guest = local.service_mapping[module.configuration.static_guest_locks["linux_file_line.search_firewall_include"]]
-  search_callers = [
+  search_callers = concat([
     local.service_mapping.tack.ipv6,
     local.service_mapping.tack.docker_v6_subnet,
-    module.configuration.tack_k3s.guest.ipv6,
-  ]
+  ], [for server in module.configuration.k3s_servers : server.ipv6])
 }
 
 resource "pveguest_file" "search_firewall" {

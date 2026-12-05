@@ -1,14 +1,34 @@
+# Connect Tack's OpenTofu workspace to Proxmox and its guests.
+
+locals {
+  vault_api_host = module.configuration.k3s_hosts.vault
+  connections = {
+    vault = {
+      endpoint  = local.vault_api_host.endpoint
+      api_token = "${local.vault_api_host.token_principal}=${var.vault_proxmox_token_secret}"
+      insecure  = local.vault_api_host.insecure
+    }
+  }
+  vault_nodes = {
+    for key, host in module.configuration.k3s_hosts : key => host
+    if host.installation == "vault"
+  }
+}
+
 provider "proxmox" {
-  endpoint  = local.service_mapping.vault_hypervisor.api_endpoint
-  api_token = "${local.proxmox_token_principal}=${var.vault_proxmox_token_secret}"
-  insecure  = true
+  endpoint  = local.connections.vault.endpoint
+  api_token = local.connections.vault.api_token
+  insecure  = local.connections.vault.insecure
 
   ssh {
     agent    = true
-    username = "root"
-    node {
-      name    = "vault"
-      address = local.service_mapping.vault_hypervisor.fqdn
+    username = local.vault_api_host.lock_endpoint.user
+    dynamic "node" {
+      for_each = local.vault_nodes
+      content {
+        name    = node.value.node_name
+        address = node.value.lock_endpoint.address
+      }
     }
   }
 }

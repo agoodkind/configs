@@ -1,8 +1,9 @@
 # Declare Vault connections, storage, and guest network assignments.
+installation: vault
 endpoint: "https://hypervisor.vault.management.collingwood.goodkind.io:8006"
 guest:
   datastore_id: "local-lvm"
-  dns_servers: ["45.90.28.0", "2a07:a8c0::7d:698e"]
+  dns_servers: ["2a07:a8c0::7d:698e"]
   image_datastore: "local"
   node_name: "vault"
   snippet_datastore: "local"
@@ -76,8 +77,8 @@ guest_networks:
     kind: "qemu"
     mac: "bc:24:11:a3:52:7c"
     vmid: 124
-  tack_k3s_worker_1:
-    addresses: []
+  tack_k3s_2:
+    addresses: ["3d06:bad:b01::127/64"]
     backend: "netplan"
     driver: "vfio-pci"
     ifname: null
@@ -85,6 +86,15 @@ guest_networks:
     kind: "qemu"
     mac: "bc:24:11:a3:52:7f"
     vmid: 127
+  tack_k3s_3:
+    addresses: ["3d06:bad:b01::128/64"]
+    backend: "netplan"
+    driver: "vfio-pci"
+    ifname: null
+    index: 11
+    kind: "qemu"
+    mac: "bc:24:11:a3:52:80"
+    vmid: 128
   tack_search1:
     addresses: ["3d06:bad:b01::125/64"]
     backend: "ifupdown"

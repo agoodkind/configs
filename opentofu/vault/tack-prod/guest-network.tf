@@ -14,7 +14,7 @@ variable "stopped_guest_ids" {
 
 module "guest_network" {
   source               = "../../modules/vault/guest-network"
-  for_each             = { for key in concat(tolist(module.configuration.guest_keys), ["tack_k3s"]) : key => module.vault_network.guest_networks[key] }
+  for_each             = { for key in module.configuration.guest_keys : key => module.vault_network.guest_networks[key] }
   guest                = each.value
   phase                = contains(var.staged_guest_ids, each.value.vmid) ? "staged" : "active"
   dns_servers          = [for address in module.vault_network.guest.dns_servers : address if each.value.kind == "lxc" || strcontains(address, ":")]

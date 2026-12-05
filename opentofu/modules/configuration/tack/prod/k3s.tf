@@ -1,27 +1,29 @@
+# Define Tack server identities, peer addresses, and K3s settings.
+
 locals {
-  worker_hostnames = {
-    tack_k3s_worker_1 = "tack-k3s-worker-1.vault.goodkind.io"
+  server_placements = {
+    tack_k3s   = { host = "vault", peer = "tack_k3s_2" }
+    tack_k3s_2 = { host = "vault", peer = "tack_k3s_3" }
+    tack_k3s_3 = { host = "vault", peer = "tack_k3s" }
   }
-  k3s_workers = { for key, hostname in local.worker_hostnames : key => merge(module.vault_host.guest, {
-    hostname    = hostname
-    node        = module.vault_host.node.key
-    vmid        = module.vault_host.guest_networks[key].vmid
+
+  server_networks = { for key, placement in local.server_placements : key => local.k3s_hosts[placement.host].guest_networks[key] }
+  k3s_servers = { for key, placement in local.server_placements : key => merge(local.k3s_hosts[placement.host].guest, {
     service_key = key
-    mac_address = module.vault_host.guest_networks[key].mac
-  }) }
-  tack_k3s_guest = {
-    hostname    = "tack-k3s.vault.goodkind.io"
-    service_key = "tack_k3s"
-    node        = module.vault_host.node.key
-    vmid        = module.vault_host.guest_networks.tack_k3s.vmid
+    hostname    = "${replace(key, "_", "-")}.${placement.host}.goodkind.io"
+    node        = placement.host
+    node_name   = local.k3s_hosts[placement.host].node_name
+    vmid        = local.server_networks[key].vmid
     kind        = "qemu"
-    ipv6        = "3d06:bad:b01::124"
-    mac_address = module.vault_host.guest_networks.tack_k3s.mac
-  }
+    mac_address = local.server_networks[key].mac
+    ipv6_cidr   = one(local.server_networks[key].addresses)
+    ipv6        = split("/", one(local.server_networks[key].addresses))[0]
+    peer        = placement.peer
+  }) }
+
+  tack_k3s_guest = local.k3s_servers.tack_k3s
   tack_k3s = {
-    guest = merge(local.tack_k3s_guest, module.vault_host.guest, {
-      ipv6_cidr = "${local.tack_k3s_guest.ipv6}/64"
-    })
+    guest       = local.tack_k3s_guest
     cloud_image = module.artifacts.debian_generic_image
     artifact    = module.artifacts.k3s
     cluster_network = {
@@ -37,9 +39,7 @@ locals {
       insecure = true
     }
     snapshot_credentials_version             = 1
-    server_token_version                     = 1
-    worker_token_version                     = 2
-    server_ca_hash                           = "73ae1f9542057e31c1725475a3db55652902c9745ff1eac53b1a358bad408d16"
+    server_token_version                     = 2
     scripts_updater_activation_run           = true
     scripts_updater_randomized_delay_seconds = 300
   }
@@ -49,4 +49,5 @@ output "tack_k3s" {
   value = local.tack_k3s
 }
 
-output "k3s_workers" { value = local.k3s_workers }
+output "k3s_servers" { value = local.k3s_servers }
+output "server_networks" { value = local.server_networks }

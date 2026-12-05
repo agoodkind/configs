@@ -25,12 +25,9 @@ locals {
   mail_relays = module.guest_inputs.mail_relays
   github_keys = module.github_keys.public_keys
   nodes = {
-    (module.configuration.tack_k3s.guest.node) = {
-      endpoint  = local.service_mapping.vault_hypervisor.api_endpoint
-      api_token = "${local.proxmox_token_principal}=${var.vault_proxmox_token_secret}"
-      insecure  = true
-      node_name = module.configuration.tack_k3s.guest.node_name
-    }
+    for key, host in module.configuration.k3s_hosts : key => merge(
+      local.connections[host.installation], { node_name = host.node_name }
+    )
   }
 }
 
@@ -106,10 +103,6 @@ data "http" "github_ssh_keys" {
       error_message = "GitHub returned an invalid SSH public key response for ${local.shared_vars.github_ssh_keys_user}."
     }
   }
-}
-
-locals {
-  proxmox_token_principal = module.contracts.proxmox_token_principal
 }
 
 module "configuration" { source = "../../modules/configuration/tack/prod" }

@@ -1,85 +1,72 @@
-module "tack_k3s_vm" {
-  source      = "../../modules/platform/cloud-vm"
-  guest       = module.configuration.tack_k3s.guest
-  cloud_image = module.configuration.tack_k3s.cloud_image
-  vm_capacity = module.configuration.vm_capacity
-  tags        = module.configuration.vm_recipe.tags
-  pci_mapping = proxmox_hardware_mapping_pci.guest["tack_k3s"].name
-  started     = !contains(var.stopped_guest_ids, local.tack_vf.vmid)
-  initialization = {
-    public_keys     = []
-    packages        = module.configuration.vm_recipe.packages
-    filename_prefix = module.configuration.vm_recipe.filename_prefix
+# Provision Tack's Kubernetes servers through three rebuild phases.
+
+variable "k3s_phase" {
+  description = "Select absent, bootstrap VM 124, or run the three K3s servers."
+  type        = string
+  default     = "ready"
+
+  validation {
+    condition     = contains(["absent", "bootstrap", "ready"], var.k3s_phase)
+    error_message = "Set k3s_phase to absent, bootstrap, or ready."
   }
 }
-locals { k3s_preparation = {
-  timezone                                 = module.configuration.vm_recipe.timezone
-  login_dir                                = local.shared_vars.login_dir
-  revision                                 = local.shared_vars.guest_prep_revision
-  revision_file                            = local.shared_vars.guest_prep_revision_file
-  scripts_updater_activation_run           = module.configuration.tack_k3s.scripts_updater_activation_run
-  scripts_updater_randomized_delay_seconds = module.configuration.tack_k3s.scripts_updater_randomized_delay_seconds
-} }
-module "tack_k3s_base" {
-  source = "../../modules/base"
 
-  node = module.tack_k3s_vm.guest.node
-  vmid = module.tack_k3s_vm.vmid
-  kind = "qemu"
-  name = module.tack_k3s_vm.guest.service_key
+variable "k3s_server_ca_hash" {
+  description = "SHA-256 hash of the server CA from the new K3s cluster."
+  type        = string
+  default     = null
 
-  networkd_wait_online_enabled = null
-
-  public_keys                              = []
-  authorized_key_lines                     = []
-  restricted_key_lines                     = []
-  timezone                                 = local.k3s_preparation.timezone
-  login_dir                                = local.k3s_preparation.login_dir
-  revision                                 = local.k3s_preparation.revision
-  revision_file                            = local.k3s_preparation.revision_file
-  scripts_updater_activation_run           = local.k3s_preparation.scripts_updater_activation_run
-  scripts_updater_randomized_delay_seconds = local.k3s_preparation.scripts_updater_randomized_delay_seconds
-}
-
-# Netplan requests this unit on every boot, even after systemctl disable.
-resource "pveguest_systemd_unit" "networkd_wait_online" {
-  node = module.tack_k3s_vm.guest.node
-  vmid = module.tack_k3s_vm.vmid
-  kind = "qemu"
-
-  name    = "systemd-networkd-wait-online.service"
-  enabled = false
-  active  = false
-  masked  = true
-}
-
-module "tack_k3s" {
-  source = "../../modules/platform/k3s"
-
-  guest             = module.tack_k3s_vm.guest
-  k3s_artifact      = module.configuration.tack_k3s.artifact
-  cluster_network   = module.configuration.tack_k3s.cluster_network
-  snapshot          = module.configuration.tack_k3s.snapshot
-  snapshots_enabled = module.configuration.snapshots_enabled
-  snapshot_credentials = {
-    access_key = trimspace(var.vault_seaweedfs_s3_access_key)
-    secret_key = trimspace(var.vault_seaweedfs_s3_secret_key)
+  validation {
+    condition     = var.k3s_phase != "ready" || can(regex("^[0-9a-f]{64}$", var.k3s_server_ca_hash))
+    error_message = "Set k3s_server_ca_hash from VM 124 before starting all three servers."
   }
-  snapshot_credentials_version = module.configuration.tack_k3s.snapshot_credentials_version
-  server_token                 = trimspace(var.vault_tack_k3s_server_token)
-  server_token_version         = module.configuration.tack_k3s.server_token_version
-
-  registry_credentials = {
-    username = module.configuration.vm_recipe.registry_username
-    token    = var.vault_tack_ghcr_pull_token
-  }
-  registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
-
-  depends_on = [module.tack_k3s_base]
 }
+
+locals {
+  k3s_initial_server = "tack_k3s"
+  k3s_servers = {
+    for key, server in module.configuration.k3s_servers : key => server
+    if var.k3s_phase == "ready" || (var.k3s_phase == "bootstrap" && key == local.k3s_initial_server)
+  }
+}
+
+locals {
+  k3s_deployment = {
+    active_servers    = keys(local.k3s_servers)
+    stopped_guest_ids = var.stopped_guest_ids
+    bootstrap         = var.k3s_phase == "bootstrap"
+    server_ca_hash    = var.k3s_server_ca_hash
+  }
+  k3s_credentials = {
+    server_token = var.vault_tack_k3s_server_token
+    registry = {
+      username = module.configuration.vm_recipe.registry_username
+      token    = var.vault_tack_ghcr_pull_token
+    }
+    snapshot = {
+      access_key = trimspace(var.vault_seaweedfs_s3_access_key)
+      secret_key = trimspace(var.vault_seaweedfs_s3_secret_key)
+    }
+  }
+}
+
+module "k3s_vault" {
+  source        = "../../modules/tack/proxmox-installation"
+  providers     = { proxmox = proxmox, pveguest = pveguest }
+  installation  = "vault"
+  deployment    = local.k3s_deployment
+  credentials   = local.k3s_credentials
+  mapping_names = { vault = local.retained_pci_mapping_names }
+}
+
+locals {
+  provisioned_servers = module.k3s_vault.servers
+}
+
 module "tack_application" {
+  for_each             = local.k3s_servers
   source               = "../../modules/tack/application"
-  guest                = module.tack_k3s_vm.guest
+  guest                = local.provisioned_servers[each.key].guest
   identity             = module.configuration.application_identity
   application_replicas = module.configuration.application_replicas
   application_strategy = module.configuration.application_strategy
@@ -89,6 +76,7 @@ module "tack_application" {
     ledger_hosts  = module.configuration.tack_k3s_application.ledger_hosts
     ledger_ca_pem = file("${path.module}/files/prod-ledger-ca.crt")
   }
+  application_secret_versions = module.configuration.tack_k3s_application.secret_versions
   application_secrets = {
     database_url       = var.vault_tack_k3s_database_url
     audit_operator_dsn = var.vault_tack_k3s_audit_operator_dsn
@@ -97,17 +85,27 @@ module "tack_application" {
     search_ca          = var.vault_tack_search_ca
     fdb_bootstrap      = var.vault_tack_k3s_fdb_bootstrap
   }
-  application_secret_versions = module.configuration.tack_k3s_application.secret_versions
-  depends_on                  = [module.tack_k3s, module.tack_k3s_base, pveguest_systemd_unit.k3s_kafka_listener, pveguest_systemd_unit.search_firewall]
+}
+
+# Write each VM's Kubernetes Node manifest on its assigned peer.
+resource "pveguest_file" "server_membership" {
+  for_each = { for key, server in local.k3s_servers : key => server if var.k3s_phase == "ready" }
+  node     = local.k3s_servers[each.value.peer].node
+  vmid     = local.provisioned_servers[each.value.peer].vmid
+  kind     = "qemu"
+  path     = "/var/lib/rancher/k3s/server/manifests/member-${each.value.vmid}.yaml"
+  content = templatefile("${path.module}/files/k3s-member.yaml.tftpl", {
+    node_name = local.provisioned_servers[each.key].node_name
+  })
 }
 
 output "tack_k3s" {
   description = "Production k3s VM identity, addresses, and nonsecret cluster configuration."
-  value = {
-    vmid     = module.tack_k3s.vmid
-    node     = module.tack_k3s.node
-    hostname = module.tack_k3s.hostname
-    ipv6     = module.tack_k3s.ipv6
-    cluster  = module.tack_k3s.cluster
+  value = var.k3s_phase == "absent" ? null : {
+    vmid     = local.provisioned_servers[local.k3s_initial_server].vmid
+    node     = module.configuration.tack_k3s.guest.node
+    hostname = module.configuration.tack_k3s.guest.hostname
+    ipv6     = module.configuration.tack_k3s.guest.ipv6
+    cluster  = local.provisioned_servers[local.k3s_initial_server].cluster
   }
 }
