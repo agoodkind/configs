@@ -27,18 +27,25 @@ locals {
     }
   }
   service_mapping = merge(local.container_services, {
-    tack_k3s_suburban   = local.tack_k3s_guest
-    suburban_hypervisor = module.suburban_hypervisor.value
+    tack_k3s_suburban          = local.tack_k3s_guest
+    tack_k3s_worker_1_suburban = local.tack_k3s_worker_identity
+    suburban_hypervisor        = module.suburban_hypervisor.value
   })
-  guest_keys          = toset(["tack_qa_suburban", "tack_search1_suburban"])
-  guest_services      = { for key in local.guest_keys : key => local.service_mapping[key] }
-  lock_guest_services = merge(local.guest_services, { tack_k3s_suburban = local.tack_k3s_guest })
+  guest_keys     = toset(["tack_qa_suburban", "tack_search1_suburban"])
+  guest_services = { for key in local.guest_keys : key => local.service_mapping[key] }
+  lock_guest_services = merge(local.guest_services, {
+    tack_k3s_suburban          = local.tack_k3s_guest
+    tack_k3s_worker_1_suburban = local.tack_k3s_worker_identity
+  })
   lock_targets = {
     module_hosts = {
-      "module.tack_k3s_vm"      = "suburban"
-      "module.tack_k3s_base"    = "suburban"
-      "module.tack_application" = "suburban"
-      "module.tack_qa_search"   = "suburban"
+      "module.tack_k3s_vm"          = "suburban"
+      "module.tack_k3s_base"        = "suburban"
+      "module.tack_application"     = "suburban"
+      "module.tack_qa_search"       = "suburban"
+      "module.tack_k3s_worker_vm"   = "suburban"
+      "module.tack_k3s_worker_base" = "suburban"
+      "module.tack_k3s_worker"      = "suburban"
 
       "module.suburban"         = "suburban"
       "module.tack_k3s"         = "suburban"
@@ -67,6 +74,7 @@ locals {
   provisioned_guests = merge(
     { for key in keys(local.lxc_capacity) : key => local.container_services[key] },
     { (local.tack_k3s.guest.service_key) = local.tack_k3s.guest },
+    { (local.tack_k3s_worker.guest.service_key) = local.tack_k3s_worker.guest },
   )
 }
 
