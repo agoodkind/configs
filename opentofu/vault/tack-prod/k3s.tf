@@ -8,7 +8,6 @@ module "tack_k3s_vm" {
   secondary_pci_mapping = proxmox_hardware_mapping_pci.guest["tack_k3s-secondary"].name
   started               = !contains(var.stopped_guest_ids, local.tack_vf.vmid)
   initialization = {
-    ssh_enabled     = false
     public_keys     = []
     packages        = module.configuration.vm_recipe.packages
     filename_prefix = module.configuration.vm_recipe.filename_prefix
@@ -32,8 +31,8 @@ module "tack_k3s_base" {
 
   networkd_wait_online_enabled = null
 
-  ssh_enabled                              = false
   public_keys                              = []
+  authorized_key_lines                     = []
   restricted_key_lines                     = []
   timezone                                 = local.k3s_preparation.timezone
   login_dir                                = local.k3s_preparation.login_dir

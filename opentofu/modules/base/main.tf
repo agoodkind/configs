@@ -27,12 +27,6 @@ variable "name" {
   type        = string
 }
 
-variable "ssh_enabled" {
-  description = "Allow SSH logins to this guest."
-  type        = bool
-  default     = true
-}
-
 variable "public_keys" {
   description = "SSH public keys that can log in as any local user of the guest. Ignored when authorized_key_lines is set."
   type        = list(string)
@@ -48,21 +42,18 @@ variable "authorized_key_lines" {
   type        = list(string)
   default     = null
 
-  # pveguest_file.sshd_dropin["global_authorized_keys"] sets one file as the
-  # only key file of sshd. A file without a valid key locks every user out at
-  # the next restart of ssh.service. The check covers the lines that the guest
-  # receives: authorized_key_lines when set, otherwise public_keys.
+  # An explicit empty override disables key login. Reject an empty default key list.
   validation {
-    condition = var.ssh_enabled ? (
-      length(var.authorized_key_lines == null ? var.public_keys : var.authorized_key_lines) > 0 &&
+    condition = (
+      (var.authorized_key_lines != null || length(var.public_keys) > 0) &&
       alltrue([
         for key in(var.authorized_key_lines == null ? var.public_keys : var.authorized_key_lines) : can(regex(
           "^(([^ \"]|\"[^\"]*\")+ )?(ssh-[A-Za-z0-9@._+-]+|ecdsa-[A-Za-z0-9@._+-]+|sk-[A-Za-z0-9@._+-]+) [A-Za-z0-9+/]+={0,3}( .*)?$",
           key,
         ))
       ])
-    ) : length(concat(var.public_keys, var.restricted_key_lines, coalesce(var.authorized_key_lines, []), var.extra_authorized_keys_files)) == 0
-    error_message = "Supply valid authorized keys for SSH or omit all keys and key files when SSH is disabled."
+    )
+    error_message = "Supply valid SSH keys or set authorized_key_lines to an empty list to disable key login."
   }
 }
 
@@ -284,7 +275,7 @@ resource "pveguest_file" "authorized_keys" {
 }
 
 resource "pveguest_file" "sshd_dropin" {
-  for_each = var.ssh_enabled ? local.sshd_dropins : {}
+  for_each = local.sshd_dropins
 
   node = var.node
   vmid = var.vmid
@@ -331,9 +322,8 @@ resource "pveguest_systemd_unit" "ssh" {
   kind = var.kind
 
   name    = "ssh.service"
-  enabled = var.ssh_enabled
-  active  = var.ssh_enabled
-  masked  = var.ssh_enabled ? null : true
+  enabled = true
+  active  = true
 
   # The sha256 of a file is equal before a hand edit and after the rewrite that
   # repairs it. The write_id changes on every write.
@@ -345,35 +335,12 @@ resource "pveguest_systemd_unit" "ssh" {
   depends_on = [pveguest_apt_packages.base]
 }
 
-resource "pveguest_systemd_unit" "disabled_ssh_socket" {
-  count = var.ssh_enabled ? 0 : 1
-
-  node    = var.node
-  vmid    = var.vmid
-  kind    = var.kind
-  name    = "ssh.socket"
-  enabled = false
-  active  = false
-  masked  = true
-}
-
-resource "pveguest_file_absent" "root_ssh_keys" {
-  count = var.ssh_enabled ? 0 : 1
-
-  node = var.node
-  vmid = var.vmid
-  kind = var.kind
-  path = "/root/.ssh/authorized_keys"
-
-  depends_on = [pveguest_systemd_unit.ssh, pveguest_systemd_unit.disabled_ssh_socket]
-}
-
 resource "pveguest_apt_packages" "base" {
   node = var.node
   vmid = var.vmid
   kind = var.kind
 
-  packages = setunion(var.ssh_enabled ? var.packages : setsubtract(var.packages, ["openssh-server"]), local.kind_packages)
+  packages = setunion(var.packages, local.kind_packages)
 }
 
 resource "pveguest_file" "rsyslog_local_time" {

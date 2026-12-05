@@ -21,22 +21,18 @@ moved {
   to   = proxmox_download_file.cloud_image[0]
 }
 
-locals {
-  cloud_init_filename = "${var.initialization.filename_prefix}-${var.guest.vmid}-cloud-init.yaml"
-}
-
 resource "proxmox_virtual_environment_file" "cloud_init" {
   node_name    = var.guest.node_name
   datastore_id = var.guest.snippet_datastore
   content_type = "snippets"
 
   source_raw {
-    file_name = local.cloud_init_filename
-    data = "#cloud-config\n${yamlencode(merge({
+    file_name = "${var.initialization.filename_prefix}-${var.guest.vmid}-cloud-init.yaml"
+    data = "#cloud-config\n${yamlencode({
       hostname         = split(".", var.guest.hostname)[0]
       fqdn             = var.guest.hostname
       manage_etc_hosts = true
-      disable_root     = !var.initialization.ssh_enabled
+      disable_root     = false
       ssh_pwauth       = false
       users = ["default", {
         name                = "root"
@@ -46,7 +42,7 @@ resource "proxmox_virtual_environment_file" "cloud_init" {
       package_update = true
       packages       = var.initialization.packages
       runcmd         = [["systemctl", "enable", "--now", "qemu-guest-agent.service"]]
-    }, var.initialization.ssh_enabled ? {} : { bootcmd = [["systemctl", "mask", "--now", "ssh.socket", "ssh.service"]] }))}"
+    })}"
   }
 }
 
@@ -115,7 +111,7 @@ resource "proxmox_virtual_environment_vm" "server" {
   }
   initialization {
     datastore_id         = var.guest.datastore_id
-    user_data_file_id    = var.initialization.ssh_enabled ? proxmox_virtual_environment_file.cloud_init.id : "${var.guest.snippet_datastore}:snippets/${local.cloud_init_filename}"
+    user_data_file_id    = proxmox_virtual_environment_file.cloud_init.id
     network_data_file_id = var.network_data_file_id
     dynamic "dns" {
       for_each = var.network_data_file_id == null ? [var.guest.dns_servers] : []
@@ -138,8 +134,6 @@ resource "proxmox_virtual_environment_vm" "server" {
       }
     }
   }
-  depends_on = [proxmox_virtual_environment_file.cloud_init]
-
   operating_system { type = "l26" }
   serial_device {}
 }

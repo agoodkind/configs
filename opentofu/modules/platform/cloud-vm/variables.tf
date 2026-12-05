@@ -68,17 +68,7 @@ variable "vm_capacity" {
 }
 
 variable "initialization" {
-  type = object({
-    ssh_enabled     = optional(bool, true)
-    public_keys     = list(string)
-    packages        = list(string)
-    filename_prefix = string
-  })
-
-  validation {
-    condition     = var.initialization.ssh_enabled || length(var.initialization.public_keys) == 0
-    error_message = "Omit SSH keys when guest SSH is disabled."
-  }
+  type = object({ public_keys = list(string), packages = list(string), filename_prefix = string })
 }
 variable "tags" { type = list(string) }
 

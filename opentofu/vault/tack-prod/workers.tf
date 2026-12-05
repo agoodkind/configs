@@ -63,7 +63,6 @@ module "k3s_worker_vm" {
   network_data_file_id  = proxmox_virtual_environment_file.worker_network[each.key].id
   started               = !contains(var.stopped_guest_ids, each.value.vmid)
   initialization = {
-    ssh_enabled     = false
     public_keys     = []
     packages        = module.configuration.vm_recipe.packages
     filename_prefix = module.configuration.vm_recipe.filename_prefix
@@ -81,8 +80,8 @@ module "k3s_worker_base" {
 
   networkd_wait_online_enabled = true
 
-  ssh_enabled                              = false
   public_keys                              = []
+  authorized_key_lines                     = []
   restricted_key_lines                     = []
   timezone                                 = local.k3s_preparation.timezone
   login_dir                                = local.k3s_preparation.login_dir
