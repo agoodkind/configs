@@ -1,0 +1,2 @@
+# Select host settings available for Tack VM assignments.
+vault: ../../hosts/vault/settings.yaml

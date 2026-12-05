@@ -1,15 +1,9 @@
+# Export Vault settings for host and service modules.
+
 locals {
-  node = { key = "vault", name = "vault" }
+  settings = yamldecode(file("${path.module}/settings.yaml"))
+  node     = { key = "vault", name = local.settings.node_name }
 }
 
 output "node" { value = local.node }
-
-output "guest" {
-  value = {
-    node_name         = local.node.name
-    dns_servers       = ["45.90.28.0", "2a07:a8c0::7d:698e"]
-    datastore_id      = "local-lvm"
-    image_datastore   = "local"
-    snippet_datastore = "local"
-  }
-}
+output "guest" { value = local.settings.guest }

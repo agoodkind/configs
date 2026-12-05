@@ -160,3 +160,14 @@ variable "snapshots_enabled" {
   description = "Enable scheduled embedded etcd snapshots and their S3 destination."
   type        = bool
 }
+
+variable "node_name" {
+  type    = string
+  default = null
+}
+
+variable "join_url" {
+  description = "K3s server URL for joining an existing cluster. Omit to initialize a cluster."
+  type        = string
+  default     = null
+}

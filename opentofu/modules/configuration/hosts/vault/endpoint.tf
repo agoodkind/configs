@@ -1,2 +1,3 @@
-module "identity" { source = "../../services/vault_hypervisor" }
-output "lock_endpoint" { value = { user = "root", address = module.identity.value.fqdn } }
+# Export Vault's host connection for deployment locks.
+
+output "lock_endpoint" { value = local.settings.lock_endpoint }
