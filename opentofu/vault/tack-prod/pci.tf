@@ -27,17 +27,28 @@ locals {
   pci_devices = { for key, address in local.pci_addresses : key =>
     one([for device in data.proxmox_hardware_pci.tack.devices : device if device.id == address])
   }
+  # Retain old mapping IDs until both VMs use new IDs.
+  pci_mappings = merge(
+    { for key, device in local.pci_devices : key => {
+      name   = "vault-${replace(key, "_", "-")}"
+      device = device
+    } },
+    { for key, device in local.pci_devices : "vp6670-${key}" => {
+      name   = "vp6670-${replace(key, "_", "-")}"
+      device = device
+    } },
+  )
 }
 
 resource "proxmox_hardware_mapping_pci" "guest" {
-  for_each = local.pci_devices
-  name     = "vault-${replace(each.key, "_", "-")}"
+  for_each = local.pci_mappings
+  name     = each.value.name
 
   lifecycle {
     precondition {
-      condition = try(each.value.iommu_group >= 0 && length([
+      condition = try(each.value.device.iommu_group >= 0 && length([
         for device in data.proxmox_hardware_pci.tack.devices : device.id
-        if device.iommu_group == each.value.iommu_group
+        if device.iommu_group == each.value.device.iommu_group
       ]) == 1, false)
       error_message = "Assign ${each.key} a Vault VF with its own IOMMU group."
     }
@@ -49,10 +60,10 @@ resource "proxmox_hardware_mapping_pci" "guest" {
 
   map = [{
     node         = module.vault_network.node.name
-    path         = each.value.id
-    id           = "${trimprefix(each.value.vendor, "0x")}:${trimprefix(each.value.device, "0x")}"
-    subsystem_id = "${trimprefix(each.value.subsystem_vendor, "0x")}:${trimprefix(each.value.subsystem_device, "0x")}"
-    iommu_group  = each.value.iommu_group
+    path         = each.value.device.id
+    id           = "${trimprefix(each.value.device.vendor, "0x")}:${trimprefix(each.value.device.device, "0x")}"
+    subsystem_id = "${trimprefix(each.value.device.subsystem_vendor, "0x")}:${trimprefix(each.value.device.subsystem_device, "0x")}"
+    iommu_group  = each.value.device.iommu_group
   }]
 }
 
