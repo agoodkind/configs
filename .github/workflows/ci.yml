@@ -1,3 +1,5 @@
+# Configs runs OpenTofu source checks on pushes and pull requests. GitHub
+# requires configs lint before merging into main.
 name: CI
 
 on:
@@ -16,18 +18,18 @@ jobs:
   configs-lint:
     name: configs lint
     runs-on: ubuntu-latest
-    # The group includes the event name. A manual dispatch runs this job in a
-    # different group from a push to the same branch and does not cancel the lint
-    # job of that push.
+    # A manual run and a push can check one branch at once. Include each event
+    # name so a manual run cannot cancel a push check.
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
         with:
+          # A PR checkout needs its merge commit and both parents.
           fetch-depth: 2
           persist-credentials: false
-      # The wrapper uses `go run` and requires a Go toolchain.
+      # configsctl starts through go run, so CI installs Go first.
       - uses: actions/setup-go@v7
         with:
           go-version-file: .go-version
@@ -41,6 +43,11 @@ jobs:
           tflint_version: v0.66.0
       - name: Validate native configuration inputs
         run: ./configsctl lint
+      # Example for a pull request that adds storage.tf
+      #
+      #   Base    network.tf has an existing finding
+      #   Merge   network.tf keeps it and storage.tf adds one
+      #   Result  CI reports storage.tf only
       - name: Check for new Terraform hygiene violations
         if: github.event_name == 'pull_request'
         env:

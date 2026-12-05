@@ -1,4 +1,8 @@
-# Dependabot opens reviewable updates for OpenTofu providers and modules.
+# Dependabot opens weekly PRs for providers and modules under opentofu/.
+# Configs selects published agoodkind providers through configsctl.
+#
+#   bpg/proxmox                       Dependabot can propose an update.
+#   tofu.home.arpa/agoodkind/pveguest  configsctl selects a published release.
 version: 2
 updates:
   - package-ecosystem: opentofu
