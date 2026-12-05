@@ -4,6 +4,11 @@ Supply a dedicated K3s bootstrap token before planning or applying this
 workspace. The token authorizes agent enrollment. The QA server configuration
 does not need an agent-token override.
 
+Keep the worker's migration taint until the application release uses Kubernetes
+Secrets and volumes. The existing QA application mounts files from the control
+plane and cannot run on the worker. Give worker acceptance Jobs a matching
+toleration and select the worker explicitly.
+
 1. On the QA K3s server, create a revocable token with
    `k3s token create --ttl 0 --description configs-qa-worker-229`. Redirect the
    command's output to a private credential file instead of displaying it.

@@ -42,12 +42,12 @@ module "tack_k3s_worker" {
   build_uuid          = module.tack_k3s_worker_vm.build_uuid
   agent_token         = trimspace(var.tack_qa_k3s_worker_token)
   agent_token_version = module.configuration.tack_k3s_worker.bootstrap_token_version
-  taints              = []
+  taints              = ["tack.goodkind.io/migration=qa:NoSchedule"]
   node_labels         = module.configuration.tack_k3s_worker.node_labels
   registry_credentials = {
     username = module.configuration.vm_recipe.registry_username
     token    = var.vault_tack_qa_ghcr_pull_token
   }
   registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
-  depends_on                   = [module.tack_k3s_worker_base, module.tack_k3s]
+  depends_on                   = [module.tack_k3s_worker_base]
 }
