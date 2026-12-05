@@ -1,0 +1,57 @@
+name: Publish Tack release pins
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [tack-release-ready]
+
+permissions:
+  contents: read
+
+env:
+  TOFU_WORKFLOWS_REPOSITORY: agoodkind/tofu-workflows
+
+concurrency:
+  group: tack-release-publisher
+  queue: max
+
+jobs:
+  publish:
+    if: github.repository == 'agoodkind/configs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: tack-release-publisher
+    steps:
+      - name: Select the latest published release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release list --repo "$TOFU_WORKFLOWS_REPOSITORY" --exclude-drafts --limit 1
+          --json tagName --jq 'if length == 0 then
+          error("Publish a tofu-workflows release before running this workflow")
+          else "ref=refs/tags/" + .[0].tagName end' >> "$GITHUB_OUTPUT"
+      - name: Check out the release publisher
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.TOFU_WORKFLOWS_REPOSITORY }}
+          ref: ${{ steps.release.outputs.ref }}
+          path: release-publisher
+          persist-credentials: false
+      - name: Create Configs publisher token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: publisher
+        with:
+          client-id: ${{ vars.TACK_RELEASE_PUBLISHER_CLIENT_ID }}
+          private-key: ${{ secrets.TACK_RELEASE_PUBLISHER_PRIVATE_KEY }}
+          owner: agoodkind
+          repositories: configs
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Publish or reconcile the release PR
+        uses: ./release-publisher/.github/actions/tack-release
+        with:
+          publisher-token: ${{ steps.publisher.outputs.token }}
+          publisher-slug: ${{ steps.publisher.outputs.app-slug }}
+          reporter-app-id: ${{ vars.TERRAKUBE_PLAN_REPORTER_APP_ID }}
