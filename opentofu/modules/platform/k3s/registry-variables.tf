@@ -1,3 +1,5 @@
+# K3s needs a GHCR username and pull token only when a guest pulls private images.
+
 variable "registry_credentials" {
   description = "Protected GHCR pull credential for the native k3s registry configuration."
   type = object({

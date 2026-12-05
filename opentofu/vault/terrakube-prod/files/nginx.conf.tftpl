@@ -1,3 +1,6 @@
+# Nginx serves Terrakube's private dashboard over HTTPS and accepts webhook requests
+# on a separate local port.
+
 events {}
 http {
     resolver [${dns}] ipv4=off valid=30s;
@@ -23,8 +26,8 @@ http {
         ssl_certificate_key /etc/terrakube/tls/tls.key;
         ssl_protocols TLSv1.2 TLSv1.3;
 
-        set $api_origin http://terrakube-api-service.terrakube.svc.cluster.local:8080;
-        set $registry_origin http://terrakube-registry-service.terrakube.svc.cluster.local:8075;
+        set $api_origin http://terrakube-api-service.${namespace}.svc.cluster.local:8080;
+        set $registry_origin http://terrakube-registry-service.${namespace}.svc.cluster.local:8075;
 
         location = /.well-known/terraform.json {
             default_type application/json;
@@ -34,7 +37,7 @@ http {
             return 200;
         }
         location ~ ^/dex(/|$) {
-            set $origin http://terrakube-dex.terrakube.svc.cluster.local:5556;
+            set $origin http://terrakube-dex.${namespace}.svc.cluster.local:5556;
             proxy_pass $origin;
         }
         location ~ ^/(access-token|admin/v1|api|app|callback|context|importer|logs|migrate|notification|oauth|pat|policy|proxy|registry/v1|remote|terraform/index\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\.well-known)(/|$) {
@@ -44,7 +47,7 @@ http {
             proxy_pass $registry_origin;
         }
         location / {
-            set $origin http://terrakube-ui-service.terrakube.svc.cluster.local:8080;
+            set $origin http://terrakube-ui-service.${namespace}.svc.cluster.local:8080;
             proxy_pass $origin;
         }
     }
@@ -60,7 +63,7 @@ http {
             return 405;
         }
         location ~ "${webhook.path}" {
-            set $origin http://terrakube-api-service.terrakube.svc.cluster.local:8080;
+            set $origin http://terrakube-api-service.${namespace}.svc.cluster.local:8080;
             proxy_pass $origin;
         }
         location / {

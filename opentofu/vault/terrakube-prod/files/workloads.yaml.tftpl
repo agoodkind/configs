@@ -1,59 +1,62 @@
+# K3s runs PostgreSQL, local sign-in services and a web proxy alongside Terrakube.
+
 apiVersion: v1
 kind: Service
 metadata:
-  name: terrakube-postgres
+  name: ${database.service}
   namespace: ${namespace}
 spec:
   clusterIP: None
   selector:
-    app: terrakube-postgres
+    app: ${database.service}
   ports:
     - name: postgres
-      port: 5432
+      port: ${database.port}
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: terrakube-postgres
+  name: ${database.service}
   namespace: ${namespace}
 spec:
-  serviceName: terrakube-postgres
+  serviceName: ${database.service}
   replicas: 1
   selector:
     matchLabels:
-      app: terrakube-postgres
+      app: ${database.service}
   template:
     metadata:
       labels:
-        app: terrakube-postgres
+        app: ${database.service}
       annotations:
         terrakube.goodkind.io/credential-version: "${secret_revision}"
     spec:
       automountServiceAccountToken: false
       containers:
         - name: postgres
-          image: docker.io/library/postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+          image: ${jsonencode(images.postgres)}
           ports:
             - name: postgres
-              containerPort: 5432
+              containerPort: ${database.port}
           env:
             - name: POSTGRES_DB
-              value: terrakube
+              value: ${jsonencode(database.name)}
             - name: POSTGRES_USER
-              value: terrakube
+              value: ${jsonencode(database.user)}
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: terrakube-postgres
+                  name: ${database.service}
                   key: password
+            # Keep pgdata at its original path inside each persistent volume.
             - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
+              value: /var/lib/postgresql/pgdata
           readinessProbe:
             exec:
-              command: [pg_isready, -U, terrakube, -d, terrakube]
+              command: [pg_isready, -U, ${jsonencode(database.user)}, -d, ${jsonencode(database.name)}]
           volumeMounts:
             - name: data
-              mountPath: /var/lib/postgresql/data
+              mountPath: /var/lib/postgresql
   volumeClaimTemplates:
     - metadata:
         name: data
@@ -98,13 +101,13 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: openldap
-          image: docker.io/bitnamilegacy/openldap:2.6.10-debian-12-r4@sha256:966fd39ed25813890e9bd57dac56def163bbcfe64967e0bae59ab018d505bd93
+          image: ${jsonencode(images.openldap)}
           ports:
             - name: ldap
               containerPort: 1389
           env:
             - name: LDAP_ROOT
-              value: dc=terrakube,dc=internal
+              value: ${jsonencode(ldap_root)}
             - name: LDAP_ADMIN_USERNAME
               value: admin
             - name: LDAP_ADMIN_PASSWORD
@@ -167,7 +170,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: dex
-          image: ghcr.io/dexidp/dex:v2.44.0@sha256:5d0656fce7d453c0e3b2706abf40c0d0ce5b371fb0b73b3cf714d05f35fa5f86
+          image: ${jsonencode(images.dex)}
           args: [dex, serve, /etc/dex/config.yaml]
           ports:
             - name: http
@@ -223,7 +226,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: nginx
-          image: docker.io/library/nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+          image: ${jsonencode(images.nginx)}
           command: [nginx, -g, "daemon off;", -c, /etc/nginx/terrakube/nginx.conf]
           readinessProbe:
             httpGet:

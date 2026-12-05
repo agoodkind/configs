@@ -1,3 +1,6 @@
+# Terrakube workspace setup requires an organization, a GitHub connection and a
+# separate 1Password token for each deployment.
+
 variable "vault_tofu_state_passphrase" {
   type      = string
   sensitive = true

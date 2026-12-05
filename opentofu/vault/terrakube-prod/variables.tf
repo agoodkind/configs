@@ -1,3 +1,6 @@
+# Production Terrakube uses these inputs for Proxmox access, storage, sign-in and
+# encryption.
+
 variable "proxmox_endpoint" {
   type    = string
   default = "https://hypervisor.home.goodkind.io:8006/"

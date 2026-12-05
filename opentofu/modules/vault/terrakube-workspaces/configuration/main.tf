@@ -1,3 +1,6 @@
+# Configs can update Terrakube templates, workspace variables and repository
+# connections without locking a guest.
+
 output "service_mapping" { value = {} }
 
 output "managed_guests" { value = {} }

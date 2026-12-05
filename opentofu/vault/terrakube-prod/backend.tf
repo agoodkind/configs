@@ -1,3 +1,6 @@
+# OpenTofu stores production Terrakube infrastructure state in Cloudflare R2 under a
+# separate key.
+
 terraform {
   backend "s3" {
     bucket = "tofu-state"

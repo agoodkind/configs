@@ -1,3 +1,5 @@
+# OpenTofu encrypts webhook DNS state and saved plans with a passphrase.
+
 terraform {
   # OpenTofu records "state" as both its key provider name and its method
   # name in encrypted state files. Renaming either block prevents OpenTofu

@@ -1,6 +1,8 @@
+# Proxmox assigns an isolated PCI network function to Terrakube's VM.
+
 data "pveguest_host_sriov" "guests" {
   node   = local.guest.node
-  ifname = module.configuration.network.pf
+  ifname = module.configuration.physical_interface
 }
 
 locals {

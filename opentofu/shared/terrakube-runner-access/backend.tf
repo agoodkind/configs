@@ -1,3 +1,5 @@
+# OpenTofu stores runner access state in Cloudflare R2 under a separate key.
+
 terraform {
   # `./configsctl tofu` sets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from
   # vault keys vault_tofu_env_AWS_ACCESS_KEY_ID and

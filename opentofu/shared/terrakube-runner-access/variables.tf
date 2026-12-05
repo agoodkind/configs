@@ -1,3 +1,6 @@
+# Runner access requires a Cloudflare account, runner identities and credentials for
+# each Cloudflare operation.
+
 variable "cloudflare_account_id" {
   description = "Cloudflare account that owns Terrakube's tunnel and WARP organization."
   type        = string

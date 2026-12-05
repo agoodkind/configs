@@ -1,7 +1,10 @@
+# Cloudflare uses separate tokens to issue certificates, publish DNS records and look
+# up tunnels.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
+    cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.30.0" }
   }
 }
 

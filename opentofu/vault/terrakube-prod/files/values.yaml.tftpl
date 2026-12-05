@@ -1,8 +1,11 @@
+# Helm configures Terrakube to use local sign-in, PostgreSQL and S3-compatible storage
+# for job artifacts.
+
 enableIPv6: true
 security:
   useOpenLDAP: false
   dexClientId: ${jsonencode(dex_client_id)}
-  adminGroup: TERRAKUBE_ADMIN
+  adminGroup: ${jsonencode(admin_group)}
 dex:
   enabled: false
   config:
@@ -27,17 +30,11 @@ api:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
   properties:
     databaseType: POSTGRESQL
-    databaseHostname: terrakube-postgres
-    databaseName: terrakube
-    databaseUser: terrakube
-    databasePort: "5432"
-  env:
-    - name: TerraformLoginEnabled
-      value: "false"
-    - name: AwsEndpoint
-      value: ${jsonencode(storage.endpoint)}
-    - name: AwsEndpointRegion
-      value: ${jsonencode(storage.region)}
+    databaseHostname: ${jsonencode(database.service)}
+    databaseName: ${jsonencode(database.name)}
+    databaseUser: ${jsonencode(database.user)}
+    databasePort: ${jsonencode(tostring(database.port))}
+  env: ${jsonencode(concat([{ name = "TerraformLoginEnabled", value = "false" }], storage_environment))}
 valkey:
   auth:
     usersExistingSecret: terrakube-valkey
@@ -52,26 +49,18 @@ valkey:
   podAnnotations:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
 executor:
-  image: ghcr.io/agoodkind/tofu-workflows-terrakube-executor
-  version: latest
+  image: ${jsonencode(executor_image.repository)}
+  version: ${jsonencode(executor_image.tag)}
   existingSecret: true
   emptyDirSecret: false
   podAnnotations:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
-  env:
-    - name: AwsEndpoint
-      value: ${jsonencode(storage.endpoint)}
-    - name: AwsEndpointRegion
-      value: ${jsonencode(storage.region)}
+  env: ${jsonencode(storage_environment)}
 registry:
   existingSecret: true
   podAnnotations:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
-  env:
-    - name: AwsEndpoint
-      value: ${jsonencode(storage.endpoint)}
-    - name: AwsEndpointRegion
-      value: ${jsonencode(storage.region)}
+  env: ${jsonencode(storage_environment)}
 ingress:
   useTls: true
   api:

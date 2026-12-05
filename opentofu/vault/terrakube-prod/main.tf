@@ -1,3 +1,6 @@
+# Proxmox creates a VM on Vault for Terrakube. K3s starts after guest setup and
+# network configuration.
+
 module "configuration" { source = "../../modules/vault/terrakube-prod/configuration" }
 module "contracts" { source = "../../modules/contracts" }
 
@@ -44,9 +47,20 @@ module "vm" {
   }
 }
 
+locals {
+  guest_network = {
+    vmid      = module.vm.vmid
+    kind      = module.configuration.network.kind
+    backend   = module.configuration.network.backend
+    mac       = module.configuration.network.mac
+    ifname    = module.configuration.network.ifname
+    addresses = module.configuration.network.addresses
+  }
+}
+
 module "network" {
   source      = "../../modules/vault/guest-network"
-  guest       = merge(module.configuration.network, { vmid = module.vm.vmid })
+  guest       = local.guest_network
   phase       = "active"
   dns_servers = local.guest.dns_servers
 }
@@ -56,7 +70,7 @@ module "base" {
 
   node = local.guest.node
   vmid = module.vm.vmid
-  kind = "qemu"
+  kind = module.configuration.network.kind
   name = local.guest.service_key
 
   networkd_wait_online_enabled             = true

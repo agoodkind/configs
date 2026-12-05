@@ -1,8 +1,12 @@
+# Cloudflare publishes Terrakube's webhook hostname after its edge certificate becomes
+# active.
+
 module "configuration" { source = "../../modules/shared/terrakube-webhook-dns/configuration" }
 module "contracts" { source = "../../modules/contracts" }
 
 locals {
-  zone_id = module.contracts.cloudflare_zone_ids["goodkind.io"]
+  zone_name = "goodkind.io"
+  zone_id   = module.contracts.cloudflare_zone_ids[local.zone_name]
 }
 
 data "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
@@ -10,13 +14,13 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
 
   account_id = var.cloudflare_account_id
   filter = {
-    name       = "vault-terrakube"
+    name       = module.configuration.tunnel_name
     is_deleted = false
   }
 
   lifecycle {
     postcondition {
-      condition     = self.name == "vault-terrakube"
+      condition     = self.name == module.configuration.tunnel_name
       error_message = "Provision Terrakube's tunnel before publishing its webhook hostname."
     }
   }
@@ -27,7 +31,7 @@ resource "cloudflare_certificate_pack" "terrakube_webhook" {
 
   zone_id               = local.zone_id
   type                  = "advanced"
-  hosts                 = ["goodkind.io", module.configuration.webhook.hostname]
+  hosts                 = [local.zone_name, module.configuration.webhook.hostname]
   certificate_authority = "lets_encrypt"
   validation_method     = "txt"
   validity_days         = 90

@@ -1,8 +1,11 @@
+# OpenTofu uses Proxmox to create Terrakube's VM and pveguest to configure services
+# inside it.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
     http     = { source = "hashicorp/http", version = ">= 3.0" }
-    proxmox  = { source = "bpg/proxmox", version = "0.116.0" }
+    proxmox  = { source = "bpg/proxmox", version = "0.125.1" }
     pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.9" }
   }
 }

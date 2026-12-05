@@ -1,7 +1,9 @@
+# GitHub runners use a dedicated WARP network that allows only HTTPS requests to
+# Terrakube's dashboard.
+
 module "configuration" { source = "../../modules/shared/terrakube-runner-access/configuration" }
 
 locals {
-  tunnel_name = "vault-terrakube"
   runners = {
     qa      = { name = "Tack QA", precedence = 470 }
     prod    = { name = "Tack production", precedence = 471 }
@@ -21,13 +23,13 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
 
   account_id = var.cloudflare_account_id
   filter = {
-    name       = local.tunnel_name
+    name       = module.configuration.tunnel_name
     is_deleted = false
   }
 
   lifecycle {
     postcondition {
-      condition     = self.name == local.tunnel_name
+      condition     = self.name == module.configuration.tunnel_name
       error_message = "Provision Terrakube's tunnel before configuring private runner access."
     }
   }

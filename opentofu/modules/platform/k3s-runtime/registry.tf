@@ -1,3 +1,6 @@
+# Guests that use private GHCR images read their registry credentials from a root-only
+# file.
+
 resource "pveguest_file" "registry" {
   count = var.registry_auth_enabled ? 1 : 0
   node  = var.guest.node

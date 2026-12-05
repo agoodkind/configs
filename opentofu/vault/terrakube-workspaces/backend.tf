@@ -1,3 +1,6 @@
+# OpenTofu stores Terrakube workspace configuration state separately from VM
+# infrastructure in Cloudflare R2.
+
 terraform {
   backend "s3" {
     bucket = "tofu-state"

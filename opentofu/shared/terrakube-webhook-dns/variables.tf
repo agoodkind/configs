@@ -1,3 +1,6 @@
+# Webhook setup requires credentials for DNS, certificates, tunnel lookups and
+# OpenTofu state encryption.
+
 variable "cloudflare_account_id" {
   description = "Cloudflare account that owns Terrakube's tunnel."
   type        = string

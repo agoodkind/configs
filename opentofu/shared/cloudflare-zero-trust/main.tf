@@ -1,3 +1,5 @@
+# Cloudflare WARP uses these routes to connect enrolled devices to private services.
+
 module "contracts" {
   source = "../../modules/contracts"
 }

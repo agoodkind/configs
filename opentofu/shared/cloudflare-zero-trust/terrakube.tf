@@ -1,3 +1,6 @@
+# Cloudflare Tunnel provides private dashboard access and accepts public webhook
+# requests when enabled.
+
 module "terrakube" { source = "../../modules/vault/terrakube-prod/configuration" }
 
 variable "terrakube_native_webhook_enabled" {
@@ -21,7 +24,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
   provider = cloudflare.tunnels
 
   account_id = var.cloudflare_account_id
-  name       = "vault-terrakube"
+  name       = module.terrakube.tunnel_name
   config_src = "cloudflare"
 
   lifecycle {
@@ -47,7 +50,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_route" "terrakube_dashboard" 
   account_id         = var.cloudflare_account_id
   network            = module.terrakube.dashboard.route
   tunnel_id          = cloudflare_zero_trust_tunnel_cloudflared.terrakube.id
-  virtual_network_id = "8a034fb6-d06e-4c08-a567-7860e351635e"
+  virtual_network_id = local.private_virtual_network_id
   comment            = "Terrakube dashboard"
 }
 

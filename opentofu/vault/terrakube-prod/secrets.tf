@@ -1,3 +1,6 @@
+# K3s reads Terrakube credentials from Kubernetes Secrets for local sign-in, storage
+# and service access.
+
 locals {
   credentials = var.vault_terrakube_credentials
   ldap_root   = "dc=terrakube,dc=internal"
@@ -71,9 +74,9 @@ locals {
       PatSecret      = base64encode(local.credentials.pat_secret)
       AppClientId    = local.dex_client_id
     })
-    terrakube-postgres = { password = local.credentials.postgres_password }
-    terrakube-valkey   = { default = local.credentials.valkey_password }
-    terrakube-dex      = { "config.yaml" = yamlencode(local.dex_configuration) }
+    (local.database.service) = { password = local.credentials.postgres_password }
+    terrakube-valkey         = { default = local.credentials.valkey_password }
+    terrakube-dex            = { "config.yaml" = yamlencode(local.dex_configuration) }
     terrakube-ldap = {
       password = local.credentials.ldap_bind_password
       "local.ldif" = templatefile("${path.module}/files/local.ldif.tftpl", {
@@ -94,7 +97,7 @@ locals {
 resource "pveguest_file" "secrets" {
   node = local.guest.node
   vmid = module.vm.vmid
-  kind = "qemu"
+  kind = module.configuration.network.kind
   path = "${local.manifest_path}/terrakube-secrets.yaml"
   mode = "0600"
   content_wo = join("---\n", [for name, values in local.terrakube_secrets : yamlencode({

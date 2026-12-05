@@ -1,3 +1,5 @@
+# Each K3s server runs as a systemd service inside a Proxmox VM.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {

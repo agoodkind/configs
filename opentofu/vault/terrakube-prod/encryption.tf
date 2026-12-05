@@ -1,3 +1,5 @@
+# OpenTofu encrypts production Terrakube state and saved plans with a passphrase.
+
 terraform {
   encryption {
     key_provider "pbkdf2" "state" {

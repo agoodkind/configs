@@ -1,6 +1,10 @@
+# Runner access uses Terrakube's private dashboard address. Its Cloudflare changes do
+# not require guest locks.
+
 module "terrakube" { source = "../../../vault/terrakube-prod/configuration" }
 
 output "dashboard" { value = module.terrakube.dashboard }
+output "tunnel_name" { value = module.terrakube.tunnel_name }
 output "service_mapping" { value = {} }
 output "managed_guests" { value = {} }
 output "lock_targets" {
