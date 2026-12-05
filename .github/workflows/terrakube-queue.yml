@@ -38,20 +38,15 @@ jobs:
           ref: refs/heads/main
           persist-credentials: false
           path: configs
-      - name: Check out tofu-workflows main
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/tofu-workflows
-          ref: refs/heads/main
-          persist-credentials: false
-          path: library
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: library/go.mod
-          cache: false
-      - name: Build terrakube-targets
-        working-directory: library
-        run: go build -o "$RUNNER_TEMP/terrakube-targets" ./cmd/terrakube-targets
+      - name: Download latest released workspace selector
+        env:
+          RELEASE_OWNER: ${{ github.repository_owner }}
+        run: >-
+          curl --fail --location
+          --output "$RUNNER_TEMP/terrakube-targets.tar.gz"
+          "https://github.com/$RELEASE_OWNER/tofu-workflows/releases/latest/download/terrakube-targets_linux_amd64.tar.gz"
+      - name: Extract workspace selector
+        run: tar -xzf "$RUNNER_TEMP/terrakube-targets.tar.gz" -C "$RUNNER_TEMP" terrakube-targets
       - name: Select enabled deployments
         id: matrix
         env:
