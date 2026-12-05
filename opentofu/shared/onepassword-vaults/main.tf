@@ -14,6 +14,26 @@ moved {
   to   = module.vaults.opadmin_vault.service["vault/prod/tack"]
 }
 
+moved {
+  from = module.vaults.opadmin_vault.service["vault/prod/tack"]
+  to   = module.vaults.opadmin_vault.service["tack-prod"]
+}
+
+moved {
+  from = module.vaults.opadmin_vault.service["vault/shared/cloudflare"]
+  to   = module.vaults.opadmin_vault.service["vp6670/shared/cloudflare"]
+}
+
+moved {
+  from = module.vaults.opadmin_vault.service["vault/shared/proxmox"]
+  to   = module.vaults.opadmin_vault.service["vp6670/shared/proxmox"]
+}
+
+moved {
+  from = module.vaults.opadmin_vault.service["vault/prod/seaweedfs"]
+  to   = module.vaults.opadmin_vault.service["vp6670/prod/seaweedfs"]
+}
+
 module "configuration" {
   source = "../../modules/shared/onepassword-vaults/configuration"
 }

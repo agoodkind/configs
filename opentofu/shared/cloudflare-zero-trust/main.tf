@@ -2,8 +2,8 @@ module "contracts" {
   source = "../../modules/contracts"
 }
 
-module "vault_network" {
-  source = "../../modules/configuration/hosts/vault"
+module "vp6670_network" {
+  source = "../../modules/configuration/hosts/vp6670"
 }
 
 locals {
@@ -16,7 +16,7 @@ locals {
   ]
   tack_static_routes = contains(var.tack_k3s_environments, "prod") ? flatten([
     for guest in local.tack_static_guests : [
-      for cidr in module.vault_network.guest_networks[guest].addresses :
+      for cidr in module.vp6670_network.guest_networks[guest].addresses :
       "${split("/", cidr)[0]}/${strcontains(cidr, ":") ? 128 : 32}"
     ]
   ]) : []

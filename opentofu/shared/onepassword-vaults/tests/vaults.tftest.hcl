@@ -13,7 +13,7 @@ run "declare_tack_qa_and_prod" {
   }
 
   override_resource {
-    target = module.vaults.opadmin_vault.service["vault/prod/tack"]
+    target = module.vaults.opadmin_vault.service["tack-prod"]
     values = { id = "prod-vault-id" }
   }
 
@@ -23,7 +23,7 @@ run "declare_tack_qa_and_prod" {
   }
 
   assert {
-    condition     = output.vault_ids["suburban/qa/tack"] == "qa-vault-id" && output.vault_ids["vault/prod/tack"] == "prod-vault-id"
+    condition     = output.vault_ids["suburban/qa/tack"] == "qa-vault-id" && output.vault_ids["tack-prod"] == "prod-vault-id"
     error_message = "Tack QA and production must retain their distinct vault IDs."
   }
 }

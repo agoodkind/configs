@@ -1,5 +1,5 @@
 variable "management_ipv4_cidr" {
-  description = "Static management IPv4 address and prefix on Vault enp4s0."
+  description = "Static management IPv4 address and prefix on VP6670 enp4s0."
   type        = string
   validation {
     condition     = can(cidrnetmask(var.management_ipv4_cidr))
@@ -8,7 +8,7 @@ variable "management_ipv4_cidr" {
 }
 
 variable "management_ipv6_cidr" {
-  description = "Static management IPv6 address and prefix on Vault enp4s0."
+  description = "Static management IPv6 address and prefix on VP6670 enp4s0."
   type        = string
   validation {
     condition     = can(cidrhost(var.management_ipv6_cidr, 0)) && strcontains(var.management_ipv6_cidr, ":") && !try(cidrcontains("3d06:bad:b01::/64", split("/", var.management_ipv6_cidr)[0]) || cidrcontains(var.management_ipv6_cidr, "3d06:bad:b01::"), false)

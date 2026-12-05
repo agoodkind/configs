@@ -4,7 +4,7 @@ locals {
     if contains(var.tack_k3s_environments, environment)
   }
   tack_proxmox_credentials = {
-    prod = var.vault_proxmox_token_secret
+    prod = var.vp6670_proxmox_token_secret
     qa   = var.vault_suburban_testbed_pve_token_secret
   }
   tack_ingress = {

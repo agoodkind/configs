@@ -14,18 +14,19 @@
     "environment": "shared",
     "concern": "proxmox"
   },
-  "vault/shared/cloudflare": {
-    "host": "vault",
+  "vp6670/shared/cloudflare": {
+    "host": "vp6670",
     "environment": "shared",
     "concern": "cloudflare"
   },
-  "vault/shared/proxmox": {
-    "host": "vault",
+  "vp6670/shared/proxmox": {
+    "host": "vp6670",
     "environment": "shared",
-    "concern": "proxmox"
+    "concern": "proxmox",
+    "title": "proxmox-vp6670"
   },
-  "vault/prod/seaweedfs": {
-    "host": "vault",
+  "vp6670/prod/seaweedfs": {
+    "host": "vp6670",
     "environment": "prod",
     "concern": "seaweedfs"
   },
@@ -44,10 +45,11 @@
     "environment": "shared",
     "concern": "proxmox"
   },
-  "vault/prod/tack": {
-    "host": "vault",
+  "tack-prod": {
+    "host": "shared",
     "environment": "prod",
-    "concern": "tack"
+    "concern": "tack",
+    "title": "tack-prod"
   },
   "suburban/qa/tack": {
     "host": "suburban",

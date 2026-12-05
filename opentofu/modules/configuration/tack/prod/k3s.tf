@@ -1,25 +1,25 @@
 locals {
   worker_hostnames = {
-    tack_k3s_worker_1 = "tack-k3s-worker-1.vault.goodkind.io"
+    tack_k3s_worker_1 = "tack-k3s-worker-1.${module.vp6670_host.identity.guest_domain}"
   }
-  k3s_workers = { for key, hostname in local.worker_hostnames : key => merge(module.vault_host.guest, {
+  k3s_workers = { for key, hostname in local.worker_hostnames : key => merge(module.vp6670_host.guest, {
     hostname    = hostname
-    node        = module.vault_host.node.key
-    vmid        = module.vault_host.guest_networks[key].vmid
+    node        = module.vp6670_host.node.key
+    vmid        = module.vp6670_host.guest_networks[key].vmid
     service_key = key
-    mac_address = module.vault_host.guest_networks[key].mac
+    mac_address = module.vp6670_host.guest_networks[key].mac
   }) }
   tack_k3s_guest = {
-    hostname    = "tack-k3s.vault.goodkind.io"
+    hostname    = "tack-k3s.${module.vp6670_host.identity.guest_domain}"
     service_key = "tack_k3s"
-    node        = module.vault_host.node.key
-    vmid        = module.vault_host.guest_networks.tack_k3s.vmid
+    node        = module.vp6670_host.node.key
+    vmid        = module.vp6670_host.guest_networks.tack_k3s.vmid
     kind        = "qemu"
     ipv6        = "3d06:bad:b01::124"
-    mac_address = module.vault_host.guest_networks.tack_k3s.mac
+    mac_address = module.vp6670_host.guest_networks.tack_k3s.mac
   }
   tack_k3s = {
-    guest = merge(local.tack_k3s_guest, module.vault_host.guest, {
+    guest = merge(local.tack_k3s_guest, module.vp6670_host.guest, {
       ipv6_cidr = "${local.tack_k3s_guest.ipv6}/64"
     })
     cloud_image = module.artifacts.debian_generic_image
