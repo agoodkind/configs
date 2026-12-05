@@ -26,7 +26,7 @@ variable "registry_credentials_version" {
 }
 
 variable "registry_auth_enabled" {
-  description = "Configure GHCR authentication when the cluster pulls protected images."
+  description = "Configure GHCR authentication when K3s pulls protected images."
   type        = bool
   default     = true
 }

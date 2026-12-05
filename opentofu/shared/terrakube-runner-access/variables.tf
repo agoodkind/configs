@@ -1,11 +1,11 @@
 variable "cloudflare_account_id" {
-  description = "Cloudflare account that owns the Terrakube tunnel and WARP organization."
+  description = "Cloudflare account that owns Terrakube's tunnel and WARP organization."
   type        = string
   default     = "ee7d7ca7d611ef8c2a07885e8362de0c"
 }
 
 variable "vault_terrakube_runner_service_token_ids" {
-  description = "Distinct Cloudflare Access service token resource UUIDs for the QA, production, and PR preview GitHub environments."
+  description = "Distinct Cloudflare Access service token resource UUIDs for QA, production, and PR preview GitHub environments."
   type        = object({ qa = string, prod = string, preview = string })
   nullable    = false
   sensitive   = true
@@ -30,14 +30,14 @@ variable "vault_cloudflare_terrakube_runner_enrollment_api_token" {
 }
 
 variable "vault_cloudflare_tunnel_routes_api_token" {
-  description = "Cloudflare token for the Terrakube runner virtual network and route."
+  description = "Cloudflare token for Terrakube's runner virtual network and route."
   type        = string
   sensitive   = true
   ephemeral   = true
 }
 
 variable "vault_cloudflare_tunnel_api_token" {
-  description = "Cloudflare token for reading the Terrakube tunnel."
+  description = "Cloudflare token for reading Terrakube's tunnel."
   type        = string
   sensitive   = true
   ephemeral   = true
@@ -51,7 +51,7 @@ variable "vault_cloudflare_zero_trust_api_token" {
 }
 
 variable "vault_tofu_state_passphrase" {
-  description = "Passphrase for the encrypted OpenTofu state and plans."
+  description = "Passphrase for encrypted OpenTofu state and plans."
   type        = string
   sensitive   = true
 }

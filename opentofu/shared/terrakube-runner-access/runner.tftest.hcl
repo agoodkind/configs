@@ -42,12 +42,12 @@ run "runner_scope" {
       profile.virtual_networks.default == "55555555-5555-5555-5555-555555555555" &&
       one(profile.include).address == "fd42:7466:3::126/128"
     ])
-    error_message = "Each runner must match its service token UUID and select only the dashboard route and runner network."
+    error_message = "Each runner must match its own service token UUID and select only its dashboard route and runner network."
   }
 
   assert {
     condition     = cloudflare_zero_trust_gateway_policy.allow_dashboard.traffic == "net.vnet_id == \"55555555-5555-5555-5555-555555555555\" and any(net.dst.ip[*] in {fd42:7466:3::126/128}) and net.dst.port == 443 and net.protocol == \"tcp\""
-    error_message = "Runner traffic must allow only TCP 443 to the dashboard private address."
+    error_message = "Allow runners to connect only to TCP port 443 on Terrakube's private dashboard address."
   }
 
   assert {
@@ -57,7 +57,7 @@ run "runner_scope" {
       cloudflare_zero_trust_gateway_policy.block_other_traffic.precedence > cloudflare_zero_trust_gateway_policy.allow_dashboard.precedence &&
       cloudflare_zero_trust_tunnel_cloudflared_route.dashboard.virtual_network_id == "55555555-5555-5555-5555-555555555555"
     )
-    error_message = "The runner network must block other traffic after the dashboard allow rule."
+    error_message = "Runner network rules must allow dashboard traffic first and then block all other traffic."
   }
 
   assert {
@@ -66,7 +66,7 @@ run "runner_scope" {
       toset([for selector in cloudflare_zero_trust_access_policy.runner_enrollment.include : selector.service_token.token_id]) ==
       toset(values(var.vault_terrakube_runner_service_token_ids))
     )
-    error_message = "WARP enrollment must allow exactly the three distinct runner service tokens."
+    error_message = "WARP enrollment must accept only one distinct service token for each of its three runners."
   }
 }
 

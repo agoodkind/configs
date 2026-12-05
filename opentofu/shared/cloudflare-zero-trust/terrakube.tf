@@ -1,7 +1,7 @@
 module "terrakube" { source = "../../modules/vault/terrakube-prod/configuration" }
 
 variable "terrakube_native_webhook_enabled" {
-  description = "Publish the Terrakube webhook after the installed release verifies the original GitHub request bytes."
+  description = "Publish Terrakube's webhook after its installed release verifies signatures against GitHub's original request bytes."
   type        = bool
   default     = false
 }

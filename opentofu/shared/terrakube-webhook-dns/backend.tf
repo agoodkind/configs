@@ -1,11 +1,10 @@
 terraform {
-  # `./configsctl tofu` sets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from the
+  # `./configsctl tofu` sets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from
   # vault keys vault_tofu_env_AWS_ACCESS_KEY_ID and
-  # vault_tofu_env_AWS_SECRET_ACCESS_KEY. The S3 backend rejects a sensitive
-  # variable in this block.
+  # vault_tofu_env_AWS_SECRET_ACCESS_KEY. S3 backend configuration rejects
+  # sensitive variables in this block.
   #
-  # The endpoint host name includes the Cloudflare account id. The account id
-  # is not a secret.
+  # This endpoint hostname includes a Cloudflare account ID. That ID is not a secret.
   backend "s3" {
     bucket = "tofu-state"
     key    = "shared/terrakube-webhook-dns.tfstate"

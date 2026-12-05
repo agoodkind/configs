@@ -1,7 +1,7 @@
 terraform {
-  # OpenTofu writes the key provider name and the method name "state" into the
-  # encrypted state file. OpenTofu cannot decrypt that file after a rename of
-  # either block.
+  # OpenTofu records "state" as both its key provider name and its method
+  # name in encrypted state files. Renaming either block prevents OpenTofu
+  # from decrypting those files.
   encryption {
     key_provider "pbkdf2" "state" {
       passphrase = var.vault_tofu_state_passphrase

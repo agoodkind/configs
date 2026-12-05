@@ -49,7 +49,7 @@ resource "terrakube_organization_template" "deploy" {
         can(regex("^terrakube/[a-z0-9]+(-[a-z0-9]+)*$", each.value.promotion_branch)) &&
         can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", each.value.environment))
       )
-      error_message = "The deployment enrollment requires version 1 and a valid name, Configs root and promotion branch."
+      error_message = "Deployment enrollment requires version 1 and a valid name, Configs root, and promotion branch."
     }
   }
 }
@@ -127,7 +127,7 @@ resource "terrakube_workspace_variable" "executor_setting" {
   key             = each.value.key
   value           = each.value.value
   category        = "ENV"
-  description     = "Configure the dedicated executor job."
+  description     = "Configure this workspace's dedicated executor job."
   hcl             = false
   sensitive       = false
 }
@@ -141,7 +141,7 @@ resource "terrakube_workspace_variable" "service_account" {
   value_wo         = var.vault_terrakube_service_account_tokens[each.key]
   value_wo_version = var.terrakube_deployment_secret_versions[each.key]
   category         = "ENV"
-  description      = "Read the 1Password vault for this deployment."
+  description      = "Read this deployment's 1Password vault."
   hcl              = false
   sensitive        = true
 }

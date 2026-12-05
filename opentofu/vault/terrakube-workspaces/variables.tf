@@ -11,12 +11,12 @@ variable "vault_terrakube_workspace_api_token" {
 
 variable "terrakube_deploy_organization_id" {
   type        = string
-  description = "ID of the Terrakube organization reserved for automated Configs deploy jobs."
+  description = "Terrakube organization ID for automated Configs deploy jobs only."
 }
 
 variable "terrakube_deploy_vcs_id" {
   type        = string
-  description = "ID of the read-only Configs GitHub connection in the deployment organization."
+  description = "ID of this deployment organization's read-only Configs GitHub connection."
 }
 
 variable "vault_terrakube_service_account_tokens" {
@@ -37,7 +37,7 @@ variable "vault_terrakube_service_account_tokens" {
 
 variable "terrakube_deployment_secret_versions" {
   type        = map(number)
-  description = "Increment the selected workspace version whenever its credentials change."
+  description = "Increment each workspace's version whenever its credentials change."
 
   validation {
     condition = (

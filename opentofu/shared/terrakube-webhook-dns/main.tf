@@ -17,7 +17,7 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
   lifecycle {
     postcondition {
       condition     = self.name == "vault-terrakube"
-      error_message = "Provision the Terrakube tunnel before publishing the webhook hostname."
+      error_message = "Provision Terrakube's tunnel before publishing its webhook hostname."
     }
   }
 }
@@ -46,7 +46,7 @@ resource "cloudflare_dns_record" "terrakube_webhook" {
   lifecycle {
     precondition {
       condition     = cloudflare_certificate_pack.terrakube_webhook.status == "active"
-      error_message = "Wait for Cloudflare to activate the Terrakube webhook certificate before publishing its hostname."
+      error_message = "Wait for Cloudflare to activate Terrakube's webhook certificate before publishing its hostname."
     }
   }
 }

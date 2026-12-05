@@ -28,7 +28,7 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
   lifecycle {
     postcondition {
       condition     = self.name == local.tunnel_name
-      error_message = "Provision the Terrakube tunnel before configuring private runner access."
+      error_message = "Provision Terrakube's tunnel before configuring private runner access."
     }
   }
 }
@@ -123,6 +123,6 @@ resource "cloudflare_zero_trust_access_policy" "runner_enrollment" {
 }
 
 output "runner_enrollment_policy_id" {
-  description = "Policy to add to the existing Cloudflare One Client enrollment application."
+  description = "Add this policy to an existing Cloudflare One Client enrollment application."
   value       = cloudflare_zero_trust_access_policy.runner_enrollment.id
 }

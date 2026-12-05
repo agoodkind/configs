@@ -14,7 +14,7 @@ data "proxmox_hardware_pci" "terrakube" {
   lifecycle {
     postcondition {
       condition     = length([for device in self.devices : device if device.id == local.address && device.iommu_group >= 0]) == 1
-      error_message = "The Terrakube VF must match one PCI device with an IOMMU group."
+      error_message = "Terrakube's virtual function must match exactly one PCI device with an IOMMU group."
     }
   }
 }
@@ -30,7 +30,7 @@ resource "proxmox_hardware_mapping_pci" "terrakube" {
   lifecycle {
     precondition {
       condition     = length(local.peers) == 0
-      error_message = "The Terrakube VF must be the only device in its IOMMU group."
+      error_message = "Terrakube's virtual function cannot share its IOMMU group with another device."
     }
   }
 

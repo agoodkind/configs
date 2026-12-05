@@ -35,7 +35,7 @@ variable "vault_terrakube_k3s_server_token" {
 }
 
 variable "vault_terrakube_credentials" {
-  description = "Credentials for the Terrakube release, local login, PostgreSQL, and artifact storage."
+  description = "Credentials for Terrakube's release, local login, PostgreSQL, and artifact storage."
   type = object({
     login_email         = string
     login_password_hash = string
@@ -66,7 +66,7 @@ variable "vault_terrakube_credentials" {
       startswith(var.vault_terrakube_credentials.dashboard_cert_pem, "-----BEGIN CERTIFICATE-----") &&
       can(regex("^-----BEGIN (RSA |EC )?PRIVATE KEY-----", var.vault_terrakube_credentials.dashboard_key_pem))
     )
-    error_message = "Supply a local login email and SSHA password hash, deployment credentials, and the dashboard TLS certificate and private key."
+    error_message = "Supply a local login email and SSHA password hash, deployment credentials, and a TLS certificate and private key for Terrakube's dashboard."
   }
 }
 
