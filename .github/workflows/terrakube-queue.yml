@@ -1,3 +1,5 @@
+# Configs queues Terrakube runs for infrastructure changes and enrolled image publications.
+
 name: Terrakube deployment queue
 
 on:
@@ -6,6 +8,13 @@ on:
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+    inputs:
+      source_repository:
+        description: GitHub owner and repository that published images
+        type: string
+      publication:
+        description: GitHub workflow run ID and attempt for this publication
+        type: string
 
 permissions:
   contents: read
@@ -15,7 +24,17 @@ jobs:
     if: >-
       vars.TERRAKUBE_DEPLOYMENT_ENABLED == 'true' &&
       github.repository == 'agoodkind/configs' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      (
+        (inputs.source_repository == '' && inputs.publication == '') ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          vars.TERRAKUBE_IMAGE_DEPLOYMENT_ENABLED == 'true' &&
+          github.actor == vars.TERRAKUBE_PUBLICATION_ACTOR &&
+          inputs.source_repository != '' &&
+          inputs.publication != ''
+        )
+      )
     runs-on: ubuntu-24.04
     outputs:
       targets: ${{ steps.matrix.outputs.targets }}
@@ -45,6 +64,9 @@ jobs:
           path: configs
       - name: Select enabled deployments
         id: matrix
+        env:
+          DEPLOYMENT_SOURCE_REPOSITORY: ${{ inputs.source_repository }}
+          DEPLOYMENT_PUBLICATION: ${{ inputs.publication }}
         run: |
           printf 'targets=' >> "$GITHUB_OUTPUT"
           "$RUNNER_TEMP/terrakube-queue" matrix "$GITHUB_WORKSPACE/configs" deploy >> "$GITHUB_OUTPUT"
@@ -64,7 +86,7 @@ jobs:
     environment: ${{ matrix.target.environment }}
     concurrency:
       group: terrakube-queue-${{ matrix.target.name }}
-      cancel-in-progress: false
+      queue: max
     steps:
       - name: Check out the queue implementation
         uses: actions/checkout@v7
@@ -99,8 +121,9 @@ jobs:
           ref: refs/heads/main
           fetch-depth: 0
           token: ${{ steps.publisher.outputs.token }}
+          persist-credentials: false
           path: configs
-      - name: Submit the next reviewed commit
+      - name: Reconcile deployment queue
         env:
           TERRAKUBE_API_URL: ${{ vars.TERRAKUBE_API_URL }}
           TERRAKUBE_ORGANIZATION_ID: ${{ vars.TERRAKUBE_ORGANIZATION_ID }}
@@ -109,4 +132,8 @@ jobs:
           TERRAKUBE_BASELINE_SHA: ${{ vars.TERRAKUBE_BASELINE_SHA }}
           WORKSPACE: ${{ matrix.target.name }}
           PROMOTION_ENVIRONMENT: ${{ matrix.target.environment }}
+          PROMOTION_GITHUB_REPOSITORY: ${{ github.repository }}
+          PROMOTION_GITHUB_TOKEN: ${{ steps.publisher.outputs.token }}
+          DEPLOYMENT_SOURCE_REPOSITORY: ${{ inputs.source_repository }}
+          DEPLOYMENT_PUBLICATION: ${{ inputs.publication }}
         run: '"$RUNNER_TEMP/terrakube-queue" "$WORKSPACE" "$GITHUB_WORKSPACE/configs"'
