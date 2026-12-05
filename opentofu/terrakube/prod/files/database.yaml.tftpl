@@ -1,0 +1,85 @@
+# Keep Terrakube data on a PostgreSQL volume and initialize its application role.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${database.service}
+  namespace: ${namespace}
+spec:
+  selector:
+    app: ${database.service}
+  ports:
+    - name: postgres
+      port: ${database.port}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ${database.service}
+  namespace: ${namespace}
+spec:
+  serviceName: ${database.service}
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ${database.service}
+  template:
+    metadata:
+      labels:
+        app: ${database.service}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: ${jsonencode(images.postgres)}
+          ports:
+            - name: postgres
+              containerPort: ${database.port}
+          env:
+            - name: POSTGRES_DB
+              value: ${jsonencode(database.name)}
+            - name: POSTGRES_USER
+              value: ${jsonencode(database.admin)}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ${database.service}
+                  key: admin-password
+            - name: TERRAKUBE_POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ${database.service}
+                  key: app-password
+            - name: PGDATA
+              value: /var/lib/postgresql/pgdata
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, ${jsonencode(database.loopback)}, -U, ${jsonencode(database.admin)}, -d, ${jsonencode(database.admin)}]
+          volumeMounts:
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: init
+          configMap:
+            name: terrakube-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: local-path
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 40Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terrakube-postgres-init
+  namespace: ${namespace}
+data:
+  terrakube.sql: |
+    ${init_sql}

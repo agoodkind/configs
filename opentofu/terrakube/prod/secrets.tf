@@ -1,0 +1,79 @@
+# Deliver Terrakube credentials through write-only Kubernetes Secret manifests.
+
+locals {
+  ldap_root   = "dc=terrakube,dc=internal"
+  ldap_user   = "cn=operator,ou=users,${local.ldap_root}"
+  ldap_admin  = "cn=admin,${local.ldap_root}"
+  admin_group = "TERRAKUBE_ADMIN"
+  dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
+    issuer        = local.dex_issuer
+    client_id     = local.dex_client_id
+    dashboard_url = local.dashboard_url
+    login_ports   = local.login_ports
+    ldap_root     = local.ldap_root
+    ldap_admin    = local.ldap_admin
+    ldap_password = local.credentials.ldap_bind_password
+  })
+  signing_secret = base64encode(local.credentials.internal_secret)
+  api_storage_credentials = {
+    AwsStorageAccessKey = local.credentials.s3_access_key
+    AwsStorageSecretKey = local.credentials.s3_secret_key
+  }
+  terrakube_secrets = {
+    terrakube-api-secrets = merge(local.api_storage_credentials, {
+      InternalSecret         = local.signing_secret
+      PatSecret              = base64encode(local.credentials.pat_secret)
+      DexClientId            = local.dex_client_id
+      TerrakubeRedisPassword = local.credentials.valkey_password
+      DatasourcePassword     = local.credentials.postgres_password
+    })
+    terrakube-executor-secrets = {
+      InternalSecret              = local.signing_secret
+      TerrakubeRedisPassword      = local.credentials.valkey_password
+      AwsTerraformStateAccessKey  = local.credentials.s3_access_key
+      AwsTerraformStateSecretKey  = local.credentials.s3_secret_key
+      AwsTerraformOutputAccessKey = local.credentials.s3_access_key
+      AwsTerraformOutputSecretKey = local.credentials.s3_secret_key
+    }
+    terrakube-registry-secrets = merge(local.api_storage_credentials, {
+      InternalSecret = local.signing_secret
+      PatSecret      = base64encode(local.credentials.pat_secret)
+      AppClientId    = local.dex_client_id
+    })
+    terrakube-postgres = {
+      admin-password = local.credentials.postgres_admin_password
+      app-password   = local.credentials.postgres_password
+    }
+    terrakube-valkey = { default = local.credentials.valkey_password }
+    terrakube-dex    = { "config.yaml" = local.dex_configuration }
+    terrakube-ldap = {
+      password = local.credentials.ldap_bind_password
+      "local.ldif" = templatefile("${path.module}/files/local.ldif.tftpl", {
+        root          = local.ldap_root
+        user          = local.ldap_user
+        group         = local.admin_group
+        email         = base64encode(local.credentials.login_email)
+        password_hash = base64encode(local.credentials.login_password_hash)
+      })
+    }
+    terrakube-dashboard-tls = {
+      "tls.crt" = local.credentials.dashboard_cert_pem
+      "tls.key" = local.credentials.dashboard_key_pem
+    }
+  }
+}
+
+resource "pveguest_file" "secrets" {
+  node = local.guest.node
+  vmid = module.vm.vmid
+  kind = "qemu"
+  path = "${local.manifest_path}/terrakube-secrets.yaml"
+  mode = "0600"
+  content_wo = templatefile("${path.module}/files/secrets.yaml.tftpl", {
+    namespace = local.namespace
+    secrets   = local.terrakube_secrets
+  })
+  content_wo_version = tonumber(local.secret_revision)
+
+  depends_on = [pveguest_file.namespace]
+}
