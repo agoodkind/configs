@@ -8,43 +8,16 @@
         {
           "name": "tack-qa",
           "root": "opentofu/suburban/tack-qa",
-          "promotion_branch": "terrakube/tack-qa",
           "environment": "terrakube-tack-qa",
-          "enabled": false,
-          "shared_inputs": [
-            "configsctl",
-            "configsctl.yml",
-            "common",
-            "secrets.json",
-            "opentofu/guest",
-            "opentofu/shared",
-            "opentofu/terraform.d",
-            "opentofu/terraform.tfvars"
-          ]
+          "enabled": false
         },
         {
           "name": "tack-prod",
           "root": "opentofu/vault/tack-prod",
-          "promotion_branch": "terrakube/tack-prod",
           "environment": "terrakube-tack-prod",
-          "enabled": false,
-          "shared_inputs": [
-            "configsctl",
-            "configsctl.yml",
-            "common",
-            "secrets.json",
-            "opentofu/guest",
-            "opentofu/shared",
-            "opentofu/terraform.d",
-            "opentofu/terraform.tfvars"
-          ]
+          "enabled": false
         }
-      ],
-      "release": {
-        "adapter": "tack",
-        "source_branch": "main",
-        "workflow": ".github/workflows/build-push.yml"
-      }
+      ]
     }
   ]
 }
