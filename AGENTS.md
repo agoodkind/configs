@@ -59,7 +59,7 @@ Keep secret values out of chat, logs, and committed files.
 
 ## Workspace scope
 
-- Give each independently deployed feature its own OpenTofu root, encrypted state, and state lock for each host and environment.
+- Give each independent application deployment its own OpenTofu root, encrypted state, and state lock, with host placement as a configuration input.
 
   - **Good** Give `host-a/shop-qa`, `host-a/shop-prod`, and `host-b/shop-qa` separate workspaces and state files.
   - **Bad** Put Shop QA and production in one workspace and deploy QA with `-target`.
