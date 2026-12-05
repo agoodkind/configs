@@ -1,11 +1,15 @@
-name: Terrakube deployment queue
+# Configs requests Terrakube deployments for main updates and enrolled image publications.
+
+name: Terrakube deployments
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+    inputs:
+      source_repository:
+        description: GitHub owner and repository that published images
+        type: string
 
 permissions:
   contents: read
@@ -15,41 +19,43 @@ jobs:
     if: >-
       vars.TERRAKUBE_DEPLOYMENT_ENABLED == 'true' &&
       github.repository == 'agoodkind/configs' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      (
+        inputs.source_repository == '' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          vars.TERRAKUBE_IMAGE_DEPLOYMENT_ENABLED == 'true' &&
+          github.actor == vars.TERRAKUBE_PUBLICATION_ACTOR
+        )
+      )
     runs-on: ubuntu-24.04
     outputs:
       targets: ${{ steps.matrix.outputs.targets }}
-      library_commit: ${{ steps.library.outputs.commit }}
     steps:
-      - name: Check out the queue implementation
-        id: library
-        uses: actions/checkout@v7
-        with:
-          repository: agoodkind/tofu-workflows
-          ref: refs/heads/main
-          persist-credentials: false
-          path: library
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: library/go.mod
-          cache: false
-      - name: Build the queue command
-        working-directory: library
-        run: go build -o "$RUNNER_TEMP/terrakube-queue" ./cmd/terrakube-queue
-      - name: Read protected Configs main
+      - name: Check out protected Configs main
         uses: actions/checkout@v7
         with:
           ref: refs/heads/main
-          fetch-depth: 0
           persist-credentials: false
           path: configs
+      - name: Download latest released workspace selector
+        env:
+          RELEASE_OWNER: ${{ github.repository_owner }}
+        run: >-
+          curl --fail --location
+          --output "$RUNNER_TEMP/terrakube-targets.tar.gz"
+          "https://github.com/$RELEASE_OWNER/tofu-workflows/releases/latest/download/terrakube-targets_linux_amd64.tar.gz"
+      - name: Extract workspace selector
+        run: tar -xzf "$RUNNER_TEMP/terrakube-targets.tar.gz" -C "$RUNNER_TEMP" terrakube-targets
       - name: Select enabled deployments
         id: matrix
-        run: |
-          printf 'targets=' >> "$GITHUB_OUTPUT"
-          "$RUNNER_TEMP/terrakube-queue" matrix "$GITHUB_WORKSPACE/configs" deploy >> "$GITHUB_OUTPUT"
+        env:
+          DEPLOYMENT_SOURCE_REPOSITORY: ${{ inputs.source_repository }}
+        run: >-
+          "$RUNNER_TEMP/terrakube-targets" "$GITHUB_WORKSPACE/configs"
+          --github-output --repository "$DEPLOYMENT_SOURCE_REPOSITORY"
 
-  submit:
+  deploy:
     needs: enrollments
     if: needs.enrollments.outputs.targets != '[]'
     permissions:
@@ -60,53 +66,33 @@ jobs:
       matrix:
         target: ${{ fromJSON(needs.enrollments.outputs.targets) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 65
     environment: ${{ matrix.target.environment }}
-    concurrency:
-      group: terrakube-queue-${{ matrix.target.name }}
-      cancel-in-progress: false
     steps:
-      - name: Check out the queue implementation
+      - name: Check out protected Configs main
         uses: actions/checkout@v7
         with:
-          repository: agoodkind/tofu-workflows
-          ref: ${{ needs.enrollments.outputs.library_commit }}
+          ref: refs/heads/main
           persist-credentials: false
-          path: library
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: library/go.mod
-          cache: false
-      - name: Build the queue command
-        working-directory: library
-        run: go build -o "$RUNNER_TEMP/terrakube-queue" ./cmd/terrakube-queue
-      - name: Connect to the private Terrakube API
+      - name: Connect to Terrakube over WARP
         uses: Boostport/setup-cloudflare-warp@v1
         with:
           organization: ${{ vars.WARP_ORGANIZATION }}
           auth_client_id: ${{ secrets.WARP_CLIENT_ID }}
           auth_client_secret: ${{ secrets.WARP_CLIENT_SECRET }}
-      - name: Authorize the workspace promotion
-        id: publisher
-        uses: actions/create-github-app-token@v3
+      - name: Run Terrakube deployment
+        uses: terrakube-io/terrakube-action-github@2.0.0
         with:
-          client-id: ${{ vars.PROMOTION_APP_CLIENT_ID }}
-          private-key: ${{ secrets.PROMOTION_APP_PRIVATE_KEY }}
-          permission-contents: write
-      - name: Fetch Configs main and the promotion branches
-        uses: actions/checkout@v7
-        with:
-          ref: refs/heads/main
-          fetch-depth: 0
-          token: ${{ steps.publisher.outputs.token }}
-          path: configs
-      - name: Submit the next reviewed commit
-        env:
-          TERRAKUBE_API_URL: ${{ vars.TERRAKUBE_API_URL }}
-          TERRAKUBE_ORGANIZATION_ID: ${{ vars.TERRAKUBE_ORGANIZATION_ID }}
-          TERRAKUBE_WORKSPACE_ID: ${{ vars.TERRAKUBE_WORKSPACE_ID }}
-          TERRAKUBE_TEMPLATE_ID: ${{ vars.TERRAKUBE_TEMPLATE_ID }}
-          TERRAKUBE_BASELINE_SHA: ${{ vars.TERRAKUBE_BASELINE_SHA }}
-          WORKSPACE: ${{ matrix.target.name }}
-          PROMOTION_ENVIRONMENT: ${{ matrix.target.environment }}
-        run: '"$RUNNER_TEMP/terrakube-queue" "$WORKSPACE" "$GITHUB_WORKSPACE/configs"'
+          TERRAKUBE_AUTH: oidc
+          TERRAKUBE_OIDC_AUDIENCE: terrakube-deploy
+          TERRAKUBE_ENDPOINT: ${{ vars.TERRAKUBE_API_URL }}
+          TERRAKUBE_ORGANIZATION: ${{ vars.TERRAKUBE_ORGANIZATION }}
+          TERRAKUBE_TEMPLATE: ${{ matrix.target.workspace }}
+          TERRAKUBE_WORKSPACE: ${{ matrix.target.workspace }}
+          TERRAKUBE_ROOT: ${{ matrix.target.root }}
+          TERRAKUBE_BRANCH: main
+          TERRAKUBE_COMMIT: ''
+          TERRAKUBE_OPERATION: run
+          CREATE_WORKSPACE: 'false'
+          TIMEOUT_SECONDS: '3600'
+          COMMENT_MODE: 'off'
