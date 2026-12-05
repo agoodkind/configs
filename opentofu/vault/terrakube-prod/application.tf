@@ -21,6 +21,7 @@ locals {
   }
   storage_environment = [for name, value in local.storage_connection : { name = name, value = value }]
 
+  tfe_v2_path = "/remote/tfe/v2/"
   discovery = {
     "login.v1" = {
       client      = local.dex_client_id
@@ -30,12 +31,13 @@ locals {
       ports       = [10000, 10001]
     }
     "state.v2"     = "/remote/state/v2/"
-    "tfe.v2"       = "/remote/tfe/v2/"
-    "tfe.v2.1"     = "/remote/tfe/v2/"
+    "tfe.v2"       = local.tfe_v2_path
+    "tfe.v2.1"     = local.tfe_v2_path
     "modules.v1"   = "${local.dashboard_url}/terraform/modules/v1/"
     "providers.v1" = "${local.dashboard_url}/terraform/providers/v1/"
   }
   chart_values = templatefile("${path.module}/files/values.yaml.tftpl", {
+    valkey_image_tag    = module.configuration.valkey_image_tag
     executor_image      = module.configuration.executor_image
     hostname            = module.configuration.dashboard.hostname
     issuer              = local.dex_issuer

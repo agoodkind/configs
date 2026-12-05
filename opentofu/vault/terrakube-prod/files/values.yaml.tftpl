@@ -36,6 +36,8 @@ api:
     databasePort: ${jsonencode(tostring(database.port))}
   env: ${jsonencode(concat([{ name = "TerraformLoginEnabled", value = "false" }], storage_environment))}
 valkey:
+  image:
+    tag: ${jsonencode(valkey_image_tag)}
   auth:
     usersExistingSecret: terrakube-valkey
     aclUsers:

@@ -37,6 +37,8 @@ output "workload_images" {
   }
 }
 
+output "valkey_image_tag" { value = "9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70" }
+
 output "executor_image" {
   value = {
     repository = "ghcr.io/agoodkind/tofu-workflows-terrakube-executor"
