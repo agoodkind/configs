@@ -1,4 +1,6 @@
-name: Terrakube deployment queue
+# Configs queues each merged revision and enrolled image publication for Terrakube deployment.
+
+name: Terrakube deployments
 
 on:
   push:
@@ -6,6 +8,10 @@ on:
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+    inputs:
+      source_repository:
+        description: GitHub owner and repository that published images
+        type: string
 
 permissions:
   contents: read
@@ -15,41 +21,51 @@ jobs:
     if: >-
       vars.TERRAKUBE_DEPLOYMENT_ENABLED == 'true' &&
       github.repository == 'agoodkind/configs' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      (
+        inputs.source_repository == '' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          vars.TERRAKUBE_IMAGE_DEPLOYMENT_ENABLED == 'true' &&
+          github.actor == vars.TERRAKUBE_PUBLICATION_ACTOR
+        )
+      )
     runs-on: ubuntu-24.04
     outputs:
       targets: ${{ steps.matrix.outputs.targets }}
-      library_commit: ${{ steps.library.outputs.commit }}
     steps:
-      - name: Check out the queue implementation
-        id: library
-        uses: actions/checkout@v7
-        with:
-          repository: agoodkind/tofu-workflows
-          ref: refs/heads/main
-          persist-credentials: false
-          path: library
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: library/go.mod
-          cache: false
-      - name: Build the queue command
-        working-directory: library
-        run: go build -o "$RUNNER_TEMP/terrakube-queue" ./cmd/terrakube-queue
-      - name: Read protected Configs main
+      - name: Check out protected Configs main
         uses: actions/checkout@v7
         with:
           ref: refs/heads/main
-          fetch-depth: 0
           persist-credentials: false
           path: configs
+      - name: Download latest released queue
+        env:
+          RELEASE_OWNER: ${{ github.repository_owner }}
+        run: >-
+          curl --fail --location
+          --output "$RUNNER_TEMP/terrakube-queue.tar.gz"
+          "https://github.com/$RELEASE_OWNER/tofu-workflows/releases/latest/download/terrakube-queue_linux_amd64.tar.gz"
+      - name: Extract queue command
+        run: tar -xzf "$RUNNER_TEMP/terrakube-queue.tar.gz" -C "$RUNNER_TEMP" terrakube-queue
       - name: Select enabled deployments
         id: matrix
-        run: |
-          printf 'targets=' >> "$GITHUB_OUTPUT"
-          "$RUNNER_TEMP/terrakube-queue" matrix "$GITHUB_WORKSPACE/configs" deploy >> "$GITHUB_OUTPUT"
+        env:
+          DEPLOYMENT_PUBLICATION: ${{ inputs.source_repository != '' && format('{0}-1', github.run_id) || '' }}
+          DEPLOYMENT_SOURCE_REPOSITORY: ${{ inputs.source_repository }}
+        run: >-
+          "$RUNNER_TEMP/terrakube-queue" matrix "$GITHUB_WORKSPACE/configs" deploy --github-output
+      - name: Share queue release with deployment jobs
+        if: steps.matrix.outputs.targets != '[]'
+        uses: actions/upload-artifact@v7
+        with:
+          name: terrakube-queue-release
+          path: ${{ runner.temp }}/terrakube-queue.tar.gz
+          if-no-files-found: error
+          overwrite: true
 
-  submit:
+  deploy:
     needs: enrollments
     if: needs.enrollments.outputs.targets != '[]'
     permissions:
@@ -60,47 +76,40 @@ jobs:
       matrix:
         target: ${{ fromJSON(needs.enrollments.outputs.targets) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 65
     environment: ${{ matrix.target.environment }}
     concurrency:
       group: terrakube-queue-${{ matrix.target.name }}
-      cancel-in-progress: false
+      queue: max
     steps:
-      - name: Check out the queue implementation
+      - name: Check out protected Configs main
         uses: actions/checkout@v7
         with:
-          repository: agoodkind/tofu-workflows
-          ref: ${{ needs.enrollments.outputs.library_commit }}
+          ref: refs/heads/main
+          fetch-depth: 0
           persist-credentials: false
-          path: library
-      - uses: actions/setup-go@v7
+          path: configs
+      - name: Download queue release
+        uses: actions/download-artifact@v8
         with:
-          go-version-file: library/go.mod
-          cache: false
-      - name: Build the queue command
-        working-directory: library
-        run: go build -o "$RUNNER_TEMP/terrakube-queue" ./cmd/terrakube-queue
-      - name: Connect to the private Terrakube API
+          name: terrakube-queue-release
+          path: ${{ runner.temp }}
+      - name: Extract queue command
+        run: tar -xzf "$RUNNER_TEMP/terrakube-queue.tar.gz" -C "$RUNNER_TEMP" terrakube-queue
+      - name: Connect to Terrakube over WARP
         uses: Boostport/setup-cloudflare-warp@v1
         with:
           organization: ${{ vars.WARP_ORGANIZATION }}
           auth_client_id: ${{ secrets.WARP_CLIENT_ID }}
           auth_client_secret: ${{ secrets.WARP_CLIENT_SECRET }}
-      - name: Authorize the workspace promotion
+      - name: Authorize workspace promotion
         id: publisher
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.PROMOTION_APP_CLIENT_ID }}
           private-key: ${{ secrets.PROMOTION_APP_PRIVATE_KEY }}
           permission-contents: write
-      - name: Fetch Configs main and the promotion branches
-        uses: actions/checkout@v7
-        with:
-          ref: refs/heads/main
-          fetch-depth: 0
-          token: ${{ steps.publisher.outputs.token }}
-          path: configs
-      - name: Submit the next reviewed commit
+      - name: Reconcile queued deployments
         env:
           TERRAKUBE_API_URL: ${{ vars.TERRAKUBE_API_URL }}
           TERRAKUBE_ORGANIZATION_ID: ${{ vars.TERRAKUBE_ORGANIZATION_ID }}
@@ -109,4 +118,8 @@ jobs:
           TERRAKUBE_BASELINE_SHA: ${{ vars.TERRAKUBE_BASELINE_SHA }}
           WORKSPACE: ${{ matrix.target.name }}
           PROMOTION_ENVIRONMENT: ${{ matrix.target.environment }}
+          PROMOTION_GITHUB_REPOSITORY: ${{ github.repository }}
+          PROMOTION_GITHUB_TOKEN: ${{ steps.publisher.outputs.token }}
+          DEPLOYMENT_PUBLICATION: ${{ inputs.source_repository != '' && format('{0}-1', github.run_id) || '' }}
+          DEPLOYMENT_SOURCE_REPOSITORY: ${{ inputs.source_repository }}
         run: '"$RUNNER_TEMP/terrakube-queue" "$WORKSPACE" "$GITHUB_WORKSPACE/configs"'

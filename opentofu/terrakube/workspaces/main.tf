@@ -20,7 +20,7 @@ resource "terrakube_organization_template" "deploy" {
 
   organization_id = var.terrakube_deploy_organization_id
   name            = local.workspace_names[each.key]
-  description     = "Plan and apply a promoted Configs revision with configsctl."
+  description     = "Plan and apply a queued Configs revision with configsctl."
   version         = "1.0.0"
   content = templatefile("${path.module}/files/deploy.yaml.tftpl", {
     command = indent(10, trimspace(templatefile("${path.module}/files/deploy.sh.tftpl", {
@@ -34,10 +34,11 @@ resource "terrakube_organization_template" "deploy" {
         local.enrollment.version == 1 &&
         can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", each.value.name)) &&
         can(regex("^opentofu/[a-z0-9][a-z0-9_-]*(/[a-z0-9][a-z0-9_-]*)+$", each.value.root)) &&
-        can(regex("^terrakube/[a-z0-9]+(-[a-z0-9]+)*$", each.value.promotion_branch)) &&
-        can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", each.value.environment))
+        can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", each.value.environment)) &&
+        each.value.promotion_branch == "terrakube/${each.value.name}" &&
+        contains(["pause", "continue"], try(each.value.on_failure, "pause"))
       )
-      error_message = "Deployment enrollment requires version 1 and a valid name, Configs root, and promotion branch."
+      error_message = "Deployment enrollment requires version 1, a valid name, root, environment, a matching promotion branch, and a valid failure policy."
     }
   }
 }

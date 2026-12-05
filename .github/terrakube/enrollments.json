@@ -9,42 +9,20 @@
           "name": "tack-qa",
           "root": "opentofu/tack/qa",
           "promotion_branch": "terrakube/tack-qa",
+          "on_failure": "continue",
           "environment": "terrakube-tack-qa",
-          "enabled": false,
-          "shared_inputs": [
-            "configsctl",
-            "configsctl.yml",
-            "common",
-            "secrets.json",
-            "opentofu/guest",
-            "opentofu/shared",
-            "opentofu/terraform.d",
-            "opentofu/terraform.tfvars"
-          ]
+          "enabled": false
         },
         {
           "name": "tack-prod",
           "root": "opentofu/tack/prod",
           "promotion_branch": "terrakube/tack-prod",
+          "on_failure": "continue",
+          "post_apply_health_url": "https://tack.goodkind.io/healthz",
           "environment": "terrakube-tack-prod",
-          "enabled": false,
-          "shared_inputs": [
-            "configsctl",
-            "configsctl.yml",
-            "common",
-            "secrets.json",
-            "opentofu/guest",
-            "opentofu/shared",
-            "opentofu/terraform.d",
-            "opentofu/terraform.tfvars"
-          ]
+          "enabled": false
         }
-      ],
-      "release": {
-        "adapter": "tack",
-        "source_branch": "main",
-        "workflow": ".github/workflows/build-push.yml"
-      }
+      ]
     }
   ]
 }
