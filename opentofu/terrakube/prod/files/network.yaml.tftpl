@@ -1,0 +1,13 @@
+# Configure IPv6 access and a private address for Terrakube.
+
+version: 2
+renderer: networkd
+ethernets:
+  terrakube:
+    match:
+      driver: iavf
+    dhcp4: false
+    accept-ra: true
+    addresses: ${jsonencode(addresses)}
+    nameservers:
+      addresses: ${jsonencode(dns)}

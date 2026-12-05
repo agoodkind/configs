@@ -1,0 +1,19 @@
+# Create a namespace and private Terrakube DNS entry for Kubernetes workloads.
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${namespace}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  terrakube.server: |
+    ${dashboard.hostname}:53 {
+      hosts {
+        ${dashboard.ipv6} ${dashboard.hostname}
+      }
+    }
