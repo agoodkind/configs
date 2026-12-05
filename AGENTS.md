@@ -57,6 +57,37 @@ Keep secret values out of chat, logs, and committed files.
    - **Good** Fix lint findings in source and show an OpenTofu plan that increases VM memory from 4 GB to 8 GB.
    - **Bad** Add a Configs test that searches for `8192`, skip planning, and edit a lint baseline to hide a finding.
 
+8. Handle one-time removals and state moves during a reviewed cutover and keep only current desired infrastructure in OpenTofu configuration.
+
+   - **Good** Delete this obsolete DNS record’s resource block and apply a plan that shows OpenTofu will remove it.
+
+     ```diff
+     -resource "cloudflare_dns_record" "old_status" {
+     -  zone_id = var.zone_id
+     -  name    = "old-status.example.com"
+     -  type    = "CNAME"
+     -  content = "status.example.com"
+     -  ttl     = 300
+     -}
+     ```
+
+   - **Bad** Replace its resource block with a permanent record of its removal.
+
+     ```hcl
+     removed {
+       from = cloudflare_dns_record.old_status
+
+       lifecycle {
+         destroy = true
+       }
+     }
+     ```
+
+   If a resource must stay live when OpenTofu stops managing it, use two PRs.
+
+   1. Replace its resource block with `removed` and set `destroy = false` in PR 1, then apply and check that OpenTofu no longer tracks it and it still exists.
+   2. Delete that `removed` block in PR 2 after both checks pass.
+
 ## Workspace scope
 
 - Give each independent application deployment its own OpenTofu root, encrypted state, and state lock, with host placement as a configuration input.
