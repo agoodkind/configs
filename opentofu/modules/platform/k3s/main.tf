@@ -1,3 +1,5 @@
+# Each K3s server runs as a systemd service inside a Proxmox VM.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
@@ -49,6 +51,7 @@ module "runtime" {
   source                       = "../k3s-runtime"
   guest                        = var.guest
   k3s_artifact                 = var.k3s_artifact
+  registry_auth_enabled        = var.registry_auth_enabled
   registry_credentials         = var.registry_credentials
   registry_credentials_version = var.registry_credentials_version
 }

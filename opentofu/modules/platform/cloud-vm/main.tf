@@ -1,7 +1,9 @@
+# Proxmox creates a VM from a cloud image and configures its disks and network devices.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    proxmox = { source = "bpg/proxmox", version = "0.116.0" }
+    proxmox = { source = "bpg/proxmox", version = ">= 0.116.0" }
   }
 }
 

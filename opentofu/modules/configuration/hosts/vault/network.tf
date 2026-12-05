@@ -1,3 +1,5 @@
+# Vault assigns network interfaces and addresses to each Proxmox guest.
+
 locals {
   guest_networks = {
     # Remove these VF assignments and the static IPv6 address after all Kafka clients use the replacement broker.
@@ -83,6 +85,19 @@ locals {
       secondary_mac    = "be:24:11:a3:52:24"
       secondary_ifname = "vfct125b"
       primary_member   = "vf1"
+    }
+    terrakube = {
+      vmid             = 126
+      index            = 3
+      kind             = "qemu"
+      backend          = "netplan"
+      driver           = "vfio-pci"
+      ifname           = null
+      mac              = "bc:24:11:a3:52:7e"
+      addresses        = ["3d06:bad:b01::126/64", "fd42:7466:3::126/128"]
+      secondary_mac    = null
+      secondary_ifname = null
+      primary_member   = null
     }
     # Remove the static tack_k3s IPv6 address after Tack, DNS, and private administration use the replacements.
     tack_k3s = {

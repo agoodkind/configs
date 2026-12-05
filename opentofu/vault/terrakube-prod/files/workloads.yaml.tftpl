@@ -1,0 +1,183 @@
+# K3s runs local sign-in services and a web proxy alongside Terrakube.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: terrakube-openldap-service
+  namespace: ${namespace}
+spec:
+  selector:
+    app: terrakube-openldap
+  ports:
+    - name: ldap
+      port: 1389
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrakube-openldap
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: terrakube-openldap
+  template:
+    metadata:
+      labels:
+        app: terrakube-openldap
+      annotations:
+        terrakube.goodkind.io/credential-version: "${secret_revision}"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: openldap
+          image: ${jsonencode(images.openldap)}
+          ports:
+            - name: ldap
+              containerPort: 1389
+          env:
+            - name: LDAP_ROOT
+              value: ${jsonencode(ldap_root)}
+            - name: LDAP_ADMIN_USERNAME
+              value: admin
+            - name: LDAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: terrakube-ldap
+                  key: password
+            - name: LDAP_SKIP_DEFAULT_TREE
+              value: "yes"
+            - name: LDAP_ALLOW_ANON_BINDING
+              value: "no"
+            - name: LDAP_CUSTOM_LDIF_DIR
+              value: /ldifs
+          readinessProbe:
+            tcpSocket:
+              port: ldap
+          volumeMounts:
+            - name: ldif
+              mountPath: /ldifs
+              readOnly: true
+      volumes:
+        - name: ldif
+          secret:
+            secretName: terrakube-ldap
+            items:
+              - key: local.ldif
+                path: local.ldif
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: terrakube-dex
+  namespace: ${namespace}
+spec:
+  selector:
+    app: terrakube-dex
+  ports:
+    - name: http
+      port: 5556
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrakube-dex
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: terrakube-dex
+  template:
+    metadata:
+      labels:
+        app: terrakube-dex
+      annotations:
+        terrakube.goodkind.io/credential-version: "${secret_revision}"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: dex
+          image: ${jsonencode(images.dex)}
+          args: [dex, serve, /etc/dex/config.yaml]
+          ports:
+            - name: http
+              containerPort: 5556
+            - name: telemetry
+              containerPort: 5558
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry
+          volumeMounts:
+            - name: config
+              mountPath: /etc/dex
+              readOnly: true
+      volumes:
+        - name: config
+          secret:
+            secretName: terrakube-dex
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terrakube-proxy
+  namespace: ${namespace}
+data:
+  nginx.conf: |
+    ${proxy_config}
+  terraform.json: |
+    ${discovery}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrakube-proxy
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: terrakube-proxy
+  template:
+    metadata:
+      labels:
+        app: terrakube-proxy
+      annotations:
+        terrakube.goodkind.io/proxy-revision: "${proxy_revision}"
+        terrakube.goodkind.io/credential-version: "${secret_revision}"
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      automountServiceAccountToken: false
+      containers:
+        - name: nginx
+          image: ${jsonencode(images.nginx)}
+          command: [nginx, -g, "daemon off;", -c, /etc/nginx/terrakube/nginx.conf]
+          readinessProbe:
+            httpGet:
+              host: "${dashboard_ipv6}"
+              path: /healthz
+              port: 443
+              scheme: HTTPS
+          volumeMounts:
+            - name: proxy
+              mountPath: /etc/nginx/terrakube
+              readOnly: true
+            - name: tls
+              mountPath: /etc/terrakube/tls
+              readOnly: true
+      volumes:
+        - name: proxy
+          configMap:
+            name: terrakube-proxy
+        - name: tls
+          secret:
+            secretName: terrakube-dashboard-tls

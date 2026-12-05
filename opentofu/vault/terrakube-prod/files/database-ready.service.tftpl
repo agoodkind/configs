@@ -1,0 +1,12 @@
+# OpenTofu waits for PostgreSQL before managing database roles.
+[Unit]
+Description=Wait for Terrakube PostgreSQL
+Requires=k3s.service
+After=k3s.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=250
+ExecStart=/usr/local/bin/k3s kubectl wait --namespace ${namespace} --for=create statefulset/${service} --timeout=60s
+ExecStart=/usr/local/bin/k3s kubectl rollout status --namespace ${namespace} statefulset/${service} --timeout=180s

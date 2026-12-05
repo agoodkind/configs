@@ -1,0 +1,6 @@
+# CoreDNS answers Terrakube dashboard lookups with its private address.
+${dashboard.hostname}:53 {
+  hosts {
+    ${dashboard.ipv6} ${dashboard.hostname}
+  }
+}

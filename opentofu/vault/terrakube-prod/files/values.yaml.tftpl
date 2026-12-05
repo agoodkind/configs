@@ -1,0 +1,94 @@
+# Helm configures Terrakube to use local sign-in, PostgreSQL and S3-compatible storage
+# for job artifacts.
+
+enableIPv6: true
+security:
+  useOpenLDAP: false
+  dexClientId: ${jsonencode(dex_client_id)}
+  adminGroup: ${jsonencode(admin_group)}
+dex:
+  enabled: false
+  config:
+    issuer: ${jsonencode(issuer)}
+storage:
+  defaultStorage: false
+  httpBackend: false
+  aws:
+    bucketName: ${jsonencode(storage.bucket)}
+    region: ${jsonencode(storage.region)}
+api:
+  existingSecret: true
+  defaultDatabase: false
+  loadSampleData: false
+  automountServiceAccountToken: true
+  serviceAccountName: terrakube-api
+  ephemeralExecution:
+    enabled: true
+    backoffLimit: "0"
+    emptyDirSecret: false
+  podAnnotations:
+    terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
+  properties:
+    databaseType: POSTGRESQL
+    databaseHostname: ${jsonencode(database.service)}
+    databaseName: ${jsonencode(database.name)}
+    databaseUser: ${jsonencode(database.user)}
+    databasePort: ${jsonencode(tostring(database.port))}
+  env:
+    - name: TerraformLoginEnabled
+      value: "false"
+%{ for entry in storage_environment ~}
+    - name: ${entry.name}
+      value: ${jsonencode(entry.value)}
+%{ endfor ~}
+valkey:
+  image:
+    tag: ${jsonencode(valkey_image_tag)}
+  auth:
+    usersExistingSecret: terrakube-valkey
+    aclUsers:
+      default:
+        password: ""
+  dataStorage:
+    enabled: true
+    className: local-path
+    requestedSize: 5Gi
+    keepPvc: true
+  podAnnotations:
+    terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
+executor:
+  image: ${jsonencode(executor_image.repository)}
+  version: ${jsonencode(executor_image.tag)}
+  existingSecret: true
+  emptyDirSecret: false
+  podAnnotations:
+    terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
+  env:
+%{ for entry in storage_environment ~}
+    - name: ${entry.name}
+      value: ${jsonencode(entry.value)}
+%{ endfor ~}
+registry:
+  existingSecret: true
+  podAnnotations:
+    terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
+  env:
+%{ for entry in storage_environment ~}
+    - name: ${entry.name}
+      value: ${jsonencode(entry.value)}
+%{ endfor ~}
+ingress:
+  useTls: true
+  api:
+    enabled: false
+    domain: ${jsonencode(hostname)}
+  ui:
+    enabled: false
+    domain: ${jsonencode(hostname)}
+  registry:
+    enabled: false
+    domain: ${jsonencode(hostname)}
+  dex:
+    enabled: false
+  executor:
+    enabled: false

@@ -17,4 +17,4 @@ resource "pveguest_download" "k3s" {
 }
 
 output "binary_write_id" { value = pveguest_download.k3s.write_id }
-output "registry_write_id" { value = pveguest_file.registry.write_id }
+output "registry_write_id" { value = var.registry_auth_enabled ? pveguest_file.registry[0].write_id : "disabled" }

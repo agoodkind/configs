@@ -1,0 +1,25 @@
+# Kubernetes creates Terrakube's namespace and configures access to storage and DNS.
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${namespace}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${executor_config_map}
+  namespace: ${namespace}
+data:
+%{ for name, value in storage_connection ~}
+  ${name}: ${jsonencode(value)}
+%{ endfor ~}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  terrakube.server: |
+    ${dashboard_dns}
