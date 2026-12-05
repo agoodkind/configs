@@ -1,166 +1,36 @@
 # OpenTofu state operations
 
-## Backend
+## Plan and apply a workspace
 
-OpenTofu stores its state in the Cloudflare R2 bucket named tofu-state. The
-bucket is outside the homelab and survives the loss of a hypervisor or a
-workstation. The backend uses the S3 protocol with a lock file. A second run
-waits for the lock.
+Run these commands from the repository root. Replace `<workspace>` with the workspace directory relative to `opentofu/`. Configsctl initializes providers when it creates a plan.
 
-Edit [state-backend.json](modules/contracts/state-backend.json) to change the
-shared S3 settings. Each workspace defines its own state key.
+1. Save the plan to a private location.
 
-```bash
-./configsctl tofu suburban/clyde plan
-./configsctl tofu suburban/clyde apply
-```
+   ```sh
+   ./configsctl tofu '<workspace>' plan -out='<absolute_plan_path>'
+   ```
 
-Each directory with a `backend` block defines a workspace with its own state
-file. A slash-separated selector relative to the workspaces directory selects
-that workspace.
+2. Review the proposed resource and attribute changes. If the plan fails, fix the cause and review the complete new plan.
+3. Apply the reviewed plan.
 
-configsctl automatically initializes providers for new plans and direct
-applies. Both operations, and an explicit `init`, select the newest published
-archive for each required provider in `tofu.provider_releases`. The
-`tofu.provider_mirror` setting selects the shared mirror for those archives.
-[configsctl.yml](../configsctl.yml) defines both settings.
+   ```sh
+   ./configsctl tofu '<workspace>' apply '<absolute_plan_path>'
+   ```
 
-```bash
-./configsctl tofu suburban/clyde init
-```
+## Add a workspace secret
 
-configsctl records the exact first-party provider packages with each saved plan
-and uses those packages when applying the plan. When configsctl creates the
-runtime dependency lock, it preserves versions and checksums from the
-workspace's committed third-party lock.
+1. Create a field in the appropriate 1Password vault and add its reference to [secrets.json](../secrets.json).
+2. Declare a variable with the same key name in the workspace that reads the secret.
 
-See [workspace scope](../AGENTS.md#workspace-scope) for rules on resource ownership.
+Preserve the existing state encryption passphrase when migrating credentials. OpenTofu needs it to read the encrypted state.
 
-## Secrets
+## Import an existing resource
 
-configsctl exports secret keys that match either rule:
+1. Confirm the workspace configuration matches the live object. Obtain its import ID from the provider documentation.
+2. Import the object at its configured address.
 
-| Secret key | OpenTofu receives |
-| --- | --- |
-| Same name as a variable declared in the selected workspace | That variable |
-| `vault_tofu_env_<NAME>` | The environment variable `<NAME>` |
+   ```sh
+   ./configsctl tofu '<workspace>' import '<resource_address>' '<provider_import_id>'
+   ```
 
-The S3 backend reads its credentials from the environment variables
-`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Secret keys
-`vault_tofu_env_AWS_ACCESS_KEY_ID` and `vault_tofu_env_AWS_SECRET_ACCESS_KEY`
-supply them.
-
-To change the workspaces directory (`workspaces_dir`) or the `vault_tofu_env_`
-prefix, edit the settings file.
-
-## Add a secret
-
-1. Create a field in the appropriate 1Password vault and add its reference to
-   [secrets.json](../secrets.json).
-2. Declare a variable with the same key name in the workspace that reads the
-   secret.
-
-## Rotate the backend credential
-
-1. Create a Cloudflare API token with the Workers R2 Storage Write permission.
-2. Derive the S3 pair. The access key id is the token id. The secret is the
-   SHA-256 hex digest of the token value.
-3. Write both `vault_tofu_env_AWS_*` keys with `./configsctl set-secrets`.
-4. Revoke the old token in the Cloudflare dashboard.
-
-## State encryption
-
-OpenTofu encrypts the state file in R2 and every saved plan file. OpenTofu
-derives the key from the secret `vault_tofu_state_passphrase`.
-
-A checkout without the encryption configuration fails every tofu command.
-Merge main into that checkout.
-
-A lost passphrase makes the state unreadable. Preserve its existing value in
-1Password during credential migrations.
-
-Do not rename the `state` key provider or the `state` method in
-[encryption.tf](shared/cloudflare-dns/encryption.tf). OpenTofu writes that name
-into the encrypted data.
-
-## Attach an existing resource
-
-Confirm that the OpenTofu configuration matches the live object before
-importing it. Read a guest with `qm config <vmid>` or `pct config <vmid>`.
-Compare its VMID, storage, network devices, and hardware with the configured
-resource.
-
-The Proxmox provider uses these import identifiers:
-
-- Network interfaces use `<node_name>:<interface>`.
-- Virtual machines and containers use `<node_name>/<vmid>`.
-
-Import the live object through the repo control tool:
-
-```bash
-./configsctl tofu '<workspace>' import \
-  '<resource_address>' '<provider_import_id>'
-```
-
-Run a complete plan after import. Review every difference using the drift rules
-below before applying anything.
-
-## Reattach a renumbered guest
-
-Proxmox treats the virtual machine identifier (VMID) as the guest identity.
-OpenTofu cannot update `vm_id` in place. Renumber the live guest, then reattach
-its state. Never destroy and recreate the guest for a VMID change.
-
-For a ZFS-backed guest, renaming each dataset preserves its child snapshots.
-
-1. Stop the guest.
-2. Rename every ZFS dataset from the old VMID to the new VMID.
-3. Update every volume reference in the guest configuration. Update the active
-   configuration and every `[snapname]` section.
-4. Move the configuration to the new VMID, then start the guest.
-5. Remove the resource from state, then import it with the new VMID:
-
-```bash
-./configsctl tofu '<workspace>' state rm '<resource_address>'
-./configsctl tofu '<workspace>' import \
-  '<resource_address>' '<node_name>/<new_vmid>'
-```
-
-Do not use `tofu state mv`. That command changes the resource address but leaves
-the old `vm_id` in state. The next plan then proposes a replacement.
-
-## Review drift before applying
-
-Keep `lifecycle.prevent_destroy = true` on managed Proxmox resources. The guard
-blocks deletes and replacements. It does not block a destructive update in
-place. Add the guard to every newly imported resource.
-
-Read the attribute changes in every plan. The change count does not distinguish
-provider bookkeeping from a hardware change. Treat changes to `cpu`, `memory`,
-and `disk` as live hardware changes that require confirmation.
-
-A fresh import can add provider defaults such as `timeout_*` values and blocks
-that state could not populate. Review those separately from hardware changes.
-
-Configuration must not understate a live disk. Proxmox cannot shrink a
-container or virtual machine disk safely. Update OpenTofu when a disk grows on
-the hypervisor, or a later plan can propose a destructive shrink.
-
-After repairing a plan failure, read the complete plan again. Hidden drift can
-accumulate while plans remain broken.
-
-The provider has these expected readback gaps:
-
-- Proxmox does not return injected SSH keys. Resources with a configured
-  `initialization.user_account` ignore that block so a reimport does not force a
-  replacement.
-- Proxmox does not store the source template name in `pct config`. Imported
-  containers ignore `operating_system.template_file_id`.
-- The production SeaweedFS disk uses the hypervisor's slow storage tier
-  after a `pct move-volume` operation. Tack owner guests use backup volumes
-  attached with `pct set`. The provider can make neither change without
-  replacing the guest, so those containers ignore `disk[0].datastore_id` or
-  `mount_point`.
-- A container state `id` contains only the VMID. Match a container by both
-  `node_name` and `id` when inspecting state across hypervisors. A VMID alone
-  does not identify its hypervisor.
+3. Run a full workspace plan and review the differences before applying.
