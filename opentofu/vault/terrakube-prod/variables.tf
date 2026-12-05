@@ -40,17 +40,18 @@ variable "vault_terrakube_k3s_server_token" {
 variable "vault_terrakube_credentials" {
   description = "Credentials for Terrakube's release, local login, PostgreSQL, and artifact storage."
   type = object({
-    login_email         = string
-    login_password_hash = string
-    ldap_bind_password  = string
-    postgres_password   = string
-    valkey_password     = string
-    pat_secret          = string
-    internal_secret     = string
-    s3_access_key       = string
-    s3_secret_key       = string
-    dashboard_cert_pem  = string
-    dashboard_key_pem   = string
+    login_email             = string
+    login_password_hash     = string
+    ldap_bind_password      = string
+    postgres_password       = string
+    postgres_admin_password = string
+    valkey_password         = string
+    pat_secret              = string
+    internal_secret         = string
+    s3_access_key           = string
+    s3_secret_key           = string
+    dashboard_cert_pem      = string
+    dashboard_key_pem       = string
   })
   sensitive = true
   ephemeral = true
@@ -71,10 +72,18 @@ variable "vault_terrakube_credentials" {
     )
     error_message = "Supply a local login email and SSHA password hash, deployment credentials, and a TLS certificate and private key for Terrakube's dashboard."
   }
+
+  validation {
+    condition = (
+      length(var.vault_terrakube_credentials.postgres_admin_password) >= 32 &&
+      var.vault_terrakube_credentials.postgres_admin_password != var.vault_terrakube_credentials.postgres_password
+    )
+    error_message = "Use a PostgreSQL administrator password of at least 32 characters that differs from its application password."
+  }
 }
 
 variable "terrakube_credentials_version" {
-  description = "Increment this value when any Terrakube deployment credential changes."
+  description = "Increment this value when PostgreSQL application credentials or other Terrakube service credentials change."
   type        = number
   default     = 1
 

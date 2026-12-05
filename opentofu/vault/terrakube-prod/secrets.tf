@@ -42,9 +42,8 @@ locals {
       PatSecret      = base64encode(local.credentials.pat_secret)
       AppClientId    = local.dex_client_id
     })
-    (local.database.service) = { password = local.credentials.postgres_password }
-    terrakube-valkey         = { default = local.credentials.valkey_password }
-    terrakube-dex            = { "config.yaml" = local.dex_configuration }
+    terrakube-valkey = { default = local.credentials.valkey_password }
+    terrakube-dex    = { "config.yaml" = local.dex_configuration }
     terrakube-ldap = {
       password = local.credentials.ldap_bind_password
       "local.ldif" = templatefile("${path.module}/files/local.ldif.tftpl", {
@@ -74,5 +73,5 @@ resource "pveguest_file" "secrets" {
   })
   content_wo_version = var.terrakube_credentials_version
 
-  depends_on = [pveguest_file.namespace]
+  depends_on = [postgresql_database.terrakube, postgresql_role.terrakube]
 }

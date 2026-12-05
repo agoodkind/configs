@@ -68,6 +68,9 @@ output "lock_targets" {
       "module.k3s",
       "pveguest_file",
       "pveguest_download",
+      "pveguest_systemd_unit",
+      "postgresql_role",
+      "postgresql_database",
       "proxmox_hardware_mapping_pci",
     ] : target => local.guest.node }
     guest_hosts = { "${local.guest.node}/${local.guest.vmid}" = local.guest.hostname }

@@ -9,12 +9,6 @@ locals {
   dashboard_url = module.configuration.dashboard.url
   dex_issuer    = "${local.dashboard_url}/dex"
   dex_client_id = "terrakube"
-  database = {
-    service = "terrakube-postgres"
-    name    = "terrakube"
-    user    = "terrakube"
-    port    = 5432
-  }
   storage_connection = {
     AwsEndpoint       = var.terrakube_artifact_storage.endpoint
     AwsEndpointRegion = var.terrakube_artifact_storage.region
@@ -51,7 +45,6 @@ locals {
   workloads = templatefile("${path.module}/files/workloads.yaml.tftpl", {
     images         = module.configuration.workload_images
     ldap_root      = local.ldap_root
-    database       = local.database
     namespace      = local.namespace
     dashboard_ipv6 = module.configuration.dashboard.ipv6
     proxy_config   = indent(4, local.proxy_configuration)

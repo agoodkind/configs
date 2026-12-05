@@ -4,9 +4,11 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    http     = { source = "hashicorp/http", version = ">= 3.0" }
-    proxmox  = { source = "bpg/proxmox", version = "0.125.1" }
-    pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.9" }
+    postgresql = { source = "cyrilgdn/postgresql", version = "1.27.0" }
+    tunnel     = { source = "dfns/tunnel", version = "1.10.3" }
+    http       = { source = "hashicorp/http", version = ">= 3.0" }
+    proxmox    = { source = "bpg/proxmox", version = "0.125.1" }
+    pveguest   = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.9" }
   }
 }
 
