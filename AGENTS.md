@@ -83,7 +83,7 @@ Keep secret values out of chat, logs, and committed files.
      }
      ```
 
-   If a resource must stay live when OpenTofu stops managing it, use two PRs.
+   If a resource must stay live when OpenTofu stops managing it, use two PRs:
 
      1. Replace its resource block with `removed` and set `destroy = false` in PR 1, then apply and check that OpenTofu no longer tracks it and it still exists.
      2. Delete that `removed` block in PR 2 after both checks pass.
