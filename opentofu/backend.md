@@ -34,8 +34,7 @@ and uses those packages when applying the plan. When configsctl creates the
 runtime dependency lock, it preserves versions and checksums from the
 workspace's committed third-party lock.
 
-The independent roots use the ownership and migration contract in the
-[workspace separation design](../docs/superpowers/specs/2026-10-23-workspace-separation-design.md).
+See [workspace scope](../AGENTS.md#workspace-scope) for rules on resource ownership.
 
 ## Secrets
 

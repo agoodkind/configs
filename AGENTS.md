@@ -13,10 +13,90 @@ Keep secret values out of chat, logs, and committed files.
   editing.
 - Keep platform-specific behavior behind the relevant boundary.
 - Implement the real runtime path without fallback-only code, lint suppressions,
-  dummy logs, or compile-only tests.
+  or dummy logs.
 - Keep types tight and reuse existing types that already own the data.
-- Add tests that cover the actual regression or contract.
 - Preserve unrelated user changes, and do not revert work you did not make.
 - Verify with the real project gates when the change warrants it, and state what
   ran and what did not.
 - Report what changed, what was verified, and what residual risk remains.
+
+## Configuration rules
+
+1. Reuse existing OpenTofu providers, modules, and official GitHub Actions before writing custom code.
+
+   - **Good** Create a DNS record with an existing OpenTofu provider.
+   - **Bad** Write a shell script to call a DNS API that an existing provider already supports.
+
+2. Set important OpenTofu fields explicitly, define shared values once, and use `merge()` only for settings with distinct keys.
+
+   - **Good** Set `vmid = module.vm.vmid` directly and reuse one retention value across backup jobs.
+   - **Bad** Override `vmid` inside `merge()` and repeat a retention value in every backup job.
+
+3. Check whether a provider offers fields or resources for a setting before adding a configuration file.
+
+   - **Good** Set backup frequency and retention through provider fields so an OpenTofu plan can show changes to each setting.
+   - **Bad** Upload a YAML file for backup frequency and retention when provider fields already support both.
+
+4. Keep each configuration format in its own file and use OpenTofu resources to install those files when possible.
+
+   - **Good** Store service settings in `service.yaml.tftpl` and pass its rendered contents to a provider resource.
+   - **Bad** Embed a full YAML document in a `.tf` file and add a shell script to install it.
+
+5. When a format supports comments, start each file written by hand with one plain sentence that explains what it defines, who uses it, and why it exists, without definite articles.
+
+   - **Good** `# This file defines a private network that acme.inc clusters use to connect to their databases.`
+   - **Bad** `# Set network options.`
+
+6. Check providers and images for current releases and use each `agoodkind` dependency’s latest published release.
+
+   - **Good** Download an internal tool’s latest published binary and check for a current provider release before updating.
+   - **Bad** Hardcode an internal tool’s commit SHA and copy a provider version from an old example without checking available releases.
+
+7. Validate Configs changes with lint, OpenTofu validation, and a plan for each affected workspace, and keep automated tests out of Configs.
+
+   - **Good** Fix lint findings in source and show an OpenTofu plan that increases VM memory from 4 GB to 8 GB.
+   - **Bad** Add a Configs test that searches for `8192`, skip planning, and edit a lint baseline to hide a finding.
+
+## Workspace scope
+
+- Give each independently deployed feature its own OpenTofu root, encrypted state, and state lock for each host and environment.
+
+  - **Good** Give `host-a/shop-qa`, `host-a/shop-prod`, and `host-b/shop-qa` separate workspaces and state files.
+  - **Bad** Put Shop QA and production in one workspace and deploy QA with `-target`.
+
+- Keep shared networking, storage, and permissions in a host workspace, and give shared services their own workspaces.
+
+  - **Good** Manage a shared bridge in `host-a/host` and shared DNS records in `shared/dns`.
+  - **Bad** Make Shop QA own a network bridge and DNS zone that production also uses.
+
+- Pass nonsecret inputs explicitly and limit each plan and apply to its selected workspace.
+
+  - **Good** Pass a bridge name to `host-a/shop-qa` as an input and plan only that workspace.
+  - **Bad** Plan `host-a/host` along with Shop QA just to find a bridge name.
+
+- Give each managed setting one OpenTofu resource as its owner.
+
+  - **Good** Set Shop QA VM memory in its VM resource.
+  - **Bad** Set memory for that same VM in both a VM resource and a separate guest configuration resource.
+
+- Keep guest creation, disks, base setup, and services in each app environment’s workspace.
+
+  - **Good** Create and configure Shop QA’s VM, disks, and services in `host-a/shop-qa`.
+  - **Bad** Create Shop QA’s VM in `host-a/host` and configure its services in `host-a/shop-qa`.
+
+- When moving resources between workspaces, verify that resource IDs and planned actions match before and after transfer.
+
+  - **Good** Verify that Shop QA keeps its VM ID and that plans before and after a state transfer both propose zero changes.
+  - **Bad** Accept a workspace move even though OpenTofu plans to replace Shop QA’s existing VM.
+
+## Credential scope
+
+**Scope a credential to what it controls. Keep deployment location separate.**
+
+- Application credentials belong to an **app and environment**.
+- Infrastructure credentials belong to a **specific cluster**.
+- State credentials belong to an **OpenTofu workspace**.
+- Shared tooling credentials belong to the **tool or service**.
+- Addresses and connection settings belong in **configuration**.
+
+Name application credentials by app and environment so moving an app to another host does not require renaming its credentials.
