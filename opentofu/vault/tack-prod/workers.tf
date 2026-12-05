@@ -56,7 +56,7 @@ module "k3s_worker_vm" {
   smbios_family         = "k3s-worker"
   cloud_image           = null
   shared_cloud_image_id = module.tack_k3s_vm.cloud_image_id
-  vm_capacity           = module.configuration.vm_capacity
+  vm_capacity           = module.configuration.worker_vm_capacity
   tags                  = module.configuration.vm_recipe.tags
   pci_mapping           = proxmox_hardware_mapping_pci.guest[each.key].name
   secondary_pci_mapping = proxmox_hardware_mapping_pci.guest["${each.key}-secondary"].name
