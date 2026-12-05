@@ -1,22 +1,12 @@
 locals {
-  tack_connectors = {
-    for environment, connector in module.configuration.tack_connectors : environment => connector
-    if contains(var.tack_k3s_environments, environment)
-  }
-  tack_proxmox_credentials = {
-    prod = var.vault_proxmox_token_secret
-    qa   = var.vault_suburban_testbed_pve_token_secret
-  }
-  tack_ingress = {
-    prod = concat([
-      for hostname in concat(["tack.goodkind.io", "tack.home.goodkind.io"], sort(keys(module.contracts.tack_domain_aliases))) : {
-        hostname       = hostname
-        service        = module.configuration.tack_application_identities.prod.origin
-        origin_request = { http_host_header = "tack.home.goodkind.io" }
-      }
-    ], [{ service = "http_status:404" }])
-    qa = [{ service = module.configuration.tack_application_identities.qa.origin }]
-  }
+  tack_connectors = module.configuration.tack_connectors
+  tack_ingress = concat([
+    for hostname in concat(["tack.goodkind.io", "tack.home.goodkind.io"], sort(keys(module.contracts.tack_domain_aliases))) : {
+      hostname       = hostname
+      service        = module.configuration.tack_application_identities.prod.origin
+      origin_request = { http_host_header = "tack.home.goodkind.io" }
+    }
+  ], [{ service = "http_status:404" }])
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
@@ -40,8 +30,8 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "tack_k3s" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.tack_k3s[each.key].id
   source     = "cloudflare"
   config = {
-    ingress      = local.tack_ingress[each.key]
-    warp_routing = each.key == "prod" ? { enabled = true } : null
+    ingress      = local.tack_ingress
+    warp_routing = { enabled = true }
   }
 }
 

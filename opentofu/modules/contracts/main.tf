@@ -1,7 +1,6 @@
 locals {
   tack_k3s_tunnel_names = {
     prod = "tack-k3s"
-    qa   = "tack-k3s-qa"
   }
 
   tack_domain_aliases = {
