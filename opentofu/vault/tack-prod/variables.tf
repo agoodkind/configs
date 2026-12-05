@@ -1,4 +1,4 @@
-# `./configsctl tofu` sets each variable named vault_* from the Ansible vault key
+# `./configsctl tofu` sets each variable named vault_* from the 1Password secret key
 # with the same name.
 variable "vault_smtp2go_api_key" {
   description = "SMTP2GO API key for the pveguest provider"

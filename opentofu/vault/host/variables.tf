@@ -16,7 +16,7 @@ variable "vault_proxmox_acme_cloudflare_token" {
   sensitive   = true
 }
 
-# `./configsctl tofu` sets each variable named vault_* from the Ansible vault key
+# `./configsctl tofu` sets each variable named vault_* from the 1Password secret key
 # with the same name.
 variable "vault_proxmox_token_secret" {
   description = "Secret of the Proxmox API token for the production vault host"

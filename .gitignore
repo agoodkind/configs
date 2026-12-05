@@ -29,14 +29,8 @@ terraform.tfvars
 .secrets.api-credentials
 
 # Binary artifacts
-/mwan-binary
 /bin/
-HANDOFF_MWAN_OPNSENSE_TESTBED.txt
 
 /.make/
-
-# Ansible local data home (collections/roles/modules cache), created by the
-# ansible tooling at runtime. Never tracked.
-.ansible/
 
 /.cache/

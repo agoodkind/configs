@@ -185,17 +185,6 @@ locals {
         flatten_cname = false
       }
     }
-    "goodkind.io/CNAME/cloudflared-opnsense-pkg.goodkind.io/21373f3e" = {
-      zone    = "goodkind.io"
-      name    = "cloudflared-opnsense-pkg.goodkind.io"
-      type    = "CNAME"
-      content = "public.r2.dev"
-      ttl     = 1
-      proxied = true
-      settings = {
-        flatten_cname = false
-      }
-    }
     "goodkind.io/CNAME/clyde-suburban.goodkind.io/e50a47fc" = {
       zone    = "goodkind.io"
       name    = "clyde-suburban.goodkind.io"

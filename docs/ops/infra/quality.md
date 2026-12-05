@@ -10,12 +10,6 @@ Install OpenTofu 1.13.2, TFLint 0.66.0, and the Go version in [.go-version](../.
    ./configsctl lint
    ```
 
-2. Install Python's Jinja2 package and check deployment templates:
-
-   ```bash
-   ./configsctl lint mwan/config/*.j2 opnsense/*.j2 proxmox/services/*.j2
-   ```
-
 These checks evaluate configuration and rendered output without changing a host or infrastructure state.
 
 ## Configure retirement verification

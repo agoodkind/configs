@@ -93,8 +93,7 @@ ssh root@<host> "ip link show eth0 | grep -i link/ether"
 ssh <kea-host> "sudo cat /var/db/kea/kea-leases6.csv | grep -i '<mac>'"
 ```
 
-Open **Services > Kea DHCP > Leases DHCPv6** to inspect leases by address,
-MAC address, and DUID. Compare the lease identifiers with the client and its
+Compare the lease address, MAC address, and DUID with the client and its
 reservation before deleting a lease.
 
 ### 3. Identify DUID instability
@@ -117,9 +116,8 @@ Deleting a lease removes the server's record; it does not remove the address
 from a running client. Confirm that the stale client has stopped using the
 address before deletion.
 
-1. On the router, verify the Control Agent's configured loopback address and
-   port under **Services > Kea DHCP > Control Agent**. The commands below use
-   the existing local endpoint at `http://127.0.0.1:8000/`.
+1. Check the Kea Control Agent configuration for its listen address and port.
+   The example uses the local endpoint.
 2. Query leases for the affected DUID. For a changed DUID, inspect the lease
    page for every DUID associated with the MAC and the affected subnet.
 
@@ -243,75 +241,6 @@ despite `DUIDType=link-layer`, you can hardcode it:
 
 This is a workaround. The proper fix is to ensure DUID stability through MAC
 pinning and `DUIDType=link-layer`.
-
-## IPv6 reachability through MWAN
-
-### Webpass small-payload ICMPv6 drop
-
-Webpass silently drops ICMPv6 echo requests with payload `<= 8` bytes, so
-the BSD `ping6` default (8-byte payload) returns 100% loss even when the
-path is healthy. Probe IPv6 from FreeBSD or macOS with `ping6 -s 16 ...`
-instead. Linux `ping6` defaults to a 56-byte payload and is unaffected.
-
-### MWAN dataplane state for the customer prefix
-
-Three pieces of state on MWAN must be present for OPNsense LAN traffic to
-reach the public IPv6 internet:
-
-- **Webpass PD lease.** `mwan pd enwebpass0` shows the live delegation.
-  The delegation renumbers, so the command output is the source of truth,
-  never a stored value.
-- **NPT rules** in `nft list table ip6 nat`. The ifmgr npt module programs
-  them from the live delegation and reconverges after any nftables reload.
-  `mwan debug npt` renders the intended rules against the live table.
-- **Internal return route.** The internal prefix (`mwan_internal_prefix`
-  in the MWAN group vars) must route to the OPNsense edge over the
-  internal link, in the main table and in every WAN table. The ifmgr
-  wan.routes module writes these routes. Without them, MWAN cannot forward
-  conntrack replies for any non-shared LAN `/64` back to OPNsense.
-
-### Source-sweep diagnostic
-
-When only some IPv6 sources work, sweep across every routable `/64` from
-OPNsense:
-
-```bash
-ssh router 'for src in 3d06:bad:b01::1 3d06:bad:b01:1::1 3d06:bad:b01:2::1 \
-    3d06:bad:b01:a::1 3d06:bad:b01:10::1 3d06:bad:b01:64::1 \
-    3d06:bad:b01:fe::2; do
-        echo "=== source $src ==="
-        ping6 -c 2 -s 16 -S "$src" 2606:4700:4700::1111
-done'
-```
-
-Interpretation:
-
-- All sources work: IPv6 path healthy.
-- All sources fail: WAN side broken (Webpass, NPT, or upstream).
-- Shared LAN `/64` (`3d06:bad:b01::1`) + transit `/64`
-  (`3d06:bad:b01:fe::2`) work; everything else fails: MWAN is missing the
-  internal `/60` return route. The shared `/64` reaches OPNsense without a
-  route because OPNsense `vtnet0` and MWAN `enmgmt0` are L2 neighbors on
-  that subnet.
-
-### Verify and recover the internal return route
-
-On MWAN, grep the route table dump for the internal prefix
-(`mwan_internal_prefix` in the MWAN group vars):
-
-```bash
-ip -6 route show table all | grep '3d06:bad:b01::/60'
-```
-
-Expected: one entry in the main table and one in each provider's routing table.
-The provider list in the MWAN group vars names the table ids.
-
-If empty, recover with `systemctl restart mwan-ifmgr@wan`, which forces a
-full reconcile pass; the pass is idempotent.
-
-The wan.routes module watches every WAN interface and the internal link
-over netlink and reconciles on each default-route change plus a periodic
-tick, so any flap of those interfaces reinstalls the route automatically.
 
 ## Pre-commit checklist
 

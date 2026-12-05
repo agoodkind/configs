@@ -1,10 +1,10 @@
 # Independent infrastructure workspaces
 
-Each independently deployed system has a root configuration, encrypted backend state, and state lock of its own. Reusable modules supply code without sharing state. This replaces the combined guest workspace that lets unrelated MWAN changes block Tack deployment checks.
+Each independently deployed system has a root configuration, encrypted backend state, and state lock of its own. Reusable modules supply code without sharing state.
 
 ## Ownership
 
-An application environment owns its guest creation, guest disks, base guest setup, and application services. Tack QA and Tack production are separate environments. Each host's MWAN deployment owns its routing guests and services.
+An application environment owns its guest creation, guest disks, base guest setup, and application services. Tack QA and Tack production are separate environments.
 
 A physical host workspace owns shared host networking, bridges, storage pools, overlays, and permission policies. Firmware has a separate workspace when it has an independent maintenance lifecycle. The application owns a guest's attachment to an allocated host interface; the host owns the interface and its allowed use. Exactly one resource owns each managed field.
 
@@ -14,7 +14,7 @@ All currently managed resources participate in one coordinated migration. Existi
 
 ## Workspace layout
 
-Host folders organize the roots. The proposed root identifiers are `suburban/host`, `suburban/mwan`, `suburban/tack-qa`, `vault/host`, and `vault/tack-prod`. Other existing applications and shared services receive equivalent roots under their current host or a shared-service group. Independently deployed routing simulator scenarios receive their own roots instead of joining the gateway's state.
+Host folders organize the roots. The proposed root identifiers are `suburban/host`, `suburban/tack-qa`, `vault/host`, and `vault/tack-prod`. Other existing applications and shared services receive equivalent roots under their current host or a shared-service group.
 
 Each root declares its own backend key under the existing bucket. Keys use the root identifier plus `.tfstate`. Every current resource must appear once in the migration manifest, including resources that retain their existing workspace. The complete manifest derives from the actual source-state inventory and the frozen configuration revision, not names alone.
 
@@ -72,11 +72,11 @@ Use real OpenTofu local backends and the existing configsctl CLI tests. Do not u
 
 1. Nested roots with repeated leaf names select the exact requested root. A backendless shared module is not selectable.
 2. Generated provider directories and hidden configuration do not become deployment workspaces. Traversal, symlink escapes, and malformed selected roots fail before OpenTofu runs.
-3. A valid Tack fixture deploys while an unrelated MWAN root has an unapplied address move or an unavailable dependency. Its state bytes and backend lock remain unchanged.
+3. A valid Tack fixture deploys while an unrelated application root has an unapplied address move or an unavailable dependency. Its state bytes and backend lock remain unchanged.
 4. A changed or unreadable Tack guest still blocks its deployment. Multiple selected applications check only their own roots. Duplicate and missing guest ownership fail explicitly.
 5. A selected root receives only its declared provider variables plus the existing backend environment. Tests use distinct synthetic values and verify exclusion without printing values.
 6. A stopped enrolled guest remains a deployment failure after the workspace split. Legacy fixtures continue to pass while the new configuration rolls out.
 7. A real encrypted state split preserves each resource identity and all provider state. Native plans against the destination roots introduce no infrastructure actions. Preexisting unapplied changes remain separate from the migration.
 8. A deliberately interrupted transfer retains the pause and resumes from verified backend state. A changed source serial, altered manifest, duplicate destination ownership, or unexpected destination state refuses execution.
 9. An injected interruption followed by restoration recovers the complete source set. State and logs do not expose the synthetic secret marker. No new resource is created and no existing resource is destroyed.
-10. Live cutover accounts for every managed source resource exactly once. Tack and MWAN plan independently afterward. Deployment checks retain their actual host prerequisites without planning another system.
+10. Live cutover accounts for every managed source resource exactly once. Applications plan independently afterward. Deployment checks retain their actual host prerequisites without planning another system.

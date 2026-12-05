@@ -6,14 +6,14 @@ variable "vault_cloudflare_goodkind_io_certificates_api_token" {
 }
 
 variable "vault_cloudflare_api_token" {
-  description = "Cloudflare DNS API token supplied by the Ansible vault."
+  description = "Cloudflare DNS API token supplied by 1Password."
   type        = string
   sensitive   = true
   ephemeral   = true
 }
 
 variable "vault_cloudflare_silver_flare_dns_api_token" {
-  description = "Cloudflare DNS API token for silver-flare.com supplied by the Ansible vault."
+  description = "Cloudflare DNS API token for silver-flare.com supplied by 1Password."
   type        = string
   sensitive   = true
   ephemeral   = true

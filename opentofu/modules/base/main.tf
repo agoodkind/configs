@@ -23,7 +23,7 @@ variable "kind" {
 }
 
 variable "name" {
-  description = "Key of the guest in the Ansible service mapping."
+  description = "Key of the guest in the service mapping."
   type        = string
 }
 
@@ -158,7 +158,7 @@ variable "scripts_updater_randomized_delay_seconds" {
 }
 
 variable "revision" {
-  description = "Guest preparation revision that the Ansible service deploys require."
+  description = "Guest preparation revision."
   type        = string
 }
 
@@ -249,7 +249,7 @@ locals {
 
   sshd_dropins = {
     password_auth = {
-      path    = "${local.sshd_dropin_dir}/99-ansible-disable-password-auth.conf"
+      path    = "${local.sshd_dropin_dir}/99-configs-disable-password-auth.conf"
       content = file("${path.module}/files/sshd-disable-password-auth.conf")
     }
     global_authorized_keys = {
@@ -598,7 +598,6 @@ resource "pveguest_mail_relay" "smtp" {
   depends_on = [pveguest_apt_packages.base]
 }
 
-# The Ansible service deploys read this file until the last guest is enrolled.
 resource "pveguest_file" "revision" {
   node = var.node
   vmid = var.vmid

@@ -37,12 +37,6 @@ jobs:
           tflint_version: v0.66.0
       - name: Validate native configuration inputs
         run: ./configsctl lint
-      - name: Install jinja2
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-jinja2
-      - name: Lint host artifact templates
-        run: ./configsctl lint mwan/config/*.j2 opnsense/*.j2 proxmox/services/*.j2
 
   host-artifact-check:
     name: host artifact check

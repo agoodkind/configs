@@ -29,13 +29,13 @@ variable "vault_cloudflare_tunnel_api_token" {
 }
 
 variable "vault_cloudflare_tunnel_routes_api_token" {
-  description = "The Ansible vault supplies the Cloudflare private routes API token."
+  description = "Cloudflare private routes API token supplied by 1Password."
   type        = string
   sensitive   = true
 }
 
 variable "vault_cloudflare_zero_trust_api_token" {
-  description = "The Ansible vault supplies the Cloudflare Zero Trust API token."
+  description = "Cloudflare Zero Trust API token supplied by 1Password."
   type        = string
   sensitive   = true
 }

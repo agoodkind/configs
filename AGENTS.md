@@ -1,16 +1,11 @@
 # AGENTS
 
-Implement deployments through OpenTofu using the existing shared providers and primitives. When a capability is missing, implement it at the appropriate generic boundary. Do not restore Ansible deployment code or use Ansible as a fallback.
+Implement deployments through OpenTofu using the existing shared providers and primitives. When a capability is missing, implement it at the appropriate generic boundary.
 
-This repository does not contain a Go module. Deployments install the `mwan`
-and `opnsensectl` binaries from the pinned releases of
-[agoodkind/mwan](https://github.com/agoodkind/mwan) and
-[agoodkind/opnsensectl](https://github.com/agoodkind/opnsensectl). Read
+Read
 [docs/README.md](docs/README.md) for area pages and operator runbooks.
 
-Do not invoke `ansible`, `ansible-vault`, `ansible-playbook`,
-`ansible-inventory`, or `ansible-console` directly, do not pipe decrypted vault
-contents into chat.
+Keep secret values out of chat, logs, and committed files.
 
 ## Implementation
 
