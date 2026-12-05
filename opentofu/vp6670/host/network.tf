@@ -1,3 +1,5 @@
+# VP6670 assigns network interfaces and addresses to each Proxmox guest.
+
 resource "linux_sysctl" "guest_pf_ipv6" {
   name  = "net.ipv6.conf.${local.host.guest_pf}.disable_ipv6"
   value = "1"

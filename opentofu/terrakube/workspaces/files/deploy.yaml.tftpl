@@ -1,0 +1,11 @@
+# Terrakube starts a Configs deployment job for one enrolled workspace.
+
+flow:
+  - type: customScripts
+    name: Deploy Configs
+    step: 100
+    commands:
+      - runtime: BASH
+        priority: 100
+        script: |-
+          ${command}

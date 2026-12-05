@@ -24,3 +24,9 @@ variable "registry_credentials" {
 variable "registry_credentials_version" {
   type = number
 }
+
+variable "registry_auth_enabled" {
+  description = "Configure GHCR authentication when K3s pulls protected images."
+  type        = bool
+  default     = true
+}

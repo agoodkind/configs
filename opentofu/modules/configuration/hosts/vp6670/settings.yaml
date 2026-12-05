@@ -18,6 +18,15 @@ guest_networks:
     secondary_ifname: "vfct118b"
     secondary_mac: "be:24:11:00:01:18"
     vmid: 118
+  terrakube:
+    addresses: ["3d06:bad:b01::126/64", "fd42:7466:3::126/128"]
+    backend: "netplan"
+    driver: "vfio-pci"
+    ifname: null
+    index: 3
+    kind: "qemu"
+    mac: "bc:24:11:a3:52:7e"
+    vmid: 126
   tack:
     addresses: ["3d06:bad:b01::117/64"]
     backend: "ifupdown"

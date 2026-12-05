@@ -1,3 +1,5 @@
+# VP6670 VMs can use a single interface. Bonded guests use two interfaces with automatic failover.
+
 terraform {
   required_providers {
     pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.10" }
@@ -18,6 +20,17 @@ variable "guest" {
     secondary_ifname = optional(string)
     primary_member   = string
   })
+
+  validation {
+    condition = var.guest.secondary_mac == null ? (
+      var.guest.kind == "qemu" && var.guest.primary_member == null && var.guest.secondary_ifname == null
+      ) : try(
+      trimspace(var.guest.secondary_mac) != "" && lower(var.guest.secondary_mac) != lower(var.guest.mac) &&
+      contains(["vf0", "vf1"], var.guest.primary_member),
+      false,
+    )
+    error_message = "For a bond, set two distinct MAC addresses and choose vf0 or vf1 as primary. Only VMs may omit a second interface."
+  }
 
   validation {
     condition     = var.guest.kind != "lxc" || try(trimspace(var.guest.ifname) != "", false)

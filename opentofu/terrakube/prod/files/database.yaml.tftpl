@@ -1,0 +1,66 @@
+# PostgreSQL stores Terrakube data. OpenTofu manages its application login separately.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${database.service}
+  namespace: ${namespace}
+spec:
+  clusterIP: ${database.address}
+  selector:
+    app: ${database.service}
+  ports:
+    - name: postgres
+      port: ${database.port}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ${database.service}
+  namespace: ${namespace}
+spec:
+  serviceName: ${database.service}
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ${database.service}
+  template:
+    metadata:
+      labels:
+        app: ${database.service}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: ${jsonencode(images.postgres)}
+          ports:
+            - name: postgres
+              containerPort: ${database.port}
+          env:
+            - name: POSTGRES_DB
+              value: ${jsonencode(database.admin)}
+            - name: POSTGRES_USER
+              value: ${jsonencode(database.admin)}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ${database.service}
+                  key: password
+            # Keep pgdata at its original path inside each persistent volume.
+            - name: PGDATA
+              value: /var/lib/postgresql/pgdata
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, ${jsonencode(database.loopback)}, -U, ${jsonencode(database.admin)}, -d, ${jsonencode(database.admin)}]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: local-path
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 40Gi

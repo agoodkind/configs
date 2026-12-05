@@ -1,3 +1,5 @@
+# Cloudflare configures private routes and access policies. Proxmox configures tunnel connectors inside each VM.
+
 provider "cloudflare" {
   alias     = "tunnel_routes"
   api_token = var.vault_cloudflare_tunnel_routes_api_token
@@ -27,7 +29,7 @@ provider "pveguest" {
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
+    cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.30.0" }
     pveguest   = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.3" }
   }
 }

@@ -1,4 +1,4 @@
-# Create a Proxmox VM with a cloud image and initial network settings.
+# Proxmox creates a VM from a cloud image and configures its disks and network devices.
 
 terraform {
   required_version = ">= 1.11"
