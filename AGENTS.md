@@ -56,3 +56,26 @@ Keep secret values out of chat, logs, and committed files.
 
    - **Good** Fix lint findings in source and show an OpenTofu plan that increases VM memory from 4 GB to 8 GB.
    - **Bad** Add a Configs test that searches for `8192`, skip planning, and edit a lint baseline to hide a finding.
+
+## Workspace scope
+
+- Give each independently deployed feature its own OpenTofu root, encrypted state, and state lock for each host and environment.
+- Keep shared networking, storage, and permissions in a host workspace, and give shared services their own workspaces.
+- Pass nonsecret inputs explicitly and limit each plan and apply to its selected workspace.
+
+   - **Good** Plan `host-a/shop-qa` separately from `host-a/host` and `host-b/shop-prod`.
+   - **Bad** Put QA and production in one workspace and use `-target` to select QA resources during deployment.
+
+See [workspace separation design](docs/superpowers/specs/2026-10-23-workspace-separation-design.md) for ownership and state boundaries.
+
+## Credential scope
+
+**Scope a credential to what it controls. Keep deployment location separate.**
+
+- Application credentials belong to an **app and environment**.
+- Infrastructure credentials belong to a **specific cluster**.
+- State credentials belong to an **OpenTofu workspace**.
+- Shared tooling credentials belong to the **tool or service**.
+- Addresses and connection settings belong in **configuration**.
+
+A deployment selects the credential sets it needs. Moving an app to another host does not rename its application credentials.
