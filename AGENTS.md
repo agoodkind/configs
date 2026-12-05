@@ -59,10 +59,18 @@ Keep secret values out of chat, logs, and committed files.
 
 ## Workspace scope
 
-- Give each independently deployed feature its own OpenTofu root, encrypted state, and state lock for each host and environment.
+- Give each independent application deployment its own OpenTofu root, encrypted state, and state lock, with host placement as a configuration input.
 
-  - **Good** Give `host-a/shop-qa`, `host-a/shop-prod`, and `host-b/shop-qa` separate workspaces and state files.
-  - **Bad** Put Shop QA and production in one workspace and deploy QA with `-target`.
+  - **Good** In this fictional rename, Acme gives QA and production separate workspaces and keeps host placement in configuration.
+
+    | What changes | Old name | New name |
+    | --- | --- | --- |
+    | Acme production workspace | `hostabc/acme-prod` | `acme/prod` |
+    | Acme QA workspace | `hostxyz/acme-qa` | `acme/qa` |
+    | Proxmox node | `hostabc` | `proxmox-01` |
+    | Shared host workspace | `hostabc/host` | `proxmox-01/host` |
+
+  - **Bad** Put Acme QA and production in one workspace and deploy QA with `-target`.
 
 - Keep shared networking, storage, and permissions in a host workspace, and give shared services their own workspaces.
 
