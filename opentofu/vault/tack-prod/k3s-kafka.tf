@@ -19,11 +19,14 @@ resource "pveguest_file" "k3s_kafka_overlay" {
 }
 
 resource "pveguest_file" "k3s_kafka_firewall" {
-  node     = local.k3s_kafka_guest.node
-  vmid     = local.k3s_kafka_guest.vmid
-  kind     = local.k3s_kafka_guest.kind
-  path     = "/etc/nftables.d/tack-k3s-kafka.nft"
-  content  = file("${path.module}/files/k3s-kafka.nft")
+  node = local.k3s_kafka_guest.node
+  vmid = local.k3s_kafka_guest.vmid
+  kind = local.k3s_kafka_guest.kind
+  path = "/etc/nftables.d/tack-k3s-kafka.nft"
+  content = templatefile("${path.module}/files/k3s-kafka.nft.tftpl", {
+    broker  = local.k3s_kafka_address
+    callers = join(", ", [for server in module.configuration.k3s_servers : server.ipv6])
+  })
   validate = "/usr/sbin/nft --check --file %s"
 }
 

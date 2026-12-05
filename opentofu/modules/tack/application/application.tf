@@ -18,6 +18,14 @@ locals {
     LOG_TEXT_FILE              = "/var/log/tack/app.log"
     LOG_COMMAND_DIR            = "/var/log/tack/commands"
   })
+  scheduling = var.application_replicas > 1 ? {
+    topologySpreadConstraints = [{
+      maxSkew           = 1
+      topologyKey       = "kubernetes.io/hostname"
+      whenUnsatisfiable = "DoNotSchedule"
+      labelSelector     = { matchLabels = local.application_labels }
+    }]
+  } : {}
   application_deployment = {
     apiVersion = "apps/v1"
     kind       = "Deployment"
@@ -37,7 +45,7 @@ locals {
             "tack.goodkind.io/ledger-ca"       = sha256(var.application.ledger_ca_pem)
           }
         }
-        spec = {
+        spec = merge(local.scheduling, {
           terminationGracePeriodSeconds = 45
           automountServiceAccountToken  = false
           hostAliases = [for hostname, address in var.application.ledger_hosts : {
@@ -88,7 +96,7 @@ locals {
             { name = "foundationdb", hostPath = { path = "/etc/foundationdb", type = "Directory" } },
             { name = "logs", hostPath = { path = "/var/log/tack/app", type = "Directory" } },
           ]
-        }
+        })
       }
     }
   }
