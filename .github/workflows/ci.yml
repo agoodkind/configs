@@ -15,7 +15,6 @@ env:
 jobs:
   configs-lint:
     name: configs lint
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # The group includes the event name. A manual dispatch runs this job in a
     # different group from a push to the same branch and does not cancel the lint
@@ -25,6 +24,9 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       # The wrapper uses `go run` and requires a Go toolchain.
       - uses: actions/setup-go@v7
         with:
@@ -39,21 +41,8 @@ jobs:
           tflint_version: v0.66.0
       - name: Validate native configuration inputs
         run: ./configsctl lint
-
-  terraform-hygiene:
-    name: Terraform hygiene
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: .go-version
-          cache: false
       - name: Check for new Terraform hygiene violations
+        if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           RELEASE_OWNER: ${{ github.repository_owner }}
