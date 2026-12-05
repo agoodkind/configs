@@ -1,0 +1,31 @@
+# Renovate reports public provider and image updates from this checkout.
+name: Infrastructure dependency releases
+
+on:
+  schedule:
+    - cron: '23 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  releases:
+    name: Check infrastructure releases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /opentofu/
+            /.github/renovate.json
+      - name: Look up public releases
+        run: >-
+          docker run --rm
+          --mount "type=bind,source=$GITHUB_WORKSPACE/opentofu,target=/workspace/opentofu,readonly"
+          --mount "type=bind,source=$GITHUB_WORKSPACE/.github/renovate.json,target=/workspace/renovate.json,readonly"
+          --workdir /workspace
+          ghcr.io/renovatebot/renovate:45
+          --platform=local --dry-run=lookup

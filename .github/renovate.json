@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": [
+    "terraform",
+    "custom.regex"
+  ],
+  "includePaths": [
+    "opentofu/**"
+  ],
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "automerge": false,
+  "ignoreUnstable": true,
+  "packageRules": [
+    {
+      "matchDatasources": [
+        "docker",
+        "terraform-provider"
+      ],
+      "matchPackageNames": [
+        "/(^|\\/)agoodkind\\//"
+      ],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/\\.tf$/",
+        "/\\.tofu$/",
+        "/\\.ya?ml(?:\\.tftpl)?$/"
+      ],
+      "matchStrings": [
+        "(?m)(?:=\\s*\"|image:\\s*[\"']?)(?<depName>(?:ghcr\\.io|docker\\.io|quay\\.io|registry\\.k8s\\.io)/[a-z0-9_./-]+):(?<currentValue>[a-zA-Z0-9_.-]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?(?:[\"'\\s]|$)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

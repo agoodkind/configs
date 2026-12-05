@@ -1,0 +1,12 @@
+# Dependabot opens reviewable updates for OpenTofu providers and modules.
+version: 2
+updates:
+  - package-ecosystem: opentofu
+    directories:
+      - /opentofu/**
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: '*/agoodkind/*'
+      - dependency-name: 'agoodkind/*'
+    open-pull-requests-limit: 5
