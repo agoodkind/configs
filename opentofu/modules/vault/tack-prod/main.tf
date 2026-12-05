@@ -86,7 +86,7 @@ resource "proxmox_virtual_environment_container" "tack_data1" {
   }
 
   memory {
-    dedicated = 12288
+    dedicated = 10240
   }
 
   cpu {
@@ -140,7 +140,7 @@ resource "proxmox_virtual_environment_container" "tack_data2" {
   }
 
   memory {
-    dedicated = 12288
+    dedicated = 10240
   }
 
   cpu {
@@ -194,7 +194,7 @@ resource "proxmox_virtual_environment_container" "tack_data3" {
   }
 
   memory {
-    dedicated = 12288
+    dedicated = 10240
   }
 
   cpu {
