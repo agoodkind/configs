@@ -1,3 +1,5 @@
+# Declare release artifacts and checksums shared by deployment modules.
+
 output "debian_cloud_image" {
   value = {
     url       = "https://cloud.debian.org/images/cloud/trixie/20261103-2651/debian-13-genericcloud-amd64-20261103-2651.qcow2"
@@ -8,17 +10,17 @@ output "debian_cloud_image" {
 
 output "debian_generic_image" {
   value = {
-    url       = "https://cloud.debian.org/images/cloud/trixie/20261103-2651/debian-13-generic-amd64-20261103-2651.qcow2"
-    file_name = "debian-13-generic-amd64-20261103-2651.qcow2"
-    sha512    = "1207e6e3efaff8ee77ab7a32c156a3eea6a9e53f94cfc48efbd1f49ba554ca36ac62ab27395aa813a1775a8c0a393b1a1ce5377d9e5670f6113e3110c57fee4b"
+    url       = "https://cloud.debian.org/images/cloud/trixie/20261130-2678/debian-13-generic-amd64-20261130-2678.qcow2"
+    file_name = "debian-13-generic-amd64-20261130-2678.qcow2"
+    sha512    = "34df5beb4e112480ee30c205083cc0890ca2b9f27471b15dcf183799c3c5a547ce0b5fa75fcf1447a353ba077a9da1fee2820ef147027a977c57ffc3f8fe7af0"
   }
 }
 
 output "k3s" {
   value = {
-    version = "v1.37.2+k3s1"
-    url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.2%2Bk3s1/k3s"
-    sha256  = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
+    version = "v1.37.3+k3s1"
+    url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.3%2Bk3s1/k3s"
+    sha256  = "08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c"
   }
 }
 
