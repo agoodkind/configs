@@ -42,13 +42,10 @@ variable "authorized_key_lines" {
   type        = list(string)
   default     = null
 
-  # pveguest_file.sshd_dropin["global_authorized_keys"] sets one file as the
-  # only key file of sshd. A file without a valid key locks every user out at
-  # the next restart of ssh.service. The check covers the lines that the guest
-  # receives: authorized_key_lines when set, otherwise public_keys.
+  # An explicit empty override disables key login. Reject an empty default key list.
   validation {
     condition = (
-      length(var.authorized_key_lines == null ? var.public_keys : var.authorized_key_lines) > 0 &&
+      (var.authorized_key_lines != null || length(var.public_keys) > 0) &&
       alltrue([
         for key in(var.authorized_key_lines == null ? var.public_keys : var.authorized_key_lines) : can(regex(
           "^(([^ \"]|\"[^\"]*\")+ )?(ssh-[A-Za-z0-9@._+-]+|ecdsa-[A-Za-z0-9@._+-]+|sk-[A-Za-z0-9@._+-]+) [A-Za-z0-9+/]+={0,3}( .*)?$",
@@ -56,7 +53,7 @@ variable "authorized_key_lines" {
         ))
       ])
     )
-    error_message = "The key file needs at least one line, and each line must be an SSH public key with optional key options."
+    error_message = "Supply valid SSH keys or set authorized_key_lines to an empty list to disable key login."
   }
 }
 
