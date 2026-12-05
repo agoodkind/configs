@@ -109,7 +109,7 @@ data "http" "github_ssh_keys" {
 }
 
 locals {
-  proxmox_token_principal = module.contracts.proxmox_token_principal
+  proxmox_token_principal = var.proxmox_vault_token_id
 }
 
 module "configuration" { source = "../../modules/configuration/tack/prod" }

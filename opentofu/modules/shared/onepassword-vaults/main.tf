@@ -14,6 +14,7 @@ variable "scopes" {
     host        = string
     environment = string
     concern     = string
+    title       = optional(string)
   }))
   nullable = false
 
@@ -34,8 +35,15 @@ variable "scopes" {
   }
 
   validation {
-    condition     = length(distinct([for scope in values(var.scopes) : jsonencode(scope)])) == length(var.scopes)
+    condition     = length(distinct([for scope in values(var.scopes) : jsonencode([scope.host, scope.environment, scope.concern])])) == length(var.scopes)
     error_message = "Each host, environment, and concern combination must have one scope key."
+  }
+
+  validation {
+    condition = alltrue([
+      for scope in values(var.scopes) : scope.title == null ? true : can(regex("^[a-z][a-z0-9-]*$", scope.title))
+    ])
+    error_message = "An explicit vault title must start with a lowercase letter and contain only lowercase letters, digits, or hyphens."
   }
 }
 
@@ -48,18 +56,27 @@ locals {
       can(regex("^[a-z][a-z0-9-]*$", scope.concern)),
     ])
   }
+  titles = {
+    for key, scope in local.vaults : key => scope.title != null ? scope.title : (
+      scope.host == "shared" ? "${scope.concern}/${scope.environment}" : "${scope.host}/${scope.environment}/${scope.concern}"
+    )
+  }
 }
 
 resource "opadmin_vault" "service" {
   for_each = local.vaults
 
-  title               = each.value.host == "shared" ? "${each.value.concern}/${each.value.environment}" : "${each.value.host}/${each.value.environment}/${each.value.concern}"
+  title               = local.titles[each.key]
   description         = "Credentials for ${each.value.concern} in ${each.value.environment} on ${each.value.host}."
   allow_admins_access = true
   force_destroy       = false
 
   lifecycle {
     prevent_destroy = true
+    precondition {
+      condition     = length(distinct(values(local.titles))) == length(local.titles)
+      error_message = "Each credential vault must have a unique title."
+    }
   }
 }
 

@@ -37,4 +37,3 @@ auto-approved `apply` or `destroy` write to a file.
 
 - [Configuration checks](infra/quality.md)
 - [Infrastructure](infra/access.md)
-- [Provision Terrakube deployment secrets](infra/terrakube-secrets.md)

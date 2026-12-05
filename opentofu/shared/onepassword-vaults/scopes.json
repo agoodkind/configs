@@ -22,7 +22,8 @@
   "vault/shared/proxmox": {
     "host": "vault",
     "environment": "shared",
-    "concern": "proxmox"
+    "concern": "proxmox",
+    "title": "proxmox-vault"
   },
   "vault/prod/seaweedfs": {
     "host": "vault",
@@ -42,17 +43,8 @@
   "suburban/shared/proxmox": {
     "host": "suburban",
     "environment": "shared",
-    "concern": "proxmox"
-  },
-  "vault/prod/tack": {
-    "host": "vault",
-    "environment": "prod",
-    "concern": "tack"
-  },
-  "suburban/qa/tack": {
-    "host": "suburban",
-    "environment": "qa",
-    "concern": "tack"
+    "concern": "proxmox",
+    "title": "proxmox-suburban"
   },
   "r2/shared": {
     "host": "shared",
@@ -88,5 +80,47 @@
     "host": "shared",
     "environment": "shared",
     "concern": "ssh"
+  },
+  "tack-prod": {
+    "host": "shared",
+    "environment": "prod",
+    "concern": "tack",
+    "title": "tack-prod"
+  },
+  "tack-qa": {
+    "host": "shared",
+    "environment": "qa",
+    "concern": "tack",
+    "title": "tack-qa"
+  },
+  "kubernetes-vault-tack-prod": {
+    "host": "vault",
+    "environment": "prod",
+    "concern": "kubernetes",
+    "title": "kubernetes-vault-tack-prod"
+  },
+  "tofu-vault-tack-prod": {
+    "host": "vault",
+    "environment": "prod",
+    "concern": "tofu-tack",
+    "title": "tofu-vault-tack-prod"
+  },
+  "kubernetes-suburban-tack-qa": {
+    "host": "suburban",
+    "environment": "qa",
+    "concern": "kubernetes",
+    "title": "kubernetes-suburban-tack-qa"
+  },
+  "tofu-suburban-tack-qa": {
+    "host": "suburban",
+    "environment": "qa",
+    "concern": "tofu-tack",
+    "title": "tofu-suburban-tack-qa"
+  },
+  "deployment-tools": {
+    "host": "shared",
+    "environment": "shared",
+    "concern": "deployment-tools",
+    "title": "deployment-tools"
   }
 }
