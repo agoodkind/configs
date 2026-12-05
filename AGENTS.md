@@ -74,6 +74,21 @@ Keep secret values out of chat, logs, and committed files.
   - **Good** Pass a bridge name to `host-a/shop-qa` as an input and plan only that workspace.
   - **Bad** Plan `host-a/host` along with Shop QA just to find a bridge name.
 
+- Give each managed setting one OpenTofu resource as its owner.
+
+  - **Good** Set Shop QA VM memory in its VM resource.
+  - **Bad** Set memory for that same VM in both a VM resource and a separate guest configuration resource.
+
+- Keep guest creation, disks, base setup, and services in each app environment’s workspace.
+
+  - **Good** Create and configure Shop QA’s VM, disks, and services in `host-a/shop-qa`.
+  - **Bad** Create Shop QA’s VM in `host-a/host` and configure its services in `host-a/shop-qa`.
+
+- When moving resources between workspaces, verify that resource IDs and planned actions match before and after transfer.
+
+  - **Good** Verify that Shop QA keeps its VM ID and that plans before and after a state transfer both propose zero changes.
+  - **Bad** Accept a workspace move even though OpenTofu plans to replace Shop QA’s existing VM.
+
 ## Credential scope
 
 **Scope a credential to what it controls. Keep deployment location separate.**
