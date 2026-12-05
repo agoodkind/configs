@@ -12,7 +12,7 @@ variable "vault_seaweedfs_s3_secret_key" {
   ephemeral   = true
 }
 
-variable "vault_tack_k3s_server_token" {
+variable "tack_prod_k3s_server_token" {
   description = "Production k3s server token for snapshot recovery from the encrypted vault."
   type        = string
   sensitive   = true

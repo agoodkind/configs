@@ -67,17 +67,29 @@ module "tack_k3s" {
     secret_key = trimspace(var.vault_seaweedfs_s3_secret_key)
   }
   snapshot_credentials_version = module.configuration.tack_k3s.snapshot_credentials_version
-  server_token                 = trimspace(var.vault_tack_k3s_server_token)
+  server_token                 = trimspace(var.tack_prod_k3s_server_token)
   server_token_version         = module.configuration.tack_k3s.server_token_version
 
   registry_credentials = {
     username = module.configuration.vm_recipe.registry_username
-    token    = var.vault_tack_ghcr_pull_token
+    token    = var.tack_prod_ghcr_pull_token
   }
   registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
 
   depends_on = [module.tack_k3s_base]
 }
+locals {
+  ledger_connection = module.configuration.tack_k3s_application.ledger_connection
+  ledger_addresses = format(
+    "%s:%d/%s?sslmode=%s&sslrootcert=%s",
+    local.ledger_connection.host,
+    local.ledger_connection.port,
+    local.ledger_connection.database,
+    local.ledger_connection.ssl_mode,
+    local.ledger_connection.root_certificate,
+  )
+}
+
 module "tack_application" {
   source               = "../../modules/tack/application"
   guest                = module.tack_k3s_vm.guest
@@ -91,12 +103,12 @@ module "tack_application" {
     ledger_ca_pem = file("${path.module}/files/prod-ledger-ca.crt")
   }
   application_secrets = {
-    database_url       = var.vault_tack_k3s_database_url
-    audit_operator_dsn = var.vault_tack_k3s_audit_operator_dsn
-    search_password    = var.vault_tack_search_password
-    search_cursor_key  = var.vault_tack_search_cursor_key
-    search_ca          = var.vault_tack_search_ca
-    fdb_bootstrap      = var.vault_tack_k3s_fdb_bootstrap
+    database_url       = "postgres://${local.ledger_connection.app_username}:${urlencode(var.tack_prod_app_password)}@${local.ledger_addresses}"
+    audit_operator_dsn = "postgres://${local.ledger_connection.audit_operator_username}:${urlencode(var.tack_prod_audit_operator_password)}@${local.ledger_addresses}"
+    search_password    = var.tack_prod_search_password
+    search_cursor_key  = var.tack_prod_search_cursor_key
+    search_ca          = var.tack_prod_search_ca
+    fdb_bootstrap      = var.tack_prod_k3s_fdb_bootstrap
   }
   application_secret_versions = module.configuration.tack_k3s_application.secret_versions
   depends_on                  = [module.tack_k3s, module.tack_k3s_base, pveguest_systemd_unit.k3s_kafka_listener, pveguest_systemd_unit.search_firewall]

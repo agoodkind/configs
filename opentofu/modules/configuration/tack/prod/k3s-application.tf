@@ -25,9 +25,18 @@ locals {
       yb2 = module.tack_data2.value.ipv6
       yb3 = module.tack_data3.value.ipv6
     }
+    ledger_connection = {
+      host                    = "yb1"
+      port                    = 5433
+      database                = "tack"
+      app_username            = "tack_app"
+      audit_operator_username = "tack_audit_operator"
+      ssl_mode                = "verify-full"
+      root_certificate        = "/etc/tack/ledger-certs/ca.crt"
+    }
     secret_versions = {
-      database_url       = 1
-      audit_operator_dsn = 1
+      database_url       = 2
+      audit_operator_dsn = 2
       search_password    = 1
       search_cursor_key  = 1
       search_ca          = 1

@@ -28,7 +28,7 @@ locals {
   guests                  = module.guest_inputs.guests
   mail_relays             = module.guest_inputs.mail_relays
   github_keys             = module.github_keys.public_keys
-  proxmox_token_principal = module.contracts.proxmox_token_principal
+  proxmox_token_principal = var.proxmox_suburban_token_id
   nodes = {
     (module.suburban_config.node.key) = {
       endpoint  = "https://[${local.service_mapping.suburban_hypervisor.ipv6}]:8006"

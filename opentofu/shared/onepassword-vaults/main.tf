@@ -14,6 +14,16 @@ moved {
   to   = module.vaults.opadmin_vault.service["vault/prod/tack"]
 }
 
+moved {
+  from = module.vaults.opadmin_vault.service["suburban/qa/tack"]
+  to   = module.vaults.opadmin_vault.service["tack-qa"]
+}
+
+moved {
+  from = module.vaults.opadmin_vault.service["vault/prod/tack"]
+  to   = module.vaults.opadmin_vault.service["tack-prod"]
+}
+
 module "configuration" {
   source = "../../modules/shared/onepassword-vaults/configuration"
 }
