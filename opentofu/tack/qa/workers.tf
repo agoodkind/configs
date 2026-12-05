@@ -1,7 +1,7 @@
 module "tack_k3s_worker_vm" {
   source                = "../../modules/platform/cloud-vm"
   providers             = { proxmox = proxmox.suburban }
-  guest                 = merge(module.configuration.tack_k3s_worker.guest, { bridge = module.suburban_config.vmnet.bridge })
+  guest                 = merge(module.configuration.tack_k3s_worker.guest, { bridge = module.configuration.placement.vmnet.bridge })
   smbios_family         = "k3s-worker"
   cloud_image           = null
   shared_cloud_image_id = module.tack_k3s_vm.cloud_image_id

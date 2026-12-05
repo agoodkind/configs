@@ -8,7 +8,7 @@ provider "proxmox" {
     agent    = true
     username = "root"
     node {
-      name    = "hypervisor"
+      name    = module.configuration.placement.node.name
       address = local.service_mapping.suburban_hypervisor.ipv6
     }
   }

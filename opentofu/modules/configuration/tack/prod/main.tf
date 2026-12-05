@@ -54,10 +54,10 @@ locals {
 }
 locals { guest_keys = toset(["tack", "tack_data1", "tack_data2", "tack_data3", "tack_search1"]) }
 output "guest_keys" { value = local.guest_keys }
-module "vp6670_host" { source = "../../hosts/vp6670" }
+module "vp6670_host" { source = "../../hosts/${var.placement_host}" }
 output "lock_targets" { value = merge(local.lock_targets, {
   node_hosts = { for node in toset([for key in local.guest_keys : local.service_mapping[key].node]) : node => module.vp6670_host.node.key }
-  guest_hosts = merge({ "${module.vp6670_host.node.key}/${local.tack_k3s_guest.vmid}" = local.tack_k3s_guest.hostname }, {
+  guest_hosts = merge({ "${local.tack_k3s_guest.node}/${local.tack_k3s_guest.vmid}" = local.tack_k3s_guest.hostname }, {
     for guest in local.locked_guests : "${guest.node}/${guest.vmid}" => guest.hostname
   })
   lock_endpoints = merge({

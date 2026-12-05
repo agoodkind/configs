@@ -5,8 +5,8 @@ variable "workspace" {
 
 locals {
   sources = {
-    "suburban/tack-qa" = "../tack/qa"
-    "tack/prod"        = "../tack/prod"
+    "tack/qa"   = "../tack/qa"
+    "tack/prod" = "../tack/prod"
   }
   source_directory = lookup(local.sources, var.workspace, "../../${var.workspace}/configuration")
 }

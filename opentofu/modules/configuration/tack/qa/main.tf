@@ -1,5 +1,5 @@
-module "suburban_hypervisor" { source = "../../services/suburban_hypervisor" }
-module "suburban_host" { source = "../../hosts/suburban" }
+module "suburban_hypervisor" { source = "../../services/${var.placement_host}_hypervisor" }
+module "suburban_host" { source = "../../hosts/${var.placement_host}" }
 
 locals {
   tack_qa_vmid     = 217
@@ -7,7 +7,7 @@ locals {
   container_services = {
     tack_qa_suburban = {
       hostname          = "tack-qa.suburban.goodkind.io"
-      node              = "suburban"
+      node              = module.suburban_host.node.key
       vmid              = local.tack_qa_vmid
       ipv4_cidr         = "${cidrhost(module.suburban_host.vmnet.ipv4_cidr, local.tack_qa_vmid)}/${split("/", module.suburban_host.vmnet.ipv4_cidr)[1]}"
       ipv6              = "3d06:bad:b01:210::217"
@@ -17,7 +17,7 @@ locals {
     }
     tack_search1_suburban = {
       hostname          = "tack-search1.suburban.goodkind.io"
-      node              = "suburban"
+      node              = module.suburban_host.node.key
       vmid              = local.tack_search_vmid
       ipv4_cidr         = "${cidrhost(module.suburban_host.vmnet.ipv4_cidr, local.tack_search_vmid)}/${split("/", module.suburban_host.vmnet.ipv4_cidr)[1]}"
       ipv6              = "3d06:bad:b01:210::227"
@@ -39,19 +39,19 @@ locals {
   })
   lock_targets = {
     module_hosts = {
-      "module.tack_k3s_vm"          = "suburban"
-      "module.tack_k3s_base"        = "suburban"
-      "module.tack_application"     = "suburban"
-      "module.tack_qa_search"       = "suburban"
-      "module.tack_k3s_worker_vm"   = "suburban"
-      "module.tack_k3s_worker_base" = "suburban"
-      "module.tack_k3s_worker"      = "suburban"
+      "module.tack_k3s_vm"          = module.suburban_host.node.key
+      "module.tack_k3s_base"        = module.suburban_host.node.key
+      "module.tack_application"     = module.suburban_host.node.key
+      "module.tack_qa_search"       = module.suburban_host.node.key
+      "module.tack_k3s_worker_vm"   = module.suburban_host.node.key
+      "module.tack_k3s_worker_base" = module.suburban_host.node.key
+      "module.tack_k3s_worker"      = module.suburban_host.node.key
 
-      "module.suburban"         = "suburban"
-      "module.tack_k3s"         = "suburban"
-      "module.tack_qa_services" = "suburban"
+      "module.suburban"         = module.suburban_host.node.key
+      "module.tack_k3s"         = module.suburban_host.node.key
+      "module.tack_qa_services" = module.suburban_host.node.key
     }
-    guest_hosts = { for key, service in local.lock_guest_services : "suburban/${service.vmid}" => service.hostname }
+    guest_hosts = { for key, service in local.lock_guest_services : "${service.node}/${service.vmid}" => service.hostname }
     module_key_hosts = {
       "module.base"         = { for key, service in local.guest_services : key => service.hostname }
       "module.docker_guest" = { for key in keys(local.docker_guests) : key => local.service_mapping[key].hostname }
@@ -63,8 +63,8 @@ output "service_mapping" { value = local.service_mapping }
 output "guest_keys" { value = local.guest_keys }
 output "lock_targets" {
   value = merge(local.lock_targets, {
-    node_hosts = { suburban = "suburban" }
-    lock_endpoints = merge({ suburban = module.suburban_host.lock_endpoint }, {
+    node_hosts = { (module.suburban_host.node.key) = module.suburban_host.node.key }
+    lock_endpoints = merge({ (module.suburban_host.node.key) = module.suburban_host.lock_endpoint }, {
       for key, service in local.lock_guest_services : service.hostname => { user = "root", address = service.ipv6 }
     })
   })

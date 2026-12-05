@@ -11,8 +11,8 @@ Edit [state-backend.json](modules/contracts/state-backend.json) to change the
 shared S3 settings. Each workspace defines its own state key.
 
 ```bash
-./configsctl tofu suburban/tack-qa plan
-./configsctl tofu suburban/tack-qa apply
+./configsctl tofu tack/qa plan
+./configsctl tofu tack/qa apply
 ```
 
 Each directory with a `backend` block defines a workspace with its own state
@@ -26,7 +26,7 @@ archive for each required provider in `tofu.provider_releases`. The
 [configsctl.yml](../configsctl.yml) defines both settings.
 
 ```bash
-./configsctl tofu suburban/tack-qa init
+./configsctl tofu tack/qa init
 ```
 
 configsctl records the exact first-party provider packages with each saved plan

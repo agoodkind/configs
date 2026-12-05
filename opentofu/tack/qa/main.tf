@@ -1,7 +1,3 @@
-module "suburban_config" {
-  source = "../../modules/configuration/hosts/suburban"
-}
-
 module "contracts" {
   source = "../../modules/contracts"
 }
@@ -30,11 +26,11 @@ locals {
   github_keys             = module.github_keys.public_keys
   proxmox_token_principal = module.contracts.proxmox_token_principal
   nodes = {
-    (module.suburban_config.node.key) = {
+    (module.configuration.placement.node.key) = {
       endpoint  = "https://[${local.service_mapping.suburban_hypervisor.ipv6}]:8006"
       api_token = "${local.proxmox_token_principal}=${var.vault_suburban_testbed_pve_token_secret}"
       insecure  = true
-      node_name = module.suburban_config.node.name
+      node_name = module.configuration.placement.node.name
     }
   }
 }
@@ -68,12 +64,12 @@ module "suburban" {
 
   providers = { proxmox = proxmox.suburban }
 
-  host             = module.suburban_config.guest
+  host             = module.configuration.placement.guest
   capacity         = module.configuration.lxc_capacity
   template_file_id = module.configuration.lxc_template_file_id
   ssh_keys         = trimspace(data.http.github_ssh_keys.response_body)
   service_mapping  = local.service_mapping
-  vmnet            = module.suburban_config.vmnet
+  vmnet            = module.configuration.placement.vmnet
 }
 
 output "tack_qa_suburban_vmid" {

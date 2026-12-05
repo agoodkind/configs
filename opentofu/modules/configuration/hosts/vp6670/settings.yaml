@@ -1,0 +1,111 @@
+# Declare VP6670 storage, API access, and network assignments.
+installation: vp6670
+guest:
+  datastore_id: "local-lvm"
+  dns_servers: ["45.90.28.0", "2a07:a8c0::7d:698e"]
+  image_datastore: "local"
+  snippet_datastore: "local"
+guest_networks:
+  seaweedfs:
+    addresses: ["3d06:bad:b01::118/64"]
+    backend: "ifupdown"
+    driver: "iavf"
+    ifname: "vfct118"
+    index: 5
+    kind: "lxc"
+    mac: "bc:24:11:00:01:18"
+    primary_member: "vf0"
+    secondary_ifname: "vfct118b"
+    secondary_mac: "be:24:11:00:01:18"
+    vmid: 118
+  tack:
+    addresses: ["3d06:bad:b01::117/64"]
+    backend: "ifupdown"
+    driver: "iavf"
+    ifname: "vfct117"
+    index: 4
+    kind: "lxc"
+    mac: "bc:24:11:a3:52:17"
+    primary_member: "vf1"
+    secondary_ifname: "vfct117b"
+    secondary_mac: "be:24:11:a3:52:17"
+    vmid: 117
+  tack_data1:
+    addresses: ["3d06:bad:b01::120/64"]
+    backend: "ifupdown"
+    driver: "iavf"
+    ifname: "vfct120"
+    index: 6
+    kind: "lxc"
+    mac: "bc:24:11:a3:52:20"
+    primary_member: "vf1"
+    secondary_ifname: "vfct120b"
+    secondary_mac: "be:24:11:a3:52:20"
+    vmid: 120
+  tack_data2:
+    addresses: ["3d06:bad:b01::121/64"]
+    backend: "ifupdown"
+    driver: "iavf"
+    ifname: "vfct121"
+    index: 7
+    kind: "lxc"
+    mac: "bc:24:11:a3:52:21"
+    primary_member: "vf0"
+    secondary_ifname: "vfct121b"
+    secondary_mac: "be:24:11:a3:52:21"
+    vmid: 121
+  tack_data3:
+    addresses: ["3d06:bad:b01::122/64"]
+    backend: "ifupdown"
+    driver: "iavf"
+    ifname: "vfct122"
+    index: 8
+    kind: "lxc"
+    mac: "bc:24:11:a3:52:22"
+    primary_member: "vf1"
+    secondary_ifname: "vfct122b"
+    secondary_mac: "be:24:11:a3:52:22"
+    vmid: 122
+  tack_k3s:
+    addresses: ["3d06:bad:b01::124/64"]
+    backend: "netplan"
+    driver: "vfio-pci"
+    ifname: null
+    index: 0
+    kind: "qemu"
+    mac: "bc:24:11:a3:52:7c"
+    primary_member: "vf0"
+    secondary_ifname: null
+    secondary_mac: "be:24:11:a3:52:7c"
+    vmid: 124
+  tack_k3s_worker_1:
+    addresses: []
+    backend: "netplan"
+    driver: "vfio-pci"
+    ifname: null
+    index: 9
+    kind: "qemu"
+    mac: "bc:24:11:a3:52:7f"
+    primary_member: "vf1"
+    secondary_ifname: null
+    secondary_mac: "be:24:11:a3:52:7f"
+    vmid: 127
+  tack_search1:
+    addresses: ["3d06:bad:b01::125/64"]
+    backend: "ifupdown"
+    driver: "iavf"
+    ifname: "vfct125"
+    index: 10
+    kind: "lxc"
+    mac: "bc:24:11:a3:52:24"
+    primary_member: "vf1"
+    secondary_ifname: "vfct125b"
+    secondary_mac: "be:24:11:a3:52:24"
+    vmid: 125
+insecure: true
+lock_endpoint:
+  user: "root"
+sriov:
+  primary: "enp2s0f0np0"
+  secondary: "enp2s0f1np1"
+token_principal: "ansible@pam!ansible-token"
