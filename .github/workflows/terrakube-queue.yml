@@ -24,7 +24,7 @@ jobs:
       targets: ${{ steps.matrix.outputs.targets }}
       library_ref: ${{ steps.release.outputs.ref }}
     steps:
-      - name: Select the latest published queue release
+      - name: Select a queue release by publication date
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,7 +47,7 @@ jobs:
       - name: Build the queue command
         working-directory: library
         run: go build -o "$RUNNER_TEMP/terrakube-queue" ./cmd/terrakube-queue
-      - name: Read the protected deployment branch
+      - name: Check out protected main
         uses: actions/checkout@v7
         with:
           ref: refs/heads/main
@@ -104,7 +104,7 @@ jobs:
           client-id: ${{ vars.PROMOTION_APP_CLIENT_ID }}
           private-key: ${{ secrets.PROMOTION_APP_PRIVATE_KEY }}
           permission-contents: write
-      - name: Fetch main and the promotion branches
+      - name: Fetch main and promotion branches
         uses: actions/checkout@v7
         with:
           ref: refs/heads/main
@@ -121,7 +121,7 @@ jobs:
           TERRAKUBE_BASELINE_SHA: ${{ vars.TERRAKUBE_BASELINE_SHA }}
           WORKSPACE: ${{ matrix.target.name }}
           PROMOTION_ENVIRONMENT: ${{ matrix.target.environment }}
-          # Use the workflow repository to verify the Git origin and Terrakube workspace source.
+          # Both Git origin and Terrakube workspace source must match this repository.
           PROMOTION_GITHUB_REPOSITORY: ${{ github.repository }}
           PROMOTION_GITHUB_TOKEN: ${{ steps.publisher.outputs.token }}
         run: '"$RUNNER_TEMP/terrakube-queue" "$WORKSPACE" "$GITHUB_WORKSPACE/$DEPLOYMENT_CHECKOUT"'
