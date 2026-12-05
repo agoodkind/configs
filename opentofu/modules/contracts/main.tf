@@ -11,8 +11,8 @@ locals {
   }
 
   shared_vars = {
-    "proxmox_api_user"         = "configs@pve"
-    "proxmox_token_id"         = "configsctl"
+    "proxmox_api_user"         = "ansible@pam"
+    "proxmox_token_id"         = "ansible-token"
     "github_ssh_keys_user"     = "agoodkind"
     "login_dir"                = "/root"
     "guest_prep_revision"      = "1"

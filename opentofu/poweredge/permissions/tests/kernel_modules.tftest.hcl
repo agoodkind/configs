@@ -9,7 +9,7 @@ run "poweredge_kernel_module_grant" {
         acl.path == "/" && acl.role_id == "ScopedKernelModules" && acl.propagate
         ]) : (
         proxmox_acl.kernel_modules[0].path == "/nodes/poweredge" &&
-        proxmox_acl.kernel_modules[0].user_id == module.contracts.shared_vars.proxmox_api_user &&
+        proxmox_acl.kernel_modules[0].user_id == "ansible@pam" &&
         proxmox_acl.kernel_modules[0].role_id == "ScopedKernelModules" &&
         proxmox_acl.kernel_modules[0].propagate
       )
