@@ -1,3 +1,5 @@
+# Define Tack's QA workload and datastore settings.
+
 module "artifacts" { source = "../../artifacts" }
 module "application" { source = "../application" }
 
@@ -10,8 +12,6 @@ output "store_images" {
 }
 output "overlays" { value = module.artifacts.tack_overlays }
 
-locals { release_commit = "779e7618fe694a56f4100bacece9c3cb8d646f1f" }
-output "release" { value = module.artifacts.tack_releases[local.release_commit] }
 output "cloudflared_image" { value = module.artifacts.cloudflared_image }
 
 output "vm_capacity" { value = { cores = 2, memory_mib = 4096, disk_gib = 40 } }
