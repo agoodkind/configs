@@ -320,8 +320,8 @@ locals { tack_search = var.tack_search }
 terraform {
   required_providers {
     proxmox = {
-      source  = "bpg/proxmox"
-      version = ">= 0.106.0"
+      source  = "tofu.home.arpa/agoodkind/proxmox"
+      version = ">= 0.125.1"
     }
   }
 }

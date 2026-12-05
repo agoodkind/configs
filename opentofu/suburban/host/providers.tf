@@ -9,7 +9,7 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     http    = { source = "hashicorp/http", version = ">= 3.0" }
-    proxmox = { source = "bpg/proxmox", version = "0.116.0" }
+    proxmox = { source = "tofu.home.arpa/agoodkind/proxmox", version = ">= 0.125.1" }
     remote  = { source = "tenstad/remote", version = ">= 0.2.1" }
     linux   = { source = "labbs/linux", version = "1.3.0" }
   }

@@ -71,8 +71,8 @@ locals { service_mapping = var.service_mapping }
 terraform {
   required_providers {
     proxmox = {
-      source  = "bpg/proxmox"
-      version = ">= 0.106.0"
+      source  = "tofu.home.arpa/agoodkind/proxmox"
+      version = ">= 0.125.1"
     }
   }
 }
