@@ -15,28 +15,32 @@ data "proxmox_hardware_pci" "tack" {
 
 locals {
   tack_vf = module.vault_network.guest_networks.tack_k3s
-  vm_vfs = { for key in setunion(["tack_k3s"], keys(module.configuration.k3s_workers)) :
-    key => module.vault_network.guest_networks[key].index
+  vm_networks = { for key in setunion(["tack_k3s"], keys(module.configuration.k3s_workers)) :
+    key => module.vault_network.guest_networks[key]
   }
-  pci_addresses = merge([
-    for key, vf in local.vm_vfs : {
-      (key)                = data.pveguest_host_sriov.guests.actual_vfs[tostring(vf)].pci
-      ("${key}-secondary") = data.pveguest_host_sriov.guests_secondary.actual_vfs[tostring(vf)].pci
+  pci_interfaces = merge([
+    for key, network in local.vm_networks : {
+      (key) = {
+        name    = "vm${network.vmid}-primary"
+        address = data.pveguest_host_sriov.guests.actual_vfs[tostring(network.index)].pci
+      }
+      ("${key}-secondary") = {
+        name    = "vm${network.vmid}-secondary"
+        address = data.pveguest_host_sriov.guests_secondary.actual_vfs[tostring(network.index)].pci
+      }
     }
   ]...)
-  pci_devices = { for key, address in local.pci_addresses : key =>
-    one([for device in data.proxmox_hardware_pci.tack.devices : device if device.id == address])
-  }
+  pci_devices = { for key, interface in local.pci_interfaces : key => {
+    name   = interface.name
+    device = one([for device in data.proxmox_hardware_pci.tack.devices : device if device.id == interface.address])
+  } }
   # Retain old mapping IDs until both VMs use new IDs.
   pci_mappings = merge(
-    { for key, device in local.pci_devices : key => {
+    { for key, mapping in local.pci_devices : key => {
       name   = "vault-${replace(key, "_", "-")}"
-      device = device
+      device = mapping.device
     } },
-    { for key, device in local.pci_devices : "vp6670-${key}" => {
-      name   = "vp6670-${replace(key, "_", "-")}"
-      device = device
-    } },
+    { for mapping in values(local.pci_devices) : mapping.name => mapping },
   )
 }
 
@@ -50,10 +54,10 @@ resource "proxmox_hardware_mapping_pci" "guest" {
         for device in data.proxmox_hardware_pci.tack.devices : device.id
         if device.iommu_group == each.value.device.iommu_group
       ]) == 1, false)
-      error_message = "Assign ${each.key} a Vault VF with its own IOMMU group."
+      error_message = "Assign ${each.key} a VF with its own IOMMU group."
     }
     precondition {
-      condition     = length(distinct(values(local.pci_addresses))) == length(local.pci_addresses)
+      condition     = length(distinct([for interface in values(local.pci_interfaces) : interface.address])) == length(local.pci_interfaces)
       error_message = "Assign distinct PCI devices to every VM network interface."
     }
   }
