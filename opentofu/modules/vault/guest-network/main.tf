@@ -12,9 +12,9 @@ variable "guest" {
     mac              = string
     ifname           = optional(string)
     addresses        = set(string)
-    secondary_mac    = string
+    secondary_mac    = optional(string)
     secondary_ifname = optional(string)
-    primary_member   = string
+    primary_member   = optional(string)
   })
 
   validation {
@@ -60,14 +60,14 @@ resource "pveguest_network_interface" "eth0" {
   name                 = "eth0"
   mac                  = var.guest.mac
   phase                = var.phase
-  dhcp4                = true
+  dhcp4                = var.guest.kind == "lxc"
   slaac                = true
   addresses            = var.guest.addresses
   dns_servers          = var.dns_servers
   ipv6_proxy_neighbors = var.ipv6_proxy_neighbors
   depends_on           = [pveguest_apt_packages.network]
 
-  bond = {
+  bond = var.guest.kind == "lxc" ? {
     members = [
       { name = "vf0", mac = var.guest.mac },
       { name = "vf1", mac = var.guest.secondary_mac },
@@ -76,7 +76,7 @@ resource "pveguest_network_interface" "eth0" {
     miimon           = 100
     fail_over_mac    = "active"
     primary_reselect = "failure"
-  }
+  } : null
 }
 
 resource "pveguest_container_options" "hostnic" {

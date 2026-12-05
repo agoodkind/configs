@@ -3,11 +3,6 @@ data "pveguest_host_sriov" "guests" {
   ifname = module.vault_network.guest_pf
 }
 
-data "pveguest_host_sriov" "guests_secondary" {
-  node   = module.vault_network.node.key
-  ifname = module.vault_network.guest_pf_secondary
-}
-
 data "proxmox_hardware_pci" "tack" {
   node_name           = module.vault_network.node.name
   pci_class_blacklist = []
@@ -18,12 +13,9 @@ locals {
   vm_vfs = { for key in setunion(["tack_k3s"], keys(module.configuration.k3s_workers)) :
     key => module.vault_network.guest_networks[key].index
   }
-  pci_addresses = merge([
-    for key, vf in local.vm_vfs : {
-      (key)                = data.pveguest_host_sriov.guests.actual_vfs[tostring(vf)].pci
-      ("${key}-secondary") = data.pveguest_host_sriov.guests_secondary.actual_vfs[tostring(vf)].pci
-    }
-  ]...)
+  pci_addresses = { for key, vf in local.vm_vfs :
+    key => data.pveguest_host_sriov.guests.actual_vfs[tostring(vf)].pci
+  }
   pci_devices = { for key, address in local.pci_addresses : key =>
     one([for device in data.proxmox_hardware_pci.tack.devices : device if device.id == address])
   }
@@ -59,9 +51,4 @@ resource "proxmox_hardware_mapping_pci" "guest" {
 moved {
   from = proxmox_hardware_mapping_pci.tack
   to   = proxmox_hardware_mapping_pci.guest["tack_k3s"]
-}
-
-moved {
-  from = proxmox_hardware_mapping_pci.tack_secondary
-  to   = proxmox_hardware_mapping_pci.guest["tack_k3s-secondary"]
 }

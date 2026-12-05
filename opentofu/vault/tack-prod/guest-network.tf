@@ -17,6 +17,6 @@ module "guest_network" {
   for_each             = { for key in concat(tolist(module.configuration.guest_keys), ["tack_k3s"]) : key => module.vault_network.guest_networks[key] }
   guest                = each.value
   phase                = contains(var.staged_guest_ids, each.value.vmid) ? "staged" : "active"
-  dns_servers          = module.vault_network.guest.dns_servers
+  dns_servers          = [for address in module.vault_network.guest.dns_servers : address if each.value.kind == "lxc" || strcontains(address, ":")]
   ipv6_proxy_neighbors = each.key == "tack" ? [local.k3s_kafka_address, local.audit_consumer_address] : null
 }
