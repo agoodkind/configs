@@ -85,13 +85,13 @@ Keep secret values out of chat, logs, and committed files.
 
    If a resource must stay live when OpenTofu stops managing it, use two PRs.
 
-   1. Replace its resource block with `removed` and set `destroy = false` in PR 1, then apply and check that OpenTofu no longer tracks it and it still exists.
-   2. Delete that `removed` block in PR 2 after both checks pass.
+     1. Replace its resource block with `removed` and set `destroy = false` in PR 1, then apply and check that OpenTofu no longer tracks it and it still exists.
+     2. Delete that `removed` block in PR 2 after both checks pass.
 
    If a resource or module needs a new OpenTofu address, use two PRs:
 
-   1. Change the address and add a `moved` block in PR 1.
-   2. After PR 1 applies successfully, verify that every affected workspace tracks the same resources at their new addresses. Open PR 2 to remove the `moved` block.
+     1. Change the address and add a `moved` block in PR 1.
+     2. After PR 1 applies successfully, verify that every affected workspace tracks the same resources at their new addresses. Open PR 2 to remove the `moved` block.
 
 ## Workspace scope
 
