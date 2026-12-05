@@ -1,0 +1,16 @@
+# Dependabot opens weekly PRs for providers and modules under opentofu/.
+# Configs selects published agoodkind providers through configsctl.
+#
+#   bpg/proxmox                       Dependabot can propose an update.
+#   tofu.home.arpa/agoodkind/pveguest  configsctl selects a published release.
+version: 2
+updates:
+  - package-ecosystem: opentofu
+    directories:
+      - /opentofu/**
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: '*/agoodkind/*'
+      - dependency-name: 'agoodkind/*'
+    open-pull-requests-limit: 5

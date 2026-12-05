@@ -1,0 +1,75 @@
+# Renovate checks container image tags in OpenTofu source each week.
+#
+#   No GitHub App  Public release lookup prints candidates in job logs.
+#   GitHub App     Renovate opens image update PRs for reviewers.
+#
+# An update PR proposes a version change. Configs uses its normal review process.
+name: Infrastructure dependency releases
+
+on:
+  schedule:
+    - cron: '23 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Both jobs use one verified Renovate build, including runs with write access.
+  RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726
+
+concurrency:
+  group: configs-image-updates
+  cancel-in-progress: false
+
+jobs:
+  releases:
+    name: Check infrastructure image releases
+    if: github.ref_name == github.event.repository.default_branch && vars.CONFIGS_IMAGE_UPDATER_APP_ID == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /opentofu/
+            /.github/renovate.json
+      - name: Look up public releases
+        run: >-
+          docker run --rm
+          --mount "type=bind,source=$GITHUB_WORKSPACE/opentofu,target=/workspace/opentofu,readonly"
+          --mount "type=bind,source=$GITHUB_WORKSPACE/.github/renovate.json,target=/workspace/renovate.json,readonly"
+          --workdir /workspace
+          "$RENOVATE_IMAGE"
+          --platform=local --dry-run=lookup --report-type=logging
+
+  propose:
+    name: Open image update pull requests
+    # GitHub releases this App key only to jobs running on main.
+    environment: image-updates
+    if: github.ref_name == github.event.repository.default_branch && vars.CONFIGS_IMAGE_UPDATER_APP_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a Configs image update token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.CONFIGS_IMAGE_UPDATER_APP_ID }}
+          private-key: ${{ secrets.CONFIGS_IMAGE_UPDATER_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          # Renovate pushes an update branch and opens a PR from that branch.
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Propose image updates
+        env:
+          RENOVATE_TOKEN: ${{ steps.app-token.outputs.token }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: 'false'
+        run: >-
+          docker run --rm
+          --env RENOVATE_TOKEN
+          --env RENOVATE_REPOSITORIES
+          --env RENOVATE_ONBOARDING
+          "$RENOVATE_IMAGE"
+          --require-config=required
