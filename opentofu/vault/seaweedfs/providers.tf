@@ -9,7 +9,7 @@ terraform {
   required_providers {
     pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.10" }
     http     = { source = "hashicorp/http", version = ">= 3.0" }
-    proxmox  = { source = "bpg/proxmox", version = "0.116.0" }
+    proxmox  = { source = "tofu.home.arpa/agoodkind/proxmox", version = ">= 0.125.1" }
   }
 }
 
