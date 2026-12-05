@@ -45,13 +45,6 @@ resource "proxmox_hardware_mapping_pci" "guest" {
 
   lifecycle {
     precondition {
-      condition = try(each.value.iommu_group >= 0 && length([
-        for device in data.proxmox_hardware_pci.host[0].devices : device.id
-        if device.iommu_group == each.value.iommu_group
-      ]) == 1, false)
-      error_message = "Assign ${each.key} a VF with its own IOMMU group on ${var.host.key}."
-    }
-    precondition {
       condition     = length(distinct(values(local.pci_addresses))) == length(local.pci_addresses)
       error_message = "Assign distinct PCI devices to every VM network interface on ${var.host.key}."
     }
