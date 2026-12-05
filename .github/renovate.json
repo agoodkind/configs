@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabledManagers": [
-    "terraform",
     "custom.regex"
   ],
   "includePaths": [
@@ -15,8 +14,7 @@
   "packageRules": [
     {
       "matchDatasources": [
-        "docker",
-        "terraform-provider"
+        "docker"
       ],
       "matchPackageNames": [
         "/(^|\\/)agoodkind\\//"
@@ -37,5 +35,8 @@
       ],
       "datasourceTemplate": "docker"
     }
-  ]
+  ],
+  "platformCommit": "enabled",
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 5
 }
