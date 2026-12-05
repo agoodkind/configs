@@ -37,15 +37,25 @@ locals {
     ], module.vault_host.guest_networks[key].kind == "lxc" ? ["pveguest_container_options.hostnic[0]"] : []) :
     "module.guest_network[${jsonencode(key)}].${resource}" => local.service_mapping[key].node
   }]...)
+  installation_modules = {
+    for key, host in local.k3s_hosts : key => "module.k3s_${host.installation}"
+  }
+  host_locks = {
+    for key, address in local.installation_modules : "${address}.module.k3s_host[${jsonencode(key)}]" => key
+  }
   server_lock_hosts = merge([for key, server in local.k3s_servers : {
-    "module.tack_server[${jsonencode(key)}]"              = server.node
-    "module.tack_application[${jsonencode(key)}]"         = server.node
-    "pveguest_file.server_membership[${jsonencode(key)}]" = local.k3s_servers[server.peer].node
+    "${local.installation_modules[server.node]}.module.tack_server[${jsonencode(key)}]" = server.node
+    "module.tack_application[${jsonencode(key)}]"                                       = server.node
+    "pveguest_file.server_membership[${jsonencode(key)}]"                               = local.k3s_servers[server.peer].node
   }]...)
   lock_targets = {
-    module_hosts = merge({
-      "module.vault" = module.vault_host.node.key
-    }, { for key in keys(local.k3s_hosts) : "module.k3s_host[${jsonencode(key)}]" => key }, local.server_lock_hosts, local.network_lock_hosts, { for address, key in local.static_guest_locks : address => local.locked_guests[key].hostname })
+    module_hosts = merge(
+      { "module.vault" = module.vault_host.node.key },
+      local.host_locks,
+      local.server_lock_hosts,
+      local.network_lock_hosts,
+      { for address, key in local.static_guest_locks : address => local.locked_guests[key].hostname },
+    )
   }
 }
 locals { guest_keys = toset(["tack", "tack_data1", "tack_data2", "tack_data3", "tack_search1"]) }

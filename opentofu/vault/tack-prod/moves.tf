@@ -12,7 +12,7 @@ moved {
 }
 moved {
   from = proxmox_download_file.k3s_image
-  to   = module.k3s_host["vault"].proxmox_download_file.image
+  to   = module.k3s_vault.module.k3s_host["vault"].proxmox_download_file.image
 }
 moved {
   from = proxmox_hardware_mapping_pci.tack
@@ -24,7 +24,7 @@ moved {
 }
 moved {
   from = proxmox_hardware_mapping_pci.guest
-  to   = module.k3s_host["vault"].proxmox_hardware_mapping_pci.guest
+  to   = module.k3s_vault.module.k3s_host["vault"].proxmox_hardware_mapping_pci.guest
 }
 moved {
   from = module.tack_server["tack_k3s"].module.application

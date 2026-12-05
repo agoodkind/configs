@@ -1,16 +1,34 @@
 # Connect Tack's OpenTofu workspace to Proxmox and its guests.
 
+locals {
+  vault_api_host = module.configuration.k3s_hosts.vault
+  connections = {
+    vault = {
+      endpoint  = local.vault_api_host.endpoint
+      api_token = "${local.vault_api_host.token_principal}=${var.vault_proxmox_token_secret}"
+      insecure  = local.vault_api_host.insecure
+    }
+  }
+  vault_nodes = {
+    for key, host in module.configuration.k3s_hosts : key => host
+    if host.installation == "vault"
+  }
+}
+
 provider "proxmox" {
-  endpoint  = local.service_mapping.vault_hypervisor.api_endpoint
-  api_token = "${local.proxmox_token_principal}=${var.vault_proxmox_token_secret}"
-  insecure  = true
+  endpoint  = local.connections.vault.endpoint
+  api_token = local.connections.vault.api_token
+  insecure  = local.connections.vault.insecure
 
   ssh {
     agent    = true
-    username = "root"
-    node {
-      name    = "vault"
-      address = local.service_mapping.vault_hypervisor.fqdn
+    username = local.vault_api_host.lock_endpoint.user
+    dynamic "node" {
+      for_each = local.vault_nodes
+      content {
+        name    = node.value.node_name
+        address = node.value.lock_endpoint.address
+      }
     }
   }
 }
@@ -18,35 +36,6 @@ provider "proxmox" {
 provider "pveguest" {
   nodes           = local.nodes
   smtp2go_api_key = var.vault_smtp2go_api_key
-}
-
-provider "proxmox" {
-  alias     = "hosts"
-  for_each  = yamldecode(file("${path.module}/../../modules/configuration/tack/prod/hosts.yaml"))
-  endpoint  = module.configuration.k3s_hosts[each.key].endpoint
-  api_token = "${module.configuration.k3s_hosts[each.key].token_principal}=${local.k3s_host_tokens[each.key]}"
-  insecure  = module.configuration.k3s_hosts[each.key].insecure
-
-  ssh {
-    agent    = true
-    username = module.configuration.k3s_hosts[each.key].lock_endpoint.user
-    node {
-      name    = module.configuration.k3s_hosts[each.key].node_name
-      address = module.configuration.k3s_hosts[each.key].lock_endpoint.address
-    }
-  }
-}
-
-variable "k3s_host_tokens" {
-  description = "Additional Proxmox API token secrets keyed by declared K3s host."
-  type        = map(string)
-  ephemeral   = true
-  sensitive   = true
-  default     = {}
-}
-
-locals {
-  k3s_host_tokens = merge({ vault = var.vault_proxmox_token_secret }, var.k3s_host_tokens)
 }
 
 terraform {

@@ -1,4 +1,5 @@
 # Declare Vault connections, storage, and guest network assignments.
+installation: vault
 endpoint: "https://hypervisor.vault.management.collingwood.goodkind.io:8006"
 guest:
   datastore_id: "local-lvm"
