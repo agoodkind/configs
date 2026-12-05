@@ -57,6 +57,11 @@ Keep secret values out of chat, logs, and committed files.
    - **Good** Fix lint findings in source and show an OpenTofu plan that increases VM memory from 4 GB to 8 GB.
    - **Bad** Add a Configs test that searches for `8192`, skip planning, and edit a lint baseline to hide a finding.
 
+8. Handle one-time removals and state moves during a reviewed cutover and keep only current desired infrastructure in OpenTofu configuration.
+
+   - **Good** When operators take over a container, remove its state entry without destroying it, delete its declaration, and verify that an OpenTofu plan does not propose deleting it.
+   - **Bad** Keep a `removed` block for a container after OpenTofu stops tracking it.
+
 ## Workspace scope
 
 - Give each independent application deployment its own OpenTofu root, encrypted state, and state lock, with host placement as a configuration input.
