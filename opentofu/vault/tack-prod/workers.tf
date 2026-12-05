@@ -97,8 +97,8 @@ module "k3s_agent" {
   server_ipv6         = module.configuration.tack_k3s.guest.ipv6
   artifact            = module.configuration.tack_k3s.artifact
   build_uuid          = each.value.build_uuid
-  agent_token         = "K10${module.configuration.tack_k3s.server_ca_hash}::node:${var.vault_tack_k3s_agent_token}"
-  agent_token_version = module.configuration.tack_k3s.agent_token_version
+  agent_token         = "K10${module.configuration.tack_k3s.server_ca_hash}::server:${trimspace(var.vault_tack_k3s_server_token)}"
+  agent_token_version = module.configuration.tack_k3s.worker_token_version
   taints              = ["workload=opt-in:NoSchedule"]
   registry_credentials = {
     username = module.configuration.vm_recipe.registry_username
