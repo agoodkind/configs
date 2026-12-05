@@ -82,7 +82,7 @@ jobs:
       matrix:
         target: ${{ fromJSON(needs.enrollments.outputs.targets) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: ${{ inputs.publication != '' && 45 || 15 }}
     environment: ${{ matrix.target.environment }}
     concurrency:
       group: terrakube-queue-${{ matrix.target.name }}
