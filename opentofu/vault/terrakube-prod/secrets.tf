@@ -68,13 +68,10 @@ resource "pveguest_file" "secrets" {
   kind = module.configuration.network.kind
   path = "${local.manifest_path}/terrakube-secrets.yaml"
   mode = "0600"
-  content_wo = join("---\n", [for name, values in local.terrakube_secrets : yamlencode({
-    apiVersion = "v1"
-    kind       = "Secret"
-    metadata   = { name = name, namespace = local.namespace }
-    type       = name == "terrakube-dashboard-tls" ? "kubernetes.io/tls" : "Opaque"
-    stringData = values
-  })])
+  content_wo = templatefile("${path.module}/files/secrets.yaml.tftpl", {
+    namespace = local.namespace
+    secrets   = local.terrakube_secrets
+  })
   content_wo_version = var.terrakube_credentials_version
 
   depends_on = [pveguest_file.namespace]
