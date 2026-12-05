@@ -14,12 +14,12 @@ locals {
     "tack", "seaweedfs", "tack_data1", "tack_data2", "tack_data3",
     "tack_k3s", "tack_search1",
   ]
-  tack_static_routes = contains(var.tack_k3s_environments, "prod") ? flatten([
+  tack_static_routes = flatten([
     for guest in local.tack_static_guests : [
       for cidr in module.vault_network.guest_networks[guest].addresses :
       "${split("/", cidr)[0]}/${strcontains(cidr, ":") ? 128 : 32}"
     ]
-  ]) : []
+  ])
 
   warp_include = concat([
     { address = "3eef::/48", description = "Suburban testbed IPv6" },

@@ -15,10 +15,10 @@ provider "cloudflare" {
 
 provider "pveguest" {
   nodes = {
-    for environment, connector in local.tack_connectors : connector.guest.node => {
+    for connector in values(local.tack_connectors) : connector.guest.node => {
       endpoint  = format("https://%s:8006", strcontains(connector.hypervisor.address, ":") ? "[${connector.hypervisor.address}]" : connector.hypervisor.address)
       node_name = connector.hypervisor.node_name
-      api_token = "${module.contracts.proxmox_token_principal}=${local.tack_proxmox_credentials[environment]}"
+      api_token = "${module.contracts.proxmox_token_principal}=${var.vault_proxmox_token_secret}"
       insecure  = true
     }
   }

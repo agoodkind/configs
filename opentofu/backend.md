@@ -11,8 +11,8 @@ Edit [state-backend.json](modules/contracts/state-backend.json) to change the
 shared S3 settings. Each workspace defines its own state key.
 
 ```bash
-./configsctl tofu suburban/tack-qa plan
-./configsctl tofu suburban/tack-qa apply
+./configsctl tofu suburban/clyde plan
+./configsctl tofu suburban/clyde apply
 ```
 
 Each directory with a `backend` block defines a workspace with its own state
@@ -26,7 +26,7 @@ archive for each required provider in `tofu.provider_releases`. The
 [configsctl.yml](../configsctl.yml) defines both settings.
 
 ```bash
-./configsctl tofu suburban/tack-qa init
+./configsctl tofu suburban/clyde init
 ```
 
 configsctl records the exact first-party provider packages with each saved plan
@@ -156,9 +156,9 @@ The provider has these expected readback gaps:
   replacement.
 - Proxmox does not store the source template name in `pct config`. Imported
   containers ignore `operating_system.template_file_id`.
-- The object stores' disks moved to each hypervisor's slow storage tier with
-  `pct move-volume`, and the tack owner guests' backup roots are volumes hot
-  plugged with `pct set`. The provider can make neither change without
+- The production SeaweedFS disk uses the hypervisor's slow storage tier
+  after a `pct move-volume` operation. Tack owner guests use backup volumes
+  attached with `pct set`. The provider can make neither change without
   replacing the guest, so those containers ignore `disk[0].datastore_id` or
   `mount_point`.
 - A container state `id` contains only the VMID. Match a container by both
