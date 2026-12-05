@@ -63,7 +63,7 @@ resource "pveguest_host_sriov" "guests_secondary" {
     mac    = guest.secondary_mac
     driver = guest.driver
     ifname = guest.secondary_ifname
-  } }
+  } if try(guest.secondary_mac, null) != null }
   depends_on = [proxmox_network_applier.guest_pf_secondary, module.overlay]
 }
 
