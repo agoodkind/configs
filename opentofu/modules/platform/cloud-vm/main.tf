@@ -100,21 +100,31 @@ resource "proxmox_virtual_environment_vm" "server" {
       condition     = (var.guest.bridge == null) != (var.pci_mapping == null)
       error_message = "Select either a bridge or a PCI mapping for the guest network."
     }
+    precondition {
+      condition = !var.single_vf_network || (
+        var.guest.bridge == null &&
+        var.guest.ipv4_cidr == null &&
+        var.secondary_pci_mapping == null &&
+        var.network_data_file_id == null &&
+        anytrue([for address in var.guest.dns_servers : strcontains(address, ":")])
+      )
+      error_message = "Single VF networking requires one PCI mapping, no bridge or IPv4 CIDR, no custom network file, and an IPv6 DNS server."
+    }
   }
   agent {
     enabled = true
     timeout = "20m"
     wait_for_ip {
-      ipv4 = true
+      ipv4 = !var.single_vf_network
       ipv6 = true
     }
   }
   initialization {
     datastore_id         = var.guest.datastore_id
     user_data_file_id    = proxmox_virtual_environment_file.cloud_init.id
-    network_data_file_id = var.network_data_file_id
+    network_data_file_id = var.single_vf_network ? proxmox_virtual_environment_file.vf_network[0].id : var.network_data_file_id
     dynamic "dns" {
-      for_each = var.network_data_file_id == null ? [var.guest.dns_servers] : []
+      for_each = var.single_vf_network || var.network_data_file_id != null ? [] : [var.guest.dns_servers]
       content { servers = dns.value }
     }
     dynamic "ip_config" {

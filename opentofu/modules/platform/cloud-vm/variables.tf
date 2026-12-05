@@ -21,10 +21,10 @@ variable "guest" {
   validation {
     condition = (
       (var.guest.ipv4_cidr == null || can(cidrnetmask(var.guest.ipv4_cidr))) &&
-      (var.guest.ipv6_cidr == null ? var.network_data_file_id != null : can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":")) &&
+      (var.guest.ipv6_cidr == null ? var.network_data_file_id != null || var.single_vf_network : can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":")) &&
       length(var.guest.dns_servers) > 0
     )
-    error_message = "Supply a valid IPv6 CIDR or a cloud-init network file, at least one DNS server, and a valid optional IPv4 CIDR."
+    error_message = "Supply a valid IPv6 CIDR or cloud-init network configuration, at least one DNS server, and a valid optional IPv4 CIDR."
   }
 }
 
@@ -56,6 +56,25 @@ variable "network_data_file_id" {
   description = "Proxmox snippet containing the cloud-init network configuration."
   type        = string
   default     = null
+}
+
+variable "single_vf_network" {
+  description = "Generate first boot IPv6 network settings for a VM with one PCI network interface."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "ipv6_link_routes" {
+  description = "IPv6 destinations directly accessible from a VM using single VF networking."
+  type        = list(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = var.single_vf_network || length(var.ipv6_link_routes) == 0
+    error_message = "Enable single VF networking to set IPv6 link routes."
+  }
 }
 
 variable "vm_capacity" {
