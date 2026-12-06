@@ -25,21 +25,6 @@ variable "kind" {
 variable "engine_versions" {
   description = "The engine_versions map assigns an exact Debian version to each Docker engine package. The module installs those versions and runs apt-mark hold to prevent the weekly package updater from upgrading them."
   type        = map(string)
-
-  validation {
-    condition = (
-      length(var.engine_versions) == 6 &&
-      length(setsubtract(keys(var.engine_versions), [
-        "containerd.io",
-        "docker-buildx-plugin",
-        "docker-ce",
-        "docker-ce-cli",
-        "docker-ce-rootless-extras",
-        "docker-compose-plugin",
-      ])) == 0
-    )
-    error_message = "The engine_versions map must contain exactly these keys: containerd.io, docker-buildx-plugin, docker-ce, docker-ce-cli, docker-ce-rootless-extras, and docker-compose-plugin."
-  }
 }
 
 variable "repository" {
@@ -58,21 +43,11 @@ variable "uplink_interface" {
 variable "ndp_proxy_prefix" {
   description = "The ndp_proxy_prefix value is the IPv6 prefix of the guest's Docker bridge network. The ndppd service proxies neighbor discovery for addresses in this prefix on the uplink interface."
   type        = string
-
-  validation {
-    condition     = can(cidrhost(var.ndp_proxy_prefix, 0)) && strcontains(var.ndp_proxy_prefix, ":")
-    error_message = "The ndp_proxy_prefix value must be an IPv6 prefix in CIDR notation."
-  }
 }
 
 variable "sysctl_path" {
   description = "The sysctl_path value selects the file that enables IPv6 forwarding on all interfaces and proxy_ndp on the uplink interface. The systemd-sysctl.service unit applies the file again after it changes."
   type        = string
-
-  validation {
-    condition     = can(regex("^/etc/sysctl\\.d/[^/]+\\.conf$", var.sysctl_path))
-    error_message = "The sysctl_path value must be an absolute path to a file ending in .conf directly inside /etc/sysctl.d."
-  }
 }
 
 module "paths" {

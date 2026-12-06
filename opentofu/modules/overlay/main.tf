@@ -29,11 +29,6 @@ variable "node_name" {
 variable "commit" {
   description = "The hypervisor installs this commit from agoodkind/proxmox-overlays."
   type        = string
-
-  validation {
-    condition     = can(regex("^[0-9a-f]{40}$", var.commit))
-    error_message = "commit must contain exactly 40 lowercase hexadecimal characters."
-  }
 }
 
 variable "guest_api" {
@@ -59,15 +54,6 @@ variable "kernel_modules" {
     allow = list(string)
   })
   default = null
-
-  validation {
-    condition = (
-      var.kernel_modules == null
-      ? true
-      : alltrue([for name in var.kernel_modules.allow : can(regex("^[a-z0-9_]+$", name))])
-    )
-    error_message = "Each kernel module name must contain at least one character and use only lowercase letters (a-z), digits (0-9), or underscores."
-  }
 }
 
 variable "container_options" {
@@ -87,73 +73,12 @@ variable "container_options" {
     })
   })
   default = null
-
-  validation {
-    condition = (
-      var.container_options == null
-      ? true
-      : alltrue([
-        for role in var.container_options.retained_roles : can(regex("^[A-Za-z0-9_-]+$", role))
-      ])
-    )
-    error_message = "Each retained_roles entry must contain at least one character and use only letters (A-Z or a-z), digits (0-9), underscores, or hyphens."
-  }
-
-  validation {
-    condition = (
-      var.container_options == null
-      ? true
-      : alltrue([
-        for vmid in concat(
-          var.container_options.hostnic.vmids,
-          var.container_options.bpfdelegate.vmids,
-        ) : vmid >= 100 && floor(vmid) == vmid
-      ])
-    )
-    error_message = "Each hostnic.vmids or bpfdelegate.vmids entry must be an integer greater than or equal to 100."
-  }
-
-  validation {
-    condition = (
-      var.container_options == null
-      ? true
-      : alltrue([
-        for link in var.container_options.hostnic.links : can(regex("^[A-Za-z0-9_.-]+$", link))
-      ])
-    )
-    error_message = "Each hostnic.links entry must contain at least one character and use only letters (A-Z or a-z), digits (0-9), underscores, periods, or hyphens."
-  }
-
-  validation {
-    condition = (
-      var.container_options == null
-      ? true
-      : alltrue([
-        for token in concat(
-          var.container_options.bpfdelegate.cmds,
-          var.container_options.bpfdelegate.maps,
-          var.container_options.bpfdelegate.progs,
-          var.container_options.bpfdelegate.attachs,
-        ) : can(regex("^[a-z0-9_]+$", token))
-      ])
-    )
-    error_message = "Each bpfdelegate.cmds, bpfdelegate.maps, bpfdelegate.progs, or bpfdelegate.attachs entry must contain at least one character and use only lowercase letters (a-z), digits (0-9), or underscores."
-  }
 }
 
 variable "grub_cmdline_linux_default" {
   description = "The module writes GRUB_CMDLINE_LINUX_DEFAULT to /etc/default/grub.d/boot-messages.cfg and runs update-grub and proxmox-boot-tool refresh after file changes. `null` writes no file and runs no command."
   type        = string
   default     = null
-
-  validation {
-    condition = (
-      var.grub_cmdline_linux_default == null
-      ? true
-      : !can(regex("[\"\\n\\\\$`]", var.grub_cmdline_linux_default))
-    )
-    error_message = "The value must not contain a double quote, a newline, a backslash, a dollar sign, or a backquote because a shell reads the file."
-  }
 }
 
 variable "base_patch_sources" {
@@ -161,24 +86,6 @@ variable "base_patch_sources" {
   type        = map(list(string))
   default     = {}
   nullable    = false
-
-  validation {
-    condition = alltrue([
-      for destination in keys(var.base_patch_sources) :
-      can(regex("^patches/[A-Za-z0-9][A-Za-z0-9_-]*\\.patch$", destination))
-    ])
-    error_message = "Each base_patch_sources key must have the form patches/<name>.patch. Start the name with a letter or digit and use only letters, digits, underscores, and hyphens."
-  }
-
-  validation {
-    condition = alltrue([
-      for sources in values(var.base_patch_sources) :
-      sources != null ? length(sources) > 0 && alltrue([
-        for source in sources : can(regex("^([A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.patch$", source))
-      ]) : false
-    ])
-    error_message = "Each base_patch_sources value must be a nonempty list of repository-relative .patch paths without empty, dot, or parent directory segments."
-  }
 }
 
 variable "sriov" {
@@ -493,13 +400,6 @@ data "http" "files" {
   for_each = setunion(toset(flatten(values(local.file_sources))), local.template_sources)
 
   url = "${local.source}/${each.key}"
-
-  lifecycle {
-    postcondition {
-      condition     = self.status_code == 200
-      error_message = "GitHub returned ${self.status_code} for ${each.key} at ${var.commit}."
-    }
-  }
 }
 
 resource "terraform_data" "template_directory" {

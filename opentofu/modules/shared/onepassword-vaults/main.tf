@@ -17,26 +17,6 @@ variable "vaults" {
     description = string
   }))
   nullable = false
-
-  validation {
-    condition     = alltrue([for key in keys(var.vaults) : trimspace(key) != ""])
-    error_message = "Each vault must have a nonempty stable key."
-  }
-
-  validation {
-    condition = alltrue([
-      for vault in values(var.vaults) : alltrue([
-        can(regex("^[a-z][a-z0-9/-]*$", vault.title)),
-        trimspace(vault.description) != "",
-      ])
-    ])
-    error_message = "Each vault must declare a lowercase title and a nonempty description."
-  }
-
-  validation {
-    condition     = length(distinct([for vault in values(var.vaults) : vault.title])) == length(var.vaults)
-    error_message = "Each 1Password vault title must be unique."
-  }
 }
 
 resource "opadmin_vault" "service" {

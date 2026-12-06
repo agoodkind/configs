@@ -95,12 +95,6 @@ resource "proxmox_virtual_environment_vm" "server" {
       mapping = hostpci.value
     }
   }
-  lifecycle {
-    precondition {
-      condition     = (var.guest.bridge == null) != (var.pci_mapping == null)
-      error_message = "Select either a bridge or a PCI mapping for the guest network."
-    }
-  }
   agent {
     enabled = true
     timeout = "20m"

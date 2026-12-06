@@ -79,7 +79,6 @@ module "host_artifacts" {
   for_each = local.overlay_hosts
 
   repository_root = local.repository_root
-  node_name       = each.value.node_name
   workspaces      = each.value.host_artifact_workspaces
 }
 

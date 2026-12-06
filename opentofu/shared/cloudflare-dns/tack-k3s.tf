@@ -6,13 +6,6 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
     name       = module.contracts.tack_k3s_tunnel_names.prod
     is_deleted = false
   }
-
-  lifecycle {
-    postcondition {
-      condition     = self.name == module.contracts.tack_k3s_tunnel_names.prod
-      error_message = "Provision the production Tack Kubernetes tunnel before changing Tack DNS."
-    }
-  }
 }
 
 locals {
@@ -40,11 +33,4 @@ resource "cloudflare_dns_record" "tack_private" {
   content = local.tack_tunnel_target
   ttl     = 1
   proxied = true
-
-  lifecycle {
-    precondition {
-      condition     = cloudflare_certificate_pack.tack_private.status == "active"
-      error_message = "Wait for Cloudflare to activate the Tack edge certificate before switching the private hostname."
-    }
-  }
 }

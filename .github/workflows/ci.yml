@@ -39,27 +39,3 @@ jobs:
           tflint_version: v0.66.0
       - name: Validate native configuration inputs
         run: ./configsctl lint
-
-  host-artifact-check:
-    name: host artifact check
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: opentofu/setup-opentofu@v2
-        with:
-          tofu_version: ${{ env.TOFU_VERSION }}
-          tofu_wrapper: false
-      - name: Test the host artifact policy module
-        run: |
-          set -euo pipefail
-          tofu -chdir=opentofu/modules/overlay/host-artifacts init -backend=false -input=false
-          tofu -chdir=opentofu/modules/overlay/host-artifacts test

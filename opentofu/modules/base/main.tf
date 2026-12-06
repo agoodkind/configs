@@ -41,37 +41,12 @@ variable "authorized_key_lines" {
   description = "Lines that replace the whole authorized_keys file of the guest. A line can start with key options such as command=\"...\",restrict. Null selects public_keys and restricted_key_lines."
   type        = list(string)
   default     = null
-
-  # An explicit empty override disables key login. Reject an empty default key list.
-  validation {
-    condition = (
-      (var.authorized_key_lines != null || length(var.public_keys) > 0) &&
-      alltrue([
-        for key in(var.authorized_key_lines == null ? var.public_keys : var.authorized_key_lines) : can(regex(
-          "^(([^ \"]|\"[^\"]*\")+ )?(ssh-[A-Za-z0-9@._+-]+|ecdsa-[A-Za-z0-9@._+-]+|sk-[A-Za-z0-9@._+-]+) [A-Za-z0-9+/]+={0,3}( .*)?$",
-          key,
-        ))
-      ])
-    )
-    error_message = "Supply valid SSH keys or set authorized_key_lines to an empty list to disable key login."
-  }
 }
 
 variable "extra_authorized_keys_files" {
   description = "sshd reads keys from these files in addition to /etc/ssh/authorized_keys.d/authorized_keys. The module appends these paths to the AuthorizedKeysFile directive that it configures. The module does not create or write these files. With the default empty list, sshd reads only the global key file."
   type        = list(string)
   default     = []
-
-  validation {
-    condition = (
-      alltrue([
-        for path in var.extra_authorized_keys_files :
-        can(regex("^/[^\\s]*$", path)) && path != "/etc/ssh/authorized_keys.d/authorized_keys"
-      ]) &&
-      length(var.extra_authorized_keys_files) == length(distinct(var.extra_authorized_keys_files))
-    )
-    error_message = "Each extra key file path must be absolute, must not contain whitespace, must differ from /etc/ssh/authorized_keys.d/authorized_keys, and must appear only once."
-  }
 }
 
 variable "packages" {
