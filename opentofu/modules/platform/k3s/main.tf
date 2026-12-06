@@ -6,7 +6,6 @@ terraform {
 }
 
 locals {
-  node_ipv6 = split("/", var.guest.ipv6_cidr)[0]
   snapshot_configuration = {
     "etcd-snapshot-compress"      = true
     "etcd-snapshot-schedule-cron" = "0 */12 * * *"
@@ -25,10 +24,10 @@ locals {
     "cluster-init"          = true
     "secrets-encryption"    = true
     "node-name"             = var.guest.hostname
-    "node-ip"               = local.node_ipv6
-    "advertise-address"     = local.node_ipv6
+    "node-ip"               = var.guest.address
+    "advertise-address"     = var.guest.address
     "bind-address"          = "::"
-    "tls-san"               = [var.guest.hostname, local.node_ipv6]
+    "tls-san"               = [var.guest.hostname, var.guest.address]
     "cluster-cidr"          = var.cluster_network.pod_cidr
     "service-cidr"          = var.cluster_network.service_cidr
     "cluster-dns"           = var.cluster_network.dns_address

@@ -1,5 +1,5 @@
 variable "guest" {
-  description = "K3s server node and VM ID."
+  description = "Proxmox node and VM ID of the k3s server that runs Tack."
   type = object({
     node = string
     vmid = number

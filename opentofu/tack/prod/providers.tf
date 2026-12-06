@@ -10,7 +10,7 @@ provider "onepassword" {}
 
 provider "pveguest" {
   nodes = { (module.vp6670.host.name) = {
-    endpoint  = "https://${module.vp6670.host.management_fqdn}:8006"
+    endpoint  = module.vp6670.host.api_endpoint
     api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
     insecure  = true
   } }

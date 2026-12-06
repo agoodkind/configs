@@ -1,16 +1,7 @@
-locals {
-  k3s_guest = {
-    node      = local.k3s_server.node
-    vmid      = local.k3s_server.vmid
-    hostname  = local.k3s_server.hostname
-    ipv6_cidr = "${local.k3s_server.address}/${module.vp6670.host.guest_prefix_length}"
-  }
-}
-
 module "k3s" {
   source = "../../modules/platform/k3s"
 
-  guest = local.k3s_guest
+  guest = local.k3s_server
   k3s_artifact = {
     version = "v1.37.2+k3s1"
     url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.2%2Bk3s1/k3s"
@@ -46,7 +37,7 @@ module "k3s" {
 module "tack_application" {
   source = "../../modules/tack/application"
 
-  guest                = local.k3s_guest
+  guest                = local.k3s_server
   identity             = { namespace = "tack", name = "tack-app", port = 8000 }
   application_replicas = 2
   application_strategy = "RollingUpdate"

@@ -1,11 +1,10 @@
 variable "guest" {
-  description = "K3s server node, VM ID, hostname, and IPv6 address."
+  description = "Proxmox node, VM ID, hostname, and IPv6 address of the k3s server for Tack."
   type = object({
-    node      = string
-    vmid      = number
-    hostname  = string
-    ipv4_cidr = optional(string)
-    ipv6_cidr = string
+    node     = string
+    vmid     = number
+    hostname = string
+    address  = string
   })
 }
 
