@@ -98,7 +98,7 @@ locals {
       secondary_ifname = null
       primary_member   = "vf0"
     }
-    tack_k3s_worker_1 = {
+    tack_k3s_server_2 = {
       vmid             = 127
       index            = 9
       kind             = "qemu"
@@ -106,10 +106,23 @@ locals {
       driver           = "vfio-pci"
       ifname           = null
       mac              = "bc:24:11:a3:52:7f"
-      addresses        = []
+      addresses        = ["3d06:bad:b01::127/64"]
       secondary_mac    = "be:24:11:a3:52:7f"
       secondary_ifname = null
       primary_member   = "vf1"
+    }
+    tack_k3s_server_3 = {
+      vmid             = 128
+      index            = 11
+      kind             = "qemu"
+      backend          = "netplan"
+      driver           = "vfio-pci"
+      ifname           = null
+      mac              = "bc:24:11:a3:52:80"
+      addresses        = ["3d06:bad:b01::128/64"]
+      secondary_mac    = "be:24:11:a3:52:80"
+      secondary_ifname = null
+      primary_member   = "vf0"
     }
   }
 }

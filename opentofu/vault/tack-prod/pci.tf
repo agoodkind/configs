@@ -14,9 +14,7 @@ data "proxmox_hardware_pci" "tack" {
 }
 
 locals {
-  vm_vfs = { for key in setunion(["tack_k3s"], keys(module.configuration.k3s_workers)) :
-    key => module.vault_network.guest_networks[key].index
-  }
+  vm_vfs = { for key, network in local.k3s_server_networks : key => network.index }
   pci_addresses = merge([
     for key, vf in local.vm_vfs : {
       (key)                = data.pveguest_host_sriov.guests.actual_vfs[tostring(vf)].pci
