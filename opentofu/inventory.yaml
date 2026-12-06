@@ -1,0 +1,130 @@
+domain: goodkind.io
+site: collingwood
+
+networks:
+  management:
+    ipv4_gateway: 10.230.0.1
+  vmnet: {}
+
+host:
+  name: vp6670
+  network: management
+  endpoint: pve
+  guest_network: vmnet
+  ssh_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODevOIi5BNnPpxX0Z+hAFi5zVm7Tnl6HMgVCE5fOiAJ
+  management_interface: enp4s0
+  management_ipv4_cidr: 10.230.0.253/24
+  management_ipv6_cidr: 3d06:bad:b01:300::253/64
+  dns_servers: [45.90.28.0, "2a07:a8c0::7d:698e"]
+  guest_port: enp2s0f0np0
+  guest_port_vfs: 16
+  container_link_prefix: vfct
+  guest_datastore: local-lvm
+  guest_files_datastore: local
+  storages:
+    local:
+      type: dir
+      host_only: false
+      path: /var/lib/vz
+      content: [backup, images, import, iso, rootdir, snippets, vztmpl]
+    storage:
+      type: dir
+      host_only: true
+      path: /mnt/pve/storage
+      content: [backup, images, iso, rootdir, snippets, vztmpl]
+    local-lvm:
+      type: lvmthin
+      host_only: true
+      volume_group: pve
+      thin_pool: data
+      content: [images, rootdir]
+
+applications:
+  tack:
+    namespace: tack
+    name: tack-app
+    port: 8000
+
+containers:
+  seaweedfs/prod:
+    seaweedfs:
+      vmid: 118
+      service: s3
+      ipv6_cidr: 3d06:bad:b01::118/64
+      cores: 2
+      memory_mib: 4096
+      disk_gib: 200
+      mount_options: []
+      tags: [lxc, s3, seaweedfs]
+      vf: 5
+      mac: bc:24:11:00:01:18
+  tack/prod:
+    tack-prod-001:
+      vmid: 117
+      service: kafka
+      ipv6_cidr: 3d06:bad:b01::117/64
+      docker_ipv6_subnet: 3d06:bad:b01:0:7ac::/96
+      cores: 6
+      memory_mib: 24576
+      disk_gib: 300
+      mount_options: [discard]
+      tags: [docker, lxc, tack]
+      vf: 4
+      mac: bc:24:11:a3:52:17
+    tack-data1:
+      vmid: 120
+      service: yb1
+      ipv6_cidr: 3d06:bad:b01::120/64
+      cores: 4
+      memory_mib: 12288
+      disk_gib: 60
+      mount_options: [discard]
+      tags: [docker, lxc, tack, tack-data]
+      vf: 6
+      mac: bc:24:11:a3:52:20
+    tack-data2:
+      vmid: 121
+      service: yb2
+      ipv6_cidr: 3d06:bad:b01::121/64
+      cores: 4
+      memory_mib: 12288
+      disk_gib: 60
+      mount_options: [discard]
+      tags: [docker, lxc, tack, tack-data]
+      vf: 7
+      mac: bc:24:11:a3:52:21
+    tack-data3:
+      vmid: 122
+      service: yb3
+      ipv6_cidr: 3d06:bad:b01::122/64
+      cores: 4
+      memory_mib: 12288
+      disk_gib: 60
+      mount_options: [discard]
+      tags: [docker, lxc, tack, tack-data]
+      vf: 8
+      mac: bc:24:11:a3:52:22
+    tack-search1:
+      vmid: 125
+      service: search
+      ipv6_cidr: 3d06:bad:b01::125/64
+      cores: 2
+      memory_mib: 8192
+      disk_gib: 40
+      mount_options: [discard]
+      tags: [docker, lxc, tack, tack-search]
+      vf: 10
+      mac: bc:24:11:a3:52:24
+
+vms:
+  tack/prod:
+    tack-k3s-01:
+      vmid: 124
+      k3s: init
+      ipv6_cidr: 3d06:bad:b01::124/64
+      cores: 4
+      memory_mib: 8192
+      disk_gib: 40
+      tags: [k3s, tack]
+      vf: 0
+      mac: bc:24:11:a3:52:7c
