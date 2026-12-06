@@ -31,6 +31,6 @@ resource "linux_hostname" "vp6670" {
 
 resource "proxmox_virtual_environment_dns" "vp6670" {
   node_name = module.vp6670.host.name
-  domain    = "management.${module.vp6670.host.site}.goodkind.io"
+  domain    = module.vp6670.host.management_domain
   servers   = module.vp6670.host.dns_servers
 }

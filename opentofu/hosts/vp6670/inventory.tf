@@ -2,6 +2,9 @@ locals {
   host = {
     name                    = "vp6670"
     site                    = "collingwood"
+    domain                  = "goodkind.io"
+    guest_network           = "vmnet"
+    management_network      = "management"
     management_interface    = "enp4s0"
     management_ipv4         = "10.230.0.253"
     management_ipv4_prefix  = 24
@@ -16,18 +19,15 @@ locals {
     guest_port_vfs          = 16
   }
 
-  lxc = {
-    tack_kafka  = { name = "tack-prod-001", vmid = 117, vf = 4, cores = 6, memory_mib = 24576, disk_gib = 300 }
-    seaweedfs   = { name = "seaweedfs", vmid = 118, vf = 5, cores = 2, memory_mib = 4096, disk_gib = 200 }
-    tack_data_1 = { name = "tack-data1", vmid = 120, vf = 6, cores = 4, memory_mib = 12288, disk_gib = 60 }
-    tack_data_2 = { name = "tack-data2", vmid = 121, vf = 7, cores = 4, memory_mib = 12288, disk_gib = 60 }
-    tack_data_3 = { name = "tack-data3", vmid = 122, vf = 8, cores = 4, memory_mib = 12288, disk_gib = 60 }
-    tack_search = { name = "tack-search1", vmid = 125, vf = 10, cores = 2, memory_mib = 8192, disk_gib = 40 }
-  }
-
-  qemu = {
-    tack_k3s_1 = { name = "tack-k3s-1", vmid = 124, vf = 0, cores = 4, memory_mib = 8192, disk_gib = 40 }
-    tack_k3s_2 = { name = "tack-k3s-2", vmid = 127, vf = 9, cores = 4, memory_mib = 8192, disk_gib = 40 }
-    tack_k3s_3 = { name = "tack-k3s-3", vmid = 128, vf = 1, cores = 4, memory_mib = 8192, disk_gib = 40 }
+  guests = {
+    tack-prod-001 = { kind = "lxc", vmid = 117, vf = 4, cores = 6, memory_mib = 24576, disk_gib = 300 }
+    seaweedfs     = { kind = "lxc", vmid = 118, vf = 5, cores = 2, memory_mib = 4096, disk_gib = 200 }
+    tack-data1    = { kind = "lxc", vmid = 120, vf = 6, cores = 4, memory_mib = 12288, disk_gib = 60 }
+    tack-data2    = { kind = "lxc", vmid = 121, vf = 7, cores = 4, memory_mib = 12288, disk_gib = 60 }
+    tack-data3    = { kind = "lxc", vmid = 122, vf = 8, cores = 4, memory_mib = 12288, disk_gib = 60 }
+    tack-search1  = { kind = "lxc", vmid = 125, vf = 10, cores = 2, memory_mib = 8192, disk_gib = 40 }
+    tack-k3s-1    = { kind = "qemu", vmid = 124, vf = 0, cores = 4, memory_mib = 8192, disk_gib = 40 }
+    tack-k3s-2    = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 8192, disk_gib = 40 }
+    tack-k3s-3    = { kind = "qemu", vmid = 128, vf = 1, cores = 4, memory_mib = 8192, disk_gib = 40 }
   }
 }

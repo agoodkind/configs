@@ -2,7 +2,7 @@ resource "proxmox_virtual_environment_container" "guest" {
   for_each      = module.vp6670.lxc
   node_name     = module.vp6670.host.name
   vm_id         = each.value.vmid
-  tags          = [each.value.kind, each.value.role]
+  tags          = [each.value.kind]
   started       = true
   start_on_boot = true
   unprivileged  = true
@@ -10,7 +10,7 @@ resource "proxmox_virtual_environment_container" "guest" {
   initialization {
     hostname = each.value.name
     dns {
-      domain = "vmnet.${module.vp6670.host.site}.goodkind.io"
+      domain = module.vp6670.host.guest_domain
     }
   }
 
@@ -49,7 +49,7 @@ resource "pveguest_container_options" "hostnic" {
   for_each   = module.vp6670.lxc
   node       = module.vp6670.host.name
   vmid       = each.value.vmid
-  options    = { hostnic0 = "link=${each.value.ifname},name=eth0" }
+  options    = { hostnic0 = "link=${each.value.vf_link},name=eth0" }
   depends_on = [proxmox_virtual_environment_container.guest]
 }
 

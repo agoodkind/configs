@@ -20,7 +20,8 @@ module "vf_mapping" {
 
   node = each.value.node
   name = each.value.name
-  pci  = data.pveguest_host_sriov.guests.actual_vfs[each.value.vf].pci
+  vf   = each.value.vf
+  vfs  = data.pveguest_host_sriov.guests.actual_vfs
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {
@@ -68,7 +69,7 @@ module "vm" {
   shared_cloud_image_id = proxmox_download_file.debian.id
   network_data_file_id  = proxmox_virtual_environment_file.vm_network[each.key].id
   pci_mapping           = module.vf_mapping[each.key].name
-  tags                  = [each.value.kind, each.value.role]
+  tags                  = [each.value.kind]
   vm_capacity = {
     cores      = each.value.cores
     memory_mib = each.value.memory_mib

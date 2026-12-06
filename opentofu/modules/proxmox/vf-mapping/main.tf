@@ -15,15 +15,24 @@ variable "name" {
   type        = string
 }
 
-variable "pci" {
-  description = "PCI address of the VF, such as 0000:02:02.3."
-  type        = string
+variable "vf" {
+  description = "VF number on the guest port."
+  type        = number
+}
+
+variable "vfs" {
+  description = "PCI address of each VF on the guest port, keyed by VF number."
+  type        = map(object({ pci = string }))
+}
+
+locals {
+  pci = var.vfs[tostring(var.vf)].pci
 }
 
 data "proxmox_hardware_pci" "vf" {
   node_name           = var.node
   pci_class_blacklist = []
-  filters             = { id = var.pci }
+  filters             = { id = local.pci }
 }
 
 locals {
