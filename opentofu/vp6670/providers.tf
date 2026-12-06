@@ -1,0 +1,34 @@
+terraform {
+  required_version = ">= 1.11"
+  required_providers {
+    http        = { source = "hashicorp/http", version = ">= 3.0" }
+    linux       = { source = "labbs/linux", version = "1.3.0" }
+    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
+    proxmox     = { source = "bpg/proxmox", version = "0.116.0" }
+    pveguest    = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.10" }
+    remote      = { source = "tenstad/remote", version = ">= 0.2.1" }
+  }
+}
+
+provider "onepassword" {}
+
+provider "proxmox" {
+  endpoint  = local.api_endpoint
+  api_token = local.api_token
+  insecure  = true
+}
+
+provider "pveguest" {
+  nodes = { (local.vp6670.host.name) = {
+    endpoint  = local.api_endpoint
+    api_token = local.api_token
+    insecure  = true
+  } }
+}
+
+provider "linux" {
+  ssh = {
+    host     = local.management_fqdn
+    host_key = local.vp6670.host.ssh_host_key
+  }
+}
