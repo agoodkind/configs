@@ -160,3 +160,17 @@ variable "snapshots_enabled" {
   description = "Enable scheduled embedded etcd snapshots and their S3 destination."
   type        = bool
 }
+
+variable "join" {
+  description = "Server URL and cluster CA hash of an existing k3s server that this server joins. Null starts a new cluster with embedded etcd."
+  type = object({
+    server  = string
+    ca_hash = string
+  })
+  default = null
+
+  validation {
+    condition     = var.join == null || can(regex("^https:", var.join.server)) && can(regex("^[a-f0-9]{64}$", var.join.ca_hash))
+    error_message = "Set join.server to the HTTPS URL of the first server and join.ca_hash to the SHA-256 hash of its server CA certificate."
+  }
+}

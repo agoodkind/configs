@@ -204,6 +204,10 @@ module "k3s" {
   for_each = module.vm
 
   guest = each.value.guest
+  join = each.key == local.init_server ? null : {
+    server  = "https://[${split("/", local.vms[local.init_server].ipv6_cidr)[0]}]:6443"
+    ca_hash = ""
+  }
   k3s_artifact = {
     version = "v1.37.3+k3s1"
     url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.3%2Bk3s1/k3s"

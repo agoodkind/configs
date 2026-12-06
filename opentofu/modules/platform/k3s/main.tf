@@ -21,8 +21,7 @@ locals {
     "etcd-s3-region"              = try(var.snapshot.region, null)
     "etcd-s3-endpoint-ca"         = try(var.snapshot.ca_pem, null) == null ? null : "/etc/rancher/k3s/s3-ca.pem"
   }
-  cluster_configuration = merge({
-    "cluster-init"          = true
+  cluster_configuration = merge(var.join == null ? { "cluster-init" = true } : { "server" = var.join.server }, {
     "secrets-encryption"    = true
     "node-name"             = var.guest.hostname
     "node-ip"               = local.node_ipv6
@@ -78,7 +77,7 @@ resource "pveguest_file" "server_token" {
   kind               = "qemu"
   path               = "/etc/rancher/k3s/server-token"
   mode               = "0600"
-  content_wo         = "${trimspace(var.server_token)}\n"
+  content_wo         = var.join == null ? "${trimspace(var.server_token)}\n" : "K10${var.join.ca_hash}::server:${trimspace(var.server_token)}\n"
   content_wo_version = var.server_token_version
 }
 

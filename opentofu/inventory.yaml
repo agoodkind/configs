@@ -128,3 +128,23 @@ vms:
       tags: [k3s, tack]
       vf: 0
       mac: bc:24:11:a3:52:7c
+    tack-k3s-02:
+      vmid: 127
+      k3s: join
+      ipv6_cidr: 3d06:bad:b01::127/64
+      cores: 4
+      memory_mib: 8192
+      disk_gib: 40
+      tags: [k3s, tack]
+      vf: 9
+      mac: bc:24:11:a3:52:7f
+    tack-k3s-03:
+      vmid: 128
+      k3s: join
+      ipv6_cidr: 3d06:bad:b01::128/64
+      cores: 4
+      memory_mib: 8192
+      disk_gib: 40
+      tags: [k3s, tack]
+      vf: 1
+      mac: bc:24:11:a3:52:80
