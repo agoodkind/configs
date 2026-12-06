@@ -1,9 +1,0 @@
-{
-    "recommendations": [
-        "randomchance.logstash",
-        "fbaligand.vscode-logstash-editor",
-        "hangxingliu.vscode-systemd-support",
-        "samuelcolvin.jinjahtml",
-        "edwinkofler.vscode-assorted-languages"
-    ]
-}
