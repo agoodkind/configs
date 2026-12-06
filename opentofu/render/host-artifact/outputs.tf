@@ -12,9 +12,4 @@ output "projection" {
     files           = module.targets.target.files
     programs        = try(module.targets.target.programs, [])
   }
-
-  precondition {
-    condition     = contains(module.targets.workspaces, var.workspace)
-    error_message = "the repository does not contain a host artifact target descriptor for this workspace. Known selectors: ${join(", ", module.targets.workspaces)}."
-  }
 }

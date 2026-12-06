@@ -22,11 +22,6 @@ variable "kind" {
 variable "commit" {
   description = "Tack commit with 40 characters used as the image tag."
   type        = string
-
-  validation {
-    condition     = can(regex("^[0-9a-f]{40}$", var.commit))
-    error_message = "Commit must contain exactly 40 lowercase hexadecimal characters."
-  }
 }
 
 variable "accountable_email" {

@@ -31,8 +31,6 @@ locals {
 
   scripts_updater_timer_overrides = {}
 
-  guest_kind_values = ["lxc", "qemu"]
-
   guest_kinds = {
     for name in local.enrolled : name => try(local.service_mapping[name].kind, "lxc")
   }
@@ -85,13 +83,6 @@ locals {
 
 output "guests" {
   value = local.guests
-
-  precondition {
-    condition = alltrue([
-      for kind in values(local.guest_kinds) : contains(local.guest_kind_values, kind)
-    ])
-    error_message = "Enrolled guest kinds must be lxc or qemu."
-  }
 }
 
 

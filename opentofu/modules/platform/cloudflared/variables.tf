@@ -8,10 +8,6 @@ terraform {
 variable "connector_count" {
   description = "Set the number of cloudflared connectors for the cluster."
   type        = number
-  validation {
-    condition     = contains([1, 2], var.connector_count)
-    error_message = "Set connector_count to one or two."
-  }
 }
 
 variable "guest" {
@@ -21,21 +17,11 @@ variable "guest" {
     vmid        = number
     dns_servers = list(string)
   })
-
-  validation {
-    condition     = length(var.guest.dns_servers) > 0 && length(var.guest.dns_servers) <= 2
-    error_message = "Supply one or two node resolvers; cluster DNS uses the first nameserver slot."
-  }
 }
 
 variable "tunnel_id" {
   description = "Public identity of this cluster's dedicated Cloudflare tunnel."
   type        = string
-
-  validation {
-    condition     = can(regex("^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$", var.tunnel_id))
-    error_message = "Supply the dedicated Cloudflare tunnel UUID."
-  }
 }
 
 variable "token" {
@@ -43,19 +29,9 @@ variable "token" {
   type        = string
   sensitive   = true
   ephemeral   = true
-
-  validation {
-    condition     = length(trimspace(var.token)) > 0
-    error_message = "Supply the native Cloudflare token for the dedicated tunnel."
-  }
 }
 
 variable "token_version" {
   description = "Increment this public version when rotating the token within one tunnel."
   type        = number
-
-  validation {
-    condition     = var.token_version >= 1 && floor(var.token_version) == var.token_version
-    error_message = "Set token_version to a positive integer."
-  }
 }

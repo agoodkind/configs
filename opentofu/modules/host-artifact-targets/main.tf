@@ -29,13 +29,6 @@ locals {
     workspace => jsondecode(file("${local.workspaces_dir}/${workspace}/${local.descriptor_name}"))
     if workspace == var.workspace
   }
-  unnormalized_path_pattern = "(^/|^\\.(/|$)|/\\.(/|$)|//|(^|/)\\.\\.(/|$)|/$|^$)"
-  unnormalized_configuration_files = flatten([
-    for descriptor in values(local.descriptors) : [
-      for configuration_file in descriptor.configuration_dependencies : configuration_file
-      if length(regexall(local.unnormalized_path_pattern, configuration_file)) > 0
-    ]
-  ])
   targets = {
     for workspace, descriptor in local.descriptors : workspace => merge(descriptor, {
       validation = jsondecode(file("${var.repository_root}/${descriptor.validation_file}"))

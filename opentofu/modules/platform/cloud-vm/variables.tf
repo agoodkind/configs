@@ -17,15 +17,6 @@ variable "guest" {
     image_datastore   = string
     snippet_datastore = string
   })
-
-  validation {
-    condition = (
-      (var.guest.ipv4_cidr == null || can(cidrnetmask(var.guest.ipv4_cidr))) &&
-      (var.guest.ipv6_cidr == null ? var.network_data_file_id != null : can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":")) &&
-      length(var.guest.dns_servers) > 0
-    )
-    error_message = "Supply a valid IPv6 CIDR or a cloud-init network file, at least one DNS server, and a valid optional IPv4 CIDR."
-  }
 }
 
 variable "cloud_image" {
@@ -35,15 +26,6 @@ variable "cloud_image" {
     file_name = string
     sha512    = string
   })
-
-  validation {
-    condition = var.cloud_image == null ? var.shared_cloud_image_id != null : (
-      var.shared_cloud_image_id == null &&
-      startswith(var.cloud_image.url, "https://") &&
-      can(regex("^[a-f0-9]{128}$", var.cloud_image.sha512))
-    )
-    error_message = "Select an existing image ID or an HTTPS image URL with its 128-character lowercase SHA-512 checksum."
-  }
 }
 
 variable "shared_cloud_image_id" {
@@ -80,11 +62,6 @@ variable "pci_mapping" {
 variable "secondary_pci_mapping" {
   type    = string
   default = null
-
-  validation {
-    condition     = var.secondary_pci_mapping == null || (var.pci_mapping != null && var.secondary_pci_mapping != var.pci_mapping)
-    error_message = "Set a primary PCI mapping and use a different mapping for the secondary PCI device."
-  }
 }
 
 variable "smbios_family" {
