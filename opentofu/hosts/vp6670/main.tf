@@ -59,7 +59,18 @@ output "vm_pools" {
     for role, pool in local.facts.vm_pools : role => {
       name      = pool.name
       size      = pool.size
+      hostname  = "${pool.name}.vmnet.${local.host.site}.goodkind.io"
+      nodes     = { for name, vm in local.vms : name => vm if vm.role == role }
       addresses = [for vm in local.vms : vm.address if vm.role == role]
+    }
+  }
+}
+
+output "pool_records" {
+  value = {
+    for name, vm in local.vms : name => {
+      hostname = "${local.facts.vm_pools[vm.role].name}.vmnet.${local.host.site}.goodkind.io"
+      address  = vm.address
     }
   }
 }

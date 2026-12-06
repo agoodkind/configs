@@ -21,4 +21,4 @@ containers:
   tack_data_3: { name: tack-data3, vmid: 122, vf: 8, cores: 4, memory_mib: 12288, disk_gib: 60 }
   tack_search: { name: tack-search1, vmid: 125, vf: 10, cores: 2, memory_mib: 8192, disk_gib: 40 }
 vm_pools:
-  tack_k3s: { name: tack-k3s, size: 3, first_vmid: 130, first_vf: 11, cores: 4, memory_mib: 8192, disk_gib: 40 }
+  tack_k3s: { name: tack-k3s, size: 1, first_vmid: 130, first_vf: 11, cores: 4, memory_mib: 8192, disk_gib: 40 }
