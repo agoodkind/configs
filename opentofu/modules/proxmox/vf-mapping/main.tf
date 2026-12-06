@@ -6,22 +6,22 @@ terraform {
 }
 
 variable "node" {
-  description = "Proxmox node that has the VF."
+  description = "Proxmox node name."
   type        = string
 }
 
 variable "name" {
-  description = "Name of the PCI mapping."
+  description = "PCI mapping name."
   type        = string
 }
 
 variable "vf" {
-  description = "VF number on the guest port."
+  description = "VF number."
   type        = number
 }
 
 variable "vfs" {
-  description = "PCI address of each VF on the guest port, keyed by VF number."
+  description = "PCI address per VF number."
   type        = map(object({ pci = string }))
 }
 
