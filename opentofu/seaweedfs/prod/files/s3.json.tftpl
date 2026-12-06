@@ -1,0 +1,23 @@
+{
+  "identities": [
+    {
+      "name": "tack-prod",
+      "credentials": [
+        {
+          "accessKey": "${access_key}",
+          "secretKey": "${secret_key}"
+        }
+      ],
+      "actions": [
+        "Admin:tack-backups",
+        "Read:tack-backups",
+        "Write:tack-backups",
+        "List:tack-backups",
+        "Admin:tack-audit-archive",
+        "Read:tack-audit-archive",
+        "Write:tack-audit-archive",
+        "List:tack-audit-archive"
+      ]
+    }
+  ]
+}
