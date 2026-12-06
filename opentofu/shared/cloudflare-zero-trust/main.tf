@@ -2,24 +2,13 @@ module "contracts" {
   source = "../../modules/contracts"
 }
 
-module "vault_network" {
-  source = "../../modules/configuration/hosts/vault"
-}
-
 locals {
-  # TODO: Replace fixed guest addresses with hostnames that k3s resolves
-  # independently of the guest addresses.
+  inventory               = yamldecode(file("${path.module}/../../inventory.yaml"))
   tack_static_route_label = "tack-tmp-statics"
-  tack_static_guests = [
-    "tack", "seaweedfs", "tack_data1", "tack_data2", "tack_data3",
-    "tack_k3s", "tack_search1",
+  tack_static_routes = [
+    for guest in concat(values(merge(values(local.inventory.containers)...)), values(merge(values(local.inventory.vms)...))) :
+    "${split("/", guest.ipv6_cidr)[0]}/128"
   ]
-  tack_static_routes = flatten([
-    for guest in local.tack_static_guests : [
-      for cidr in module.vault_network.guest_networks[guest].addresses :
-      "${split("/", cidr)[0]}/${strcontains(cidr, ":") ? 128 : 32}"
-    ]
-  ])
 
   warp_include = concat([
     { address = "3eef::/48", description = "Suburban testbed IPv6" },
