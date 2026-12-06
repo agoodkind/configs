@@ -36,7 +36,7 @@ resource "proxmox_acme_dns_plugin" "vault" {
   data_wo = {
     CF_Account_ID = module.contracts.cloudflare_account_id
     CF_Zone_ID    = local.cloudflare_zone_ids["goodkind.io"]
-    CF_Token      = ephemeral.onepassword_item.proxmox_vp6670_acme_cloudflare_token.password
+    CF_Token      = var.vault_proxmox_acme_cloudflare_token
   }
   data_wo_version = local.acme_plugin_data_version
 

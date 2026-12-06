@@ -27,5 +27,5 @@ module "mail" {
 module "smtp2go" {
   source = "../../modules/smtp2go"
 
-  api_key = data.onepassword_item.smtp2go_api_key.password
+  api_key = var.vault_smtp2go_api_key
 }
