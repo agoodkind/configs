@@ -61,7 +61,6 @@ module "k3s_worker_vm" {
   pci_mapping           = proxmox_hardware_mapping_pci.guest[each.key].name
   secondary_pci_mapping = proxmox_hardware_mapping_pci.guest["${each.key}-secondary"].name
   network_data_file_id  = proxmox_virtual_environment_file.worker_network[each.key].id
-  started               = !contains(var.stopped_guest_ids, each.value.vmid)
   initialization = {
     public_keys     = []
     packages        = module.configuration.vm_recipe.packages

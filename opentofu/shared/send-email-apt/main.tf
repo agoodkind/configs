@@ -10,7 +10,7 @@ locals {
 resource "cloudflare_pages_project" "send_email_apt" {
   provider = cloudflare.pages
 
-  account_id        = var.cloudflare_account_id
+  account_id        = module.contracts.cloudflare_account_id
   name              = "send-email-apt"
   production_branch = "main"
 }
@@ -18,7 +18,7 @@ resource "cloudflare_pages_project" "send_email_apt" {
 resource "cloudflare_pages_domain" "send_email_apt" {
   provider = cloudflare.pages
 
-  account_id   = var.cloudflare_account_id
+  account_id   = module.contracts.cloudflare_account_id
   project_name = cloudflare_pages_project.send_email_apt.name
   name         = local.hostname
 }

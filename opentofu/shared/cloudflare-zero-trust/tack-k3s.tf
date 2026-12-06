@@ -13,7 +13,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
   provider = cloudflare.tunnels
   for_each = local.tack_connectors
 
-  account_id = var.cloudflare_account_id
+  account_id = module.contracts.cloudflare_account_id
   name       = module.contracts.tack_k3s_tunnel_names[each.key]
   config_src = "cloudflare"
 
@@ -26,7 +26,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "tack_k3s" {
   provider = cloudflare.tunnels
   for_each = local.tack_connectors
 
-  account_id = var.cloudflare_account_id
+  account_id = module.contracts.cloudflare_account_id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.tack_k3s[each.key].id
   source     = "cloudflare"
   config = {
@@ -39,7 +39,7 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "tack_k3s" {
   provider = cloudflare.tunnels
   for_each = local.tack_connectors
 
-  account_id = var.cloudflare_account_id
+  account_id = module.contracts.cloudflare_account_id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.tack_k3s[each.key].id
 }
 

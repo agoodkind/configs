@@ -46,25 +46,14 @@ variable "automation_user" {
   type        = string
 }
 
-variable "grant_scope" {
-  description = "Select all bootstrap grants or only the host artifact role."
-  type        = string
-  default     = "all"
-
-  validation {
-    condition     = contains(["all", "host-artifacts"], var.grant_scope)
-    error_message = "grant_scope must be all or host-artifacts."
-  }
-}
-
 variable "kernel_modules" {
   description = <<-EOT
     The selected overlay commit must include the kernel module API. The API accepts
     only the module names in allow. An empty list blocks all module names.
 
-    When grant_scope is "all", the overlay manages the ScopedKernelModules role
-    for the automation user. If kernel_modules is null, the overlay removes the
-    role. Otherwise, it grants the role on the Proxmox root path (/).
+    The overlay manages the ScopedKernelModules role for the automation user. If
+    kernel_modules is null, the overlay removes the role. Otherwise, it grants the
+    role on the Proxmox root path (/).
   EOT
   type = object({
     allow = list(string)
@@ -193,7 +182,7 @@ variable "base_patch_sources" {
 }
 
 variable "sriov" {
-  description = "When grant_scope is all, true grants the SR-IOV and PCI mapping roles to the automation user and false removes those roles."
+  description = "True grants the SR-IOV and PCI mapping roles to the automation user and false removes those roles."
   type        = bool
   default     = false
 }
@@ -446,8 +435,8 @@ locals {
         "pveum acl modify ${path} --users ${var.automation_user} --roles ${role} --propagate 1"
       ],
     ]
-    if length(local.roles[role].privileges) > 0 && (var.grant_scope == "all" || contains(keys(local.host_artifacts_roles), role))
-  ]), var.grant_scope == "all" ? local.container_options_acl_commands : [])
+    if length(local.roles[role].privileges) > 0
+  ]), local.container_options_acl_commands)
 
   # Earlier grants put these roles on /vms and /nodes/<node>. `pveum acl
   # delete` succeeds when the entry is absent.
@@ -480,11 +469,11 @@ locals {
     ])
   ]
 
-  revoke_commands = var.grant_scope == "all" ? concat([
+  revoke_commands = concat([
     "pveum acl delete /vms --users ${var.automation_user} --roles ScopedContainerFeatures,ScopedVsock",
     ], var.retain_node_acme_role ? [] : [
     "pveum acl delete /nodes/${var.node_name} --users ${var.automation_user} --roles ScopedAcmeCertificate",
-  ], local.guest_api_revoke_commands, local.kernel_modules_revoke_commands, local.role_revoke_commands) : []
+  ], local.guest_api_revoke_commands, local.kernel_modules_revoke_commands, local.role_revoke_commands)
 
   allowlist_path = "/etc/pve-overlay/kernel-modules.allow"
 
@@ -595,13 +584,6 @@ resource "terraform_data" "grant" {
 
   provisioner "remote-exec" {
     inline = concat(["set -eu"], local.grant_commands, local.revoke_commands)
-  }
-
-  lifecycle {
-    precondition {
-      condition     = var.grant_scope != "host-artifacts" || local.host_artifacts_enabled
-      error_message = "host-artifacts grant scope requires a nonempty host_artifact_policies map."
-    }
   }
 
   depends_on = [remote_file.host_artifacts_trusted_root, remote_file.host_artifact_policies]

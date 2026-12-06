@@ -51,8 +51,8 @@ resource "proxmox_virtual_environment_vm" "server" {
   vm_id         = var.guest.vmid
   name          = var.guest.hostname
   tags          = var.tags
-  started       = var.started
-  on_boot       = var.started
+  started       = true
+  on_boot       = true
   boot_order    = ["scsi0"]
   scsi_hardware = "virtio-scsi-single"
 

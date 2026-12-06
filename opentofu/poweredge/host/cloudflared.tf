@@ -1,9 +1,3 @@
-variable "poweredge_host_tunnel_token_file" {
-  description = "Protected local file containing the home-poweredge connector token."
-  type        = string
-  default     = "~/.config/configs/cloudflared/home-poweredge.token"
-}
-
 removed {
   from = remote_file.poweredge_cloudflared
   lifecycle { destroy = false }
@@ -15,7 +9,8 @@ removed {
 }
 
 locals {
-  cloudflared_files = "${path.module}/../../modules/poweredge/cloudflared"
+  cloudflared_files                = "${path.module}/../../modules/poweredge/cloudflared"
+  poweredge_host_tunnel_token_file = "~/.config/configs/cloudflared/home-poweredge.token"
 }
 
 resource "linux_download" "cloudflared_keyring" {
@@ -39,7 +34,7 @@ resource "linux_package" "cloudflared" {
 resource "linux_file" "cloudflared_token" {
   path    = "/etc/cloudflared/token"
   mode    = "0600"
-  content = sensitive(file(pathexpand(var.poweredge_host_tunnel_token_file)))
+  content = sensitive(file(pathexpand(local.poweredge_host_tunnel_token_file)))
 
   depends_on = [linux_package.cloudflared]
 }

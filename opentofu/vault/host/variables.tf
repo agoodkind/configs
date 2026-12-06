@@ -1,15 +1,3 @@
-variable "cloudflare_account_id" {
-  description = "Cloudflare account that owns the Zero Trust objects. Stable and not a secret."
-  type        = string
-  default     = "ee7d7ca7d611ef8c2a07885e8362de0c"
-}
-
-variable "cloudflare_owner_email" {
-  description = "Identity the Cloudflare device profiles match on"
-  type        = string
-  default     = "alex@goodkind.io"
-}
-
 variable "vault_proxmox_acme_cloudflare_token" {
   description = "Cloudflare DNS token that the production vault host uses for ACME DNS challenges"
   type        = string

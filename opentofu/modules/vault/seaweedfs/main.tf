@@ -38,8 +38,8 @@ resource "proxmox_virtual_environment_container" "seaweedfs" {
     type             = "debian"
   }
 
-  started       = !contains(var.stopped_guest_ids, local.service_mapping.seaweedfs.vmid)
-  start_on_boot = !contains(var.stopped_guest_ids, local.service_mapping.seaweedfs.vmid)
+  started       = true
+  start_on_boot = true
   unprivileged  = true
 
   lifecycle {
@@ -76,8 +76,6 @@ terraform {
     }
   }
 }
-
-variable "stopped_guest_ids" { type = set(number) }
 
 output "seaweedfs_vmid" {
   description = "VMID assigned to the vault SeaweedFS LXC."

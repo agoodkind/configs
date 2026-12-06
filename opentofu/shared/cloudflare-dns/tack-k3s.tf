@@ -1,13 +1,7 @@
-variable "cloudflare_account_id" {
-  description = "Cloudflare account that owns the dedicated production tunnel."
-  type        = string
-  default     = "ee7d7ca7d611ef8c2a07885e8362de0c"
-}
-
 data "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
   provider = cloudflare.tunnels
 
-  account_id = var.cloudflare_account_id
+  account_id = module.contracts.cloudflare_account_id
   filter = {
     name       = module.contracts.tack_k3s_tunnel_names.prod
     is_deleted = false

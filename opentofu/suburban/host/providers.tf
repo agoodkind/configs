@@ -1,6 +1,6 @@
 provider "proxmox" {
   alias     = "suburban"
-  endpoint  = var.suburban_proxmox_endpoint
+  endpoint  = module.suburban_config.proxmox_endpoint
   api_token = "${local.proxmox_token_principal}=${var.vault_suburban_testbed_pve_token_secret}"
   insecure  = true
 }
