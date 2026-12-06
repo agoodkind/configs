@@ -9,7 +9,7 @@ locals {
 
 resource "proxmox_acme_account" "vault" {
   name      = local.acme_account
-  contact   = var.cloudflare_owner_email
+  contact   = module.contracts.cloudflare_owner_email
   directory = local.acme_directory
   tos       = local.acme_terms
 
@@ -34,7 +34,7 @@ resource "proxmox_acme_dns_plugin" "vault" {
   api    = "cf"
 
   data_wo = {
-    CF_Account_ID = var.cloudflare_account_id
+    CF_Account_ID = module.contracts.cloudflare_account_id
     CF_Zone_ID    = local.cloudflare_zone_ids["goodkind.io"]
     CF_Token      = var.vault_proxmox_acme_cloudflare_token
   }

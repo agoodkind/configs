@@ -13,7 +13,7 @@ locals {
 resource "proxmox_acme_account" "suburban" {
   provider  = proxmox.suburban
   name      = local.acme_account
-  contact   = var.cloudflare_owner_email
+  contact   = module.contracts.cloudflare_owner_email
   directory = local.acme_directory
   tos       = local.acme_terms
 
@@ -40,7 +40,7 @@ resource "proxmox_acme_dns_plugin" "suburban" {
   api      = "cf"
 
   data_wo = {
-    CF_Account_ID = var.cloudflare_account_id
+    CF_Account_ID = module.contracts.cloudflare_account_id
     CF_Zone_ID    = local.cloudflare_zone_ids["goodkind.io"]
     CF_Token      = var.vault_suburban_acme_cloudflare_token
   }
@@ -92,7 +92,6 @@ module "overlay" {
   commit          = each.value.commit
   guest_api       = each.value.guest_api
   automation_user = local.shared_vars.proxmox_api_user
-  grant_scope     = var.overlay_grant_scope
   kernel_modules  = each.value.kernel_modules
   acme_account    = local.acme_account
   acme_plugin     = local.acme_plugin

@@ -42,8 +42,8 @@ resource "proxmox_virtual_environment_container" "tack" {
     type             = "debian"
   }
 
-  started       = !contains(var.stopped_guest_ids, local.service_mapping.tack.vmid)
-  start_on_boot = !contains(var.stopped_guest_ids, local.service_mapping.tack.vmid)
+  started       = true
+  start_on_boot = true
   unprivileged  = true
 
   lifecycle {
@@ -100,8 +100,8 @@ resource "proxmox_virtual_environment_container" "tack_data1" {
     type             = "debian"
   }
 
-  started       = !contains(var.stopped_guest_ids, local.service_mapping.tack_data1.vmid)
-  start_on_boot = !contains(var.stopped_guest_ids, local.service_mapping.tack_data1.vmid)
+  started       = true
+  start_on_boot = true
   unprivileged  = true
 
   lifecycle {
@@ -154,8 +154,8 @@ resource "proxmox_virtual_environment_container" "tack_data2" {
     type             = "debian"
   }
 
-  started       = !contains(var.stopped_guest_ids, local.service_mapping.tack_data2.vmid)
-  start_on_boot = !contains(var.stopped_guest_ids, local.service_mapping.tack_data2.vmid)
+  started       = true
+  start_on_boot = true
   unprivileged  = true
 
   lifecycle {
@@ -208,8 +208,8 @@ resource "proxmox_virtual_environment_container" "tack_data3" {
     type             = "debian"
   }
 
-  started       = !contains(var.stopped_guest_ids, local.service_mapping.tack_data3.vmid)
-  start_on_boot = !contains(var.stopped_guest_ids, local.service_mapping.tack_data3.vmid)
+  started       = true
+  start_on_boot = true
   unprivileged  = true
 
   lifecycle {
@@ -262,8 +262,8 @@ resource "proxmox_virtual_environment_container" "tack_search1" {
     type             = "debian"
   }
 
-  started       = !contains(var.stopped_guest_ids, local.service_mapping.tack_search1.vmid)
-  start_on_boot = !contains(var.stopped_guest_ids, local.service_mapping.tack_search1.vmid)
+  started       = true
+  start_on_boot = true
   unprivileged  = true
 
   lifecycle {
@@ -325,8 +325,6 @@ terraform {
     }
   }
 }
-
-variable "stopped_guest_ids" { type = set(number) }
 
 output "tack_vmid" {
   description = "VMID assigned to the Tack LXC container."

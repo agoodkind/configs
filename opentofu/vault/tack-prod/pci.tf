@@ -14,7 +14,6 @@ data "proxmox_hardware_pci" "tack" {
 }
 
 locals {
-  tack_vf = module.vault_network.guest_networks.tack_k3s
   vm_vfs = { for key in setunion(["tack_k3s"], keys(module.configuration.k3s_workers)) :
     key => module.vault_network.guest_networks[key].index
   }

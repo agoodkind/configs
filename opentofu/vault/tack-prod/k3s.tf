@@ -6,7 +6,6 @@ module "tack_k3s_vm" {
   tags                  = module.configuration.vm_recipe.tags
   pci_mapping           = proxmox_hardware_mapping_pci.guest["tack_k3s"].name
   secondary_pci_mapping = proxmox_hardware_mapping_pci.guest["tack_k3s-secondary"].name
-  started               = !contains(var.stopped_guest_ids, local.tack_vf.vmid)
   initialization = {
     public_keys     = []
     packages        = module.configuration.vm_recipe.packages

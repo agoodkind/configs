@@ -3,11 +3,11 @@ locals {
   # with the short host name.
   vault_host_entries = {
     ipv4 = {
-      address = split("/", var.management_ipv4_cidr)[0]
+      address = split("/", local.vault_host.management_ipv4_cidr)[0]
       match   = "^[0-9.]+[[:space:]].*[[:space:]]${local.vault_host.hostname}$"
     }
     ipv6 = {
-      address = split("/", var.management_ipv6_cidr)[0]
+      address = split("/", local.vault_host.management_ipv6_cidr)[0]
       match   = "^[0-9a-f:]+[[:space:]].*[[:space:]]${local.vault_host.hostname}$"
     }
   }

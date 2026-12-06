@@ -8,8 +8,7 @@ locals {
 }
 
 module "vault" {
-  source            = "../../modules/vault/seaweedfs"
-  stopped_guest_ids = var.stopped_guest_ids
+  source = "../../modules/vault/seaweedfs"
 
   providers = { proxmox = proxmox }
 

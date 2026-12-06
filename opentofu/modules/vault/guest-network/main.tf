@@ -28,7 +28,6 @@ variable "guest" {
   }
 }
 
-variable "phase" { type = string }
 variable "dns_servers" { type = list(string) }
 
 variable "ipv6_proxy_neighbors" {
@@ -59,7 +58,7 @@ resource "pveguest_network_interface" "eth0" {
   backend              = var.guest.backend
   name                 = "eth0"
   mac                  = var.guest.mac
-  phase                = var.phase
+  phase                = "active"
   dhcp4                = true
   slaac                = true
   addresses            = var.guest.addresses

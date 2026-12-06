@@ -68,7 +68,7 @@ locals {
       zone    = "goodkind.io"
       name    = local.service_mapping.vault_hypervisor.fqdn
       type    = "A"
-      content = split("/", var.management_ipv4_cidr)[0]
+      content = split("/", local.service_mapping.vault_hypervisor.management_ipv4_cidr)[0]
       ttl     = 1
       proxied = false
     }
@@ -124,7 +124,7 @@ locals {
       zone    = "goodkind.io"
       name    = local.service_mapping.vault_hypervisor.fqdn
       type    = "AAAA"
-      content = split("/", var.management_ipv6_cidr)[0]
+      content = split("/", local.service_mapping.vault_hypervisor.management_ipv6_cidr)[0]
       ttl     = 1
       proxied = false
     }

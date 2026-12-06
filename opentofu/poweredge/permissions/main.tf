@@ -23,23 +23,17 @@ variable "vault_poweredge_pve_token_secret" {
   ephemeral = true
 }
 
-variable "poweredge_api_tunnel_port" {
-  description = "Set this value to the local port of an SSH tunnel to port 8006 on PowerEdge. Verify the SSH host key before using the tunnel."
-  type        = number
-  default     = null
-}
-
 module "poweredge_hypervisor" {
   source = "../../modules/poweredge/services/poweredge_hypervisor"
 }
 
 locals {
-  api_endpoint = var.poweredge_api_tunnel_port == null ? "https://${module.poweredge_hypervisor.value.hostname}:8006" : "https://127.0.0.1:${var.poweredge_api_tunnel_port}"
+  api_endpoint = "https://${module.poweredge_hypervisor.value.hostname}:8006"
 }
 
 provider "proxmox" {
   endpoint = local.api_endpoint
-  insecure = var.poweredge_api_tunnel_port != null
+  insecure = false
   username = "root@pam"
   password = var.vault_poweredge_proxmox_root_password
 }
@@ -49,7 +43,7 @@ provider "pveguest" {
     poweredge = {
       endpoint  = local.api_endpoint
       api_token = "${module.contracts.proxmox_token_principal}=${var.vault_poweredge_pve_token_secret}"
-      insecure  = var.poweredge_api_tunnel_port != null
+      insecure  = false
     }
   }
 }

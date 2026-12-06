@@ -79,9 +79,9 @@ resource "pveguest_host_network_interface" "management" {
   node      = "vault"
   name      = "enp4s0"
   autostart = true
-  cidr      = var.management_ipv4_cidr
-  cidr6     = var.management_ipv6_cidr
-  gateway   = var.management_ipv4_gateway
+  cidr      = local.vault_host.management_ipv4_cidr
+  cidr6     = local.vault_host.management_ipv6_cidr
+  gateway   = local.vault_host.management_ipv4_gateway
 }
 
 resource "proxmox_network_applier" "management" {

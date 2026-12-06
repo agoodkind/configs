@@ -67,8 +67,7 @@ import {
 }
 
 module "vault" {
-  source            = "../../modules/vault/tack-prod"
-  stopped_guest_ids = var.stopped_guest_ids
+  source = "../../modules/vault/tack-prod"
 
   providers = { proxmox = proxmox }
 

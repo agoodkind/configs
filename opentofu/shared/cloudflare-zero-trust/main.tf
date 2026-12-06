@@ -34,6 +34,9 @@ locals {
       description = local.tack_static_route_label
     }
   ], [{ host = "*.cloudflareaccess.com" }])
+
+  berylax_beacon_sockaddr = "10.230.255.254:443"
+  berylax_beacon_sha256   = "23a17d915ce0e1fa3eb5b1271c136c2bd3e00bd5d4d9cf079b60a99a956024fc"
 }
 
 module "cloudflare" {
@@ -44,11 +47,11 @@ module "cloudflare" {
     cloudflare.tunnels = cloudflare.tunnels
   }
 
-  account_id  = var.cloudflare_account_id
-  owner_email = var.cloudflare_owner_email
+  account_id  = module.contracts.cloudflare_account_id
+  owner_email = module.contracts.cloudflare_owner_email
 
-  berylax_beacon_sockaddr = var.berylax_beacon_sockaddr
-  berylax_beacon_sha256   = var.berylax_beacon_sha256
+  berylax_beacon_sockaddr = local.berylax_beacon_sockaddr
+  berylax_beacon_sha256   = local.berylax_beacon_sha256
 
   warp_include = local.warp_include
 }
