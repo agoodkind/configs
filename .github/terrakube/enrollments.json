@@ -7,7 +7,7 @@
       "deployments": [
         {
           "name": "tack-prod",
-          "root": "opentofu/vault/tack-prod",
+          "root": "opentofu/tack/prod",
           "promotion_branch": "terrakube/tack-prod",
           "environment": "terrakube-tack-prod",
           "enabled": false,

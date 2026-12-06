@@ -4,9 +4,7 @@ variable "workspace" {
 }
 
 locals {
-  sources = {
-    "vault/tack-prod" = "../tack/prod"
-  }
+  sources          = {}
   source_directory = lookup(local.sources, var.workspace, "../../${var.workspace}/configuration")
 }
 
