@@ -14,12 +14,12 @@ host:
   guest_port: enp2s0f0np0
   guest_port_vfs: 16
 guests:
-  tack-prod-001: { kind: lxc, vmid: 117, cores: 6, memory_mib: 24576, disk_gib: 300, vf: 4, group: tack-kafka, mail_username: host-tack-home-goodkind-io, mail_from: tack@goodkind.io }
+  tack-prod-001: { kind: lxc, vmid: 117, cores: 6, memory_mib: 24576, disk_gib: 300, vf: 4, group: tack-kafka }
   seaweedfs: { kind: lxc, vmid: 118, cores: 2, memory_mib: 4096, disk_gib: 200, vf: 5, group: seaweedfs }
-  tack-data1: { kind: lxc, vmid: 120, cores: 4, memory_mib: 12288, disk_gib: 60, vf: 6, group: tack-data, mail_username: host-tack-data1-home-goodkind-io, mail_from: tack-data1@goodkind.io }
-  tack-data2: { kind: lxc, vmid: 121, cores: 4, memory_mib: 12288, disk_gib: 60, vf: 7, group: tack-data, mail_username: host-tack-data2-home-goodkind-io, mail_from: tack-data2@goodkind.io }
-  tack-data3: { kind: lxc, vmid: 122, cores: 4, memory_mib: 12288, disk_gib: 60, vf: 8, group: tack-data, mail_username: host-tack-data3-home-goodkind-io, mail_from: tack-data3@goodkind.io }
-  tack-search1: { kind: lxc, vmid: 125, cores: 2, memory_mib: 8192, disk_gib: 40, vf: 10, group: tack-search, mail_username: host-tack-search1-home-goodkind-io, mail_from: tack-search1@goodkind.io }
+  tack-data1: { kind: lxc, vmid: 120, cores: 4, memory_mib: 12288, disk_gib: 60, vf: 6, group: tack-data }
+  tack-data2: { kind: lxc, vmid: 121, cores: 4, memory_mib: 12288, disk_gib: 60, vf: 7, group: tack-data }
+  tack-data3: { kind: lxc, vmid: 122, cores: 4, memory_mib: 12288, disk_gib: 60, vf: 8, group: tack-data }
+  tack-search1: { kind: lxc, vmid: 125, cores: 2, memory_mib: 8192, disk_gib: 40, vf: 10, group: tack-search }
   tack-k3s-1: { kind: qemu, vmid: 124, cores: 4, memory_mib: 8192, disk_gib: 40, vf: 0, group: tack-k3s }
   tack-k3s-2: { kind: qemu, vmid: 127, cores: 4, memory_mib: 8192, disk_gib: 40, vf: 9, group: tack-k3s }
   tack-k3s-3: { kind: qemu, vmid: 128, cores: 4, memory_mib: 8192, disk_gib: 40, vf: 1, group: tack-k3s }

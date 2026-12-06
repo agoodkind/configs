@@ -10,6 +10,7 @@ locals {
 
   guests = {
     for name, guest in local.vp6670.guests : name => merge(guest, {
+      fqdn    = "${name}.vmnet.${local.vp6670.host.site}.goodkind.io"
       address = "${local.vp6670.host.guest_prefix}${guest.vmid}"
       mac     = "bc:24:11:00:${substr(format("%04d", guest.vmid), 0, 2)}:${substr(format("%04d", guest.vmid), 2, 2)}"
       ifname  = "vfct${guest.vmid}"

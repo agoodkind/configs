@@ -44,9 +44,3 @@ import {
   to       = pveguest_container_options.hostnic[each.key]
   id       = "${local.vp6670.host.name}/${each.value.vmid}"
 }
-
-import {
-  for_each = { for name, guest in local.containers : name => guest if try(guest.mail_username, null) != null }
-  to       = module.base[each.key].pveguest_mail_relay.smtp["smtp2go"]
-  id       = "${local.vp6670.host.name}/${each.value.vmid}/${each.value.kind}/${each.value.mail_username}/1"
-}

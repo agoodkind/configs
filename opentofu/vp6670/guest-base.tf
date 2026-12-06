@@ -32,11 +32,11 @@ module "base" {
   revision                     = module.contracts.shared_vars.guest_prep_revision
   revision_file                = module.contracts.shared_vars.guest_prep_revision_file
 
-  mail_relay = try(each.value.mail_username, null) == null ? null : {
-    username         = each.value.mail_username
+  mail_relay = {
+    username         = "host-${replace(each.value.fqdn, ".", "-")}"
     host             = module.contracts.shared_vars.smtp_host
     port             = tonumber(module.contracts.shared_vars.smtp_port)
-    from             = each.value.mail_from
+    from             = "${each.key}-mailer@${module.contracts.shared_vars.smtp_from_domain}"
     password_version = 1
   }
 

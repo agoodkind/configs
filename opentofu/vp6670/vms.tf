@@ -73,7 +73,7 @@ module "vm" {
     node              = local.vp6670.host.name
     node_name         = local.vp6670.host.name
     vmid              = each.value.vmid
-    hostname          = "${each.key}.vmnet.${local.vp6670.host.site}.goodkind.io"
+    hostname          = each.value.fqdn
     service_key       = each.key
     mac_address       = each.value.mac
     dns_servers       = local.vp6670.host.dns_servers
