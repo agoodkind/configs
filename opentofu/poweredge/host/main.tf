@@ -40,7 +40,7 @@ resource "proxmox_acme_dns_plugin" "poweredge" {
   data_wo = {
     CF_Account_ID = module.contracts.cloudflare_account_id
     CF_Zone_ID    = local.cloudflare_zone_ids["goodkind.io"]
-    CF_Token      = var.vault_poweredge_acme_cloudflare_token
+    CF_Token      = ephemeral.onepassword_item.proxmox_xr11_acme_cloudflare_token.password
   }
   data_wo_version = local.acme_plugin_data_version
 
@@ -100,7 +100,7 @@ locals {
   nodes = {
     poweredge = {
       endpoint  = "https://${local.host.ipv4}:8006"
-      api_token = "${local.proxmox_token_principal}=${var.vault_poweredge_pve_token_secret}"
+      api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_xr11_api_token.password}"
       insecure  = true
     }
   }

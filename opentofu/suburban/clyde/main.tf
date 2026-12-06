@@ -32,7 +32,7 @@ locals {
   nodes = {
     (module.suburban_config.node.key) = {
       endpoint  = "https://[${local.service_mapping.suburban_hypervisor.ipv6}]:8006"
-      api_token = "${local.proxmox_token_principal}=${var.vault_suburban_testbed_pve_token_secret}"
+      api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password}"
       insecure  = true
       node_name = module.suburban_config.node.name
     }
