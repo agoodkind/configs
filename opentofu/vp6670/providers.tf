@@ -24,6 +24,7 @@ provider "pveguest" {
     api_token = local.api_token
     insecure  = true
   } }
+  smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
 }
 
 provider "linux" {
