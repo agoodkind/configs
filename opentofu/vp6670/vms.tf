@@ -16,21 +16,21 @@ data "pveguest_host_sriov" "guests" {
 
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
-  for_each = module.vp6670.vms
+  for_each = module.vp6670.qemu
 
   node = each.value.node
-  name = each.key
+  name = each.value.name
   pci  = data.pveguest_host_sriov.guests.actual_vfs[each.value.vf].pci
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = module.vp6670.vms
+  for_each     = module.vp6670.qemu
   node_name    = module.vp6670.host.name
   datastore_id = "local"
   content_type = "snippets"
 
   source_raw {
-    file_name = "${each.key}-network.yaml"
+    file_name = "${each.value.name}-network.yaml"
     data = yamlencode({
       version  = 2
       renderer = "networkd"
@@ -50,14 +50,14 @@ resource "proxmox_virtual_environment_file" "vm_network" {
 
 module "vm" {
   source   = "../modules/platform/cloud-vm"
-  for_each = module.vp6670.vms
+  for_each = module.vp6670.qemu
 
   guest = {
     node              = module.vp6670.host.name
     node_name         = module.vp6670.host.name
     vmid              = each.value.vmid
     hostname          = each.value.hostname
-    service_key       = each.key
+    service_key       = each.value.name
     mac_address       = each.value.mac
     dns_servers       = module.vp6670.host.dns_servers
     datastore_id      = "local-lvm"
@@ -77,12 +77,12 @@ module "vm" {
   initialization = {
     public_keys     = []
     packages        = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
-    filename_prefix = each.key
+    filename_prefix = each.value.name
   }
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each = module.vp6670.vms
+  for_each = module.vp6670.qemu
   node     = module.vp6670.host.name
   vmid     = module.vm[each.key].vmid
   kind     = each.value.kind

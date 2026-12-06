@@ -12,7 +12,7 @@ module "overlay" {
 
   container_options = {
     retained_roles = ["PVEAdmin", "AnsibleCT", "ansible-minimal", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
-    hostnic        = module.vp6670.container_links
+    hostnic        = module.vp6670.lxc_links
     bpfdelegate    = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
   }
 }

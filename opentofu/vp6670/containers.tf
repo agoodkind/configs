@@ -1,5 +1,5 @@
 resource "proxmox_virtual_environment_container" "guest" {
-  for_each      = module.vp6670.containers
+  for_each      = module.vp6670.lxc
   node_name     = module.vp6670.host.name
   vm_id         = each.value.vmid
   tags          = [each.value.kind, each.value.role]
@@ -46,7 +46,7 @@ resource "proxmox_virtual_environment_container" "guest" {
 }
 
 resource "pveguest_container_options" "hostnic" {
-  for_each   = module.vp6670.containers
+  for_each   = module.vp6670.lxc
   node       = module.vp6670.host.name
   vmid       = each.value.vmid
   options    = { hostnic0 = "link=${each.value.ifname},name=eth0" }
@@ -54,7 +54,7 @@ resource "pveguest_container_options" "hostnic" {
 }
 
 resource "pveguest_apt_packages" "network" {
-  for_each       = module.vp6670.containers
+  for_each       = module.vp6670.lxc
   node           = module.vp6670.host.name
   vmid           = each.value.vmid
   kind           = each.value.kind
@@ -64,7 +64,7 @@ resource "pveguest_apt_packages" "network" {
 }
 
 resource "pveguest_network_interface" "eth0" {
-  for_each    = module.vp6670.containers
+  for_each    = module.vp6670.lxc
   node        = module.vp6670.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind

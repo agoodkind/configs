@@ -28,15 +28,3 @@ resource "cloudflare_dns_record" "vp6670_guest" {
   ttl     = 1
   proxied = false
 }
-
-resource "cloudflare_dns_record" "vp6670_pool" {
-  provider = cloudflare.dns
-  for_each = module.vp6670.pool_records
-
-  zone_id = local.cloudflare_zone_ids["goodkind.io"]
-  name    = each.value.hostname
-  type    = "AAAA"
-  content = each.value.address
-  ttl     = 1
-  proxied = false
-}
