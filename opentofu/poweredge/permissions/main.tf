@@ -1,7 +1,8 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    proxmox = { source = "bpg/proxmox", version = "0.116.0" }
+    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
+    proxmox     = { source = "bpg/proxmox", version = "0.116.0" }
   }
 }
 
@@ -10,10 +11,11 @@ variable "vault_tofu_state_passphrase" {
   sensitive = true
 }
 
-variable "vault_poweredge_proxmox_root_password" {
-  type      = string
-  sensitive = true
-  ephemeral = true
+provider "onepassword" {}
+
+ephemeral "onepassword_item" "proxmox_xr11_root_password" {
+  vault = module.contracts.onepassword_vaults["proxmox-xr11"]
+  title = "root-password"
 }
 
 module "poweredge_hypervisor" {
@@ -28,7 +30,7 @@ provider "proxmox" {
   endpoint = local.api_endpoint
   insecure = false
   username = "root@pam"
-  password = var.vault_poweredge_proxmox_root_password
+  password = ephemeral.onepassword_item.proxmox_xr11_root_password.password
 }
 
 module "contracts" {
