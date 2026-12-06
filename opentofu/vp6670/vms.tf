@@ -1,5 +1,5 @@
 resource "proxmox_download_file" "debian" {
-  node_name          = local.vp6670.host.name
+  node_name          = module.vp6670.host.name
   datastore_id       = "local"
   content_type       = "import"
   file_name          = "debian-13-generic-amd64-20261103-2651.qcow2"
@@ -9,13 +9,13 @@ resource "proxmox_download_file" "debian" {
 }
 
 data "pveguest_host_sriov" "guests" {
-  node       = local.vp6670.host.name
-  ifname     = local.vp6670.host.guest_port
+  node       = module.vp6670.host.name
+  ifname     = module.vp6670.host.guest_port
   depends_on = [pveguest_host_sriov.guests]
 }
 
 data "proxmox_hardware_pci" "vfs" {
-  node_name           = local.vp6670.host.name
+  node_name           = module.vp6670.host.name
   pci_class_blacklist = []
   depends_on          = [pveguest_host_sriov.guests]
 }
@@ -32,7 +32,7 @@ resource "proxmox_hardware_mapping_pci" "vm" {
   name     = each.key
 
   map = [{
-    node         = local.vp6670.host.name
+    node         = module.vp6670.host.name
     path         = each.value.id
     id           = "${trimprefix(each.value.vendor, "0x")}:${trimprefix(each.value.device, "0x")}"
     subsystem_id = "${trimprefix(each.value.subsystem_vendor, "0x")}:${trimprefix(each.value.subsystem_device, "0x")}"
@@ -42,7 +42,7 @@ resource "proxmox_hardware_mapping_pci" "vm" {
 
 resource "proxmox_virtual_environment_file" "vm_network" {
   for_each     = local.vms
-  node_name    = local.vp6670.host.name
+  node_name    = module.vp6670.host.name
   datastore_id = "local"
   content_type = "snippets"
 
@@ -57,8 +57,8 @@ resource "proxmox_virtual_environment_file" "vm_network" {
           set-name    = "eth0"
           dhcp4       = true
           accept-ra   = true
-          addresses   = ["${each.value.address}/${local.vp6670.host.guest_prefix_length}"]
-          nameservers = { addresses = local.vp6670.host.dns_servers }
+          addresses   = ["${each.value.address}/${module.vp6670.host.guest_prefix_length}"]
+          nameservers = { addresses = module.vp6670.host.dns_servers }
         }
       }
     })
@@ -70,13 +70,13 @@ module "vm" {
   for_each = local.vms
 
   guest = {
-    node              = local.vp6670.host.name
-    node_name         = local.vp6670.host.name
+    node              = module.vp6670.host.name
+    node_name         = module.vp6670.host.name
     vmid              = each.value.vmid
-    hostname          = each.value.fqdn
+    hostname          = each.value.hostname
     service_key       = each.key
     mac_address       = each.value.mac
-    dns_servers       = local.vp6670.host.dns_servers
+    dns_servers       = module.vp6670.host.dns_servers
     datastore_id      = "local-lvm"
     image_datastore   = "local"
     snippet_datastore = "local"
@@ -100,7 +100,7 @@ module "vm" {
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
   for_each = local.vms
-  node     = local.vp6670.host.name
+  node     = module.vp6670.host.name
   vmid     = module.vm[each.key].vmid
   kind     = each.value.kind
   name     = "systemd-networkd-wait-online.service"

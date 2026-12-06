@@ -15,32 +15,32 @@ import {
 
 import {
   to = proxmox_acme_certificate.vp6670
-  id = local.vp6670.host.name
+  id = module.vp6670.host.name
 }
 
 import {
   to = pveguest_host_network_interface.management
-  id = "${local.vp6670.host.name}/${local.vp6670.host.management_interface}"
+  id = "${module.vp6670.host.name}/${module.vp6670.host.management_interface}"
 }
 
 import {
   to = pveguest_host_network_interface.guest_port
-  id = "${local.vp6670.host.name}/${local.vp6670.host.guest_port}"
+  id = "${module.vp6670.host.name}/${module.vp6670.host.guest_port}"
 }
 
 import {
   to = pveguest_host_sriov.guests
-  id = "${local.vp6670.host.name}/${local.vp6670.host.guest_port}"
+  id = "${module.vp6670.host.name}/${module.vp6670.host.guest_port}"
 }
 
 import {
   for_each = local.containers
   to       = proxmox_virtual_environment_container.guest[each.key]
-  id       = "${local.vp6670.host.name}/${each.value.vmid}"
+  id       = "${module.vp6670.host.name}/${each.value.vmid}"
 }
 
 import {
   for_each = local.containers
   to       = pveguest_container_options.hostnic[each.key]
-  id       = "${local.vp6670.host.name}/${each.value.vmid}"
+  id       = "${module.vp6670.host.name}/${each.value.vmid}"
 }

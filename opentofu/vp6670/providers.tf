@@ -19,7 +19,7 @@ provider "proxmox" {
 }
 
 provider "pveguest" {
-  nodes = { (local.vp6670.host.name) = {
+  nodes = { (module.vp6670.host.name) = {
     endpoint  = local.api_endpoint
     api_token = local.api_token
     insecure  = true
@@ -29,7 +29,7 @@ provider "pveguest" {
 
 provider "linux" {
   ssh = {
-    host     = local.management_fqdn
-    host_key = local.vp6670.host.ssh_host_key
+    host     = module.vp6670.host.management_fqdn
+    host_key = module.vp6670.host.ssh_host_key
   }
 }

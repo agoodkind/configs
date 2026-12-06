@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_container" "guest" {
   for_each      = local.containers
-  node_name     = local.vp6670.host.name
+  node_name     = module.vp6670.host.name
   vm_id         = each.value.vmid
   tags          = [each.value.kind, each.value.group]
   started       = true
@@ -10,7 +10,7 @@ resource "proxmox_virtual_environment_container" "guest" {
   initialization {
     hostname = each.key
     dns {
-      domain = "vmnet.${local.vp6670.host.site}.goodkind.io"
+      domain = "vmnet.${module.vp6670.host.site}.goodkind.io"
     }
   }
 
@@ -47,7 +47,7 @@ resource "proxmox_virtual_environment_container" "guest" {
 
 resource "pveguest_container_options" "hostnic" {
   for_each   = local.containers
-  node       = local.vp6670.host.name
+  node       = module.vp6670.host.name
   vmid       = each.value.vmid
   options    = { hostnic0 = "link=${each.value.ifname},name=eth0" }
   depends_on = [proxmox_virtual_environment_container.guest]
@@ -55,7 +55,7 @@ resource "pveguest_container_options" "hostnic" {
 
 resource "pveguest_apt_packages" "network" {
   for_each       = local.containers
-  node           = local.vp6670.host.name
+  node           = module.vp6670.host.name
   vmid           = each.value.vmid
   kind           = each.value.kind
   packages       = ["perl", "iproute2", "systemd", "ifupdown", "procps", "isc-dhcp-client", "resolvconf"]
@@ -65,7 +65,7 @@ resource "pveguest_apt_packages" "network" {
 
 resource "pveguest_network_interface" "eth0" {
   for_each    = local.containers
-  node        = local.vp6670.host.name
+  node        = module.vp6670.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "ifupdown"
@@ -74,7 +74,7 @@ resource "pveguest_network_interface" "eth0" {
   phase       = "active"
   dhcp4       = true
   slaac       = true
-  addresses   = ["${each.value.address}/${local.vp6670.host.guest_prefix_length}"]
-  dns_servers = local.vp6670.host.dns_servers
+  addresses   = ["${each.value.address}/${module.vp6670.host.guest_prefix_length}"]
+  dns_servers = module.vp6670.host.dns_servers
   depends_on  = [pveguest_apt_packages.network]
 }

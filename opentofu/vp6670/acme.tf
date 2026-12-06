@@ -27,11 +27,11 @@ resource "proxmox_acme_dns_plugin" "vp6670" {
 }
 
 resource "proxmox_acme_certificate" "vp6670" {
-  node_name = local.vp6670.host.name
+  node_name = module.vp6670.host.name
   account   = proxmox_acme_account.vp6670.name
 
   domains = [{
-    domain = local.management_fqdn
+    domain = module.vp6670.host.management_fqdn
     plugin = proxmox_acme_dns_plugin.vp6670.plugin
   }]
 
