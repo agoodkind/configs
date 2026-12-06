@@ -9,7 +9,7 @@ data "proxmox_hardware_pci" "tack" {
 }
 
 locals {
-  k3s_server_keys = ["tack_k3s"]
+  k3s_server_keys = concat(["tack_k3s"], keys(module.configuration.k3s_join_servers))
   pci_addresses = { for key in local.k3s_server_keys : key =>
     data.pveguest_host_sriov.guests.actual_vfs[tostring(module.vault_network.guest_networks[key].index)].pci
   }

@@ -140,6 +140,21 @@ variable "server_token_version" {
   }
 }
 
+variable "join" {
+  description = "Existing server URL and cluster CA hash for a server that joins an existing cluster."
+  type = object({
+    url            = string
+    server_ca_hash = string
+  })
+  default = null
+}
+
+variable "taints" {
+  description = "Kubernetes taints that the server registers on its node."
+  type        = list(string)
+  default     = []
+}
+
 variable "agent_token" {
   type      = string
   sensitive = true

@@ -21,8 +21,13 @@ locals {
     "etcd-s3-region"              = try(var.snapshot.region, null)
     "etcd-s3-endpoint-ca"         = try(var.snapshot.ca_pem, null) == null ? null : "/etc/rancher/k3s/s3-ca.pem"
   }
-  cluster_configuration = merge({
-    "cluster-init"          = true
+  membership_configuration = merge(
+    { for key, value in { "cluster-init" = true } : key => value if var.join == null },
+    { for key, value in { server = try(var.join.url, null) } : key => value if var.join != null },
+    { for key, value in { "node-taint" = var.taints } : key => value if length(var.taints) > 0 },
+  )
+  server_token = var.join == null ? trimspace(var.server_token) : "K10${try(coalesce(var.join.server_ca_hash), "")}::server:${trimspace(var.server_token)}"
+  cluster_configuration = merge(local.membership_configuration, {
     "secrets-encryption"    = true
     "node-name"             = var.guest.hostname
     "node-ip"               = local.node_ipv6
@@ -78,8 +83,15 @@ resource "pveguest_file" "server_token" {
   kind               = "qemu"
   path               = "/etc/rancher/k3s/server-token"
   mode               = "0600"
-  content_wo         = "${trimspace(var.server_token)}\n"
+  content_wo         = "${local.server_token}\n"
   content_wo_version = var.server_token_version
+
+  lifecycle {
+    precondition {
+      condition     = var.join == null || can(regex("^[a-f0-9]{64}$", var.join.server_ca_hash))
+      error_message = "Set the 64-character lowercase SHA-256 hash of the joined cluster's server CA certificate."
+    }
+  }
 }
 
 resource "pveguest_file" "agent_token" {
