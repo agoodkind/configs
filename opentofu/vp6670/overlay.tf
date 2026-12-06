@@ -12,10 +12,7 @@ module "overlay" {
 
   container_options = {
     retained_roles = ["PVEAdmin", "AnsibleCT", "ansible-minimal", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
-    hostnic = {
-      vmids = [for guest in local.containers : guest.vmid]
-      links = [for guest in local.containers : guest.ifname]
-    }
-    bpfdelegate = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
+    hostnic        = module.vp6670.container_links
+    bpfdelegate    = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
   }
 }

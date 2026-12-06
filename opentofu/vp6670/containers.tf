@@ -1,14 +1,14 @@
 resource "proxmox_virtual_environment_container" "guest" {
-  for_each      = local.containers
+  for_each      = module.vp6670.containers
   node_name     = module.vp6670.host.name
   vm_id         = each.value.vmid
-  tags          = [each.value.kind, each.value.group]
+  tags          = [each.value.kind, each.value.role]
   started       = true
   start_on_boot = true
   unprivileged  = true
 
   initialization {
-    hostname = each.key
+    hostname = each.value.name
     dns {
       domain = "vmnet.${module.vp6670.host.site}.goodkind.io"
     }
@@ -46,7 +46,7 @@ resource "proxmox_virtual_environment_container" "guest" {
 }
 
 resource "pveguest_container_options" "hostnic" {
-  for_each   = local.containers
+  for_each   = module.vp6670.containers
   node       = module.vp6670.host.name
   vmid       = each.value.vmid
   options    = { hostnic0 = "link=${each.value.ifname},name=eth0" }
@@ -54,7 +54,7 @@ resource "pveguest_container_options" "hostnic" {
 }
 
 resource "pveguest_apt_packages" "network" {
-  for_each       = local.containers
+  for_each       = module.vp6670.containers
   node           = module.vp6670.host.name
   vmid           = each.value.vmid
   kind           = each.value.kind
@@ -64,7 +64,7 @@ resource "pveguest_apt_packages" "network" {
 }
 
 resource "pveguest_network_interface" "eth0" {
-  for_each    = local.containers
+  for_each    = module.vp6670.containers
   node        = module.vp6670.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind

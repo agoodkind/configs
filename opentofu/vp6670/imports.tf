@@ -34,13 +34,13 @@ import {
 }
 
 import {
-  for_each = local.containers
+  for_each = module.vp6670.containers
   to       = proxmox_virtual_environment_container.guest[each.key]
   id       = "${module.vp6670.host.name}/${each.value.vmid}"
 }
 
 import {
-  for_each = local.containers
+  for_each = module.vp6670.containers
   to       = pveguest_container_options.hostnic[each.key]
   id       = "${module.vp6670.host.name}/${each.value.vmid}"
 }

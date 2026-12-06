@@ -25,13 +25,9 @@ resource "proxmox_network_applier" "guest_port" {
 }
 
 resource "pveguest_host_sriov" "guests" {
-  node   = module.vp6670.host.name
-  ifname = module.vp6670.host.guest_port
-  numvfs = module.vp6670.host.guest_port_vfs
-  vfs = { for guest in module.vp6670.guests : tostring(guest.vf) => {
-    mac    = guest.mac
-    driver = guest.kind == "lxc" ? "iavf" : "vfio-pci"
-    ifname = guest.kind == "lxc" ? guest.ifname : null
-  } }
+  node       = module.vp6670.host.name
+  ifname     = module.vp6670.host.guest_port
+  numvfs     = module.vp6670.host.guest_port_vfs
+  vfs        = module.vp6670.sriov_vfs
   depends_on = [proxmox_network_applier.guest_port, module.overlay]
 }

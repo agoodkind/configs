@@ -14,34 +14,17 @@ data "pveguest_host_sriov" "guests" {
   depends_on = [pveguest_host_sriov.guests]
 }
 
-data "proxmox_hardware_pci" "vfs" {
-  node_name           = module.vp6670.host.name
-  pci_class_blacklist = []
-  depends_on          = [pveguest_host_sriov.guests]
-}
+module "vf_mapping" {
+  source   = "../modules/proxmox/vf-mapping"
+  for_each = module.vp6670.vms
 
-locals {
-  vm_pci_devices = { for name, guest in local.vms : name => one([
-    for device in data.proxmox_hardware_pci.vfs.devices : device
-    if device.id == data.pveguest_host_sriov.guests.actual_vfs[tostring(guest.vf)].pci
-  ]) }
-}
-
-resource "proxmox_hardware_mapping_pci" "vm" {
-  for_each = local.vm_pci_devices
-  name     = each.key
-
-  map = [{
-    node         = module.vp6670.host.name
-    path         = each.value.id
-    id           = "${trimprefix(each.value.vendor, "0x")}:${trimprefix(each.value.device, "0x")}"
-    subsystem_id = "${trimprefix(each.value.subsystem_vendor, "0x")}:${trimprefix(each.value.subsystem_device, "0x")}"
-    iommu_group  = each.value.iommu_group
-  }]
+  node = each.value.node
+  name = each.key
+  pci  = data.pveguest_host_sriov.guests.actual_vfs[each.value.vf].pci
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = local.vms
+  for_each     = module.vp6670.vms
   node_name    = module.vp6670.host.name
   datastore_id = "local"
   content_type = "snippets"
@@ -67,7 +50,7 @@ resource "proxmox_virtual_environment_file" "vm_network" {
 
 module "vm" {
   source   = "../modules/platform/cloud-vm"
-  for_each = local.vms
+  for_each = module.vp6670.vms
 
   guest = {
     node              = module.vp6670.host.name
@@ -84,8 +67,8 @@ module "vm" {
   cloud_image           = null
   shared_cloud_image_id = proxmox_download_file.debian.id
   network_data_file_id  = proxmox_virtual_environment_file.vm_network[each.key].id
-  pci_mapping           = proxmox_hardware_mapping_pci.vm[each.key].name
-  tags                  = [each.value.kind, each.value.group]
+  pci_mapping           = module.vf_mapping[each.key].name
+  tags                  = [each.value.kind, each.value.role]
   vm_capacity = {
     cores      = each.value.cores
     memory_mib = each.value.memory_mib
@@ -99,7 +82,7 @@ module "vm" {
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each = local.vms
+  for_each = module.vp6670.vms
   node     = module.vp6670.host.name
   vmid     = module.vm[each.key].vmid
   kind     = each.value.kind
