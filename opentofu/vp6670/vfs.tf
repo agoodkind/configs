@@ -1,21 +1,15 @@
-resource "linux_sysctl" "guest_port_ipv6" {
-  name  = "net.ipv6.conf.${module.vp6670.host.guest_port}.disable_ipv6"
-  value = "1"
-  file  = "/etc/sysctl.d/99-vp6670-guest-port.conf"
-}
-
-resource "linux_sysctl" "forwarding" {
-  for_each = toset(["net.ipv4.ip_forward", "net.ipv6.conf.all.forwarding"])
-  name     = each.key
-  value    = "0"
-  file     = "/etc/sysctl.d/99-vp6670-${replace(each.key, ".", "-")}.conf"
+resource "linux_sysctl" "host" {
+  for_each = module.vp6670.host.sysctls
+  name     = each.value.name
+  value    = each.value.value
+  file     = each.value.file
 }
 
 resource "pveguest_host_network_interface" "guest_port" {
   node       = module.vp6670.host.name
   name       = module.vp6670.host.guest_port
   autostart  = true
-  depends_on = [linux_sysctl.guest_port_ipv6]
+  depends_on = [linux_sysctl.host]
 }
 
 resource "proxmox_network_applier" "guest_port" {

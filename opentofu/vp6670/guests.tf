@@ -7,6 +7,5 @@ module "vp6670" {
 }
 
 locals {
-  api_endpoint = "https://${module.vp6670.host.management_fqdn}:8006"
-  api_token    = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
+  api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
 }

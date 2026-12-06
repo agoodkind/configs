@@ -2,8 +2,8 @@ resource "pveguest_host_network_interface" "management" {
   node      = module.vp6670.host.name
   name      = module.vp6670.host.management_interface
   autostart = true
-  cidr      = "${module.vp6670.host.management_ipv4}/${module.vp6670.host.management_ipv4_prefix}"
-  cidr6     = "${module.vp6670.host.management_ipv6}/${module.vp6670.host.management_ipv6_prefix}"
+  cidr      = module.vp6670.host.management_ipv4_cidr
+  cidr6     = module.vp6670.host.management_ipv6_cidr
   gateway   = module.vp6670.host.management_ipv4_gateway
 }
 
@@ -14,12 +14,9 @@ resource "proxmox_network_applier" "management" {
 }
 
 resource "linux_file_line" "hosts" {
-  for_each = {
-    ipv4 = { address = module.vp6670.host.management_ipv4, match = "^[0-9.]+[[:space:]].*[[:space:]]${module.vp6670.host.name}$" }
-    ipv6 = { address = module.vp6670.host.management_ipv6, match = "^[0-9a-f:]+[[:space:]].*[[:space:]]${module.vp6670.host.name}$" }
-  }
+  for_each          = module.vp6670.host.hosts_entries
   path              = "/etc/hosts"
-  line              = "${each.value.address} ${module.vp6670.host.management_fqdn} ${module.vp6670.host.name}"
+  line              = each.value.line
   match             = each.value.match
   remove_on_destroy = false
 }

@@ -31,7 +31,7 @@ resource "proxmox_virtual_environment_file" "vm_network" {
   content_type = "snippets"
 
   source_raw {
-    file_name = "${each.value.name}-network.yaml"
+    file_name = each.value.network_snippet
     data = yamlencode({
       version  = 2
       renderer = "networkd"
@@ -41,7 +41,7 @@ resource "proxmox_virtual_environment_file" "vm_network" {
           set-name    = "eth0"
           dhcp4       = true
           accept-ra   = true
-          addresses   = ["${each.value.address}/${module.vp6670.host.guest_prefix_length}"]
+          addresses   = [each.value.cidr]
           nameservers = { addresses = module.vp6670.host.dns_servers }
         }
       }

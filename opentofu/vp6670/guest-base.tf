@@ -17,10 +17,10 @@ module "base" {
   revision_file                = module.contracts.shared_vars.guest_prep_revision_file
 
   mail_relay = {
-    username         = "host-${replace(each.value.hostname, ".", "-")}"
+    username         = each.value.mail_username
     host             = module.contracts.shared_vars.smtp_host
     port             = tonumber(module.contracts.shared_vars.smtp_port)
-    from             = "${each.key}-mailer@${module.contracts.shared_vars.smtp_from_domain}"
+    from             = each.value.mail_from
     password_version = 1
   }
 

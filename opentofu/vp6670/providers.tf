@@ -13,14 +13,14 @@ terraform {
 provider "onepassword" {}
 
 provider "proxmox" {
-  endpoint  = local.api_endpoint
+  endpoint  = module.vp6670.host.api_endpoint
   api_token = local.api_token
   insecure  = true
 }
 
 provider "pveguest" {
   nodes = { (module.vp6670.host.name) = {
-    endpoint  = local.api_endpoint
+    endpoint  = module.vp6670.host.api_endpoint
     api_token = local.api_token
     insecure  = true
   } }

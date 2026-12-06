@@ -20,27 +20,27 @@ import {
 
 import {
   to = pveguest_host_network_interface.management
-  id = "${module.vp6670.host.name}/${module.vp6670.host.management_interface}"
+  id = module.vp6670.host.management_interface_id
 }
 
 import {
   to = pveguest_host_network_interface.guest_port
-  id = "${module.vp6670.host.name}/${module.vp6670.host.guest_port}"
+  id = module.vp6670.host.guest_port_id
 }
 
 import {
   to = pveguest_host_sriov.guests
-  id = "${module.vp6670.host.name}/${module.vp6670.host.guest_port}"
+  id = module.vp6670.host.guest_port_id
 }
 
 import {
   for_each = module.vp6670.lxc
   to       = proxmox_virtual_environment_container.guest[each.key]
-  id       = "${module.vp6670.host.name}/${each.value.vmid}"
+  id       = each.value.import_id
 }
 
 import {
   for_each = module.vp6670.lxc
   to       = pveguest_container_options.hostnic[each.key]
-  id       = "${module.vp6670.host.name}/${each.value.vmid}"
+  id       = each.value.import_id
 }

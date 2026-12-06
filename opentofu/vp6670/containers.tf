@@ -49,7 +49,7 @@ resource "pveguest_container_options" "hostnic" {
   for_each   = module.vp6670.lxc
   node       = module.vp6670.host.name
   vmid       = each.value.vmid
-  options    = { hostnic0 = "link=${each.value.vf_link},name=eth0" }
+  options    = { hostnic0 = each.value.hostnic }
   depends_on = [proxmox_virtual_environment_container.guest]
 }
 
@@ -69,12 +69,12 @@ resource "pveguest_network_interface" "eth0" {
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "ifupdown"
-  name        = "eth0"
+  name        = module.vp6670.host.lxc_interface
   mac         = each.value.mac
   phase       = "active"
   dhcp4       = true
   slaac       = true
-  addresses   = ["${each.value.address}/${module.vp6670.host.guest_prefix_length}"]
+  addresses   = [each.value.cidr]
   dns_servers = module.vp6670.host.dns_servers
   depends_on  = [pveguest_apt_packages.network]
 }

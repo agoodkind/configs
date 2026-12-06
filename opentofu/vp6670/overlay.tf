@@ -11,7 +11,7 @@ module "overlay" {
   acme_plugin     = local.acme_plugin
 
   container_options = {
-    retained_roles = ["PVEAdmin", "AnsibleCT", "ansible-minimal", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
+    retained_roles = ["PVEAdmin", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
     hostnic        = module.vp6670.lxc_links
     bpfdelegate    = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
   }
