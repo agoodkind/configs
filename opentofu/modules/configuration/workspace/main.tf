@@ -4,7 +4,7 @@ variable "workspace" {
 }
 
 locals {
-  sources = {}
+  sources          = {}
   source_directory = lookup(local.sources, var.workspace, "../../${var.workspace}/configuration")
 }
 
