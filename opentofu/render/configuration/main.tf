@@ -2,8 +2,11 @@ variable "workspace" {
   type  = string
   const = true
 }
+locals {
+  inventory = yamldecode(file("${path.module}/../../inventory.yaml"))
+}
 module "configuration" {
-  source    = "../../modules/configuration/workspace"
+  source    = contains(concat(["${local.inventory.host.name}/host"], keys(local.inventory.containers), keys(local.inventory.vms)), var.workspace) ? "./inventory" : "../../modules/configuration/workspace"
   workspace = var.workspace
 }
 output "lock_targets" { value = module.configuration.value.lock_targets }
