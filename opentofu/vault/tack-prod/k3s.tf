@@ -62,8 +62,8 @@ module "tack_k3s" {
   snapshot          = module.configuration.tack_k3s.snapshot
   snapshots_enabled = module.configuration.snapshots_enabled
   snapshot_credentials = {
-    access_key = trimspace(var.vault_seaweedfs_s3_access_key)
-    secret_key = trimspace(var.vault_seaweedfs_s3_secret_key)
+    access_key = trimspace(ephemeral.onepassword_item.seaweedfs_s3_access_key.password)
+    secret_key = trimspace(ephemeral.onepassword_item.seaweedfs_s3_secret_key.password)
   }
   snapshot_credentials_version = module.configuration.tack_k3s.snapshot_credentials_version
   server_token                 = trimspace(var.vault_tack_k3s_server_token)
@@ -71,7 +71,7 @@ module "tack_k3s" {
 
   registry_credentials = {
     username = module.configuration.vm_recipe.registry_username
-    token    = var.vault_tack_ghcr_pull_token
+    token    = ephemeral.onepassword_item.tack_ghcr_pull_token.password
   }
   registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
 
@@ -90,10 +90,10 @@ module "tack_application" {
     ledger_ca_pem = file("${path.module}/files/prod-ledger-ca.crt")
   }
   application_secrets = {
-    database_url       = var.vault_tack_k3s_database_url
-    audit_operator_dsn = var.vault_tack_k3s_audit_operator_dsn
-    search_password    = var.vault_tack_search_password
-    search_cursor_key  = var.vault_tack_search_cursor_key
+    database_url       = ephemeral.onepassword_item.tack_k3s_database_url.password
+    audit_operator_dsn = ephemeral.onepassword_item.tack_k3s_audit_operator_dsn.password
+    search_password    = ephemeral.onepassword_item.tack_search_password.password
+    search_cursor_key  = ephemeral.onepassword_item.tack_search_cursor_key.password
     search_ca          = var.vault_tack_search_ca
     fdb_bootstrap      = var.vault_tack_k3s_fdb_bootstrap
   }

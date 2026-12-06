@@ -102,7 +102,7 @@ module "k3s_agent" {
   taints              = ["workload=opt-in:NoSchedule"]
   registry_credentials = {
     username = module.configuration.vm_recipe.registry_username
-    token    = var.vault_tack_ghcr_pull_token
+    token    = ephemeral.onepassword_item.tack_ghcr_pull_token.password
   }
   registry_credentials_version = module.configuration.tack_k3s_application.registry_credentials_version
   depends_on                   = [module.k3s_worker_base, module.tack_k3s]

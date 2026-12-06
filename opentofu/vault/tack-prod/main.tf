@@ -27,7 +27,7 @@ locals {
   nodes = {
     (module.configuration.tack_k3s.guest.node) = {
       endpoint  = local.service_mapping.vault_hypervisor.api_endpoint
-      api_token = "${local.proxmox_token_principal}=${var.vault_proxmox_token_secret}"
+      api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_vp6670_api_token.password}"
       insecure  = true
       node_name = module.configuration.tack_k3s.guest.node_name
     }
