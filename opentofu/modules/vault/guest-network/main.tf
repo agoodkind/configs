@@ -6,25 +6,17 @@ terraform {
 
 variable "guest" {
   type = object({
-    vmid             = number
-    kind             = string
-    backend          = string
-    mac              = string
-    ifname           = optional(string)
-    addresses        = set(string)
-    secondary_mac    = string
-    secondary_ifname = optional(string)
-    primary_member   = string
+    vmid      = number
+    kind      = string
+    backend   = string
+    mac       = string
+    ifname    = optional(string)
+    addresses = set(string)
   })
 
   validation {
     condition     = var.guest.kind != "lxc" || try(trimspace(var.guest.ifname) != "", false)
     error_message = "Set guest.ifname to a nonblank host interface name when guest.kind is lxc."
-  }
-
-  validation {
-    condition     = var.guest.kind != "lxc" || try(trimspace(var.guest.secondary_ifname) != "" && var.guest.secondary_ifname != var.guest.ifname, false)
-    error_message = "Set guest.secondary_ifname to a nonblank host interface name that differs from guest.ifname when guest.kind is lxc."
   }
 }
 
@@ -41,6 +33,7 @@ locals {
     networkd = []
     ifupdown = ["ifupdown", "procps", "isc-dhcp-client", "resolvconf"]
   }
+  hostnic_options = { hostnic0 = "link=${var.guest.ifname},name=eth0" }
 }
 
 resource "pveguest_apt_packages" "network" {
@@ -58,32 +51,33 @@ resource "pveguest_network_interface" "eth0" {
   backend              = var.guest.backend
   name                 = "eth0"
   mac                  = var.guest.mac
-  phase                = "active"
+  phase                = "staged"
   dhcp4                = true
   slaac                = true
   addresses            = var.guest.addresses
   dns_servers          = var.dns_servers
   ipv6_proxy_neighbors = var.ipv6_proxy_neighbors
   depends_on           = [pveguest_apt_packages.network]
-
-  bond = {
-    members = [
-      { name = "vf0", mac = var.guest.mac },
-      { name = "vf1", mac = var.guest.secondary_mac },
-    ]
-    primary          = var.guest.primary_member
-    miimon           = 100
-    fail_over_mac    = "active"
-    primary_reselect = "failure"
-  }
 }
 
 resource "pveguest_container_options" "hostnic" {
-  count = var.guest.kind == "lxc" ? 1 : 0
-  node  = "vault"
-  vmid  = var.guest.vmid
-  options = {
-    hostnic0 = "link=${var.guest.ifname},name=vf0"
-    hostnic1 = "link=${var.guest.secondary_ifname},name=vf1"
+  count   = var.guest.kind == "lxc" ? 1 : 0
+  node    = "vault"
+  vmid    = var.guest.vmid
+  options = local.hostnic_options
+}
+
+resource "pveguest_container_power" "network" {
+  count   = var.guest.kind == "lxc" ? 1 : 0
+  node    = "vault"
+  vmid    = var.guest.vmid
+  running = true
+  restart_on = {
+    attachment = jsonencode(local.hostnic_options)
+    interface = jsonencode({
+      mac       = var.guest.mac
+      addresses = sort(var.guest.addresses)
+    })
   }
+  depends_on = [pveguest_network_interface.eth0, pveguest_container_options.hostnic]
 }

@@ -10,7 +10,7 @@ variable "guest" {
     mac_address       = string
     ipv4_cidr         = optional(string)
     ipv4_gateway      = optional(string)
-    ipv6_cidr         = optional(string)
+    ipv6_cidr         = string
     ipv6_gateway      = optional(string)
     dns_servers       = list(string)
     datastore_id      = string
@@ -21,10 +21,10 @@ variable "guest" {
   validation {
     condition = (
       (var.guest.ipv4_cidr == null || can(cidrnetmask(var.guest.ipv4_cidr))) &&
-      (var.guest.ipv6_cidr == null ? var.network_data_file_id != null : can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":")) &&
+      can(cidrhost(var.guest.ipv6_cidr, 0)) && strcontains(var.guest.ipv6_cidr, ":") &&
       length(var.guest.dns_servers) > 0
     )
-    error_message = "Supply a valid IPv6 CIDR or a cloud-init network file, at least one DNS server, and a valid optional IPv4 CIDR."
+    error_message = "Supply a valid IPv6 CIDR, at least one DNS server, and a valid optional IPv4 CIDR."
   }
 }
 
@@ -52,12 +52,6 @@ variable "shared_cloud_image_id" {
   default     = null
 }
 
-variable "network_data_file_id" {
-  description = "Proxmox snippet containing the cloud-init network configuration."
-  type        = string
-  default     = null
-}
-
 variable "vm_capacity" {
   description = "Set the k3s VM CPU cores, memory in MiB, and root disk size in GiB."
   type = object({
@@ -75,16 +69,6 @@ variable "tags" { type = list(string) }
 variable "pci_mapping" {
   type    = string
   default = null
-}
-
-variable "secondary_pci_mapping" {
-  type    = string
-  default = null
-
-  validation {
-    condition     = var.secondary_pci_mapping == null || (var.pci_mapping != null && var.secondary_pci_mapping != var.pci_mapping)
-    error_message = "Set a primary PCI mapping and use a different mapping for the secondary PCI device."
-  }
 }
 
 variable "smbios_family" {

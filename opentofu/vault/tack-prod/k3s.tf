@@ -1,13 +1,11 @@
 module "tack_k3s_vm" {
-  source                = "../../modules/platform/cloud-vm"
-  guest                 = module.configuration.tack_k3s.guest
-  smbios_family         = "k3s-server"
-  cloud_image           = module.configuration.tack_k3s.cloud_image
-  vm_capacity           = module.configuration.vm_capacity
-  tags                  = module.configuration.vm_recipe.tags
-  pci_mapping           = proxmox_hardware_mapping_pci.guest["tack_k3s"].name
-  secondary_pci_mapping = proxmox_hardware_mapping_pci.guest["tack_k3s-secondary"].name
-  network_data_file_id  = proxmox_virtual_environment_file.k3s_server_network["tack_k3s"].id
+  source        = "../../modules/platform/cloud-vm"
+  guest         = module.configuration.tack_k3s.guest
+  smbios_family = "k3s-server"
+  cloud_image   = module.configuration.tack_k3s.cloud_image
+  vm_capacity   = module.configuration.vm_capacity
+  tags          = module.configuration.vm_recipe.tags
+  pci_mapping   = proxmox_hardware_mapping_pci.guest["tack_k3s"].name
   initialization = {
     public_keys     = []
     packages        = module.configuration.vm_recipe.packages

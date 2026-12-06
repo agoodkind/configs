@@ -88,13 +88,6 @@ resource "proxmox_virtual_environment_vm" "server" {
       mapping = hostpci.value
     }
   }
-  dynamic "hostpci" {
-    for_each = var.secondary_pci_mapping == null ? [] : [var.secondary_pci_mapping]
-    content {
-      device  = "hostpci1"
-      mapping = hostpci.value
-    }
-  }
   lifecycle {
     precondition {
       condition     = (var.guest.bridge == null) != (var.pci_mapping == null)
@@ -112,13 +105,13 @@ resource "proxmox_virtual_environment_vm" "server" {
   initialization {
     datastore_id         = var.guest.datastore_id
     user_data_file_id    = proxmox_virtual_environment_file.cloud_init.id
-    network_data_file_id = var.network_data_file_id
+    network_data_file_id = one(proxmox_virtual_environment_file.vf_network[*].id)
     dynamic "dns" {
-      for_each = var.network_data_file_id == null ? [var.guest.dns_servers] : []
+      for_each = var.pci_mapping == null ? [var.guest.dns_servers] : []
       content { servers = dns.value }
     }
     dynamic "ip_config" {
-      for_each = var.guest.bridge == null || var.network_data_file_id != null ? [] : [var.guest]
+      for_each = var.guest.bridge == null ? [] : [var.guest]
       content {
         dynamic "ipv4" {
           for_each = var.guest.ipv4_cidr == null ? [] : [var.guest.ipv4_cidr]

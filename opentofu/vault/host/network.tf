@@ -58,14 +58,10 @@ resource "proxmox_network_applier" "guest_pf_secondary" {
 }
 
 resource "pveguest_host_sriov" "guests_secondary" {
-  node   = "vault"
-  ifname = module.vault_network.guest_pf_secondary
-  numvfs = 16
-  vfs = { for guest in module.vault_network.guest_networks : tostring(guest.index) => {
-    mac    = guest.secondary_mac
-    driver = guest.driver
-    ifname = guest.secondary_ifname
-  } }
+  node       = "vault"
+  ifname     = module.vault_network.guest_pf_secondary
+  numvfs     = 16
+  vfs        = {}
   depends_on = [proxmox_network_applier.guest_pf_secondary, module.overlay]
 }
 

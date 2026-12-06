@@ -1,0 +1,12 @@
+version: 2
+renderer: networkd
+ethernets:
+  eth0:
+    match:
+      macaddress: "${mac}"
+    set-name: eth0
+    dhcp4: true
+    accept-ra: true
+    addresses: ${jsonencode(addresses)}
+    nameservers:
+      addresses: ${jsonencode(dns_servers)}

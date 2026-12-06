@@ -56,7 +56,7 @@ locals {
       retained_roles = ["PVEAdmin", "AnsibleCT", "ansible-minimal", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
       hostnic = {
         vmids = [for guest in module.vault_network.guest_networks : guest.vmid if guest.kind == "lxc"]
-        links = flatten([for guest in module.vault_network.guest_networks : [guest.ifname, guest.secondary_ifname] if guest.kind == "lxc"])
+        links = [for guest in module.vault_network.guest_networks : guest.ifname if guest.kind == "lxc"]
       }
       bpfdelegate = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
     }

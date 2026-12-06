@@ -6,3 +6,9 @@ module "guest_network" {
   guest       = each.value
   dns_servers = module.vault_network.guest.dns_servers
 }
+
+import {
+  for_each = { for key in ["seaweedfs"] : key => module.vault_network.guest_networks[key].vmid }
+  to       = module.guest_network[each.key].pveguest_container_power.network[0]
+  id       = "${module.vault_network.node.key}/${each.value}"
+}
