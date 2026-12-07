@@ -4,7 +4,8 @@ metadata:
   name: terrakube
   namespace: kube-system
 spec:
-  chart: "https://%%{KUBERNETES_API}%/static/charts/${chart_file}"
+  repo: ${jsonencode(chart_repo)}
+  chart: ${jsonencode(chart_name)}
   targetNamespace: ${namespace}
   version: ${jsonencode(chart_version)}
   failurePolicy: abort

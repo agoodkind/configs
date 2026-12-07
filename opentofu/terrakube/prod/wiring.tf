@@ -1,8 +1,16 @@
 locals {
-  namespace          = "terrakube"
-  manifest_path      = "/var/lib/rancher/k3s/server/manifests"
+  namespace     = "terrakube"
+  manifest_path = "/var/lib/rancher/k3s/server/manifests"
+  k3s_version   = "v1.37.2+k3s1"
+  k3s_sha256    = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
+  k3s_artifact = {
+    version = local.k3s_version
+    url     = "https://github.com/k3s-io/k3s/releases/download/${replace(local.k3s_version, "+", "%2B")}/k3s"
+    sha256  = local.k3s_sha256
+  }
+  chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
+  chart_name         = "terrakube"
   chart_version      = "4.7.20"
-  chart_file         = "terrakube-${local.chart_version}.tgz"
   domain             = module.contracts.terrakube_domain
   dashboard_hostname = "dashboard.${local.domain}"
   hooks_hostname     = "hooks.${local.domain}"

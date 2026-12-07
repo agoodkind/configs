@@ -36,11 +36,14 @@ jobs:
             /opentofu/
             /.github/renovate.json
       - name: Look up public releases
+        env:
+          GITHUB_COM_TOKEN: ${{ github.token }}
         run: >-
           docker run --rm
           --mount "type=bind,source=$GITHUB_WORKSPACE/opentofu,target=/workspace/opentofu,readonly"
           --mount "type=bind,source=$GITHUB_WORKSPACE/.github/renovate.json,target=/workspace/renovate.json,readonly"
           --workdir /workspace
+          --env GITHUB_COM_TOKEN
           "$RENOVATE_IMAGE"
           --platform=local --dry-run=lookup --report-type=logging
 
