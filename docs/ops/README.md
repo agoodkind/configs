@@ -36,4 +36,5 @@ holds for every other tofu subcommand; only `plan`, `refresh`, and an
 auto-approved `apply` or `destroy` write to a file.
 
 - [Configuration checks](infra/quality.md)
+- [Create a workspace 1Password token](infra/onepassword-tokens.md)
 - [Infrastructure](infra/access.md)

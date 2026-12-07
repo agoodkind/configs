@@ -1,0 +1,3 @@
+\getenv app_password TERRAKUBE_POSTGRES_PASSWORD
+CREATE ROLE ${database.user} LOGIN PASSWORD :'app_password';
+ALTER DATABASE ${database.name} OWNER TO ${database.user};

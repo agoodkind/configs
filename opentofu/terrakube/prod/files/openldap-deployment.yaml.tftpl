@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrakube-openldap
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: terrakube-openldap
+  template:
+    metadata:
+      labels:
+        app: terrakube-openldap
+      annotations:
+        terrakube.goodkind.io/credential-version: "${secret_revision}"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: openldap
+          image: ${jsonencode(images.openldap)}
+          ports:
+            - name: ldap
+              containerPort: 1389
+          env:
+            - name: LDAP_ROOT
+              value: ${jsonencode(ldap_root)}
+            - name: LDAP_ADMIN_USERNAME
+              value: admin
+            - name: LDAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: terrakube-ldap
+                  key: password
+            - name: LDAP_SKIP_DEFAULT_TREE
+              value: "yes"
+            - name: LDAP_ALLOW_ANON_BINDING
+              value: "no"
+            - name: LDAP_CUSTOM_LDIF_DIR
+              value: /ldifs
+          readinessProbe:
+            tcpSocket:
+              port: ldap
+          volumeMounts:
+            - name: ldif
+              mountPath: /ldifs
+              readOnly: true
+      volumes:
+        - name: ldif
+          secret:
+            secretName: terrakube-ldap
+            items:
+              - key: local.ldif
+                path: local.ldif

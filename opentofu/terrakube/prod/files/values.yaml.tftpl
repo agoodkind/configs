@@ -1,0 +1,75 @@
+enableIPv6: true
+security:
+  useOpenLDAP: false
+  dexClientId: ${jsonencode(dex_client_id)}
+  adminGroup: ${jsonencode(admin_group)}
+  dexIssuerUri: ${jsonencode(issuer)}
+dex:
+  enabled: false
+  config:
+    issuer: ${jsonencode(issuer)}
+storage:
+  defaultStorage: false
+  httpBackend: false
+  aws:
+    bucketName: ${jsonencode(storage_bucket)}
+    region: ${jsonencode(storage_region)}
+api:
+  existingSecret: true
+  defaultDatabase: false
+  loadSampleData: false
+  ephemeralExecution:
+    enabled: false
+  podAnnotations:
+    terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
+  properties:
+    databaseType: POSTGRESQL
+    databaseHostname: ${jsonencode(database.service)}
+    databaseName: ${jsonencode(database.name)}
+    databaseUser: ${jsonencode(database.user)}
+    databasePort: ${jsonencode(tostring(database.port))}
+  env:
+    - name: AwsEndpoint
+      value: ${jsonencode(storage_endpoint)}
+    - name: AwsEndpointRegion
+      value: ${jsonencode(storage_region)}
+valkey:
+  image:
+    tag: ${jsonencode(valkey_tag)}
+  auth:
+    usersExistingSecret: terrakube-valkey
+    aclUsers:
+      default:
+        password: ""
+executor:
+  image: ghcr.io/agoodkind/tofu-workflows-terrakube-executor
+  version: latest
+  existingSecret: true
+  emptyDirSecret: false
+  env:
+    - name: AwsEndpoint
+      value: ${jsonencode(storage_endpoint)}
+    - name: AwsEndpointRegion
+      value: ${jsonencode(storage_region)}
+registry:
+  existingSecret: true
+  env:
+    - name: AwsEndpoint
+      value: ${jsonencode(storage_endpoint)}
+    - name: AwsEndpointRegion
+      value: ${jsonencode(storage_region)}
+ingress:
+  useTls: true
+  api:
+    enabled: false
+    domain: ${jsonencode(hostname)}
+  ui:
+    enabled: false
+    domain: ${jsonencode(hostname)}
+  registry:
+    enabled: false
+    domain: ${jsonencode(hostname)}
+  dex:
+    enabled: false
+  executor:
+    enabled: false

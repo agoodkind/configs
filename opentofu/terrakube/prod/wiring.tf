@@ -1,0 +1,217 @@
+locals {
+  namespace     = "terrakube"
+  manifest_path = "/var/lib/rancher/k3s/server/manifests"
+  k3s_version   = "v1.37.2+k3s1"
+  k3s_sha256    = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
+  k3s_artifact = {
+    version = local.k3s_version
+    url     = "https://github.com/k3s-io/k3s/releases/download/${replace(local.k3s_version, "+", "%2B")}/k3s"
+    sha256  = local.k3s_sha256
+  }
+  chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
+  chart_name         = "terrakube"
+  chart_version      = "4.7.20"
+  domain             = "tf.infra.goodkind.io"
+  dashboard_hostname = "dashboard.${local.domain}"
+  hooks_hostname     = "hooks.${local.domain}"
+  dashboard_url      = "https://${local.dashboard_hostname}"
+  dex_issuer         = "${local.dashboard_url}/dex"
+  dex_client_id      = "terrakube"
+  login_ports        = [10000, 10001]
+  secret_revision    = "1"
+  storage_endpoint   = local.state_backend.endpoints.s3
+  storage_region     = "us-east-1"
+  storage_bucket     = local.state_backend.bucket
+
+  cluster_network = {
+    pod_cidr     = "fd42:7466:1::/56"
+    service_cidr = "fd42:7466:2::/112"
+    dns_address  = "fd42:7466:2::a"
+  }
+
+  ldap_root   = "dc=terrakube,dc=internal"
+  ldap_user   = "cn=operator,ou=users,${local.ldap_root}"
+  ldap_admin  = "cn=admin,${local.ldap_root}"
+  admin_group = "TERRAKUBE_ADMIN"
+
+  database = {
+    service  = "terrakube-postgres"
+    port     = 5432
+    name     = "terrakube"
+    user     = "terrakube"
+    admin    = "postgres"
+    loopback = "127.0.0.1"
+  }
+
+  images = {
+    postgres = "docker.io/library/postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241"
+    openldap = "ghcr.io/genesary/openldap:2.7.2-debian-13@sha256:7989cf799434d550060292db696c17323cee5aff894d63ef0c9c68218a82ce33"
+    dex      = "ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab"
+    nginx    = "docker.io/library/nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3"
+    valkey   = "docker.io/valkey/valkey:9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70"
+  }
+
+  valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
+
+  credentials = {
+    internal_secret         = trimspace(ephemeral.onepassword_item.internal_secret.password)
+    pat_secret              = trimspace(ephemeral.onepassword_item.pat_secret.password)
+    postgres_admin_password = trimspace(ephemeral.onepassword_item.postgres_admin_password.password)
+    postgres_password       = trimspace(ephemeral.onepassword_item.postgres_password.password)
+    valkey_password         = trimspace(ephemeral.onepassword_item.valkey_password.password)
+    ldap_bind_password      = trimspace(ephemeral.onepassword_item.ldap_bind_password.password)
+    login_password_hash     = trimspace(ephemeral.onepassword_item.login_password_hash.password)
+    s3_access_key           = trimspace(ephemeral.onepassword_item.s3_access_key.password)
+    s3_secret_key           = trimspace(ephemeral.onepassword_item.s3_secret_key.password)
+  }
+
+  signing_secret = base64encode(local.credentials.internal_secret)
+  pat_secret     = base64encode(local.credentials.pat_secret)
+
+  dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
+    issuer        = local.dex_issuer
+    client_id     = local.dex_client_id
+    dashboard_url = local.dashboard_url
+    login_ports   = local.login_ports
+    ldap_root     = local.ldap_root
+    ldap_admin    = local.ldap_admin
+    ldap_password = local.credentials.ldap_bind_password
+  })
+
+  api_storage_credentials = {
+    AwsStorageAccessKey = local.credentials.s3_access_key
+    AwsStorageSecretKey = local.credentials.s3_secret_key
+  }
+
+  secret_names = toset([
+    "terrakube-api-secrets",
+    "terrakube-executor-secrets",
+    "terrakube-registry-secrets",
+    "terrakube-postgres",
+    "terrakube-valkey",
+    "terrakube-dex",
+    "terrakube-ldap",
+  ])
+
+  terrakube_secrets = {
+    terrakube-api-secrets = merge(local.api_storage_credentials, {
+      InternalSecret         = local.signing_secret
+      PatSecret              = local.pat_secret
+      DexClientId            = local.dex_client_id
+      TerrakubeRedisPassword = local.credentials.valkey_password
+      DatasourcePassword     = local.credentials.postgres_password
+    })
+    terrakube-executor-secrets = {
+      InternalSecret              = local.signing_secret
+      TerrakubeRedisPassword      = local.credentials.valkey_password
+      AwsTerraformStateAccessKey  = local.credentials.s3_access_key
+      AwsTerraformStateSecretKey  = local.credentials.s3_secret_key
+      AwsTerraformOutputAccessKey = local.credentials.s3_access_key
+      AwsTerraformOutputSecretKey = local.credentials.s3_secret_key
+    }
+    terrakube-registry-secrets = merge(local.api_storage_credentials, {
+      InternalSecret = local.signing_secret
+      PatSecret      = local.pat_secret
+      AppClientId    = local.dex_client_id
+    })
+    terrakube-postgres = {
+      admin-password = local.credentials.postgres_admin_password
+      app-password   = local.credentials.postgres_password
+    }
+    terrakube-valkey = { default = local.credentials.valkey_password }
+    terrakube-dex    = { "config.yaml" = local.dex_configuration }
+    terrakube-ldap = {
+      password = local.credentials.ldap_bind_password
+      "local.ldif" = templatefile("${path.module}/files/local.ldif.tftpl", {
+        root          = local.ldap_root
+        user          = local.ldap_user
+        group         = local.admin_group
+        email         = base64encode(module.contracts.cloudflare_owner_email)
+        password_hash = base64encode(local.credentials.login_password_hash)
+      })
+    }
+  }
+
+  chart_values = indent(4, trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
+    hostname         = local.dashboard_hostname
+    issuer           = local.dex_issuer
+    dex_client_id    = local.dex_client_id
+    admin_group      = local.admin_group
+    database         = local.database
+    storage_endpoint = local.storage_endpoint
+    storage_region   = local.storage_region
+    storage_bucket   = local.storage_bucket
+    secret_revision  = local.secret_revision
+    valkey_tag       = local.valkey_tag
+  })))
+
+  raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
+    dashboard_hostname = local.dashboard_hostname
+    hooks_hostname     = local.hooks_hostname
+    dns                = local.cluster_network.dns_address
+    namespace          = local.namespace
+  })
+
+  raw_discovery = templatefile("${path.module}/files/terraform.json.tftpl", {
+    dashboard_url = local.dashboard_url
+    dex_issuer    = local.dex_issuer
+    dex_client_id = local.dex_client_id
+    login_ports   = local.login_ports
+    tfe_v2_path   = "/remote/tfe/v2/"
+  })
+
+  proxy_config   = indent(4, local.raw_proxy_config)
+  discovery      = jsonencode(jsondecode(local.raw_discovery))
+  proxy_revision = sha256(jsonencode([local.raw_proxy_config, local.raw_discovery]))
+
+  init_sql = indent(4, trimspace(templatefile("${path.module}/files/database.sql.tftpl", {
+    database = local.database
+  })))
+
+  manifests = {
+    "terrakube-postgres-service.yaml" = templatefile("${path.module}/files/database-service.yaml.tftpl", {
+      namespace = local.namespace
+      database  = local.database
+    })
+    "terrakube-postgres-init.yaml" = templatefile("${path.module}/files/database-init.yaml.tftpl", {
+      namespace = local.namespace
+      init_sql  = local.init_sql
+    })
+    "terrakube-postgres-statefulset.yaml" = templatefile("${path.module}/files/database-statefulset.yaml.tftpl", {
+      namespace = local.namespace
+      database  = local.database
+      images    = local.images
+    })
+    "terrakube-openldap-service.yaml" = templatefile("${path.module}/files/openldap-service.yaml.tftpl", {
+      namespace = local.namespace
+    })
+    "terrakube-openldap-deployment.yaml" = templatefile("${path.module}/files/openldap-deployment.yaml.tftpl", {
+      namespace       = local.namespace
+      images          = local.images
+      ldap_root       = local.ldap_root
+      secret_revision = local.secret_revision
+    })
+    "terrakube-dex-service.yaml" = templatefile("${path.module}/files/dex-service.yaml.tftpl", {
+      namespace = local.namespace
+    })
+    "terrakube-dex-deployment.yaml" = templatefile("${path.module}/files/dex-deployment.yaml.tftpl", {
+      namespace       = local.namespace
+      images          = local.images
+      secret_revision = local.secret_revision
+    })
+    "terrakube-proxy-configmap.yaml" = templatefile("${path.module}/files/proxy-configmap.yaml.tftpl", {
+      namespace    = local.namespace
+      proxy_config = local.proxy_config
+      discovery    = local.discovery
+    })
+    "terrakube-proxy-service.yaml" = templatefile("${path.module}/files/proxy-service.yaml.tftpl", {
+      namespace = local.namespace
+    })
+    "terrakube-proxy-deployment.yaml" = templatefile("${path.module}/files/proxy-deployment.yaml.tftpl", {
+      namespace       = local.namespace
+      images          = local.images
+      proxy_revision  = local.proxy_revision
+      secret_revision = local.secret_revision
+    })
+  }
+}

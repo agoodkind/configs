@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrakube-proxy
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: terrakube-proxy
+  template:
+    metadata:
+      labels:
+        app: terrakube-proxy
+      annotations:
+        terrakube.goodkind.io/proxy-revision: "${proxy_revision}"
+        terrakube.goodkind.io/credential-version: "${secret_revision}"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: nginx
+          image: ${jsonencode(images.nginx)}
+          command: [nginx, -g, "daemon off;", -c, /etc/nginx/terrakube/nginx.conf]
+          ports:
+            - name: dashboard
+              containerPort: 8080
+            - name: hooks
+              containerPort: 8081
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: dashboard
+          volumeMounts:
+            - name: proxy
+              mountPath: /etc/nginx/terrakube
+              readOnly: true
+      volumes:
+        - name: proxy
+          configMap:
+            name: terrakube-proxy

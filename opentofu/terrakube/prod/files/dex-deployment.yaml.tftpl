@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terrakube-dex
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: terrakube-dex
+  template:
+    metadata:
+      labels:
+        app: terrakube-dex
+      annotations:
+        terrakube.goodkind.io/credential-version: "${secret_revision}"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: dex
+          image: ${jsonencode(images.dex)}
+          args: [dex, serve, /etc/dex/config.yaml]
+          ports:
+            - name: http
+              containerPort: 5556
+            - name: telemetry
+              containerPort: 5558
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry
+          volumeMounts:
+            - name: config
+              mountPath: /etc/dex
+              readOnly: true
+      volumes:
+        - name: config
+          secret:
+            secretName: terrakube-dex

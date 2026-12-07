@@ -1,0 +1,43 @@
+issuer: ${jsonencode(issuer)}
+storage:
+  type: memory
+web:
+  http: "[::]:5556"
+telemetry:
+  http: "[::]:5558"
+oauth2:
+  responseTypes: [code, token, id_token]
+  skipApprovalScreen: true
+staticClients:
+  - id: ${jsonencode(client_id)}
+    name: Terrakube
+    public: true
+    redirectURIs:
+      - ${jsonencode(dashboard_url)}
+%{ for port in login_ports ~}
+      - "http://localhost:${port}/login"
+%{ endfor ~}
+connectors:
+  - type: ldap
+    name: Local account
+    id: ldap
+    config:
+      host: terrakube-openldap-service:1389
+      insecureNoSSL: true
+      bindDN: ${jsonencode(ldap_admin)}
+      bindPW: ${jsonencode(ldap_password)}
+      usernamePrompt: Email address
+      userSearch:
+        baseDN: ${jsonencode("ou=users,${ldap_root}")}
+        filter: "(objectClass=inetOrgPerson)"
+        username: mail
+        idAttr: DN
+        emailAttr: mail
+        nameAttr: cn
+      groupSearch:
+        baseDN: ${jsonencode("ou=groups,${ldap_root}")}
+        filter: "(objectClass=groupOfNames)"
+        nameAttr: cn
+        userMatchers:
+          - userAttr: DN
+            groupAttr: member

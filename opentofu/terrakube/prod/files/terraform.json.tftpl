@@ -1,0 +1,14 @@
+{
+  "login.v1": {
+    "client": ${jsonencode(dex_client_id)},
+    "grant_types": ["authz_code", "openid", "profile", "email", "offline_access", "groups"],
+    "authz": ${jsonencode("${dex_issuer}/auth?scope=openid+profile+email+offline_access+groups")},
+    "token": ${jsonencode("${dex_issuer}/token")},
+    "ports": ${jsonencode(login_ports)}
+  },
+  "state.v2": "/remote/state/v2/",
+  "tfe.v2": ${jsonencode(tfe_v2_path)},
+  "tfe.v2.1": ${jsonencode(tfe_v2_path)},
+  "modules.v1": ${jsonencode("${dashboard_url}/terraform/modules/v1/")},
+  "providers.v1": ${jsonencode("${dashboard_url}/terraform/providers/v1/")}
+}
