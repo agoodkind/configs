@@ -27,38 +27,12 @@ resource "pveguest_file" "kafka_compose" {
   })
 }
 
-resource "pveguest_file" "kafka_firewall" {
-  node = local.kafka.node
-  vmid = local.kafka.vmid
-  kind = local.kafka.kind
-  path = "/etc/nftables.d/tack-k3s-kafka.nft"
-  content = templatefile("${path.module}/files/k3s-kafka.nft.tftpl", {
-    kafka_address = local.kafka_address
-    callers       = join(", ", local.k3s_callers)
-  })
-  validate = "/usr/sbin/nft --check --file %s"
-}
-
 resource "pveguest_file" "kafka_unit" {
-  for_each = toset(["tack-k3s-kafka-firewall.service", "tack-k3s-kafka-listener.service"])
-  node     = local.kafka.node
-  vmid     = local.kafka.vmid
-  kind     = local.kafka.kind
-  path     = "/etc/systemd/system/${each.key}"
-  content  = file("${path.module}/../../modules/tack/application/files/${each.key}")
-}
-
-resource "pveguest_systemd_unit" "kafka_firewall" {
   node    = local.kafka.node
   vmid    = local.kafka.vmid
   kind    = local.kafka.kind
-  name    = "tack-k3s-kafka-firewall.service"
-  enabled = true
-  active  = true
-  restart_on = {
-    rules = pveguest_file.kafka_firewall.write_id
-    unit  = pveguest_file.kafka_unit["tack-k3s-kafka-firewall.service"].write_id
-  }
+  path    = "/etc/systemd/system/tack-k3s-kafka-listener.service"
+  content = file("${path.module}/files/tack-k3s-kafka-listener.service")
 }
 
 resource "pveguest_systemd_unit" "kafka_listener" {
@@ -69,12 +43,10 @@ resource "pveguest_systemd_unit" "kafka_listener" {
   enabled = true
   active  = true
   restart_on = {
-    compose  = pveguest_download.compose.write_id
-    overlay  = pveguest_file.kafka_compose.write_id
-    firewall = pveguest_file.kafka_firewall.write_id
-    unit     = pveguest_file.kafka_unit["tack-k3s-kafka-listener.service"].write_id
+    compose = pveguest_download.compose.write_id
+    overlay = pveguest_file.kafka_compose.write_id
+    unit    = pveguest_file.kafka_unit.write_id
   }
-  depends_on = [pveguest_systemd_unit.kafka_firewall]
 }
 
 resource "pveguest_file" "ndppd_config" {
@@ -82,7 +54,7 @@ resource "pveguest_file" "ndppd_config" {
   vmid = local.kafka.vmid
   kind = local.kafka.kind
   path = "/etc/ndppd.conf"
-  content = templatefile("${path.module}/../../modules/docker-guest/files/ndppd.conf.tftpl", {
+  content = templatefile("${path.module}/files/ndppd.conf.tftpl", {
     interface = "eth0"
     prefix    = local.docker_subnet
     method    = "static"
@@ -94,7 +66,7 @@ resource "pveguest_file" "ndppd_unit" {
   vmid    = local.kafka.vmid
   kind    = local.kafka.kind
   path    = "/etc/systemd/system/ndppd.service"
-  content = file("${path.module}/../../modules/docker-guest/files/ndppd.service")
+  content = file("${path.module}/files/ndppd.service")
 }
 
 resource "pveguest_systemd_unit" "ndppd" {

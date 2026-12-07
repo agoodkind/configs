@@ -1,8 +1,0 @@
-destroy table inet tack_k3s_kafka
-
-table inet tack_k3s_kafka {
-    chain forward {
-        type filter hook forward priority -10; policy accept;
-        ip6 daddr ${kafka_address} tcp dport 29092 ip6 saddr != { ${callers} } drop
-    }
-}

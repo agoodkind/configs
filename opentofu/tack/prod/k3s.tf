@@ -87,5 +87,5 @@ module "tack_application" {
     fdb_bootstrap      = 1
   }
 
-  depends_on = [module.k3s, pveguest_systemd_unit.kafka_listener, pveguest_systemd_unit.search_firewall]
+  depends_on = [module.k3s, pveguest_systemd_unit.kafka_listener]
 }

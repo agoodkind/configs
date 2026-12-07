@@ -9,9 +9,4 @@ locals {
   search     = local.inventory.guests.tack-search1
   seaweedfs  = local.inventory.guests.seaweedfs
   k3s_server = local.inventory.guests.tack-k3s-1
-  k3s_callers = [
-    local.inventory.guests.tack-k3s-1.address,
-    local.inventory.guests.tack-k3s-2.address,
-    local.inventory.guests.tack-k3s-3.address,
-  ]
 }
