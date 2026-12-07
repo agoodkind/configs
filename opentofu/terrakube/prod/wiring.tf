@@ -72,6 +72,16 @@ locals {
     AwsStorageSecretKey = local.credentials.s3_secret_key
   }
 
+  secret_names = toset([
+    "terrakube-api-secrets",
+    "terrakube-executor-secrets",
+    "terrakube-registry-secrets",
+    "terrakube-postgres",
+    "terrakube-valkey",
+    "terrakube-dex",
+    "terrakube-ldap",
+  ])
+
   terrakube_secrets = {
     terrakube-api-secrets = merge(local.api_storage_credentials, {
       InternalSecret         = local.signing_secret
@@ -145,4 +155,51 @@ locals {
   init_sql = indent(4, trimspace(templatefile("${path.module}/files/database.sql.tftpl", {
     database = local.database
   })))
+
+  manifests = {
+    "terrakube-postgres-service.yaml" = templatefile("${path.module}/files/database-service.yaml.tftpl", {
+      namespace = local.namespace
+      database  = local.database
+    })
+    "terrakube-postgres-init.yaml" = templatefile("${path.module}/files/database-init.yaml.tftpl", {
+      namespace = local.namespace
+      init_sql  = local.init_sql
+    })
+    "terrakube-postgres-statefulset.yaml" = templatefile("${path.module}/files/database-statefulset.yaml.tftpl", {
+      namespace = local.namespace
+      database  = local.database
+      images    = local.images
+    })
+    "terrakube-openldap-service.yaml" = templatefile("${path.module}/files/openldap-service.yaml.tftpl", {
+      namespace = local.namespace
+    })
+    "terrakube-openldap-deployment.yaml" = templatefile("${path.module}/files/openldap-deployment.yaml.tftpl", {
+      namespace       = local.namespace
+      images          = local.images
+      ldap_root       = local.ldap_root
+      secret_revision = local.secret_revision
+    })
+    "terrakube-dex-service.yaml" = templatefile("${path.module}/files/dex-service.yaml.tftpl", {
+      namespace = local.namespace
+    })
+    "terrakube-dex-deployment.yaml" = templatefile("${path.module}/files/dex-deployment.yaml.tftpl", {
+      namespace       = local.namespace
+      images          = local.images
+      secret_revision = local.secret_revision
+    })
+    "terrakube-proxy-configmap.yaml" = templatefile("${path.module}/files/proxy-configmap.yaml.tftpl", {
+      namespace    = local.namespace
+      proxy_config = local.proxy_config
+      discovery    = local.discovery
+    })
+    "terrakube-proxy-service.yaml" = templatefile("${path.module}/files/proxy-service.yaml.tftpl", {
+      namespace = local.namespace
+    })
+    "terrakube-proxy-deployment.yaml" = templatefile("${path.module}/files/proxy-deployment.yaml.tftpl", {
+      namespace       = local.namespace
+      images          = local.images
+      proxy_revision  = local.proxy_revision
+      secret_revision = local.secret_revision
+    })
+  }
 }

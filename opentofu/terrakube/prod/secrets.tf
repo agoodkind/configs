@@ -58,15 +58,17 @@ ephemeral "onepassword_item" "s3_secret_key" {
   title = "s3-secret-key"
 }
 
-resource "pveguest_file" "secrets" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-secrets.yaml"
-  mode = "0600"
-  content_wo = templatefile("${path.module}/files/secrets.yaml.tftpl", {
+resource "pveguest_file" "secret" {
+  for_each = local.secret_names
+  node     = local.terrakube.node
+  vmid     = local.terrakube.vmid
+  kind     = local.terrakube.kind
+  path     = "${local.manifest_path}/terrakube-secret-${each.key}.yaml"
+  mode     = "0600"
+  content_wo = templatefile("${path.module}/files/secret.yaml.tftpl", {
+    name      = each.key
     namespace = local.namespace
-    secrets   = local.terrakube_secrets
+    values    = local.terrakube_secrets[each.key]
   })
   content_wo_version = tonumber(local.secret_revision)
 

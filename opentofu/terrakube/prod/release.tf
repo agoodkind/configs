@@ -23,62 +23,15 @@ resource "pveguest_file" "namespace" {
   depends_on = [module.k3s]
 }
 
-resource "pveguest_file" "database_service" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-postgres-service.yaml"
-  content = templatefile("${path.module}/files/database-service.yaml.tftpl", {
-    namespace = local.namespace
-    database  = local.database
-  })
+resource "pveguest_file" "manifest" {
+  for_each = local.manifests
+  node     = local.terrakube.node
+  vmid     = local.terrakube.vmid
+  kind     = local.terrakube.kind
+  path     = "${local.manifest_path}/${each.key}"
+  content  = each.value
 
-  depends_on = [pveguest_file.secrets]
-}
-
-resource "pveguest_file" "database_init" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-postgres-init.yaml"
-  content = templatefile("${path.module}/files/database-init.yaml.tftpl", {
-    namespace = local.namespace
-    init_sql  = local.init_sql
-  })
-
-  depends_on = [pveguest_file.secrets]
-}
-
-resource "pveguest_file" "database_statefulset" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-postgres-statefulset.yaml"
-  content = templatefile("${path.module}/files/database-statefulset.yaml.tftpl", {
-    namespace = local.namespace
-    database  = local.database
-    images    = local.images
-  })
-
-  depends_on = [pveguest_file.database_service, pveguest_file.database_init]
-}
-
-resource "pveguest_file" "workloads" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-workloads.yaml"
-  content = templatefile("${path.module}/files/workloads.yaml.tftpl", {
-    images          = local.images
-    ldap_root       = local.ldap_root
-    namespace       = local.namespace
-    proxy_config    = local.proxy_config
-    discovery       = local.discovery
-    proxy_revision  = local.proxy_revision
-    secret_revision = local.secret_revision
-  })
-
-  depends_on = [pveguest_file.secrets]
+  depends_on = [pveguest_file.secret]
 }
 
 resource "pveguest_file" "chart" {
@@ -93,9 +46,5 @@ resource "pveguest_file" "chart" {
     values        = local.chart_values
   })
 
-  depends_on = [
-    pveguest_download.chart,
-    pveguest_file.workloads,
-    pveguest_file.database_statefulset,
-  ]
+  depends_on = [pveguest_download.chart, pveguest_file.manifest]
 }
