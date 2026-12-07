@@ -1,8 +1,8 @@
 [Unit]
-Description=Run Kafka after the private listener firewall
-BindsTo=docker.service tack-k3s-kafka-firewall.service
-PartOf=docker.service tack-k3s-kafka-firewall.service
-After=docker.service tack-k3s-kafka-firewall.service
+Description=Run Kafka for the Tack K3s cluster
+BindsTo=docker.service
+PartOf=docker.service
+After=docker.service
 AssertPathExists=/root/tack/docker-compose.yml
 AssertPathExists=/root/tack/docker-compose.override.yml
 AssertPathExists=/root/tack/.env
@@ -20,4 +20,4 @@ TimeoutStartSec=120
 TimeoutStopSec=120
 
 [Install]
-WantedBy=multi-user.target docker.service tack-k3s-kafka-firewall.service
+WantedBy=multi-user.target docker.service
