@@ -26,21 +26,17 @@ locals {
     "silver-flare.com" = "de02872854ceebbe1d731e3aef200de2"
   }
 
-  domain = "goodkind.io"
+  root_domain = "goodkind.io"
 
   sites = {
-    collingwood = {
-      name              = "collingwood"
-      domain            = "collingwood.${local.domain}"
-      management_domain = "management.collingwood.${local.domain}"
-    }
-    suburban = {
-      name   = "suburban"
-      domain = "suburban.${local.domain}"
+    for name in ["collingwood", "suburban"] : name => {
+      name              = name
+      domain            = "${name}.${local.root_domain}"
+      management_domain = "management.${name}.${local.root_domain}"
     }
   }
 
-  terrakube_domain = "tf.infra.${local.domain}"
+  terrakube_domain = "tf.infra.${local.root_domain}"
 
   cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email = "alex@goodkind.io"
