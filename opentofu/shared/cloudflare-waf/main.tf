@@ -3,7 +3,7 @@ module "contracts" {
 }
 
 locals {
-  zone_id = module.contracts.cloudflare_zone_ids["goodkind.io"]
+  zone_id = module.contracts.cloudflare_zones.goodkind.id
 
   bot_fight_mode = ["http_request_sbfm"]
   bot_fight_mode_and_managed_rules = [
@@ -97,6 +97,28 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       enabled     = true
       description = "Tack health checks"
       expression  = "(http.host in {\"tack.goodkind.io\" \"tack.home.goodkind.io\"} and http.request.method eq \"GET\" and http.request.uri.path eq \"/healthz\")"
+      action      = "skip"
+      action_parameters = {
+        phases = local.bot_fight_mode
+      }
+      logging = { enabled = true }
+    },
+    {
+      ref         = "terrakube_dashboard_api"
+      enabled     = true
+      description = "Terrakube CLI, API, and OIDC clients"
+      expression  = local.terrakube_dashboard_expression
+      action      = "skip"
+      action_parameters = {
+        phases = local.bot_fight_mode
+      }
+      logging = { enabled = true }
+    },
+    {
+      ref         = "terrakube_hooks"
+      enabled     = true
+      description = "Terrakube webhooks and health checks"
+      expression  = local.terrakube_hooks_expression
       action      = "skip"
       action_parameters = {
         phases = local.bot_fight_mode
