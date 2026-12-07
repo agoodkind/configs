@@ -9,7 +9,7 @@ locals {
     guest_hosts = { for connector in values(local.tack_connectors) : "${connector.guest.node}/${connector.guest.vmid}" => connector.guest.hostname }
     lock_endpoints = merge(
       { for connector in values(local.tack_connectors) : connector.guest.node => { user = "root", address = connector.hypervisor.address } },
-      { for connector in values(local.tack_connectors) : connector.guest.hostname => { user = "root", address = split("/", connector.guest.ipv6_cidr)[0] } },
+      { for connector in values(local.tack_connectors) : connector.guest.hostname => { user = "root", address = connector.guest.address } },
     )
   }
 }

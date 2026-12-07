@@ -1,16 +1,16 @@
 resource "proxmox_virtual_environment_container" "guest" {
-  for_each      = local.containers
-  node_name     = local.vp6670.host.name
+  for_each      = local.inventory.lxc
+  node_name     = local.host.name
   vm_id         = each.value.vmid
-  tags          = [each.value.kind, each.value.group]
+  tags          = [each.value.kind]
   started       = true
   start_on_boot = true
   unprivileged  = true
 
   initialization {
-    hostname = each.key
+    hostname = each.value.name
     dns {
-      domain = "vmnet.${local.vp6670.host.site}.goodkind.io"
+      domain = local.host.guest_domain
     }
   }
 
@@ -46,16 +46,16 @@ resource "proxmox_virtual_environment_container" "guest" {
 }
 
 resource "pveguest_container_options" "hostnic" {
-  for_each   = local.containers
-  node       = local.vp6670.host.name
+  for_each   = local.inventory.lxc
+  node       = local.host.name
   vmid       = each.value.vmid
-  options    = { hostnic0 = "link=${each.value.ifname},name=eth0" }
+  options    = { hostnic0 = each.value.hostnic }
   depends_on = [proxmox_virtual_environment_container.guest]
 }
 
 resource "pveguest_apt_packages" "network" {
-  for_each       = local.containers
-  node           = local.vp6670.host.name
+  for_each       = local.inventory.lxc
+  node           = local.host.name
   vmid           = each.value.vmid
   kind           = each.value.kind
   packages       = ["perl", "iproute2", "systemd", "ifupdown", "procps", "isc-dhcp-client", "resolvconf"]
@@ -64,17 +64,17 @@ resource "pveguest_apt_packages" "network" {
 }
 
 resource "pveguest_network_interface" "eth0" {
-  for_each    = local.containers
-  node        = local.vp6670.host.name
+  for_each    = local.inventory.lxc
+  node        = local.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "ifupdown"
-  name        = "eth0"
+  name        = local.host.lxc_interface
   mac         = each.value.mac
   phase       = "active"
   dhcp4       = true
   slaac       = true
-  addresses   = ["${each.value.address}/${local.vp6670.host.guest_prefix_length}"]
-  dns_servers = local.vp6670.host.dns_servers
+  addresses   = [each.value.cidr]
+  dns_servers = local.host.dns_servers
   depends_on  = [pveguest_apt_packages.network]
 }

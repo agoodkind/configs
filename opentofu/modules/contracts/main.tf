@@ -34,6 +34,16 @@ locals {
   onepassword_vaults = jsondecode(file("${path.module}/onepassword-vaults.json"))
 }
 
+module "vp6670" {
+  source = "../../hosts/vp6670"
+}
+
+output "hosts" {
+  value = {
+    vp6670 = module.vp6670
+  }
+}
+
 output "shared_vars" { value = local.shared_vars }
 output "proxmox_token_principal" { value = "${local.shared_vars.proxmox_api_user}!${local.shared_vars.proxmox_token_id}" }
 output "cloudflare_zone_ids" { value = local.cloudflare_zone_ids }

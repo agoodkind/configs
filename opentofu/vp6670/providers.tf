@@ -13,14 +13,14 @@ terraform {
 provider "onepassword" {}
 
 provider "proxmox" {
-  endpoint  = local.api_endpoint
+  endpoint  = local.host.api_endpoint
   api_token = local.api_token
   insecure  = true
 }
 
 provider "pveguest" {
-  nodes = { (local.vp6670.host.name) = {
-    endpoint  = local.api_endpoint
+  nodes = { (local.host.name) = {
+    endpoint  = local.host.api_endpoint
     api_token = local.api_token
     insecure  = true
   } }
@@ -29,7 +29,7 @@ provider "pveguest" {
 
 provider "linux" {
   ssh = {
-    host     = local.management_fqdn
-    host_key = local.vp6670.host.ssh_host_key
+    host     = local.host.management_fqdn
+    host_key = local.host.ssh_host_key
   }
 }

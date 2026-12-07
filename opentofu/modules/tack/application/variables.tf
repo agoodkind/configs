@@ -1,21 +1,8 @@
 variable "guest" {
-  description = "Proxmox VM identity, network addresses, and disk storage."
+  description = "Proxmox node and VM ID of the k3s server that runs Tack."
   type = object({
-    node              = string
-    node_name         = string
-    vmid              = number
-    hostname          = string
-    service_key       = string
-    bridge            = optional(string)
-    mac_address       = string
-    ipv4_cidr         = optional(string)
-    ipv4_gateway      = optional(string)
-    ipv6_cidr         = string
-    ipv6_gateway      = optional(string)
-    dns_servers       = list(string)
-    datastore_id      = string
-    image_datastore   = string
-    snippet_datastore = string
+    node = string
+    vmid = number
   })
 }
 

@@ -1,8 +1,8 @@
 module "base" {
   source   = "../modules/base"
-  for_each = local.guests
+  for_each = local.inventory.guests
 
-  node = local.vp6670.host.name
+  node = local.host.name
   vmid = each.value.vmid
   kind = each.value.kind
   name = each.key
@@ -17,10 +17,10 @@ module "base" {
   revision_file                = module.contracts.shared_vars.guest_prep_revision_file
 
   mail_relay = {
-    username         = "host-${replace(each.value.fqdn, ".", "-")}"
+    username         = each.value.mail_username
     host             = module.contracts.shared_vars.smtp_host
     port             = tonumber(module.contracts.shared_vars.smtp_port)
-    from             = "${each.key}-mailer@${module.contracts.shared_vars.smtp_from_domain}"
+    from             = each.value.mail_from
     password_version = 1
   }
 

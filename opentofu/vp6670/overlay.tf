@@ -1,8 +1,8 @@
 module "overlay" {
   source = "../modules/overlay"
 
-  ssh_host        = local.management_fqdn
-  node_name       = local.vp6670.host.name
+  ssh_host        = local.host.management_fqdn
+  node_name       = local.host.name
   commit          = "c6427c4f65394859840db51ce3a05fbbf8f9dd82"
   guest_api       = true
   automation_user = module.contracts.shared_vars.proxmox_api_user
@@ -11,11 +11,8 @@ module "overlay" {
   acme_plugin     = local.acme_plugin
 
   container_options = {
-    retained_roles = ["PVEAdmin", "AnsibleCT", "ansible-minimal", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
-    hostnic = {
-      vmids = [for guest in local.containers : guest.vmid]
-      links = [for guest in local.containers : guest.ifname]
-    }
-    bpfdelegate = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
+    retained_roles = ["PVEAdmin", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
+    hostnic        = local.inventory.lxc_links
+    bpfdelegate    = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
   }
 }

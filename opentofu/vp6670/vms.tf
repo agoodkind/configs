@@ -1,5 +1,5 @@
 resource "proxmox_download_file" "debian" {
-  node_name          = local.vp6670.host.name
+  node_name          = local.host.name
   datastore_id       = "local"
   content_type       = "import"
   file_name          = "debian-13-generic-amd64-20261103-2651.qcow2"
@@ -9,45 +9,29 @@ resource "proxmox_download_file" "debian" {
 }
 
 data "pveguest_host_sriov" "guests" {
-  node       = local.vp6670.host.name
-  ifname     = local.vp6670.host.guest_port
+  node       = local.host.name
+  ifname     = local.host.guest_port
   depends_on = [pveguest_host_sriov.guests]
 }
 
-data "proxmox_hardware_pci" "vfs" {
-  node_name           = local.vp6670.host.name
-  pci_class_blacklist = []
-  depends_on          = [pveguest_host_sriov.guests]
-}
+module "vf_mapping" {
+  source   = "../modules/proxmox/vf-mapping"
+  for_each = local.inventory.qemu
 
-locals {
-  vm_pci_devices = { for name, guest in local.vms : name => one([
-    for device in data.proxmox_hardware_pci.vfs.devices : device
-    if device.id == data.pveguest_host_sriov.guests.actual_vfs[tostring(guest.vf)].pci
-  ]) }
-}
-
-resource "proxmox_hardware_mapping_pci" "vm" {
-  for_each = local.vm_pci_devices
-  name     = each.key
-
-  map = [{
-    node         = local.vp6670.host.name
-    path         = each.value.id
-    id           = "${trimprefix(each.value.vendor, "0x")}:${trimprefix(each.value.device, "0x")}"
-    subsystem_id = "${trimprefix(each.value.subsystem_vendor, "0x")}:${trimprefix(each.value.subsystem_device, "0x")}"
-    iommu_group  = each.value.iommu_group
-  }]
+  node = each.value.node
+  name = each.value.name
+  vf   = each.value.vf
+  vfs  = data.pveguest_host_sriov.guests.actual_vfs
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = local.vms
-  node_name    = local.vp6670.host.name
+  for_each     = local.inventory.qemu
+  node_name    = local.host.name
   datastore_id = "local"
   content_type = "snippets"
 
   source_raw {
-    file_name = "${each.key}-network.yaml"
+    file_name = each.value.network_snippet
     data = yamlencode({
       version  = 2
       renderer = "networkd"
@@ -57,8 +41,8 @@ resource "proxmox_virtual_environment_file" "vm_network" {
           set-name    = "eth0"
           dhcp4       = true
           accept-ra   = true
-          addresses   = ["${each.value.address}/${local.vp6670.host.guest_prefix_length}"]
-          nameservers = { addresses = local.vp6670.host.dns_servers }
+          addresses   = [each.value.cidr]
+          nameservers = { addresses = local.host.dns_servers }
         }
       }
     })
@@ -67,16 +51,16 @@ resource "proxmox_virtual_environment_file" "vm_network" {
 
 module "vm" {
   source   = "../modules/platform/cloud-vm"
-  for_each = local.vms
+  for_each = local.inventory.qemu
 
   guest = {
-    node              = local.vp6670.host.name
-    node_name         = local.vp6670.host.name
+    node              = local.host.name
+    node_name         = local.host.name
     vmid              = each.value.vmid
-    hostname          = each.value.fqdn
-    service_key       = each.key
+    hostname          = each.value.hostname
+    service_key       = each.value.name
     mac_address       = each.value.mac
-    dns_servers       = local.vp6670.host.dns_servers
+    dns_servers       = local.host.dns_servers
     datastore_id      = "local-lvm"
     image_datastore   = "local"
     snippet_datastore = "local"
@@ -84,8 +68,8 @@ module "vm" {
   cloud_image           = null
   shared_cloud_image_id = proxmox_download_file.debian.id
   network_data_file_id  = proxmox_virtual_environment_file.vm_network[each.key].id
-  pci_mapping           = proxmox_hardware_mapping_pci.vm[each.key].name
-  tags                  = [each.value.kind, each.value.group]
+  pci_mapping           = module.vf_mapping[each.key].name
+  tags                  = [each.value.kind]
   vm_capacity = {
     cores      = each.value.cores
     memory_mib = each.value.memory_mib
@@ -94,13 +78,13 @@ module "vm" {
   initialization = {
     public_keys     = []
     packages        = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
-    filename_prefix = each.key
+    filename_prefix = each.value.name
   }
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each = local.vms
-  node     = local.vp6670.host.name
+  for_each = local.inventory.qemu
+  node     = local.host.name
   vmid     = module.vm[each.key].vmid
   kind     = each.value.kind
   name     = "systemd-networkd-wait-online.service"

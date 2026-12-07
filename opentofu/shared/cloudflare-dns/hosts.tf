@@ -1,16 +1,12 @@
-locals {
-  vp6670 = yamldecode(file("${path.root}/../../hosts/vp6670.yaml"))
-}
-
 resource "cloudflare_dns_record" "vp6670_management" {
   provider = cloudflare.dns
   for_each = {
-    A    = local.vp6670.host.management_ipv4
-    AAAA = local.vp6670.host.management_ipv6
+    A    = module.contracts.hosts.vp6670.host.management_ipv4
+    AAAA = module.contracts.hosts.vp6670.host.management_ipv6
   }
 
   zone_id = local.cloudflare_zone_ids["goodkind.io"]
-  name    = "pve.${local.vp6670.host.name}.management.${local.vp6670.host.site}.goodkind.io"
+  name    = module.contracts.hosts.vp6670.host.management_fqdn
   type    = each.key
   content = each.value
   ttl     = 1
@@ -19,12 +15,12 @@ resource "cloudflare_dns_record" "vp6670_management" {
 
 resource "cloudflare_dns_record" "vp6670_guest" {
   provider = cloudflare.dns
-  for_each = local.vp6670.guests
+  for_each = module.contracts.hosts.vp6670.guests
 
   zone_id = local.cloudflare_zone_ids["goodkind.io"]
-  name    = "${each.key}.vmnet.${local.vp6670.host.site}.goodkind.io"
+  name    = each.value.hostname
   type    = "AAAA"
-  content = "${local.vp6670.host.guest_prefix}${each.value.vmid}"
+  content = each.value.address
   ttl     = 1
   proxied = false
 }
