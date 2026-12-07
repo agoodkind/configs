@@ -10,7 +10,8 @@ locals {
     "http_request_sbfm",
     "http_request_firewall_managed",
   ]
-  update_feed_products = ["securityLevel", "bic", "waf", "rateLimit"]
+  browser_integrity_check = ["bic"]
+  update_feed_products    = ["securityLevel", "bic", "waf", "rateLimit"]
 }
 
 import {
@@ -110,7 +111,8 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       expression  = local.terrakube_dashboard_expression
       action      = "skip"
       action_parameters = {
-        phases = local.bot_fight_mode
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
       }
       logging = { enabled = true }
     },
@@ -121,7 +123,8 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       expression  = local.terrakube_hooks_expression
       action      = "skip"
       action_parameters = {
-        phases = local.bot_fight_mode
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
       }
       logging = { enabled = true }
     },
