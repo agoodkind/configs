@@ -75,6 +75,10 @@
     "title": "tack-qa",
     "description": "Application credentials for QA Tack."
   },
+  "terrakube-prod": {
+    "title": "terrakube-prod",
+    "description": "Application credentials and workspace 1Password tokens for production Terrakube."
+  },
   "vault/shared/cloudflare": {
     "title": "vault/shared/cloudflare",
     "description": "Legacy vault retained until secrets.json finishes migrating to proxmox-vp6670."
