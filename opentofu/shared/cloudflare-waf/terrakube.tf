@@ -1,4 +1,4 @@
-# This file defines Terrakube WAF expressions that shared/cloudflare-waf uses to skip Super Bot Fight Mode for automated clients.
+# This file defines Terrakube WAF path lists and rule expressions that shared/cloudflare-waf uses to skip Super Bot Fight Mode for automated clients.
 
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
@@ -6,19 +6,59 @@ module "terrakube_contracts" {
 }
 
 locals {
-  terrakube_dashboard_expression = replace(
-    trimspace(templatefile("${path.module}/expressions/terrakube-dashboard.tftpl", {
-      hostname = module.terrakube_contracts.prod.dashboard_hostname
-    })),
-    "/\\s+/",
-    " ",
+  terrakube_dashboard_exact_paths = [
+    "/healthz",
+    "/.well-known/terraform.json",
+  ]
+
+  terrakube_dashboard_path_prefixes = [
+    "/access-token/",
+    "/api/",
+    "/dex/",
+    "/logs/",
+    "/oauth/",
+    "/pat/",
+    "/remote/",
+    "/terraform/",
+    "/tfoutput/",
+    "/tfstate/",
+  ]
+
+  terrakube_dashboard_exact_conditions = [
+    for path in local.terrakube_dashboard_exact_paths :
+    "http.request.uri.path eq \"${path}\""
+  ]
+
+  terrakube_dashboard_prefix_conditions = [
+    for prefix in local.terrakube_dashboard_path_prefixes :
+    "starts_with(http.request.uri.path, \"${prefix}\")"
+  ]
+
+  terrakube_dashboard_path_match = join(
+    " or ",
+    concat(
+      local.terrakube_dashboard_exact_conditions,
+      local.terrakube_dashboard_prefix_conditions,
+    ),
   )
 
-  terrakube_hooks_expression = replace(
-    trimspace(templatefile("${path.module}/expressions/terrakube-hooks.tftpl", {
-      hostname = module.terrakube_contracts.prod.hooks_hostname
-    })),
-    "/\\s+/",
-    " ",
+  terrakube_dashboard_expression = format(
+    "(http.host eq \"%s\" and (%s))",
+    module.terrakube_contracts.prod.dashboard_hostname,
+    local.terrakube_dashboard_path_match,
+  )
+
+  terrakube_hooks_path_match = join(
+    " or ",
+    [
+      "http.request.uri.path eq \"/healthz\"",
+      "starts_with(http.request.uri.path, \"/webhook/v1/\")",
+    ],
+  )
+
+  terrakube_hooks_expression = format(
+    "(http.host eq \"%s\" and (%s))",
+    module.terrakube_contracts.prod.hooks_hostname,
+    local.terrakube_hooks_path_match,
   )
 }

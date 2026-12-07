@@ -1,3 +1,0 @@
-(http.host eq "${hostname}"
-  and (http.request.uri.path eq "/healthz"
-    or starts_with(http.request.uri.path, "/webhook/v1/")))
