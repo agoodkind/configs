@@ -1,0 +1,12 @@
+(http.host eq "${hostname}"
+  and (http.request.uri.path in {"/healthz" "/.well-known/terraform.json"}
+    or starts_with(http.request.uri.path, "/access-token/")
+    or starts_with(http.request.uri.path, "/api/")
+    or starts_with(http.request.uri.path, "/dex/")
+    or starts_with(http.request.uri.path, "/logs/")
+    or starts_with(http.request.uri.path, "/oauth/")
+    or starts_with(http.request.uri.path, "/pat/")
+    or starts_with(http.request.uri.path, "/remote/")
+    or starts_with(http.request.uri.path, "/terraform/")
+    or starts_with(http.request.uri.path, "/tfoutput/")
+    or starts_with(http.request.uri.path, "/tfstate/")))
