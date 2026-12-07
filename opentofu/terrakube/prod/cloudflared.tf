@@ -8,7 +8,7 @@ module "cloudflared" {
     vmid        = local.terrakube.vmid
     dns_servers = local.host.dns_servers
   }
-  tunnel_id        = module.contracts.terrakube_tunnel_names.prod
+  tunnel_id        = module.terrakube_contracts.prod.tunnel_name
   token            = trimspace(ephemeral.onepassword_item.cloudflared_tunnel_token.password)
   token_version    = 1
   connector_count  = 1
