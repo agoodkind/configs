@@ -1,11 +1,23 @@
-variable "guest" {
-  description = "Proxmox node, VM ID, hostname, and IPv6 address of the k3s server for Tack."
-  type = object({
+variable "servers" {
+  description = "Map of K3s server guests keyed by guest name."
+  type = map(object({
     node     = string
     vmid     = number
     hostname = string
     address  = string
-  })
+  }))
+}
+
+variable "initial_server" {
+  description = "Key in var.servers that initializes embedded etcd; defaults to the first key alphabetically."
+  type        = string
+  default     = null
+}
+
+variable "ca_hash" {
+  description = "Cluster CA certificate SHA-256 hash used by non-initial servers to authenticate against the initial server."
+  type        = string
+  default     = null
 }
 
 variable "k3s_artifact" {
@@ -27,12 +39,11 @@ variable "cluster_network" {
 }
 
 variable "snapshot" {
-  description = "Existing S3 endpoint, bucket, isolated folder, optional CA PEM, and optional region."
+  description = "Existing S3 endpoint, bucket, isolated folder, and optional region."
   type = object({
     endpoint = string
     bucket   = string
     folder   = string
-    ca_pem   = optional(string)
     region   = optional(string)
     insecure = optional(bool, false)
   })
@@ -66,18 +77,6 @@ variable "server_token" {
 variable "server_token_version" {
   description = "Increment this version when the protected server token file changes."
   type        = number
-}
-
-variable "agent_token" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-  default   = null
-}
-
-variable "agent_token_version" {
-  type    = number
-  default = null
 }
 
 variable "snapshots_enabled" {
