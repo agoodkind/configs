@@ -2,13 +2,9 @@ module "contracts" {
   source = "../../modules/contracts"
 }
 
-module "vp6670" {
-  source = "../../hosts/vp6670"
-}
-
 locals {
   tack_static_route_label = "tack-tmp-statics"
-  tack_static_routes      = module.vp6670.guest_routes
+  tack_static_routes      = module.contracts.hosts.vp6670.guest_routes
 
   warp_include = concat([
     { address = "3eef::/48", description = "Suburban testbed IPv6" },

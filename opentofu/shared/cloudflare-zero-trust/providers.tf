@@ -18,7 +18,7 @@ ephemeral "onepassword_item" "cloudflare_zero_trust_api_token" {
 }
 
 ephemeral "onepassword_item" "proxmox_vp6670_api_token" {
-  vault = module.contracts.onepassword_vaults["proxmox-vp6670"]
+  vault = module.contracts.onepassword_vaults[module.contracts.hosts.vp6670.host.vault]
   title = "api-token"
 }
 
