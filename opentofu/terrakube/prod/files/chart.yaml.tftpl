@@ -1,0 +1,12 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: terrakube
+  namespace: kube-system
+spec:
+  chart: "https://%%{KUBERNETES_API}%/static/charts/${chart_file}"
+  targetNamespace: ${namespace}
+  version: ${jsonencode(chart_version)}
+  failurePolicy: abort
+  valuesContent: |
+    ${values}
