@@ -3,6 +3,10 @@ locals {
     prod = "tack-k3s"
   }
 
+  terrakube_tunnel_names = {
+    prod = "terrakube-prod"
+  }
+
   tack_domain_aliases = {
     "get-tack.com"    = "cfff9eaba9a95c6b6375be80bb88a31c"
     "tack.so"         = "ab327a658a8a5c849315a2833c6ae007"
@@ -66,6 +70,7 @@ output "proxmox_token_principal" { value = "${local.shared_vars.proxmox_api_user
 output "cloudflare_zone_ids" { value = local.cloudflare_zone_ids }
 output "tack_domain_aliases" { value = local.tack_domain_aliases }
 output "tack_k3s_tunnel_names" { value = local.tack_k3s_tunnel_names }
+output "terrakube_tunnel_names" { value = local.terrakube_tunnel_names }
 output "root_domain" { value = local.root_domain }
 output "cloudflare_account_id" { value = local.cloudflare_account_id }
 output "cloudflare_owner_email" { value = local.cloudflare_owner_email }
