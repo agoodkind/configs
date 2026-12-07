@@ -58,6 +58,11 @@ ephemeral "onepassword_item" "s3_secret_key" {
   title = "s3-secret-key"
 }
 
+ephemeral "onepassword_item" "cloudflared_tunnel_token" {
+  vault = module.contracts.onepassword_vaults["terrakube-prod"]
+  title = "cloudflared-tunnel-token"
+}
+
 resource "pveguest_file" "secret" {
   for_each = local.secret_names
   node     = local.terrakube.node
