@@ -48,7 +48,10 @@ locals {
     openldap = "ghcr.io/genesary/openldap:2.7.2-debian-13@sha256:7989cf799434d550060292db696c17323cee5aff894d63ef0c9c68218a82ce33"
     dex      = "ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab"
     nginx    = "docker.io/library/nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3"
+    valkey   = "docker.io/valkey/valkey:9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70"
   }
+
+  valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
   credentials = {
     internal_secret         = trimspace(ephemeral.onepassword_item.internal_secret.password)
@@ -139,6 +142,7 @@ locals {
     storage_region   = local.storage_region
     storage_bucket   = local.storage_bucket
     secret_revision  = local.secret_revision
+    valkey_tag       = local.valkey_tag
   })))
 
   raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
