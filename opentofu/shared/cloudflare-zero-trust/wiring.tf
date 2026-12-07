@@ -1,4 +1,4 @@
-# This file defines shared module lookups and connector wiring that shared/cloudflare-zero-trust uses to assemble Tack tunnel resources.
+# This file defines module lookups, connector map shaping, and alias ingress assembly that shared/cloudflare-zero-trust uses to wire Tack tunnel resources.
 
 module "tack_application" {
   source = "../../modules/configuration/tack/application"
@@ -9,30 +9,25 @@ module "artifacts" {
 }
 
 locals {
-  vp6670 = module.contracts.hosts.vp6670
+  tack_identity     = module.tack_application.identity
+  tack_origin       = local.tack_identity.origin
+  cloudflared_image = module.artifacts.cloudflared_image
 
   tack_connectors = {
     prod = {
-      connector_count = 2
-      guest = merge(local.vp6670.guests.tack-k3s-1, {
-        service_key = local.vp6670.guests.tack-k3s-1.name
-        dns_servers = local.vp6670.host.dns_servers
-      })
-      token_version = 1
+      connector_count = local.tack_connector.connector_count
+      token_version   = local.tack_connector.token_version
+      guest = {
+        node        = local.tack_connector.guest.node
+        vmid        = local.tack_connector.guest.vmid
+        dns_servers = local.tack_connector.host.dns_servers
+      }
       hypervisor = {
-        address      = local.vp6670.host.management_fqdn
-        api_endpoint = local.vp6670.host.api_endpoint
-        node_name    = local.vp6670.host.name
+        api_endpoint = local.tack_connector.host.api_endpoint
+        node_name    = local.tack_connector.host.name
       }
     }
   }
-
-  tack_application_identities = {
-    prod = module.tack_application.identity
-  }
-
-  tack_origin       = local.tack_application_identities.prod.origin
-  cloudflared_image = module.artifacts.cloudflared_image
 
   tack_alias_ingress = [
     for hostname in sort(keys(module.contracts.tack_domain_aliases)) : {
@@ -41,4 +36,10 @@ locals {
       origin_request = { http_host_header = local.tack_home_hostname }
     }
   ]
+
+  tack_ingress = concat(
+    local.tack_primary_ingress,
+    local.tack_alias_ingress,
+    [{ service = "http_status:404" }],
+  )
 }
