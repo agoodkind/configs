@@ -1,14 +1,20 @@
-module "tack_prod" { source = "../../../configuration/tack/prod" }
+module "vp6670" { source = "../../../../hosts/vp6670" }
+module "application" { source = "../../../configuration/tack/application" }
+module "artifacts" { source = "../../../configuration/artifacts" }
 
 locals {
   tack_connectors = {
     prod = {
-      connector_count = module.tack_prod.connector_count
-      guest           = module.tack_prod.tack_k3s.guest
-      token_version   = 1
+      connector_count = 2
+      guest = merge(module.vp6670.guests.tack-k3s-1, {
+        service_key = module.vp6670.guests.tack-k3s-1.name
+        dns_servers = module.vp6670.host.dns_servers
+      })
+      token_version = 1
       hypervisor = {
-        address   = module.tack_prod.service_mapping.vault_hypervisor.fqdn
-        node_name = module.tack_prod.tack_k3s.guest.node_name
+        address      = module.vp6670.host.management_fqdn
+        api_endpoint = module.vp6670.host.api_endpoint
+        node_name    = module.vp6670.host.name
       }
     }
   }
@@ -18,8 +24,8 @@ output "tack_connectors" { value = local.tack_connectors }
 
 output "tack_application_identities" {
   value = {
-    prod = module.tack_prod.application_identity
+    prod = module.application.identity
   }
 }
 
-output "cloudflared_image" { value = module.tack_prod.cloudflared_image }
+output "cloudflared_image" { value = module.artifacts.cloudflared_image }

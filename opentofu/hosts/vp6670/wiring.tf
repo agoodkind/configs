@@ -113,3 +113,7 @@ output "lxc_links" {
     links = values(local.lxc)[*].vf_link
   }
 }
+
+output "guest_routes" {
+  value = sort([for guest in local.derived : "${guest.address}/128"])
+}

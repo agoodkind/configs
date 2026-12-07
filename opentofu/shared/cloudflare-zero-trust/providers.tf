@@ -40,7 +40,7 @@ provider "cloudflare" {
 provider "pveguest" {
   nodes = {
     for connector in values(local.tack_connectors) : connector.guest.node => {
-      endpoint  = format("https://%s:8006", strcontains(connector.hypervisor.address, ":") ? "[${connector.hypervisor.address}]" : connector.hypervisor.address)
+      endpoint  = connector.hypervisor.api_endpoint
       node_name = connector.hypervisor.node_name
       api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_vp6670_api_token.password}"
       insecure  = true
