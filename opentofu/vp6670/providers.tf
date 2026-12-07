@@ -16,6 +16,10 @@ provider "proxmox" {
   endpoint  = local.host.api_endpoint
   api_token = local.api_token
   insecure  = true
+  ssh {
+    agent    = true
+    username = "root"
+  }
 }
 
 provider "pveguest" {
