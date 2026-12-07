@@ -59,11 +59,6 @@ variable "pci_mapping" {
   default = null
 }
 
-variable "secondary_pci_mapping" {
-  type    = string
-  default = null
-}
-
 variable "smbios_family" {
   description = "Set the SMBIOS family to expose the Proxmox-generated VM UUID."
   type        = string

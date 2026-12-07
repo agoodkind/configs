@@ -88,13 +88,6 @@ resource "proxmox_virtual_environment_vm" "server" {
       mapping = hostpci.value
     }
   }
-  dynamic "hostpci" {
-    for_each = var.secondary_pci_mapping == null ? [] : [var.secondary_pci_mapping]
-    content {
-      device  = "hostpci1"
-      mapping = hostpci.value
-    }
-  }
   agent {
     enabled = true
     timeout = "20m"
