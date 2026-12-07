@@ -26,9 +26,21 @@ locals {
     "silver-flare.com" = "de02872854ceebbe1d731e3aef200de2"
   }
 
-  domain            = "goodkind.io"
-  management_domain = "management.collingwood.${local.domain}"
-  terrakube_domain  = "tf.infra.${local.domain}"
+  domain = "goodkind.io"
+
+  sites = {
+    collingwood = {
+      name              = "collingwood"
+      domain            = "collingwood.${local.domain}"
+      management_domain = "management.collingwood.${local.domain}"
+    }
+    suburban = {
+      name   = "suburban"
+      domain = "suburban.${local.domain}"
+    }
+  }
+
+  terrakube_domain = "tf.infra.${local.domain}"
 
   cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email = "alex@goodkind.io"
@@ -51,7 +63,7 @@ output "proxmox_token_principal" { value = "${local.shared_vars.proxmox_api_user
 output "cloudflare_zone_ids" { value = local.cloudflare_zone_ids }
 output "tack_domain_aliases" { value = local.tack_domain_aliases }
 output "tack_k3s_tunnel_names" { value = local.tack_k3s_tunnel_names }
-output "management_domain" { value = local.management_domain }
+output "sites" { value = local.sites }
 output "terrakube_domain" { value = local.terrakube_domain }
 output "cloudflare_account_id" { value = local.cloudflare_account_id }
 output "cloudflare_owner_email" { value = local.cloudflare_owner_email }
