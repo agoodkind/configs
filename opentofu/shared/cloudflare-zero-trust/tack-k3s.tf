@@ -1,12 +1,61 @@
+# This file defines Tack K3s Cloudflare Tunnel, ingress rules, and cloudflared connectors that shared/cloudflare-zero-trust uses to route public HTTPS requests to Tack.
+
+module "tack_application" {
+  source = "../../modules/configuration/tack/application"
+}
+
+module "artifacts" {
+  source = "../../modules/configuration/artifacts"
+}
+
 locals {
-  tack_connectors = module.configuration.tack_connectors
-  tack_ingress = concat([
-    for hostname in concat(["tack.goodkind.io", "tack.home.goodkind.io"], sort(keys(module.contracts.tack_domain_aliases))) : {
+  tack_identity        = module.tack_application.identity
+  tack_origin          = local.tack_identity.origin
+  tack_public_hostname = "tack.${module.contracts.root_domain}"
+  tack_home_hostname   = "tack.home.${module.contracts.root_domain}"
+
+  tack_primary_ingress = [
+    {
+      hostname       = local.tack_public_hostname
+      service        = local.tack_origin
+      origin_request = { http_host_header = local.tack_home_hostname }
+    },
+    {
+      hostname       = local.tack_home_hostname
+      service        = local.tack_origin
+      origin_request = { http_host_header = local.tack_home_hostname }
+    },
+  ]
+
+  tack_alias_ingress = [
+    for hostname in sort(keys(module.contracts.tack_domain_aliases)) : {
       hostname       = hostname
-      service        = module.configuration.tack_application_identities.prod.origin
-      origin_request = { http_host_header = "tack.home.goodkind.io" }
+      service        = local.tack_origin
+      origin_request = { http_host_header = local.tack_home_hostname }
     }
-  ], [{ service = "http_status:404" }])
+  ]
+
+  tack_ingress = concat(
+    local.tack_primary_ingress,
+    local.tack_alias_ingress,
+    [{ service = "http_status:404" }],
+  )
+
+  tack_connectors = {
+    prod = {
+      connector_count = 2
+      token_version   = 1
+      guest = {
+        node        = module.contracts.hosts.vp6670.guests.tack-k3s-1.node
+        vmid        = module.contracts.hosts.vp6670.guests.tack-k3s-1.vmid
+        dns_servers = module.contracts.hosts.vp6670.host.dns_servers
+      }
+      hypervisor = {
+        api_endpoint = module.contracts.hosts.vp6670.host.api_endpoint
+        node_name    = module.contracts.hosts.vp6670.host.name
+      }
+    }
+  }
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
@@ -16,10 +65,6 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
   account_id = module.contracts.cloudflare_account_id
   name       = module.contracts.tack_k3s_tunnel_names[each.key]
   config_src = "cloudflare"
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared_config" "tack_k3s" {
@@ -52,11 +97,11 @@ module "tack_cloudflared" {
   token            = data.cloudflare_zero_trust_tunnel_cloudflared_token.tack_k3s[each.key].token
   token_version    = each.value.token_version
   connector_count  = each.value.connector_count
-  namespace        = module.configuration.tack_application_identities[each.key].namespace
-  connector_prefix = module.configuration.tack_application_identities[each.key].connector_prefix
-  manifest_prefix  = module.configuration.tack_application_identities[each.key].connector_manifest_prefix
-  revision_label   = module.configuration.tack_application_identities[each.key].revision_label
-  image            = module.configuration.cloudflared_image
+  namespace        = local.tack_identity.namespace
+  connector_prefix = local.tack_identity.connector_prefix
+  manifest_prefix  = local.tack_identity.connector_manifest_prefix
+  revision_label   = local.tack_identity.revision_label
+  image            = module.artifacts.cloudflared_image
 
   depends_on = [cloudflare_zero_trust_tunnel_cloudflared_config.tack_k3s]
 }

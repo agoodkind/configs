@@ -40,5 +40,3 @@ module "cloudflare" {
 
   warp_include = local.warp_include
 }
-
-module "configuration" { source = "../../modules/shared/cloudflare-zero-trust/configuration" }
