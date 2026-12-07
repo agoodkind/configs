@@ -32,7 +32,7 @@ resource "pveguest_file" "kafka_unit" {
   vmid    = local.kafka.vmid
   kind    = local.kafka.kind
   path    = "/etc/systemd/system/tack-k3s-kafka-listener.service"
-  content = file("${path.module}/../../modules/tack/application/files/tack-k3s-kafka-listener.service")
+  content = file("${path.module}/files/tack-k3s-kafka-listener.service")
 }
 
 resource "pveguest_systemd_unit" "kafka_listener" {
@@ -54,7 +54,7 @@ resource "pveguest_file" "ndppd_config" {
   vmid = local.kafka.vmid
   kind = local.kafka.kind
   path = "/etc/ndppd.conf"
-  content = templatefile("${path.module}/../../modules/docker-guest/files/ndppd.conf.tftpl", {
+  content = templatefile("${path.module}/files/ndppd.conf.tftpl", {
     interface = "eth0"
     prefix    = local.docker_subnet
     method    = "static"
@@ -66,7 +66,7 @@ resource "pveguest_file" "ndppd_unit" {
   vmid    = local.kafka.vmid
   kind    = local.kafka.kind
   path    = "/etc/systemd/system/ndppd.service"
-  content = file("${path.module}/../../modules/docker-guest/files/ndppd.service")
+  content = file("${path.module}/files/ndppd.service")
 }
 
 resource "pveguest_systemd_unit" "ndppd" {
