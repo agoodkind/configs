@@ -3,8 +3,9 @@ locals {
   manifest_path      = "/var/lib/rancher/k3s/server/manifests"
   chart_version      = "4.7.20"
   chart_file         = "terrakube-${local.chart_version}.tgz"
-  dashboard_hostname = "dashboard.tf.infra.goodkind.io"
-  hooks_hostname     = "hooks.tf.infra.goodkind.io"
+  domain             = module.contracts.terrakube_domain
+  dashboard_hostname = "dashboard.${local.domain}"
+  hooks_hostname     = "hooks.${local.domain}"
   dashboard_url      = "https://${local.dashboard_hostname}"
   dex_issuer         = "${local.dashboard_url}/dex"
   dex_client_id      = "terrakube"
