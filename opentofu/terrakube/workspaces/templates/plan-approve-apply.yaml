@@ -1,0 +1,12 @@
+# This file defines a manual-approval Terrakube workflow that operators use when an apply requires review before execution.
+flow:
+  - type: "terraformPlan"
+    name: "Plan"
+    step: 100
+  - type: "approval"
+    name: "Approve"
+    step: 150
+    team: "TERRAKUBE_ADMIN"
+  - type: "terraformApply"
+    name: "Apply"
+    step: 200
