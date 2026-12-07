@@ -64,9 +64,9 @@ module "tack_application" {
       AUDIT_KAFKA_BROKERS             = "[${local.kafka_address}]:29092"
     }
     ledger_hosts = {
-      yb1 = module.vp6670.guests.tack-data1.address
-      yb2 = module.vp6670.guests.tack-data2.address
-      yb3 = module.vp6670.guests.tack-data3.address
+      yb1 = local.inventory.guests.tack-data1.address
+      yb2 = local.inventory.guests.tack-data2.address
+      yb3 = local.inventory.guests.tack-data3.address
     }
     ledger_ca_pem = file("${path.module}/files/ledger-ca.crt")
   }

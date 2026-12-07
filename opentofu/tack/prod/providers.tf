@@ -9,8 +9,8 @@ terraform {
 provider "onepassword" {}
 
 provider "pveguest" {
-  nodes = { (module.vp6670.host.name) = {
-    endpoint  = module.vp6670.host.api_endpoint
+  nodes = { (local.host.name) = {
+    endpoint  = local.host.api_endpoint
     api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
     insecure  = true
   } }

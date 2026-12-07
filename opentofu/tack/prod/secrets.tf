@@ -1,5 +1,5 @@
 ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.contracts.onepassword_vaults["proxmox-vp6670"]
+  vault = module.contracts.onepassword_vaults[local.host.vault]
   title = "api-token"
 }
 
