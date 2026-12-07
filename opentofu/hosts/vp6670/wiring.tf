@@ -51,6 +51,7 @@ locals {
 
 output "host" {
   value = merge(local.host, {
+    vault                   = "proxmox-${local.host.name}"
     guest_domain            = local.guest_domain
     management_domain       = local.management_domain
     management_fqdn         = local.management_fqdn

@@ -4,43 +4,43 @@ import {
 }
 
 import {
-  to = proxmox_acme_account.vp6670
+  to = proxmox_acme_account.host
   id = local.acme_account
 }
 
 import {
-  to = proxmox_acme_dns_plugin.vp6670
+  to = proxmox_acme_dns_plugin.host
   id = local.acme_plugin
 }
 
 import {
-  to = proxmox_acme_certificate.vp6670
-  id = module.vp6670.host.name
+  to = proxmox_acme_certificate.host
+  id = local.host.name
 }
 
 import {
   to = pveguest_host_network_interface.management
-  id = module.vp6670.host.management_interface_id
+  id = local.host.management_interface_id
 }
 
 import {
   to = pveguest_host_network_interface.guest_port
-  id = module.vp6670.host.guest_port_id
+  id = local.host.guest_port_id
 }
 
 import {
   to = pveguest_host_sriov.guests
-  id = module.vp6670.host.guest_port_id
+  id = local.host.guest_port_id
 }
 
 import {
-  for_each = module.vp6670.lxc
+  for_each = local.inventory.lxc
   to       = proxmox_virtual_environment_container.guest[each.key]
   id       = each.value.import_id
 }
 
 import {
-  for_each = module.vp6670.lxc
+  for_each = local.inventory.lxc
   to       = pveguest_container_options.hostnic[each.key]
   id       = each.value.import_id
 }

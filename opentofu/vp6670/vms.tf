@@ -1,5 +1,5 @@
 resource "proxmox_download_file" "debian" {
-  node_name          = module.vp6670.host.name
+  node_name          = local.host.name
   datastore_id       = "local"
   content_type       = "import"
   file_name          = "debian-13-generic-amd64-20261103-2651.qcow2"
@@ -9,14 +9,14 @@ resource "proxmox_download_file" "debian" {
 }
 
 data "pveguest_host_sriov" "guests" {
-  node       = module.vp6670.host.name
-  ifname     = module.vp6670.host.guest_port
+  node       = local.host.name
+  ifname     = local.host.guest_port
   depends_on = [pveguest_host_sriov.guests]
 }
 
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
-  for_each = module.vp6670.qemu
+  for_each = local.inventory.qemu
 
   node = each.value.node
   name = each.value.name
@@ -25,8 +25,8 @@ module "vf_mapping" {
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = module.vp6670.qemu
-  node_name    = module.vp6670.host.name
+  for_each     = local.inventory.qemu
+  node_name    = local.host.name
   datastore_id = "local"
   content_type = "snippets"
 
@@ -42,7 +42,7 @@ resource "proxmox_virtual_environment_file" "vm_network" {
           dhcp4       = true
           accept-ra   = true
           addresses   = [each.value.cidr]
-          nameservers = { addresses = module.vp6670.host.dns_servers }
+          nameservers = { addresses = local.host.dns_servers }
         }
       }
     })
@@ -51,16 +51,16 @@ resource "proxmox_virtual_environment_file" "vm_network" {
 
 module "vm" {
   source   = "../modules/platform/cloud-vm"
-  for_each = module.vp6670.qemu
+  for_each = local.inventory.qemu
 
   guest = {
-    node              = module.vp6670.host.name
-    node_name         = module.vp6670.host.name
+    node              = local.host.name
+    node_name         = local.host.name
     vmid              = each.value.vmid
     hostname          = each.value.hostname
     service_key       = each.value.name
     mac_address       = each.value.mac
-    dns_servers       = module.vp6670.host.dns_servers
+    dns_servers       = local.host.dns_servers
     datastore_id      = "local-lvm"
     image_datastore   = "local"
     snippet_datastore = "local"
@@ -83,8 +83,8 @@ module "vm" {
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each = module.vp6670.qemu
-  node     = module.vp6670.host.name
+  for_each = local.inventory.qemu
+  node     = local.host.name
   vmid     = module.vm[each.key].vmid
   kind     = each.value.kind
   name     = "systemd-networkd-wait-online.service"

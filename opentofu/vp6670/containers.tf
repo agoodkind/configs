@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_container" "guest" {
-  for_each      = module.vp6670.lxc
-  node_name     = module.vp6670.host.name
+  for_each      = local.inventory.lxc
+  node_name     = local.host.name
   vm_id         = each.value.vmid
   tags          = [each.value.kind]
   started       = true
@@ -10,7 +10,7 @@ resource "proxmox_virtual_environment_container" "guest" {
   initialization {
     hostname = each.value.name
     dns {
-      domain = module.vp6670.host.guest_domain
+      domain = local.host.guest_domain
     }
   }
 
@@ -46,16 +46,16 @@ resource "proxmox_virtual_environment_container" "guest" {
 }
 
 resource "pveguest_container_options" "hostnic" {
-  for_each   = module.vp6670.lxc
-  node       = module.vp6670.host.name
+  for_each   = local.inventory.lxc
+  node       = local.host.name
   vmid       = each.value.vmid
   options    = { hostnic0 = each.value.hostnic }
   depends_on = [proxmox_virtual_environment_container.guest]
 }
 
 resource "pveguest_apt_packages" "network" {
-  for_each       = module.vp6670.lxc
-  node           = module.vp6670.host.name
+  for_each       = local.inventory.lxc
+  node           = local.host.name
   vmid           = each.value.vmid
   kind           = each.value.kind
   packages       = ["perl", "iproute2", "systemd", "ifupdown", "procps", "isc-dhcp-client", "resolvconf"]
@@ -64,17 +64,17 @@ resource "pveguest_apt_packages" "network" {
 }
 
 resource "pveguest_network_interface" "eth0" {
-  for_each    = module.vp6670.lxc
-  node        = module.vp6670.host.name
+  for_each    = local.inventory.lxc
+  node        = local.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "ifupdown"
-  name        = module.vp6670.host.lxc_interface
+  name        = local.host.lxc_interface
   mac         = each.value.mac
   phase       = "active"
   dhcp4       = true
   slaac       = true
   addresses   = [each.value.cidr]
-  dns_servers = module.vp6670.host.dns_servers
+  dns_servers = local.host.dns_servers
   depends_on  = [pveguest_apt_packages.network]
 }

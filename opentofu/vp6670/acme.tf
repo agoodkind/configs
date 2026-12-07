@@ -4,7 +4,7 @@ locals {
   acme_plugin_data_version = 2
 }
 
-resource "proxmox_acme_account" "vp6670" {
+resource "proxmox_acme_account" "host" {
   name       = local.acme_account
   contact    = module.contracts.cloudflare_owner_email
   directory  = "https://acme-v02.api.letsencrypt.org/directory"
@@ -12,7 +12,7 @@ resource "proxmox_acme_account" "vp6670" {
   depends_on = [module.overlay]
 }
 
-resource "proxmox_acme_dns_plugin" "vp6670" {
+resource "proxmox_acme_dns_plugin" "host" {
   plugin = local.acme_plugin
   api    = "cf"
 
@@ -26,13 +26,13 @@ resource "proxmox_acme_dns_plugin" "vp6670" {
   depends_on = [module.overlay]
 }
 
-resource "proxmox_acme_certificate" "vp6670" {
-  node_name = module.vp6670.host.name
-  account   = proxmox_acme_account.vp6670.name
+resource "proxmox_acme_certificate" "host" {
+  node_name = local.host.name
+  account   = proxmox_acme_account.host.name
 
   domains = [{
-    domain = module.vp6670.host.management_fqdn
-    plugin = proxmox_acme_dns_plugin.vp6670.plugin
+    domain = local.host.management_fqdn
+    plugin = proxmox_acme_dns_plugin.host.plugin
   }]
 
   depends_on = [module.overlay]

@@ -1,8 +1,8 @@
 module "base" {
   source   = "../modules/base"
-  for_each = module.vp6670.guests
+  for_each = local.inventory.guests
 
-  node = module.vp6670.host.name
+  node = local.host.name
   vmid = each.value.vmid
   kind = each.value.kind
   name = each.key

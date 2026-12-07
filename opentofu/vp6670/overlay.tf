@@ -1,8 +1,8 @@
 module "overlay" {
   source = "../modules/overlay"
 
-  ssh_host        = module.vp6670.host.management_fqdn
-  node_name       = module.vp6670.host.name
+  ssh_host        = local.host.management_fqdn
+  node_name       = local.host.name
   commit          = "c6427c4f65394859840db51ce3a05fbbf8f9dd82"
   guest_api       = true
   automation_user = module.contracts.shared_vars.proxmox_api_user
@@ -12,7 +12,7 @@ module "overlay" {
 
   container_options = {
     retained_roles = ["PVEAdmin", "SysModify", "PVEVMAdmin", "ScopedAcmeCertificate"]
-    hostnic        = module.vp6670.lxc_links
+    hostnic        = local.inventory.lxc_links
     bpfdelegate    = { vmids = [], cmds = [], maps = [], progs = [], attachs = [] }
   }
 }
