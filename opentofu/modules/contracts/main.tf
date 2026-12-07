@@ -26,8 +26,9 @@ locals {
     "silver-flare.com" = "de02872854ceebbe1d731e3aef200de2"
   }
 
-  management_domain = "management.collingwood.goodkind.io"
-  terrakube_domain  = "tf.infra.${module.vp6670.host.domain}"
+  domain            = "goodkind.io"
+  management_domain = "management.collingwood.${local.domain}"
+  terrakube_domain  = "tf.infra.${local.domain}"
 
   cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email = "alex@goodkind.io"
