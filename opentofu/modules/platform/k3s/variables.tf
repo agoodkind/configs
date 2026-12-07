@@ -32,11 +32,13 @@ variable "k3s_artifact" {
 variable "cluster_network" {
   description = "Distinct Pod and Service CIDRs (IPv6 primary, optional IPv4 secondary) and the CoreDNS Service address."
   type = object({
-    pod_cidr          = string
-    service_cidr      = string
-    dns_address       = string
-    ipv4_pod_cidr     = optional(string)
-    ipv4_service_cidr = optional(string)
+    pod_cidr     = string
+    service_cidr = string
+    dns_address  = string
+    ipv4 = optional(object({
+      pod_cidr     = string
+      service_cidr = string
+    }))
   })
 }
 

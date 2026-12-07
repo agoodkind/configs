@@ -3,9 +3,9 @@ locals {
   initial_server     = var.servers[local.initial_server_key]
   initial_endpoint   = "https://[${local.initial_server.address}]:6443"
 
-  dual_stack   = var.cluster_network.ipv4_pod_cidr != null
-  cluster_cidr = local.dual_stack ? "${var.cluster_network.pod_cidr},${var.cluster_network.ipv4_pod_cidr}" : var.cluster_network.pod_cidr
-  service_cidr = local.dual_stack ? "${var.cluster_network.service_cidr},${var.cluster_network.ipv4_service_cidr}" : var.cluster_network.service_cidr
+  dual_stack   = var.cluster_network.ipv4 != null
+  cluster_cidr = local.dual_stack ? "${var.cluster_network.pod_cidr},${var.cluster_network.ipv4.pod_cidr}" : var.cluster_network.pod_cidr
+  service_cidr = local.dual_stack ? "${var.cluster_network.service_cidr},${var.cluster_network.ipv4.service_cidr}" : var.cluster_network.service_cidr
 
   snapshot_configuration = {
     "etcd-snapshot-compress"      = true
