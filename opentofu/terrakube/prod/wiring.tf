@@ -11,7 +11,7 @@ locals {
   chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name         = "terrakube"
   chart_version      = "4.7.20"
-  domain             = module.contracts.terrakube_domain
+  domain             = "tf.infra.goodkind.io"
   dashboard_hostname = "dashboard.${local.domain}"
   hooks_hostname     = "hooks.${local.domain}"
   dashboard_url      = "https://${local.dashboard_hostname}"
