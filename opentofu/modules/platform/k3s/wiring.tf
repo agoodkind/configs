@@ -26,6 +26,7 @@ locals {
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
       { for key, value in { "server" = local.initial_endpoint } : key => value if name != local.initial_server_key },
       { for key, value in { "node-ip" = guest.address } : key => value if !local.dual_stack },
+      { for key, value in { "kubelet-arg" = ["node-ip=::"] } : key => value if local.dual_stack },
       {
         "secrets-encryption"    = true
         "node-name"             = guest.hostname
@@ -55,30 +56,11 @@ locals {
     for name, guest in var.servers : name => {
       node         = guest.node
       vmid         = guest.vmid
-      address      = guest.address
       guest        = guest
       config_yaml  = yamlencode(local.cluster_configurations[name])
       token_prefix = name == local.initial_server_key ? "" : "K10${var.ca_hash}::server:"
     }
   }
 
-  snapshot_servers   = var.snapshots_enabled ? local.servers : {}
-  dual_stack_servers = local.dual_stack ? local.servers : {}
-
-  server_restart_on = {
-    for name, server in local.servers : name => merge(
-      {
-        binary               = module.runtime[name].binary_write_id
-        configuration        = pveguest_file.configuration[name].write_id
-        server_token         = pveguest_file.server_token[name].write_id
-        snapshot_credentials = try(pveguest_file.snapshot_credentials[name].write_id, "disabled")
-        registry             = module.runtime[name].registry_write_id
-        service              = pveguest_file.service[name].write_id
-      },
-      local.dual_stack ? {
-        node_ip_script = pveguest_file.node_ip_script[name].write_id
-        node_ip_dropin = pveguest_file.node_ip_dropin[name].write_id
-      } : {},
-    )
-  }
+  snapshot_servers = var.snapshots_enabled ? local.servers : {}
 }

@@ -49,27 +49,6 @@ resource "pveguest_file" "snapshot_credentials" {
   content_wo_version = var.snapshot_credentials_version
 }
 
-resource "pveguest_file" "node_ip_script" {
-  for_each = local.dual_stack_servers
-  node     = each.value.node
-  vmid     = each.value.vmid
-  kind     = "qemu"
-  path     = "/usr/local/lib/k3s-node-ip.sh"
-  mode     = "0755"
-  content = templatefile("${path.module}/files/k3s-node-ip.sh.tftpl", {
-    ipv6_address = each.value.address
-  })
-}
-
-resource "pveguest_file" "node_ip_dropin" {
-  for_each = local.dual_stack_servers
-  node     = each.value.node
-  vmid     = each.value.vmid
-  kind     = "qemu"
-  path     = "/etc/systemd/system/k3s.service.d/50-node-ip.conf"
-  content  = file("${path.module}/files/k3s-node-ip.conf")
-}
-
 resource "pveguest_file" "service" {
   for_each = local.servers
   node     = each.value.node
@@ -80,12 +59,20 @@ resource "pveguest_file" "service" {
 }
 
 resource "pveguest_systemd_unit" "server" {
-  for_each   = local.servers
-  node       = each.value.node
-  vmid       = each.value.vmid
-  kind       = "qemu"
-  name       = "k3s.service"
-  enabled    = true
-  active     = true
-  restart_on = local.server_restart_on[each.key]
+  for_each = local.servers
+  node     = each.value.node
+  vmid     = each.value.vmid
+  kind     = "qemu"
+  name     = "k3s.service"
+  enabled  = true
+  active   = true
+
+  restart_on = {
+    binary               = module.runtime[each.key].binary_write_id
+    configuration        = pveguest_file.configuration[each.key].write_id
+    server_token         = pveguest_file.server_token[each.key].write_id
+    snapshot_credentials = try(pveguest_file.snapshot_credentials[each.key].write_id, "disabled")
+    registry             = module.runtime[each.key].registry_write_id
+    service              = pveguest_file.service[each.key].write_id
+  }
 }
