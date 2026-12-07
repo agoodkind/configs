@@ -26,7 +26,6 @@ locals {
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
       { for key, value in { "server" = local.initial_endpoint } : key => value if name != local.initial_server_key },
       { for key, value in { "node-ip" = guest.address } : key => value if !local.dual_stack },
-      { for key, value in { "kubelet-arg" = ["node-ip=::"] } : key => value if local.dual_stack },
       {
         "secrets-encryption"    = true
         "node-name"             = guest.hostname
