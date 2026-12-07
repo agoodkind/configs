@@ -3,13 +3,27 @@ variable "root_domain" {
 }
 
 locals {
-  name   = "collingwood"
-  domain = "${local.name}.${var.root_domain}"
+  name        = "collingwood"
+  domain      = "${local.name}.${var.root_domain}"
+  shared_ipv4 = "10.230.0.0/24"
+  shared_ipv6 = "3d06:bad:b01:300::/64"
   networks = {
-    management = "management.${local.domain}"
-    vmnet      = "vmnet.${local.domain}"
-    general    = "general.${local.domain}"
-    privileged = "privileged.${local.domain}"
+    management = {
+      domain = "management.${local.domain}"
+      ipv4   = local.shared_ipv4
+      ipv6   = local.shared_ipv6
+    }
+    vmnet = {
+      domain = "vmnet.${local.domain}"
+      ipv4   = local.shared_ipv4
+      ipv6   = local.shared_ipv6
+    }
+    general = {
+      domain = "general.${local.domain}"
+    }
+    privileged = {
+      domain = "privileged.${local.domain}"
+    }
   }
 }
 
