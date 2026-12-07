@@ -23,19 +23,44 @@ resource "pveguest_file" "namespace" {
   depends_on = [module.k3s]
 }
 
-resource "pveguest_file" "database" {
+resource "pveguest_file" "database_service" {
   node = local.terrakube.node
   vmid = local.terrakube.vmid
   kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-postgres.yaml"
-  content = templatefile("${path.module}/files/database.yaml.tftpl", {
+  path = "${local.manifest_path}/terrakube-postgres-service.yaml"
+  content = templatefile("${path.module}/files/database-service.yaml.tftpl", {
     namespace = local.namespace
     database  = local.database
-    images    = local.images
+  })
+
+  depends_on = [pveguest_file.secrets]
+}
+
+resource "pveguest_file" "database_init" {
+  node = local.terrakube.node
+  vmid = local.terrakube.vmid
+  kind = local.terrakube.kind
+  path = "${local.manifest_path}/terrakube-postgres-init.yaml"
+  content = templatefile("${path.module}/files/database-init.yaml.tftpl", {
+    namespace = local.namespace
     init_sql  = local.init_sql
   })
 
   depends_on = [pveguest_file.secrets]
+}
+
+resource "pveguest_file" "database_statefulset" {
+  node = local.terrakube.node
+  vmid = local.terrakube.vmid
+  kind = local.terrakube.kind
+  path = "${local.manifest_path}/terrakube-postgres-statefulset.yaml"
+  content = templatefile("${path.module}/files/database-statefulset.yaml.tftpl", {
+    namespace = local.namespace
+    database  = local.database
+    images    = local.images
+  })
+
+  depends_on = [pveguest_file.database_service, pveguest_file.database_init]
 }
 
 resource "pveguest_file" "workloads" {
@@ -68,5 +93,9 @@ resource "pveguest_file" "chart" {
     values        = local.chart_values
   })
 
-  depends_on = [pveguest_download.chart, pveguest_file.workloads, pveguest_file.database]
+  depends_on = [
+    pveguest_download.chart,
+    pveguest_file.workloads,
+    pveguest_file.database_statefulset,
+  ]
 }
