@@ -5,7 +5,7 @@ resource "cloudflare_dns_record" "vp6670_management" {
     AAAA = module.contracts.hosts.vp6670.host.management_ipv6
   }
 
-  zone_id = local.cloudflare_zone_ids["goodkind.io"]
+  zone_id = module.contracts.cloudflare_zones.goodkind.id
   name    = module.contracts.hosts.vp6670.host.management_fqdn
   type    = each.key
   content = each.value
@@ -17,7 +17,7 @@ resource "cloudflare_dns_record" "vp6670_guest" {
   provider = cloudflare.dns
   for_each = module.contracts.hosts.vp6670.guests
 
-  zone_id = local.cloudflare_zone_ids["goodkind.io"]
+  zone_id = module.contracts.cloudflare_zones.goodkind.id
   name    = each.value.hostname
   type    = "AAAA"
   content = each.value.address

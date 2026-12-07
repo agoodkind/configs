@@ -3,10 +3,6 @@ locals {
     prod = "tack-k3s"
   }
 
-  terrakube_tunnel_names = {
-    prod = "terrakube-prod"
-  }
-
   tack_domain_aliases = {
     "get-tack.com"    = "cfff9eaba9a95c6b6375be80bb88a31c"
     "tack.so"         = "ab327a658a8a5c849315a2833c6ae007"
@@ -25,12 +21,20 @@ locals {
     "smtp_from_domain"         = "goodkind.io"
   }
 
-  cloudflare_zone_ids = {
-    "goodkind.io"      = "13ccc5ba064b1661495c0ec86511e9a7"
-    "silver-flare.com" = "de02872854ceebbe1d731e3aef200de2"
+  root_domain = "goodkind.io"
+
+  cloudflare_zones = {
+    goodkind = {
+      domain = local.root_domain
+      id     = "13ccc5ba064b1661495c0ec86511e9a7"
+    }
+    silver_flare = {
+      domain = "silver-flare.com"
+      id     = "de02872854ceebbe1d731e3aef200de2"
+    }
   }
 
-  root_domain = "goodkind.io"
+  cloudflare_zone_ids = { for _, zone in local.cloudflare_zones : zone.domain => zone.id }
 
   cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email = "alex@goodkind.io"
@@ -67,10 +71,10 @@ output "sites" {
 
 output "shared_vars" { value = local.shared_vars }
 output "proxmox_token_principal" { value = "${local.shared_vars.proxmox_api_user}!${local.shared_vars.proxmox_token_id}" }
+output "cloudflare_zones" { value = local.cloudflare_zones }
 output "cloudflare_zone_ids" { value = local.cloudflare_zone_ids }
 output "tack_domain_aliases" { value = local.tack_domain_aliases }
 output "tack_k3s_tunnel_names" { value = local.tack_k3s_tunnel_names }
-output "terrakube_tunnel_names" { value = local.terrakube_tunnel_names }
 output "root_domain" { value = local.root_domain }
 output "cloudflare_account_id" { value = local.cloudflare_account_id }
 output "cloudflare_owner_email" { value = local.cloudflare_owner_email }
