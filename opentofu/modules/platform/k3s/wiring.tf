@@ -3,6 +3,10 @@ locals {
   initial_server     = var.servers[local.initial_server_key]
   initial_endpoint   = "https://[${local.initial_server.address}]:6443"
 
+  dual_stack   = var.cluster_network.ipv4 != null
+  cluster_cidr = local.dual_stack ? "${var.cluster_network.pod_cidr},${var.cluster_network.ipv4.pod_cidr}" : var.cluster_network.pod_cidr
+  service_cidr = local.dual_stack ? "${var.cluster_network.service_cidr},${var.cluster_network.ipv4.service_cidr}" : var.cluster_network.service_cidr
+
   snapshot_configuration = {
     "etcd-snapshot-compress"      = true
     "etcd-snapshot-schedule-cron" = "0 */12 * * *"
@@ -21,15 +25,15 @@ locals {
     for name, guest in var.servers : name => merge(
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
       { for key, value in { "server" = local.initial_endpoint } : key => value if name != local.initial_server_key },
+      { for key, value in { "node-ip" = guest.address } : key => value if !local.dual_stack },
       {
         "secrets-encryption"    = true
         "node-name"             = guest.hostname
-        "node-ip"               = guest.address
         "advertise-address"     = guest.address
         "bind-address"          = "::"
         "tls-san"               = [guest.hostname, guest.address]
-        "cluster-cidr"          = var.cluster_network.pod_cidr
-        "service-cidr"          = var.cluster_network.service_cidr
+        "cluster-cidr"          = local.cluster_cidr
+        "service-cidr"          = local.service_cidr
         "cluster-dns"           = var.cluster_network.dns_address
         "flannel-ipv6-masq"     = true
         "disable"               = ["traefik", "servicelb"]

@@ -27,6 +27,10 @@ locals {
     pod_cidr     = "fd42:7466:1::/56"
     service_cidr = "fd42:7466:2::/112"
     dns_address  = "fd42:7466:2::a"
+    ipv4 = {
+      pod_cidr     = "10.42.0.0/16"
+      service_cidr = "10.43.0.0/16"
+    }
   }
 
   ldap_root   = "dc=terrakube,dc=internal"
