@@ -59,8 +59,8 @@ output "host" {
     lxc_interface           = local.lxc_interface
     management_ipv4_cidr    = "${local.host.management_ipv4}/${local.host.management_ipv4_prefix}"
     management_ipv6_cidr    = "${local.host.management_ipv6}/${local.host.management_ipv6_prefix}"
-    management_interface_id = "${local.host.name}/${local.host.management_interface}"
-    guest_port_id           = "${local.host.name}/${local.host.guest_port}"
+    management_interface_id = "${local.host.name}:${local.host.management_interface}"
+    guest_port_id           = "${local.host.name}:${local.host.guest_port}"
     hosts_entries = {
       ipv4 = {
         line  = "${local.host.management_ipv4} ${local.management_fqdn} ${local.host.name}"
