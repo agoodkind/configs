@@ -11,8 +11,8 @@ locals {
   chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name         = "terrakube"
   chart_version      = "4.7.20"
-  dashboard_hostname = module.terrakube_contracts.prod.dashboard_hostname
-  hooks_hostname     = module.terrakube_contracts.prod.hooks_hostname
+  dashboard_hostname = module.terrakube_contracts.dashboard_hostname
+  hooks_hostname     = module.terrakube_contracts.hooks_hostname
   dashboard_url      = "https://${local.dashboard_hostname}"
   dex_issuer         = "${local.dashboard_url}/dex"
   dex_client_id      = "terrakube"

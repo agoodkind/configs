@@ -14,7 +14,7 @@ variable "vault_tofu_state_passphrase" {
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "proxmox_xr11_root_password" {
-  vault = module.contracts.onepassword_vaults["proxmox-xr11"]
+  vault = module.contracts.onepassword_vaults.proxmox-xr11
   title = "root-password"
 }
 

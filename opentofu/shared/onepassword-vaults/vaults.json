@@ -75,9 +75,9 @@
     "title": "tack-qa",
     "description": "Application credentials for QA Tack."
   },
-  "terrakube-prod": {
-    "title": "terrakube-prod",
-    "description": "Application credentials and workspace 1Password tokens for production Terrakube."
+  "terrakube": {
+    "title": "terrakube",
+    "description": "Application credentials and workspace 1Password tokens for Terrakube."
   },
   "vault/shared/cloudflare": {
     "title": "vault/shared/cloudflare",

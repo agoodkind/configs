@@ -5,9 +5,8 @@ module "contracts" {
 }
 
 locals {
-  shared_vars         = module.contracts.shared_vars
-  service_mapping     = module.configuration.service_mapping
-  cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
+  shared_vars     = module.contracts.shared_vars
+  service_mapping = module.configuration.service_mapping
 }
 
 resource "proxmox_acme_account" "suburban" {
@@ -41,7 +40,7 @@ resource "proxmox_acme_dns_plugin" "suburban" {
 
   data_wo = {
     CF_Account_ID = module.contracts.cloudflare_account_id
-    CF_Zone_ID    = local.cloudflare_zone_ids["goodkind.io"]
+    CF_Zone_ID    = module.contracts.cloudflare_zones.goodkind.id
     CF_Token      = ephemeral.onepassword_item.proxmox_p8z68_v_lx_acme_cloudflare_token.password
   }
   data_wo_version = local.acme_plugin_data_version

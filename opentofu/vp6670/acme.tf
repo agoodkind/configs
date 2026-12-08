@@ -18,7 +18,7 @@ resource "proxmox_acme_dns_plugin" "host" {
 
   data_wo = {
     CF_Account_ID = module.contracts.cloudflare_account_id
-    CF_Zone_ID    = module.contracts.cloudflare_zone_ids["goodkind.io"]
+    CF_Zone_ID    = module.contracts.cloudflare_zones.goodkind.id
     CF_Token      = ephemeral.onepassword_item.acme_cloudflare_token.password
   }
   data_wo_version = local.acme_plugin_data_version

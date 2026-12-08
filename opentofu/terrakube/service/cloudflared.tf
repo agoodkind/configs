@@ -1,4 +1,4 @@
-# This file defines a cloudflared connector that terrakube/prod uses to connect Terrakube to Cloudflare.
+# This file defines a cloudflared connector that terrakube/service uses to connect Terrakube to Cloudflare.
 
 module "cloudflared" {
   source = "../../modules/platform/cloudflared"
@@ -8,7 +8,7 @@ module "cloudflared" {
     vmid        = local.terrakube.vmid
     dns_servers = local.host.dns_servers
   }
-  tunnel_id        = module.terrakube_contracts.prod.tunnel_name
+  tunnel_id        = module.terrakube_contracts.tunnel_name
   token            = trimspace(ephemeral.onepassword_item.cloudflared_tunnel_token.password)
   token_version    = 1
   connector_count  = 1

@@ -3,17 +3,17 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "cloudflare_tunnel_routes_api_token" {
-  vault = module.contracts.onepassword_vaults["cloudflare-shared"]
+  vault = module.contracts.onepassword_vaults.cloudflare-shared
   title = "tunnel-routes-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_tunnel_api_token" {
-  vault = module.contracts.onepassword_vaults["cloudflare-shared"]
+  vault = module.contracts.onepassword_vaults.cloudflare-shared
   title = "tunnel-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_zero_trust_api_token" {
-  vault = module.contracts.onepassword_vaults["cloudflare-shared"]
+  vault = module.contracts.onepassword_vaults.cloudflare-shared
   title = "zero-trust-api-token"
 }
 

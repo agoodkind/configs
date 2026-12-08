@@ -13,7 +13,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
   provider = cloudflare.tunnels
 
   account_id = module.contracts.cloudflare_account_id
-  name       = module.terrakube_contracts.prod.tunnel_name
+  name       = module.terrakube_contracts.tunnel_name
   config_src = "cloudflare"
 }
 
@@ -26,14 +26,14 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "terrakube" {
   config = {
     ingress = [
       {
-        hostname       = module.terrakube_contracts.prod.dashboard_hostname
+        hostname       = module.terrakube_contracts.dashboard_hostname
         service        = "http://${local.terrakube_origin_host}:8080"
-        origin_request = { http_host_header = module.terrakube_contracts.prod.dashboard_hostname }
+        origin_request = { http_host_header = module.terrakube_contracts.dashboard_hostname }
       },
       {
-        hostname       = module.terrakube_contracts.prod.hooks_hostname
+        hostname       = module.terrakube_contracts.hooks_hostname
         service        = "http://${local.terrakube_origin_host}:8081"
-        origin_request = { http_host_header = module.terrakube_contracts.prod.hooks_hostname }
+        origin_request = { http_host_header = module.terrakube_contracts.hooks_hostname }
       },
       {
         service = "http_status:404"

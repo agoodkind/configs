@@ -5,14 +5,21 @@ variable "root_domain" {
 }
 
 locals {
-  prod_domain = "tf.infra.${var.root_domain}"
+  domain = "tf.infra.${var.root_domain}"
 }
 
-output "prod" {
-  value = {
-    domain             = local.prod_domain
-    dashboard_hostname = "dashboard.${local.prod_domain}"
-    hooks_hostname     = "hooks.${local.prod_domain}"
-    tunnel_name        = "terrakube-prod"
-  }
+output "domain" {
+  value = local.domain
+}
+
+output "dashboard_hostname" {
+  value = "dashboard.${local.domain}"
+}
+
+output "hooks_hostname" {
+  value = "hooks.${local.domain}"
+}
+
+output "tunnel_name" {
+  value = "terrakube"
 }

@@ -16,6 +16,6 @@ Create a token when a workspace starts running in Terrakube, or when a workspace
      --vault proxmox-vp6670:read_items
    ```
 
-3. Save the printed token as a Password item named `op-token-tack-prod` in the `terrakube-prod` vault.
+3. Save the printed token as a Password item named `op-token-tack-prod` in the `terrakube` vault.
 4. In `terrakube/prod`, increase `value_wo_version` for that workspace and merge the PR. The apply sets the workspace's `OP_SERVICE_ACCOUNT_TOKEN` in Terrakube.
 5. When the new token replaces an old one, delete the old service account on 1Password.com under **Developer** > **Service accounts**.
