@@ -3,17 +3,17 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "proxmox_xr11_api_token" {
-  vault = module.contracts.onepassword_vaults["proxmox-xr11"]
+  vault = module.contracts.onepassword_vaults.proxmox-xr11
   title = "api-token"
 }
 
 ephemeral "onepassword_item" "proxmox_xr11_acme_cloudflare_token" {
-  vault = module.contracts.onepassword_vaults["proxmox-xr11"]
+  vault = module.contracts.onepassword_vaults.proxmox-xr11
   title = "acme-cloudflare-token"
 }
 
 data "onepassword_item" "smtp2go_api_key" {
-  vault = module.contracts.onepassword_vaults["smtp2go-shared"]
+  vault = module.contracts.onepassword_vaults.smtp2go-shared
   title = "api-key"
 }
 

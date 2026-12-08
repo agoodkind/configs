@@ -3,12 +3,12 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "proxmox_p8z68_v_lx_api_token" {
-  vault = module.contracts.onepassword_vaults["proxmox-p8z68-v-lx"]
+  vault = module.contracts.onepassword_vaults.proxmox-p8z68-v-lx
   title = "api-token"
 }
 
 ephemeral "onepassword_item" "smtp2go_api_key" {
-  vault = module.contracts.onepassword_vaults["smtp2go-shared"]
+  vault = module.contracts.onepassword_vaults.smtp2go-shared
   title = "api-key"
 }
 
