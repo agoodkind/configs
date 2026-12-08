@@ -9,6 +9,6 @@ ephemeral "onepassword_item" "acme_cloudflare_token" {
 }
 
 data "onepassword_item" "smtp2go_api_key" {
-  vault = module.contracts.onepassword_vaults.smtp2go-shared
+  vault = module.contracts.onepassword_vaults.smtp2go_shared
   title = "api-key"
 }

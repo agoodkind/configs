@@ -24,11 +24,11 @@ locals {
   root_domain = "goodkind.io"
 
   cloudflare_zones = {
-    goodkind-io = {
+    goodkind_io = {
       domain = local.root_domain
       id     = "13ccc5ba064b1661495c0ec86511e9a7"
     }
-    silver-flare-com = {
+    silver_flare_com = {
       domain = "silver-flare.com"
       id     = "de02872854ceebbe1d731e3aef200de2"
     }
@@ -39,7 +39,10 @@ locals {
   cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email = "alex@goodkind.io"
 
-  onepassword_vaults = jsondecode(file("${path.module}/onepassword-vaults.json"))
+  onepassword_vaults = {
+    for name, id in jsondecode(file("${path.module}/onepassword-vaults.json")) :
+    replace(name, "-", "_") => id
+  }
 }
 
 module "collingwood" {

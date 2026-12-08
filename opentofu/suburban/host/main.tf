@@ -40,7 +40,7 @@ resource "proxmox_acme_dns_plugin" "suburban" {
 
   data_wo = {
     CF_Account_ID = module.contracts.cloudflare_account_id
-    CF_Zone_ID    = module.contracts.cloudflare_zones.goodkind-io.id
+    CF_Zone_ID    = module.contracts.cloudflare_zones.goodkind_io.id
     CF_Token      = ephemeral.onepassword_item.proxmox_p8z68_v_lx_acme_cloudflare_token.password
   }
   data_wo_version = local.acme_plugin_data_version
