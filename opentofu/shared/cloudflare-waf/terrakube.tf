@@ -44,7 +44,7 @@ locals {
 
   terrakube_dashboard_expression = format(
     "(http.host eq \"%s\" and (%s))",
-    module.terrakube_contracts.prod.dashboard_hostname,
+    module.terrakube_contracts.dashboard_hostname,
     local.terrakube_dashboard_path_match,
   )
 
@@ -58,7 +58,7 @@ locals {
 
   terrakube_hooks_expression = format(
     "(http.host eq \"%s\" and (%s))",
-    module.terrakube_contracts.prod.hooks_hostname,
+    module.terrakube_contracts.hooks_hostname,
     local.terrakube_hooks_path_match,
   )
 }
