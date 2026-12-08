@@ -11,6 +11,6 @@ terraform {
 provider "onepassword" {}
 
 provider "terrakube" {
-  endpoint = "https://${module.terrakube_contracts.prod.dashboard_hostname}"
+  endpoint = "https://${module.terrakube_contracts.dashboard_hostname}"
   token    = trimspace(ephemeral.onepassword_item.terrakube_api_token.password)
 }

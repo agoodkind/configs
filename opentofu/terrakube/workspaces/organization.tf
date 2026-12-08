@@ -2,7 +2,7 @@
 
 resource "terrakube_organization" "goodkind" {
   name           = local.organization_name
-  description    = "Goodkind homelab infrastructure"
+  description    = module.contracts.root_domain
   execution_mode = "remote"
 }
 
