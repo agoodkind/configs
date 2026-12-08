@@ -3,7 +3,7 @@ module "contracts" {
 }
 
 locals {
-  zone_id = module.contracts.cloudflare_zones.goodkind.id
+  zone_id = module.contracts.cloudflare_zones.goodkind-io.id
 
   bot_fight_mode = ["http_request_sbfm"]
   bot_fight_mode_and_managed_rules = [

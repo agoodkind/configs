@@ -24,11 +24,11 @@ locals {
   root_domain = "goodkind.io"
 
   cloudflare_zones = {
-    goodkind = {
+    goodkind-io = {
       domain = local.root_domain
       id     = "13ccc5ba064b1661495c0ec86511e9a7"
     }
-    silver_flare = {
+    silver-flare-com = {
       domain = "silver-flare.com"
       id     = "de02872854ceebbe1d731e3aef200de2"
     }
