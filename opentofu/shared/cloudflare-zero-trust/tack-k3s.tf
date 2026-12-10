@@ -28,7 +28,7 @@ locals {
   ]
 
   tack_alias_ingress = [
-    for hostname in sort(keys(module.contracts.tack_domain_aliases)) : {
+    for hostname in keys(module.contracts.tack_domain_aliases) : {
       hostname       = hostname
       service        = local.tack_origin
       origin_request = { http_host_header = local.tack_home_hostname }
