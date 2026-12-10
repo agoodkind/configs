@@ -1,16 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabledManagers": [
-    "custom.regex"
+    "custom.regex",
+    "terraform"
   ],
   "includePaths": [
+    ".go-version",
     "opentofu/**",
     ".github/workflows/**"
   ],
   "dependencyDashboard": {
     "enabled": false
   },
-  "automerge": false,
+  "automerge": true,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": true,
   "ignoreUnstable": true,
   "packageRules": [
     {
@@ -61,6 +66,17 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/(^|/)\\.go-version$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)\\s*$"
+      ],
+      "depNameTemplate": "golang",
+      "datasourceTemplate": "golang-version"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^\\.github/workflows/(?:ci|retirement)\\.yml$/"
       ],
       "matchStrings": [
@@ -80,18 +96,6 @@
       ],
       "depNameTemplate": "terraform-linters/tflint",
       "datasourceTemplate": "github-releases"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/(?:ci|retirement)\\.yml$/"
-      ],
-      "matchStrings": [
-        "(?m)go-version:\\s*'(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)'"
-      ],
-      "depNameTemplate": "go",
-      "datasourceTemplate": "golang-version",
-      "versioningTemplate": "semver"
     },
     {
       "customType": "regex",

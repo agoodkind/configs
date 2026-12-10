@@ -5,8 +5,10 @@ locals {
 
 provider "linux" {
   ssh = {
-    host     = local.service_mapping.suburban_hypervisor.ipv6
-    host_key = local.service_mapping.suburban_hypervisor.ssh_host_key
+    host        = local.service_mapping.suburban_hypervisor.ipv6
+    host_key    = local.service_mapping.suburban_hypervisor.ssh_host_key
+    agent       = false
+    private_key = ephemeral.onepassword_item.deployment_ssh_key.private_key_openssh
   }
 }
 
