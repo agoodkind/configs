@@ -1,5 +1,6 @@
 Unattended-Upgrade::Origins-Pattern {
     "site=download.proxmox.com,codename=trixie,component=pve-no-subscription";
+    "o=Debian Backports,n=$${distro_codename}-backports,l=Debian Backports";
 };
 
 Unattended-Upgrade::Mail "${mail_to}";

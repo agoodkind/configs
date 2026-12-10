@@ -12,6 +12,16 @@ ephemeral "onepassword_item" "proxmox_xr11_acme_cloudflare_token" {
   title = "acme-cloudflare-token"
 }
 
+ephemeral "onepassword_item" "deployment_ssh_key" {
+  vault = module.contracts.onepassword_vaults.proxmox_xr11
+  title = "deployment-ssh-key"
+}
+
+data "onepassword_item" "deployment_ssh_key" {
+  vault = module.contracts.onepassword_vaults.proxmox_xr11
+  title = "deployment-ssh-key"
+}
+
 data "onepassword_item" "smtp2go_api_key" {
   vault = module.contracts.onepassword_vaults.smtp2go_shared
   title = "api-key"

@@ -86,6 +86,7 @@ module "overlay" {
   for_each = local.overlay_hosts
 
   ssh_host        = each.value.ssh_host
+  ssh_private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
   node_name       = each.value.node_name
   commit          = each.value.commit
   guest_api       = each.value.guest_api

@@ -15,9 +15,9 @@ resource "remote_file" "uplink_ipv6" {
   for_each = local.uplink_ipv6_files
 
   conn {
-    host  = "[${local.overlay_hosts.suburban.ssh_host}]"
-    user  = "root"
-    agent = true
+    host        = "[${local.overlay_hosts.suburban.ssh_host}]"
+    user        = "root"
+    private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
   }
 
   path        = each.value.path
@@ -36,10 +36,10 @@ resource "terraform_data" "uplink_ipv6_activate" {
   }
 
   connection {
-    type  = "ssh"
-    host  = local.overlay_hosts.suburban.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = local.overlay_hosts.suburban.ssh_host
+    user        = "root"
+    private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
   }
 
   provisioner "remote-exec" {
