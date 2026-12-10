@@ -4,7 +4,8 @@
     "custom.regex"
   ],
   "includePaths": [
-    "opentofu/**"
+    "opentofu/**",
+    ".github/workflows/**"
   ],
   "dependencyDashboard": {
     "enabled": false
@@ -56,6 +57,51 @@
         "(?m)chart_repo\\s*=\\s*\"(?<registryUrl>https://[^\"]+)\"\\n\\s*chart_name\\s*=\\s*\"(?<depName>[^\"]+)\"\\n\\s*chart_version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/(?:ci|retirement)\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?m)(?:TOFU_VERSION|tofu_version):\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "opentofu/opentofu",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/ci\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?m)tflint_version:\\s*(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "terraform-linters/tflint",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/(?:ci|retirement)\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?m)go-version:\\s*'(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)'"
+      ],
+      "depNameTemplate": "go",
+      "datasourceTemplate": "golang-version",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/dependency-releases\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?m)RENOVATE_IMAGE:\\s*(?<depName>ghcr\\.io/renovatebot/renovate):(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "platformCommit": "enabled",

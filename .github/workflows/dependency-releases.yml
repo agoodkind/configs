@@ -16,7 +16,7 @@ permissions:
 
 env:
   # Both jobs use one verified Renovate build, including runs with write access.
-  RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726
+  RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.25.3@sha256:46f9ee693b7dddb57e3587998ad9897b0101a494787a0a5d5bfc6e305e91bd18
 
 concurrency:
   group: configs-image-updates
