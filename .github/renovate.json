@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabledManagers": [
-    "custom.regex"
+    "custom.regex",
+    "terraform"
   ],
   "includePaths": [
     "opentofu/**"
@@ -9,7 +10,10 @@
   "dependencyDashboard": {
     "enabled": false
   },
-  "automerge": false,
+  "automerge": true,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": true,
   "ignoreUnstable": true,
   "packageRules": [
     {

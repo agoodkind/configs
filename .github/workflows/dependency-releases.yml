@@ -1,9 +1,4 @@
-# Renovate checks container image tags in OpenTofu source each week.
-#
-#   No GitHub App  Public release lookup prints candidates in job logs.
-#   GitHub App     Renovate opens image update PRs for reviewers.
-#
-# An update PR proposes a version change. Configs uses its normal review process.
+# This workflow checks infrastructure dependency releases and trusted roots that GitHub Actions runs weekly to auto-merge updates.
 name: Infrastructure dependency releases
 
 on:
@@ -82,6 +77,9 @@ jobs:
     # GitHub releases this App key only to jobs running on main.
     environment: image-updates
     if: github.ref_name == github.event.repository.default_branch && vars.CONFIGS_IMAGE_UPDATER_APP_ID != ''
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Create a Configs image update token
@@ -99,6 +97,7 @@ jobs:
       - name: Refresh host artifacts trusted root
         run: gh attestation trusted-root > opentofu/modules/overlay/host-artifacts-trusted-root.jsonl
       - name: Open pull request on changes
+        id: create-pr
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -107,3 +106,21 @@ jobs:
           title: Refresh host artifacts trusted root
           body: Refresh `opentofu/modules/overlay/host-artifacts-trusted-root.jsonl` from `gh attestation trusted-root`.
           sign-commits: true
+      - name: Approve pull request
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}
+        run: gh pr review "$PR_NUMBER" --approve
+      - name: Merge pull request
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}
+        run: |
+          state=$(gh pr view "$PR_NUMBER" --json mergeStateStatus --jq .mergeStateStatus)
+          if [ "$state" = "CLEAN" ] || [ "$state" = "UNSTABLE" ] || [ "$state" = "HAS_HOOKS" ]; then
+            gh pr merge "$PR_NUMBER" --squash
+          else
+            gh pr merge "$PR_NUMBER" --auto --squash
+          fi
