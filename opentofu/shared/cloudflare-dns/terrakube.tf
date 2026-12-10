@@ -21,9 +21,9 @@ locals {
 
 resource "cloudflare_certificate_pack" "terrakube" {
   provider              = cloudflare.certificates
-  zone_id               = module.contracts.cloudflare_zones.goodkind.id
+  zone_id               = module.contracts.cloudflare_zones.goodkind_io.id
   type                  = "advanced"
-  hosts                 = [module.contracts.cloudflare_zones.goodkind.domain, "*.${module.terrakube_contracts.domain}"]
+  hosts                 = [module.contracts.cloudflare_zones.goodkind_io.domain, "*.${module.terrakube_contracts.domain}"]
   certificate_authority = "lets_encrypt"
   validation_method     = "txt"
   validity_days         = 90
@@ -32,7 +32,7 @@ resource "cloudflare_certificate_pack" "terrakube" {
 resource "cloudflare_dns_record" "terrakube_dashboard" {
   provider = cloudflare.dns
 
-  zone_id = module.contracts.cloudflare_zones.goodkind.id
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
   name    = module.terrakube_contracts.dashboard_hostname
   type    = "CNAME"
   content = local.terrakube_tunnel_target
@@ -43,7 +43,7 @@ resource "cloudflare_dns_record" "terrakube_dashboard" {
 resource "cloudflare_dns_record" "terrakube_hooks" {
   provider = cloudflare.dns
 
-  zone_id = module.contracts.cloudflare_zones.goodkind.id
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
   name    = module.terrakube_contracts.hooks_hostname
   type    = "CNAME"
   content = local.terrakube_tunnel_target

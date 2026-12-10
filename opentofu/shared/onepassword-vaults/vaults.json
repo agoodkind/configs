@@ -1,62 +1,62 @@
 {
-  "cloudflare-shared": {
-    "title": "cloudflare-shared",
+  "cloudflare_shared": {
+    "title": "cloudflare_shared",
     "description": "Shared Cloudflare API tokens across workspaces."
   },
-  "clyde-shared": {
-    "title": "clyde-shared",
+  "clyde_shared": {
+    "title": "clyde_shared",
     "description": "Application credentials for Clyde."
   },
   "idrac/shared": {
     "title": "idrac/shared",
-    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox-xr11."
+    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox_xr11."
   },
-  "kubernetes-tack-prod": {
-    "title": "kubernetes-tack-prod",
+  "kubernetes_tack_prod": {
+    "title": "kubernetes_tack_prod",
     "description": "Cluster credentials and TLS material for production Tack Kubernetes."
   },
-  "kubernetes-tack-qa": {
-    "title": "kubernetes-tack-qa",
+  "kubernetes_tack_qa": {
+    "title": "kubernetes_tack_qa",
     "description": "Cluster credentials and TLS material for QA Tack Kubernetes."
   },
-  "nextdns-shared": {
-    "title": "nextdns-shared",
+  "nextdns_shared": {
+    "title": "nextdns_shared",
     "description": "Shared NextDNS credentials."
   },
-  "opentofu-shared": {
-    "title": "opentofu-shared",
+  "opentofu_shared": {
+    "title": "opentofu_shared",
     "description": "Init-time OpenTofu state encryption passphrase."
   },
   "poweredge/shared/cloudflare": {
     "title": "poweredge/shared/cloudflare",
-    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox-xr11."
+    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox_xr11."
   },
   "poweredge/shared/idrac": {
     "title": "poweredge/shared/idrac",
-    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox-xr11."
+    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox_xr11."
   },
-  "proxmox-p8z68-v-lx": {
-    "title": "proxmox-p8z68-v-lx",
+  "proxmox_p8z68_v_lx": {
+    "title": "proxmox_p8z68_v_lx",
     "description": "Proxmox, ACME, and SSH credentials for ASUS P8Z68-V LX chassis."
   },
-  "proxmox-vp6670": {
-    "title": "proxmox-vp6670",
+  "proxmox_vp6670": {
+    "title": "proxmox_vp6670",
     "description": "Proxmox, ACME, and SSH credentials for Protectli VP6670 chassis."
   },
-  "proxmox-xr11": {
-    "title": "proxmox-xr11",
+  "proxmox_xr11": {
+    "title": "proxmox_xr11",
     "description": "Proxmox, ACME, iDRAC, and SSH credentials for Dell PowerEdge XR11 chassis."
   },
-  "r2-shared": {
-    "title": "r2-shared",
+  "r2_shared": {
+    "title": "r2_shared",
     "description": "Init-time Cloudflare R2 state backend credentials."
   },
-  "seaweedfs-prod": {
-    "title": "seaweedfs-prod",
+  "seaweedfs_prod": {
+    "title": "seaweedfs_prod",
     "description": "Application credentials for production SeaweedFS."
   },
-  "smtp2go-shared": {
-    "title": "smtp2go-shared",
+  "smtp2go_shared": {
+    "title": "smtp2go_shared",
     "description": "Shared SMTP2GO relay credentials across hosts and guests."
   },
   "ssh/shared": {
@@ -65,14 +65,14 @@
   },
   "suburban/shared/cloudflare": {
     "title": "suburban/shared/cloudflare",
-    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox-p8z68-v-lx."
+    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox_p8z68_v_lx."
   },
-  "tack-prod": {
-    "title": "tack-prod",
+  "tack_prod": {
+    "title": "tack_prod",
     "description": "Application credentials for production Tack."
   },
-  "tack-qa": {
-    "title": "tack-qa",
+  "tack_qa": {
+    "title": "tack_qa",
     "description": "Application credentials for QA Tack."
   },
   "terrakube": {
@@ -81,6 +81,6 @@
   },
   "vault/shared/cloudflare": {
     "title": "vault/shared/cloudflare",
-    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox-vp6670."
+    "description": "Legacy vault retained until secrets.json finishes migrating to proxmox_vp6670."
   }
 }
