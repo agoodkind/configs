@@ -15,6 +15,8 @@ resource "terrakube_workspace_vcs" "workspace" {
   iac_version                         = local.tofu_version
   allow_remote_apply                  = false
   restrict_apply_to_configured_branch = true
+
+  depends_on = [terrakube_team.admin]
 }
 
 resource "terrakube_workspace_variable" "op_service_account_token" {
