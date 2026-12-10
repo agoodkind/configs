@@ -1,7 +1,7 @@
 # This file exports Terrakube organization, template, and workspace IDs that operators use for state migration and queue configuration.
 
 output "organization_id" {
-  value = terrakube_organization.goodkind.id
+  value = terrakube_organization.goodkind_io.id
 }
 
 output "template_ids" {

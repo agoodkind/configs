@@ -3,7 +3,7 @@
 resource "terrakube_workspace_vcs" "workspace" {
   for_each = local.workspaces
 
-  organization_id                     = terrakube_organization.goodkind.id
+  organization_id                     = terrakube_organization.goodkind_io.id
   name                                = each.key
   description                         = each.value.description
   execution_mode                      = "remote"
@@ -20,7 +20,7 @@ resource "terrakube_workspace_vcs" "workspace" {
 resource "terrakube_workspace_variable" "op_service_account_token" {
   for_each = local.workspaces
 
-  organization_id  = terrakube_organization.goodkind.id
+  organization_id  = terrakube_organization.goodkind_io.id
   workspace_id     = terrakube_workspace_vcs.workspace[each.key].id
   key              = "OP_SERVICE_ACCOUNT_TOKEN"
   value_wo         = trimspace(ephemeral.onepassword_item.workspace_token[each.key].password)
