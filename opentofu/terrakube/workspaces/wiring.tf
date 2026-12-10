@@ -13,6 +13,12 @@ locals {
       token_version = 1
       description   = "Proxmox ACME certificate role ACL for poweredge"
     }
+    seaweedfs-prod = {
+      folder        = "/opentofu/seaweedfs/prod"
+      op_token_item = "op-token-seaweedfs-prod"
+      token_version = 1
+      description   = "SeaweedFS S3 storage service on vp6670"
+    }
     shared-cloudflare-dns = {
       folder        = "/opentofu/shared/cloudflare-dns"
       op_token_item = "op-token-shared-cloudflare-dns"
