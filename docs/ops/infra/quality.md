@@ -2,7 +2,7 @@
 
 Run these checks from the repository root.
 
-Install OpenTofu 1.13.11, TFLint 0.66.0, and Go 1.27.5. Native lint checks source and managed guest references without vault or R2 credentials. Repeated literal findings remain advisory.
+Install OpenTofu, TFLint, and Go. Native lint checks source and managed guest references without vault or R2 credentials. Repeated literal findings remain advisory.
 
 1. Check native formatting and provider-free ownership inputs:
 
