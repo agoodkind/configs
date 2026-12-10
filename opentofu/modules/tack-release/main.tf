@@ -1,6 +1,6 @@
 terraform {
   required_providers {
-    pveguest = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.3" }
+    pveguest = { source = "dashboard.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.3" }
   }
 }
 

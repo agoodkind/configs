@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    pveguest    = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.10" }
+    pveguest    = { source = "dashboard.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
   }
 }
 
