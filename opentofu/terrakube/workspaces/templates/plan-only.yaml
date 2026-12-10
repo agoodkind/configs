@@ -1,0 +1,5 @@
+# This file defines a plan-only Terrakube workflow that pull request previews use to validate OpenTofu changes.
+flow:
+  - type: "terraformPlan"
+    name: "Plan"
+    step: 100
