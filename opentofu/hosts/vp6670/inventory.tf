@@ -11,7 +11,7 @@ locals {
     management_ipv4_gateway = "10.230.0.1"
     management_ipv6         = "3d06:bad:b01:300::253"
     management_ipv6_prefix  = 64
-    ssh_host_key            = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODevOIi5BNnPpxX0Z+hAFi5zVm7Tnl6HMgVCE5fOiAJ"
+    ssh_host_key            = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBI5I0UlTfOw/6C/GKQDZhpMfcJHqyYprHNdfoWLpA6+syVaOXE6fdIexvprwDPZhclHENIpy4n8drXtyXaxtnBsQ7EQR7uGsBDexW+pLYdDu8OQtUsqBQZXaa26Ts4YEew=="
     dns_servers             = ["45.90.28.0", "2a07:a8c0::7d:698e"]
     guest_prefix            = "3d06:bad:b01::"
     guest_prefix_length     = 64

@@ -21,6 +21,12 @@ variable "ssh_host" {
   type        = string
 }
 
+variable "ssh_private_key" {
+  description = "OpenSSH private key for root SSH access to the hypervisor."
+  type        = string
+  sensitive   = true
+}
+
 variable "node_name" {
   description = "Proxmox node name of the hypervisor."
   type        = string
@@ -404,10 +410,10 @@ data "http" "files" {
 
 resource "terraform_data" "template_directory" {
   connection {
-    type  = "ssh"
-    host  = var.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = var.ssh_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   provisioner "remote-exec" {
@@ -419,9 +425,9 @@ resource "remote_file" "templates" {
   for_each = local.template_sources
 
   conn {
-    host  = local.remote_host
-    user  = "root"
-    agent = true
+    host        = local.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   path        = "${local.template_directory}/${basename(each.key)}"
@@ -435,9 +441,9 @@ resource "remote_file" "files" {
   for_each = local.file_sources
 
   conn {
-    host  = local.remote_host
-    user  = "root"
-    agent = true
+    host        = local.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   path        = each.key == "pve-overlay" ? local.script : "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"
@@ -456,10 +462,10 @@ resource "terraform_data" "apply" {
   ]
 
   connection {
-    type  = "ssh"
-    host  = var.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = var.ssh_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   provisioner "remote-exec" {
@@ -476,10 +482,10 @@ resource "terraform_data" "grant" {
   ]
 
   connection {
-    type  = "ssh"
-    host  = var.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = var.ssh_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   provisioner "remote-exec" {
@@ -493,10 +499,10 @@ resource "terraform_data" "allowlist_directory" {
   count = length(local.kernel_modules_allow) > 0 ? 1 : 0
 
   connection {
-    type  = "ssh"
-    host  = var.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = var.ssh_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   provisioner "remote-exec" {
@@ -509,9 +515,9 @@ resource "remote_file" "kernel_modules_allow" {
   count = length(local.kernel_modules_allow) > 0 ? 1 : 0
 
   conn {
-    host  = local.remote_host
-    user  = "root"
-    agent = true
+    host        = local.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   path        = local.allowlist_path
@@ -525,10 +531,10 @@ resource "terraform_data" "host_artifacts_directory" {
   count = local.host_artifacts_enabled ? 1 : 0
 
   connection {
-    type  = "ssh"
-    host  = var.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = var.ssh_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   provisioner "remote-exec" {
@@ -545,9 +551,9 @@ resource "remote_file" "host_artifacts_trusted_root" {
   count = local.host_artifacts_enabled ? 1 : 0
 
   conn {
-    host  = local.remote_host
-    user  = "root"
-    agent = true
+    host        = local.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   path        = local.host_artifacts_trusted_root_path
@@ -563,9 +569,9 @@ resource "remote_file" "host_artifact_policies" {
   for_each = var.host_artifact_policies
 
   conn {
-    host  = local.remote_host
-    user  = "root"
-    agent = true
+    host        = local.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   path        = "${local.host_artifacts_policy_directory}/${sha256(each.key)}.json"
@@ -579,9 +585,9 @@ resource "remote_file" "grub_boot_messages" {
   count = var.grub_cmdline_linux_default != null ? 1 : 0
 
   conn {
-    host  = local.remote_host
-    user  = "root"
-    agent = true
+    host        = local.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   path        = local.grub_boot_messages_path
@@ -597,10 +603,10 @@ resource "terraform_data" "grub_refresh" {
   ]
 
   connection {
-    type  = "ssh"
-    host  = var.ssh_host
-    user  = "root"
-    agent = true
+    type        = "ssh"
+    host        = var.ssh_host
+    user        = "root"
+    private_key = var.ssh_private_key
   }
 
   provisioner "remote-exec" {
