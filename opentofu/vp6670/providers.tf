@@ -5,7 +5,7 @@ terraform {
     linux       = { source = "labbs/linux", version = "1.3.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
     proxmox     = { source = "bpg/proxmox", version = "0.116.0" }
-    pveguest    = { source = "tofu.home.arpa/agoodkind/pveguest", version = ">= 0.1.10" }
+    pveguest    = { source = "dashboard.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
     remote      = { source = "tenstad/remote", version = ">= 0.2.1" }
   }
 }
