@@ -11,9 +11,9 @@ Create a token when a workspace starts running in Terrakube, or when a workspace
 
    ```bash
    op service-account create tofu-tack-prod \
-     --vault tack-prod:read_items \
-     --vault kubernetes-tack-prod:read_items \
-     --vault proxmox-vp6670:read_items
+     --vault tack_prod:read_items \
+     --vault kubernetes_tack_prod:read_items \
+     --vault proxmox_vp6670:read_items
    ```
 
 3. Save the printed token as a Password item named `op-token-tack-prod` in the `terrakube` vault.

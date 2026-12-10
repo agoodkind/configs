@@ -39,10 +39,7 @@ locals {
   cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email = "alex@goodkind.io"
 
-  onepassword_vaults = {
-    for name, id in jsondecode(file("${path.module}/onepassword-vaults.json")) :
-    replace(name, "-", "_") => id
-  }
+  onepassword_vaults = jsondecode(file("${path.module}/onepassword-vaults.json"))
 }
 
 module "collingwood" {
