@@ -1,0 +1,29 @@
+# This workflow approves automated dependency pull requests that configs-image-update-bot opens in this repository.
+name: Auto-approve dependency updates
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions:
+  contents: read
+
+jobs:
+  approve:
+    name: Approve configs-image-update-bot pull request
+    if: >-
+      github.event.pull_request.user.login == 'configs-image-update-bot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'refresh-trusted-root'
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Approve pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr review "$PR_NUMBER" --approve --repo "$GITHUB_REPOSITORY"

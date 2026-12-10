@@ -77,6 +77,9 @@ jobs:
     # GitHub releases this App key only to jobs running on main.
     environment: image-updates
     if: github.ref_name == github.event.repository.default_branch && vars.CONFIGS_IMAGE_UPDATER_APP_ID != ''
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Create a Configs image update token
@@ -103,6 +106,12 @@ jobs:
           title: Refresh host artifacts trusted root
           body: Refresh `opentofu/modules/overlay/host-artifacts-trusted-root.jsonl` from `gh attestation trusted-root`.
           sign-commits: true
+      - name: Approve pull request
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}
+        run: gh pr review "$PR_NUMBER" --approve
       - name: Merge pull request
         if: steps.create-pr.outputs.pull-request-number != ''
         env:
