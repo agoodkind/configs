@@ -33,7 +33,7 @@ jobs:
           cache: false
       - uses: opentofu/setup-opentofu@v2
         with:
-          tofu_version: 1.13.2
+          tofu_version: 1.13.11
           tofu_wrapper: false
       - name: Install the latest verifier
         run: env GONOPROXY=goodkind.io/configsctl go install goodkind.io/configsctl/cmd/configsctl@latest

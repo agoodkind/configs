@@ -1,4 +1,4 @@
-# Dependabot opens weekly PRs for providers and modules under opentofu/.
+# Dependabot opens daily grouped PRs for providers and modules under opentofu/.
 # Configs selects published agoodkind providers through configsctl.
 #
 #   bpg/proxmox                       Dependabot can propose an update.
@@ -9,8 +9,29 @@ updates:
     directories:
       - /opentofu/**
     schedule:
-      interval: weekly
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: America/Los_Angeles
+    groups:
+      opentofu-dependencies:
+        patterns:
+          - "*"
     ignore:
       - dependency-name: '*/agoodkind/*'
       - dependency-name: 'agoodkind/*'
     open-pull-requests-limit: 5
+    reviewers:
+      - agoodkind
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: America/Los_Angeles
+    groups:
+      actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 3
+    reviewers:
+      - agoodkind

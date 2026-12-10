@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  TOFU_VERSION: 1.13.2
+  TOFU_VERSION: 1.13.11
 
 jobs:
   configs-lint:
