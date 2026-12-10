@@ -5,6 +5,7 @@
     "terraform"
   ],
   "includePaths": [
+    ".go-version",
     "opentofu/**"
   ],
   "dependencyDashboard": {
@@ -60,6 +61,17 @@
         "(?m)chart_repo\\s*=\\s*\"(?<registryUrl>https://[^\"]+)\"\\n\\s*chart_name\\s*=\\s*\"(?<depName>[^\"]+)\"\\n\\s*chart_version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)\\.go-version$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)\\s*$"
+      ],
+      "depNameTemplate": "golang",
+      "datasourceTemplate": "golang-version"
     }
   ],
   "platformCommit": "enabled",
