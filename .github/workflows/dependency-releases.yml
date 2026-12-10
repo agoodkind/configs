@@ -76,3 +76,33 @@ jobs:
           --env RENOVATE_ONBOARDING
           "$RENOVATE_IMAGE"
           --require-config=required
+
+  trusted-root:
+    name: Refresh host artifacts trusted root
+    # GitHub releases this App key only to jobs running on main.
+    environment: image-updates
+    if: github.ref_name == github.event.repository.default_branch && vars.CONFIGS_IMAGE_UPDATER_APP_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a Configs image update token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.CONFIGS_IMAGE_UPDATER_APP_ID }}
+          private-key: ${{ secrets.CONFIGS_IMAGE_UPDATER_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          # The refresh script updates a branch via the GitHub API and opens a PR.
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /opentofu/modules/overlay/host-artifacts-trusted-root.jsonl
+            /.github/scripts/refresh-trusted-root.sh
+      - name: Refresh host artifacts trusted root
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: .github/scripts/refresh-trusted-root.sh
