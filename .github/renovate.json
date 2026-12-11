@@ -77,10 +77,12 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^\\.github/workflows/(?:ci|retirement)\\.yml$/"
+        "/^\\.github/workflows/(?:ci|retirement)\\.yml$/",
+        "/^opentofu/terrakube/workspaces/wiring\\.tf$/"
       ],
       "matchStrings": [
-        "(?m)(?:TOFU_VERSION|tofu_version):\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+        "(?m)(?:TOFU_VERSION|tofu_version):\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)",
+        "(?m)tofu_version\\s*=\\s*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
       ],
       "depNameTemplate": "opentofu/opentofu",
       "datasourceTemplate": "github-releases",
