@@ -6,13 +6,6 @@
       "repository": "agoodkind/configs",
       "deployments": [
         {
-          "name": "poweredge-permissions",
-          "root": "opentofu/poweredge/permissions",
-          "workspace_id": "49aef6e7-285a-4022-a040-d0c6bf0dad6f",
-          "enabled": false,
-          "shared_inputs": []
-        },
-        {
           "name": "seaweedfs-prod",
           "root": "opentofu/seaweedfs/prod",
           "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
