@@ -36,6 +36,16 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "terrakube" {
         origin_request = { http_host_header = module.terrakube_contracts.hooks_hostname }
       },
       {
+        hostname       = module.terrakube_contracts.api_hostname
+        service        = "http://${local.terrakube_origin_host}:8082"
+        origin_request = { http_host_header = module.terrakube_contracts.api_hostname }
+      },
+      {
+        hostname       = module.terrakube_contracts.registry_hostname
+        service        = "http://${local.terrakube_origin_host}:8083"
+        origin_request = { http_host_header = module.terrakube_contracts.registry_hostname }
+      },
+      {
         service = "http_status:404"
       },
     ]

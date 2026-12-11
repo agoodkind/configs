@@ -24,10 +24,10 @@ spec:
           image: ${jsonencode(images.nginx)}
           command: [nginx, -g, "daemon off;", -c, /etc/nginx/terrakube/nginx.conf]
           ports:
-            - name: dashboard
-              containerPort: 8080
-            - name: hooks
-              containerPort: 8081
+%{ for server in servers ~}
+            - name: ${server.name}
+              containerPort: ${server.port}
+%{ endfor ~}
           readinessProbe:
             httpGet:
               path: /healthz
