@@ -1,10 +1,19 @@
 # This file defines organization constants and enrolled workspace definitions that terrakube/workspaces passes to Terrakube resources.
 
 locals {
-  organization_name = "goodkind"
-  repository_url    = "https://github.com/agoodkind/configs.git"
-  repository_branch = "main"
-  tofu_version      = "1.13.11"
+  organization_name       = "goodkind"
+  repository_url          = "https://github.com/agoodkind/configs.git"
+  repository_branch       = "main"
+  tofu_version            = "1.13.11"
+  github_deploy_team_name = "github-configs-deploy"
+  github_oidc_issuer_url  = "https://token.actions.githubusercontent.com"
+  github_oidc_audience    = "terrakube-deploy"
+
+  github_deploy_oidc_claims = {
+    repository       = "agoodkind/configs"
+    ref              = "refs/heads/main"
+    job_workflow_ref = "agoodkind/configs/.github/workflows/terrakube-queue.yml@refs/heads/main"
+  }
 
   workspaces = {
     poweredge-permissions = {
