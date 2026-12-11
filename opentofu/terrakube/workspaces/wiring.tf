@@ -31,11 +31,35 @@ locals {
       token_version = 1
       description   = "Cloudflare WAF rulesets for goodkind.io"
     }
+    shared-cloudflare-zero-trust = {
+      folder        = "/opentofu/shared/cloudflare-zero-trust"
+      op_token_item = "op-token-shared-cloudflare-zero-trust"
+      token_version = 1
+      description   = "Cloudflare Tunnels, routes, and Zero Trust Access applications"
+    }
     shared-send-email-apt = {
       folder        = "/opentofu/shared/send-email-apt"
       op_token_item = "op-token-shared-send-email-apt"
       token_version = 1
       description   = "Cloudflare Pages project and DNS records for send-email APT repository"
+    }
+    tack-prod = {
+      folder        = "/opentofu/tack/prod"
+      op_token_item = "op-token-tack-prod"
+      token_version = 1
+      description   = "Tack production K3s cluster and workloads on vp6670"
+    }
+    terrakube-service = {
+      folder        = "/opentofu/terrakube/service"
+      op_token_item = "op-token-terrakube-prod"
+      token_version = 1
+      description   = "Terrakube K3s service, PostgreSQL, Dex, OpenLDAP, and nginx proxy on vp6670"
+    }
+    vp6670 = {
+      folder        = "/opentofu/vp6670"
+      op_token_item = "op-token-vp6670"
+      token_version = 1
+      description   = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
     }
   }
 
