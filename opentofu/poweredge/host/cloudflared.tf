@@ -9,8 +9,7 @@ removed {
 }
 
 locals {
-  cloudflared_files                = "${path.module}/../../modules/poweredge/cloudflared"
-  poweredge_host_tunnel_token_file = "~/.config/configs/cloudflared/home-poweredge.token"
+  cloudflared_files = "${path.module}/../../modules/poweredge/cloudflared"
 }
 
 resource "linux_download" "cloudflared_keyring" {
@@ -34,7 +33,7 @@ resource "linux_package" "cloudflared" {
 resource "linux_file" "cloudflared_token" {
   path    = "/etc/cloudflared/token"
   mode    = "0600"
-  content = sensitive(file(pathexpand(local.poweredge_host_tunnel_token_file)))
+  content = sensitive(trimspace(data.onepassword_item.cloudflared_tunnel_token.password))
 
   depends_on = [linux_package.cloudflared]
 }
