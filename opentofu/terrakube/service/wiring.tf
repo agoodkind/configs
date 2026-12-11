@@ -11,9 +11,12 @@ locals {
   chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name         = "terrakube"
   chart_version      = "4.7.20"
+  api_hostname       = module.terrakube_contracts.api_hostname
   dashboard_hostname = module.terrakube_contracts.dashboard_hostname
   hooks_hostname     = module.terrakube_contracts.hooks_hostname
+  registry_hostname  = module.terrakube_contracts.registry_hostname
   dashboard_url      = "https://${local.dashboard_hostname}"
+  registry_url       = "https://${local.registry_hostname}"
   dex_issuer         = "${local.dashboard_url}/dex"
   dex_client_id      = "terrakube"
   login_ports        = [10000, 10001]
@@ -137,27 +140,78 @@ locals {
   }
 
   chart_values = indent(4, trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
-    hostname         = local.dashboard_hostname
-    issuer           = local.dex_issuer
-    dex_client_id    = local.dex_client_id
-    admin_group      = local.admin_group
-    database         = local.database
-    storage_endpoint = local.storage_endpoint
-    storage_region   = local.storage_region
-    storage_bucket   = local.storage_bucket
-    secret_revision  = local.secret_revision
-    valkey_tag       = local.valkey_tag
+    api_hostname       = local.api_hostname
+    dashboard_hostname = local.dashboard_hostname
+    registry_hostname  = local.registry_hostname
+    issuer             = local.dex_issuer
+    dex_client_id      = local.dex_client_id
+    admin_group        = local.admin_group
+    database           = local.database
+    storage_endpoint   = local.storage_endpoint
+    storage_region     = local.storage_region
+    storage_bucket     = local.storage_bucket
+    secret_revision    = local.secret_revision
+    valkey_tag         = local.valkey_tag
   })))
 
+  api_origin            = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"
+  registry_origin       = "http://terrakube-registry-service.${local.namespace}.svc.cluster.local:8075"
+  dex_origin            = "http://terrakube-dex.${local.namespace}.svc.cluster.local:5556"
+  ui_origin             = "http://terrakube-ui-service.${local.namespace}.svc.cluster.local:8080"
+  api_route_match       = "~ ^/(access-token|admin/v1|api|app|callback|context|importer|logs|migrate|notification|oauth|pat|policy|proxy|registry/v1|remote|terraform/index\\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\\.well-known)(/|$)"
+  terraform_route_match = "/terraform/"
+
+  proxy_servers = [
+    {
+      name      = "dashboard"
+      port      = 8080
+      hostname  = local.dashboard_hostname
+      discovery = false
+      routes = [
+        { match = "~ ^/dex(/|$)", origin = local.dex_origin },
+      ]
+      default_origin = local.ui_origin
+    },
+    {
+      name      = "hooks"
+      port      = 8081
+      hostname  = local.hooks_hostname
+      discovery = false
+      routes = [
+        { match = "~ ^/webhook/v1/", origin = local.api_origin },
+      ]
+      default_origin = null
+    },
+    {
+      name      = "api"
+      port      = 8082
+      hostname  = local.api_hostname
+      discovery = true
+      routes = [
+        { match = local.api_route_match, origin = local.api_origin },
+      ]
+      default_origin = null
+    },
+    {
+      name      = "registry"
+      port      = 8083
+      hostname  = local.registry_hostname
+      discovery = true
+      routes = [
+        { match = "/registry/v1/", origin = local.api_origin },
+        { match = local.terraform_route_match, origin = local.registry_origin },
+      ]
+      default_origin = null
+    },
+  ]
+
   raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
-    dashboard_hostname = local.dashboard_hostname
-    hooks_hostname     = local.hooks_hostname
-    dns                = local.cluster_network.dns_address
-    namespace          = local.namespace
+    dns     = local.cluster_network.dns_address
+    servers = local.proxy_servers
   })
 
   raw_discovery = templatefile("${path.module}/files/terraform.json.tftpl", {
-    dashboard_url = local.dashboard_url
+    registry_url  = local.registry_url
     dex_issuer    = local.dex_issuer
     dex_client_id = local.dex_client_id
     login_ports   = local.login_ports
@@ -210,12 +264,14 @@ locals {
     })
     "terrakube-proxy-service.yaml" = templatefile("${path.module}/files/proxy-service.yaml.tftpl", {
       namespace = local.namespace
+      servers   = local.proxy_servers
     })
     "terrakube-proxy-deployment.yaml" = templatefile("${path.module}/files/proxy-deployment.yaml.tftpl", {
       namespace       = local.namespace
       images          = local.images
       proxy_revision  = local.proxy_revision
       secret_revision = local.secret_revision
+      servers         = local.proxy_servers
     })
   }
 }

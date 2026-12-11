@@ -18,51 +18,35 @@ http {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
+%{ for server in servers ~}
 
     server {
-        listen [::]:8080 default_server;
-        server_name ${dashboard_hostname};
+        listen [::]:${server.port} default_server;
+        server_name ${server.hostname};
 
-        set $api_origin http://terrakube-api-service.${namespace}.svc.cluster.local:8080;
-        set $registry_origin http://terrakube-registry-service.${namespace}.svc.cluster.local:8075;
-
+        location = /healthz {
+            return 200;
+        }
+%{ if server.discovery ~}
         location = /.well-known/terraform.json {
             default_type application/json;
             alias /etc/nginx/terrakube/terraform.json;
         }
-        location = /healthz {
-            return 200;
-        }
-        location ~ ^/dex(/|$) {
-            set $origin http://terrakube-dex.${namespace}.svc.cluster.local:5556;
+%{ endif ~}
+%{ for route in server.routes ~}
+        location ${route.match} {
+            set $origin ${route.origin};
             proxy_pass $origin;
         }
-        location ~ ^/(access-token|admin/v1|api|app|callback|context|importer|logs|migrate|notification|oauth|pat|policy|proxy|registry/v1|remote|terraform/index\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\.well-known)(/|$) {
-            proxy_pass $api_origin;
-        }
-        location /terraform/ {
-            proxy_pass $registry_origin;
-        }
+%{ endfor ~}
         location / {
-            set $origin http://terrakube-ui-service.${namespace}.svc.cluster.local:8080;
+%{ if server.default_origin != null ~}
+            set $origin ${server.default_origin};
             proxy_pass $origin;
-        }
-    }
-
-    server {
-        listen [::]:8081 default_server;
-        server_name ${hooks_hostname};
-
-        set $api_origin http://terrakube-api-service.${namespace}.svc.cluster.local:8080;
-
-        location = /healthz {
-            return 200;
-        }
-        location ~ ^/webhook/v1/ {
-            proxy_pass $api_origin;
-        }
-        location / {
+%{ else ~}
             return 404;
+%{ endif ~}
         }
     }
+%{ endfor ~}
 }

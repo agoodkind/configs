@@ -53,6 +53,6 @@ terraform {
   required_providers {
     cloudflare  = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    pveguest    = { source = "dashboard.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.3" }
+    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.3" }
   }
 }

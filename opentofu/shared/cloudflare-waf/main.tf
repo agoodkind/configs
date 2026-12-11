@@ -107,7 +107,7 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
     {
       ref         = "terrakube_dashboard_api"
       enabled     = true
-      description = "Terrakube CLI, API, and OIDC clients"
+      description = "Terrakube dashboard health checks and Dex OIDC"
       expression  = local.terrakube_dashboard_expression
       action      = "skip"
       action_parameters = {
@@ -121,6 +121,30 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       enabled     = true
       description = "Terrakube webhooks and health checks"
       expression  = local.terrakube_hooks_expression
+      action      = "skip"
+      action_parameters = {
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
+      }
+      logging = { enabled = true }
+    },
+    {
+      ref         = "terrakube_api"
+      enabled     = true
+      description = "Terrakube API and CLI clients"
+      expression  = local.terrakube_api_expression
+      action      = "skip"
+      action_parameters = {
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
+      }
+      logging = { enabled = true }
+    },
+    {
+      ref         = "terrakube_registry"
+      enabled     = true
+      description = "Terrakube provider and module registry"
+      expression  = local.terrakube_registry_expression
       action      = "skip"
       action_parameters = {
         phases   = local.bot_fight_mode

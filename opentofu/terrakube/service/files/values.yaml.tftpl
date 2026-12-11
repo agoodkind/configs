@@ -62,13 +62,13 @@ ingress:
   useTls: true
   api:
     enabled: false
-    domain: ${jsonencode(hostname)}
+    domain: ${jsonencode(api_hostname)}
   ui:
     enabled: false
-    domain: ${jsonencode(hostname)}
+    domain: ${jsonencode(dashboard_hostname)}
   registry:
     enabled: false
-    domain: ${jsonencode(hostname)}
+    domain: ${jsonencode(registry_hostname)}
   dex:
     enabled: false
   executor:
