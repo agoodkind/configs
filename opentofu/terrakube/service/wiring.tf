@@ -154,13 +154,62 @@ locals {
     valkey_tag         = local.valkey_tag
   })))
 
+  api_origin            = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"
+  registry_origin       = "http://terrakube-registry-service.${local.namespace}.svc.cluster.local:8075"
+  dex_origin            = "http://terrakube-dex.${local.namespace}.svc.cluster.local:5556"
+  ui_origin             = "http://terrakube-ui-service.${local.namespace}.svc.cluster.local:8080"
+  api_route_match       = "~ ^/(access-token|admin/v1|api|app|callback|context|importer|logs|migrate|notification|oauth|pat|policy|proxy|registry/v1|remote|terraform/index\\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\\.well-known)(/|$)"
+  terraform_route_match = "/terraform/"
+
+  proxy_servers = [
+    {
+      name      = "dashboard"
+      port      = 8080
+      hostname  = local.dashboard_hostname
+      discovery = true
+      routes = [
+        { match = "~ ^/dex(/|$)", origin = local.dex_origin },
+        { match = local.api_route_match, origin = local.api_origin },
+        { match = local.terraform_route_match, origin = local.registry_origin },
+      ]
+      default_origin = local.ui_origin
+    },
+    {
+      name      = "hooks"
+      port      = 8081
+      hostname  = local.hooks_hostname
+      discovery = false
+      routes = [
+        { match = "~ ^/webhook/v1/", origin = local.api_origin },
+      ]
+      default_origin = null
+    },
+    {
+      name      = "api"
+      port      = 8082
+      hostname  = local.api_hostname
+      discovery = true
+      routes = [
+        { match = local.api_route_match, origin = local.api_origin },
+      ]
+      default_origin = null
+    },
+    {
+      name      = "registry"
+      port      = 8083
+      hostname  = local.registry_hostname
+      discovery = true
+      routes = [
+        { match = "/registry/v1/", origin = local.api_origin },
+        { match = local.terraform_route_match, origin = local.registry_origin },
+      ]
+      default_origin = null
+    },
+  ]
+
   raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
-    api_hostname       = local.api_hostname
-    dashboard_hostname = local.dashboard_hostname
-    hooks_hostname     = local.hooks_hostname
-    registry_hostname  = local.registry_hostname
-    dns                = local.cluster_network.dns_address
-    namespace          = local.namespace
+    dns     = local.cluster_network.dns_address
+    servers = local.proxy_servers
   })
 
   raw_discovery = templatefile("${path.module}/files/terraform.json.tftpl", {
@@ -217,12 +266,14 @@ locals {
     })
     "terrakube-proxy-service.yaml" = templatefile("${path.module}/files/proxy-service.yaml.tftpl", {
       namespace = local.namespace
+      servers   = local.proxy_servers
     })
     "terrakube-proxy-deployment.yaml" = templatefile("${path.module}/files/proxy-deployment.yaml.tftpl", {
       namespace       = local.namespace
       images          = local.images
       proxy_revision  = local.proxy_revision
       secret_revision = local.secret_revision
+      servers         = local.proxy_servers
     })
   }
 }
