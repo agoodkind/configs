@@ -1,6 +1,66 @@
 {
   "version": 1,
+  "terrakube": {
+    "api_url": "https://api.tf.infra.goodkind.io/api/v1",
+    "organization_id": "7efc00c8-a0b2-457b-bc78-61cf48a59871",
+    "template_id": "c257b944-b2ab-4ab7-b089-29451055ae75"
+  },
   "apps": [
+    {
+      "name": "configs",
+      "repository": "agoodkind/configs",
+      "deployments": [
+        {
+          "name": "seaweedfs-prod",
+          "root": "opentofu/seaweedfs/prod",
+          "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "shared-cloudflare-dns",
+          "root": "opentofu/shared/cloudflare-dns",
+          "workspace_id": "0650a31f-81c2-4e9d-a161-6cafe8dfd3d4",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "shared-cloudflare-waf",
+          "root": "opentofu/shared/cloudflare-waf",
+          "workspace_id": "a3b52e9a-c2b2-4714-9647-03078d12bf55",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "shared-cloudflare-zero-trust",
+          "root": "opentofu/shared/cloudflare-zero-trust",
+          "workspace_id": "252a0d38-c03c-49b5-ac2b-91a4a7a45f59",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "shared-send-email-apt",
+          "root": "opentofu/shared/send-email-apt",
+          "workspace_id": "75973656-4e95-4501-a839-666d3be275d2",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "terrakube-service",
+          "root": "opentofu/terrakube/service",
+          "workspace_id": "95060ea7-46d9-45db-8a42-e128639e8545",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "vp6670",
+          "root": "opentofu/vp6670",
+          "workspace_id": "3e2e49f8-3857-46fe-83f3-1b5fc6217327",
+          "enabled": true,
+          "shared_inputs": []
+        }
+      ]
+    },
     {
       "name": "tack",
       "repository": "agoodkind/tack",
@@ -8,19 +68,9 @@
         {
           "name": "tack-prod",
           "root": "opentofu/tack/prod",
-          "promotion_branch": "terrakube/tack-prod",
-          "environment": "terrakube-tack-prod",
-          "enabled": false,
-          "shared_inputs": [
-            "configsctl",
-            "configsctl.yml",
-            "common",
-            "secrets.json",
-            "opentofu/guest",
-            "opentofu/shared",
-            "opentofu/terraform.d",
-            "opentofu/terraform.tfvars"
-          ]
+          "workspace_id": "0d98c466-dea8-4bc9-8fb1-ad7c56ae5dac",
+          "enabled": true,
+          "shared_inputs": []
         }
       ],
       "release": {

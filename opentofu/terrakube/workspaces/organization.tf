@@ -12,6 +12,29 @@ resource "terrakube_team" "admin" {
   role            = "admin"
 }
 
+resource "terrakube_team" "github_configs_deploy" {
+  organization_id = terrakube_organization.goodkind_io.id
+  name            = local.github_deploy_team_name
+  manage_job      = true
+  plan_job        = true
+  approve_job     = true
+  destroy_job     = false
+}
+
+resource "terrakube_federated_credential" "github_configs_deploy" {
+  name       = terrakube_team.github_configs_deploy.name
+  issuer_url = local.github_oidc_issuer_url
+  audience   = local.github_oidc_audience
+}
+
+resource "terrakube_federated_credential_claim" "github_configs_deploy" {
+  for_each = local.github_deploy_oidc_claims
+
+  federated_credential_id = terrakube_federated_credential.github_configs_deploy.id
+  claim_key               = each.key
+  claim_value             = each.value
+}
+
 resource "terrakube_organization_template" "plan_only" {
   organization_id = terrakube_organization.goodkind_io.id
   name            = "plan-only"
