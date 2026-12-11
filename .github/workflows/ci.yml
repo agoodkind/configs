@@ -46,6 +46,8 @@ jobs:
         with:
           tflint_version: v0.66.0
       - name: Run TFLint
+        env:
+          TFLINT_CONFIG_FILE: ${{ github.workspace }}/.tflint.hcl
         run: tflint --chdir=opentofu --recursive
 
   validate:

@@ -2,7 +2,6 @@
 # modules to /etc/perl on the hypervisor. The patches add one privilege for
 # each operation that Proxmox otherwise allows only for root@pam.
 terraform {
-  required_version = ">= 1.11"
   required_providers {
     http = {
       source  = "hashicorp/http"

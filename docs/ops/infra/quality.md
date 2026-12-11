@@ -11,7 +11,7 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
 2. Run TFLint across all OpenTofu directories:
 
    ```bash
-   tflint --chdir=opentofu --recursive
+   TFLINT_CONFIG_FILE="$PWD/.tflint.hcl" tflint --chdir=opentofu --recursive
    ```
 
 3. Validate all runnable OpenTofu workspaces:

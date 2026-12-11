@@ -60,7 +60,6 @@ variable "service_mapping" { type = object({
 locals { service_mapping = var.service_mapping }
 
 terraform {
-  required_version = ">= 1.11"
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"

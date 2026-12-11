@@ -1,7 +1,3 @@
-terraform {
-  required_version = ">= 1.11"
-}
-
 variable "guest_keys" { type = set(string) }
 
 variable "shared_vars" { type = object({ smtp_host = string, smtp_port = number, smtp_from_domain = string }) }

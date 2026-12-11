@@ -1,7 +1,3 @@
-terraform {
-  required_version = ">= 1.11"
-}
-
 variable "response_body" { type = string }
 
 output "public_keys" {

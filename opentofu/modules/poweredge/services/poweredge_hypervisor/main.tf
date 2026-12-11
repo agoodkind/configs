@@ -1,7 +1,3 @@
-terraform {
-  required_version = ">= 1.11"
-}
-
 output "value" { value = {
   "hostname"     = "poweredge.management.collingwood.goodkind.io"
   "ipv4"         = "10.230.0.254"
