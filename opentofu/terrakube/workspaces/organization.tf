@@ -18,7 +18,7 @@ resource "terrakube_team" "github_configs_deploy" {
   manage_job      = true
   plan_job        = true
   approve_job     = true
-  destroy_job     = true
+  destroy_job     = false
 }
 
 resource "terrakube_federated_credential" "github_configs_deploy" {
