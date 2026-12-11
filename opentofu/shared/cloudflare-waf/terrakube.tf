@@ -29,13 +29,18 @@ locals {
     "/tfstate/",
   ]
 
-  terrakube_dashboard_path_prefixes = sort(concat(
-    local.terrakube_api_path_prefixes,
-    [
-      "/dex/",
-      local.terrakube_terraform_prefix,
-    ],
-  ))
+  terrakube_dashboard_exact_paths = [
+    "/healthz",
+  ]
+
+  terrakube_dashboard_exact_conditions = [
+    for path in local.terrakube_dashboard_exact_paths :
+    "http.request.uri.path eq \"${path}\""
+  ]
+
+  terrakube_dashboard_path_prefixes = [
+    "/dex/",
+  ]
 
   terrakube_dashboard_prefix_conditions = [
     for prefix in local.terrakube_dashboard_path_prefixes :
@@ -45,7 +50,7 @@ locals {
   terrakube_dashboard_path_match = join(
     " or ",
     concat(
-      local.terrakube_exact_conditions,
+      local.terrakube_dashboard_exact_conditions,
       local.terrakube_dashboard_prefix_conditions,
     ),
   )

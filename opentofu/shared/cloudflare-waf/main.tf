@@ -107,7 +107,7 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
     {
       ref         = "terrakube_dashboard_api"
       enabled     = true
-      description = "Terrakube CLI, API, and OIDC clients"
+      description = "Terrakube dashboard health checks and Dex OIDC"
       expression  = local.terrakube_dashboard_expression
       action      = "skip"
       action_parameters = {
