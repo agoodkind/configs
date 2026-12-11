@@ -19,7 +19,6 @@ jobs:
       (github.event.pull_request.user.login == 'configs-image-update-bot[bot]' ||
       github.event.pull_request.user.login == 'renovate[bot]') &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref != 'refresh-trusted-root' &&
       github.event.pull_request.draft == false
     permissions:
       contents: write
@@ -27,19 +26,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Approve pull request
+        uses: hmarr/auto-approve-action@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/merge-pr.sh
+      - name: Merge pull request
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr review "$PR_NUMBER" --approve --repo "$GITHUB_REPOSITORY"
-      - name: Enable squash auto-merge
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          state=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json mergeStateStatus --jq .mergeStateStatus)
-          auto=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')
-          if [ "$state" = "CLEAN" ]; then
-            gh pr merge "$PR_NUMBER" --squash --repo "$GITHUB_REPOSITORY"
-          elif [ "$auto" != "true" ]; then
-            gh pr merge "$PR_NUMBER" --auto --squash --repo "$GITHUB_REPOSITORY"
-          fi
+        run: ./.github/scripts/merge-pr.sh
