@@ -3,7 +3,7 @@ module "contracts" {
 }
 
 locals {
-  service_mapping     = module.configuration.service_mapping
+  service_mapping     = { poweredge_hypervisor = module.poweredge_hypervisor.value }
   cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
 }
 
@@ -712,4 +712,6 @@ resource "cloudflare_dns_record" "dynamic_silver" {
   }
 }
 
-module "configuration" { source = "../../modules/shared/cloudflare-dns/configuration" }
+module "poweredge_hypervisor" {
+  source = "../../modules/poweredge/services/poweredge_hypervisor"
+}

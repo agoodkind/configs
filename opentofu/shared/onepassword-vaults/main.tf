@@ -6,10 +6,6 @@ module "vaults" {
   vaults = jsondecode(file("${path.module}/vaults.json"))
 }
 
-module "configuration" {
-  source = "../../modules/shared/onepassword-vaults/configuration"
-}
-
 output "vault_ids" {
   value = module.vaults.vault_ids
 }

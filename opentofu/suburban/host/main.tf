@@ -1,12 +1,14 @@
-locals { repository_root = abspath("${path.module}/../../..") }
-
 module "contracts" {
   source = "../../modules/contracts"
 }
 
 locals {
-  shared_vars     = module.contracts.shared_vars
-  service_mapping = module.configuration.service_mapping
+  shared_vars = module.contracts.shared_vars
+  service_mapping = {
+    suburban_hypervisor = module.suburban_hypervisor.value
+    vmbr1_suburban      = module.vmbr1_suburban.value
+    vmbrtrunk_suburban  = { ipv4 = "10.240.4.5" }
+  }
 }
 
 resource "proxmox_acme_account" "suburban" {
@@ -68,17 +70,7 @@ locals {
     container_options = null
 
     grub_cmdline_linux_default = null
-
-    host_artifact_workspaces = []
   } }
-}
-
-module "host_artifacts" {
-  source   = "../../modules/overlay/host-artifacts"
-  for_each = local.overlay_hosts
-
-  repository_root = local.repository_root
-  workspaces      = each.value.host_artifact_workspaces
 }
 
 module "overlay" {
@@ -98,16 +90,10 @@ module "overlay" {
   container_options = each.value.container_options
 
   grub_cmdline_linux_default = each.value.grub_cmdline_linux_default
-
-  host_artifact_policies = module.host_artifacts[each.key].policies
 }
 
 # Each ACME account and DNS plugin depends on module.overlay. The automation
 # token of the provider needs the Sys.ACME roles that module.overlay grants.
-#
-# `tofu test` fails on an import block. Import an existing account with id
-# "default", a plugin with id "cf", and a certificate with its node name
-# through `./configsctl tofu import`.
 locals {
   acme_directory = "https://acme-v02.api.letsencrypt.org/directory"
   acme_terms     = "https://letsencrypt.org/documents/LE-SA-v1.5-February-24-2025.pdf"
@@ -121,4 +107,10 @@ locals {
 
 locals { proxmox_token_principal = module.contracts.proxmox_token_principal }
 
-module "configuration" { source = "../../modules/suburban/host/configuration" }
+module "suburban_hypervisor" {
+  source = "../../modules/configuration/services/suburban_hypervisor"
+}
+
+module "vmbr1_suburban" {
+  source = "../../modules/configuration/services/vmbr1_suburban"
+}

@@ -1,30 +1,26 @@
 # Validate configuration
 
-Run these checks from the repository root.
+Install OpenTofu, TFLint, and GitHub CLI (`gh`) before running these checks from the repository root. These checks validate configuration without accessing 1Password vaults, R2 state, or host infrastructure.
 
-Install OpenTofu, TFLint, and Go. Native lint checks source and managed guest references without vault or R2 credentials. Repeated literal findings remain advisory.
-
-1. Check native formatting and provider-free ownership inputs:
+1. Check OpenTofu formatting:
 
    ```bash
-   ./configsctl lint
+   tofu fmt -check -recursive opentofu
    ```
 
-These checks evaluate configuration and rendered output without changing a host or infrastructure state.
+2. Run TFLint across all OpenTofu directories:
 
-## Configure retirement verification
+   ```bash
+   tflint --chdir=opentofu --recursive
+   ```
 
-The retirement workflow reads state with dedicated CI credentials when a change removes a retirement instruction. The required `retirement` status blocks merges when verification fails. The verifier skips state access when the proposal preserves retirement instructions.
+3. Validate all runnable OpenTofu workspaces using [the workspace validation script](../../../.github/scripts/validate-opentofu.sh):
 
-1. Create the GitHub environment `retirement-state`. Restrict deployment branches to the selected branch `main` and exclude tags. Preserve branch protection for `main`.
-2. Create dedicated R2 credentials with object-read and bucket-list access for the state bucket and workspace prefixes. Do not grant object writes or deletes.
-3. Add environment secrets `RETIREMENT_R2_ACCESS_KEY_ID` and `RETIREMENT_R2_SECRET_ACCESS_KEY` to `retirement-state` from those dedicated credentials. Do not create repository-wide copies.
-4. Add `RETIREMENT_STATE_PASSPHRASE` to `retirement-state` with the passphrase that currently decrypts the state, supplied by `vault_tofu_state_passphrase`. Keep this secret restricted to the environment. Use the dedicated R2 credentials from the previous steps for backend access.
-5. Run the workflow against a real retirement cleanup and an intentional failing cleanup before requiring the `retirement` status in the repository ruleset.
+   ```bash
+   ./.github/scripts/validate-opentofu.sh
+   ```
 
-The workflow accepts pull requests targeting `main` and checks the current base before reading state. Retargeting requests a fresh check. The verification job uses the restricted environment. Ordinary branch push workflows cannot read its secrets.
-
-The workflow installs an immutable reviewed verifier before exposing state credentials. It fetches proposed Git objects without checking out proposed code. The verifier reads backend and encryption configuration from the trusted base revision. A separate job without state secrets publishes the verdict against the reviewed head SHA after confirming that the pull request still targets `main` with the same base and head.
+   This script downloads the latest `pveguest` and `opadmin` provider releases into a temporary local mirror, initializes each workspace without a backend, and runs `tofu validate`.
 
 ## KEA DHCP reservations
 

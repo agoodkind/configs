@@ -4,7 +4,7 @@ module "contracts" {
 
 locals {
   shared_vars     = module.contracts.shared_vars
-  service_mapping = module.configuration.service_mapping
+  service_mapping = { poweredge_hypervisor = module.poweredge_hypervisor.value }
 }
 
 resource "proxmox_acme_account" "poweredge" {
@@ -81,10 +81,6 @@ module "overlay" {
 
 # Each ACME account and DNS plugin depends on module.overlay. The automation
 # token of the provider needs the Sys.ACME roles that module.overlay grants.
-#
-# `tofu test` fails on an import block. Import an existing account with id
-# "default", a plugin with id "cf", and a certificate with its node name
-# through `./configsctl tofu import`.
 locals {
   acme_directory = "https://acme-v02.api.letsencrypt.org/directory"
   acme_terms     = "https://letsencrypt.org/documents/LE-SA-v1.5-February-24-2025.pdf"
@@ -108,4 +104,6 @@ locals {
 
 locals { proxmox_token_principal = module.contracts.proxmox_token_principal }
 
-module "configuration" { source = "../../modules/poweredge/host/configuration" }
+module "poweredge_hypervisor" {
+  source = "../../modules/poweredge/services/poweredge_hypervisor"
+}

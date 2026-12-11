@@ -1,9 +1,13 @@
-# Check Configs branches on push and on manual runs.
+# This workflow runs OpenTofu formatting, TFLint, and workspace validation checks on agoodkind/configs pull requests and main pushes.
 name: CI
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
-    branches: ['**']
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -12,30 +16,50 @@ permissions:
 env:
   TOFU_VERSION: 1.13.11
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  configs-lint:
-    name: configs lint
+  format:
+    name: OpenTofu format
     runs-on: ubuntu-latest
-    # A manual run and a push can check one branch at once. Include each event
-    # name so a manual run cannot cancel a push check.
-    concurrency:
-      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # configsctl starts through go run, so CI installs Go first.
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: .go-version
-          cache-dependency-path: configsctl
       - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
+      - name: Check OpenTofu formatting
+        run: tofu fmt -check -recursive opentofu
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: terraform-linters/setup-tflint@v6
         with:
           tflint_version: v0.66.0
-      - name: Validate native configuration inputs
-        run: ./configsctl lint
+      - name: Run TFLint
+        run: tflint --chdir=opentofu --recursive
+
+  validate:
+    name: OpenTofu validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Validate OpenTofu workspaces
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/validate-opentofu.sh

@@ -1,5 +1,9 @@
 # This file defines Terrakube domain, endpoint hostnames, and tunnel identity that Terrakube and Cloudflare workspaces share.
 
+terraform {
+  required_version = ">= 1.11"
+}
+
 variable "root_domain" {
   type = string
 }

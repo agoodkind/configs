@@ -1,3 +1,7 @@
+terraform {
+  required_version = ">= 1.11"
+}
+
 variable "root_domain" {
   type = string
 }

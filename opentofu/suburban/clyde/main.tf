@@ -7,15 +7,28 @@ module "contracts" {
 }
 
 locals {
-  shared_vars     = module.contracts.shared_vars
-  service_mapping = module.configuration.service_mapping
+  shared_vars = module.contracts.shared_vars
+  container_services = {
+    clyde_suburban = {
+      hostname              = "clyde.suburban.goodkind.io"
+      node                  = "suburban"
+      vmid                  = 224
+      ipv6                  = "3d06:bad:b01:210::224"
+      mac_address           = "BC:24:11:04:02:24"
+      mail_password_version = 2
+    }
+  }
+  service_mapping = merge(local.container_services, {
+    suburban_hypervisor = module.suburban_hypervisor.value
+  })
+  guest_keys = toset(["clyde_suburban"])
 }
 
 module "guest_inputs" {
   source          = "../../modules/guest-inputs"
-  guest_keys      = module.configuration.guest_keys
+  guest_keys      = local.guest_keys
   shared_vars     = local.shared_vars
-  service_mapping = { for name in module.configuration.guest_keys : name => local.service_mapping[name] }
+  service_mapping = { for name in local.guest_keys : name => local.service_mapping[name] }
   timezone        = "America/Los_Angeles"
 }
 
@@ -75,4 +88,6 @@ data "http" "github_ssh_keys" {
   url = "https://github.com/${local.shared_vars.github_ssh_keys_user}.keys"
 }
 
-module "configuration" { source = "../../modules/suburban/clyde/configuration" }
+module "suburban_hypervisor" {
+  source = "../../modules/configuration/services/suburban_hypervisor"
+}

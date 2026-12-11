@@ -1,3 +1,7 @@
+terraform {
+  required_version = ">= 1.11"
+}
+
 locals {
   tack_k3s_tunnel_names = {
     prod = "tack-k3s"

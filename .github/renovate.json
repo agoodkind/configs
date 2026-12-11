@@ -77,7 +77,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^\\.github/workflows/(?:ci|retirement)\\.yml$/",
+        "/^\\.github/workflows/ci\\.yml$/",
         "/^opentofu/terrakube/workspaces/wiring\\.tf$/"
       ],
       "matchStrings": [
