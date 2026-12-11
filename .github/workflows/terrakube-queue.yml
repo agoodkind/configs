@@ -20,43 +20,16 @@ concurrency:
 
 jobs:
   submit:
-    if: >-
-      vars.TERRAKUBE_DEPLOYMENT_ENABLED == 'true' &&
-      github.repository == 'agoodkind/configs' &&
-      github.ref == 'refs/heads/main'
     permissions:
       contents: read
       id-token: write
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Check out the queue implementation
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
-          repository: agoodkind/tofu-workflows
-          ref: refs/heads/main
-          persist-credentials: false
-          path: library
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: library/go.mod
-          cache: false
-      - name: Build the queue command
-        working-directory: library
-        run: go build -o "$RUNNER_TEMP/terrakube-queue" ./cmd/terrakube-queue
-      - name: Check out Configs main history
-        uses: actions/checkout@v7
-        with:
-          ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
-          path: configs
-      - name: Submit affected workspaces in merge order
-        env:
-          TERRAKUBE_API_URL: https://api.tf.infra.goodkind.io/api/v1
-          TERRAKUBE_ORGANIZATION_ID: 7efc00c8-a0b2-457b-bc78-61cf48a59871
-          TERRAKUBE_TEMPLATE_ID: c257b944-b2ab-4ab7-b089-29451055ae75
-          PROMOTION_GITHUB_REPOSITORY: ${{ github.repository }}
-          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || (inputs.commit || github.sha) }}
-          HEAD_SHA: ${{ github.event_name == 'push' && github.sha || (inputs.commit || github.sha) }}
-        run: '"$RUNNER_TEMP/terrakube-queue" submit "$GITHUB_WORKSPACE/configs" "$BASE_SHA" "$HEAD_SHA"'
+      - uses: agoodkind/tofu-workflows/actions/terrakube-queue@main
+        with:
+          commit: ${{ inputs.commit }}

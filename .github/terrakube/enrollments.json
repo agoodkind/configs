@@ -1,5 +1,10 @@
 {
   "version": 1,
+  "terrakube": {
+    "api_url": "https://api.tf.infra.goodkind.io/api/v1",
+    "organization_id": "7efc00c8-a0b2-457b-bc78-61cf48a59871",
+    "template_id": "c257b944-b2ab-4ab7-b089-29451055ae75"
+  },
   "apps": [
     {
       "name": "configs",
