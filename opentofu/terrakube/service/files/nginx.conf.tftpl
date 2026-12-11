@@ -65,4 +65,50 @@ http {
             return 404;
         }
     }
+
+    server {
+        listen [::]:8082 default_server;
+        server_name ${api_hostname};
+
+        set $api_origin http://terrakube-api-service.${namespace}.svc.cluster.local:8080;
+
+        location = /.well-known/terraform.json {
+            default_type application/json;
+            alias /etc/nginx/terrakube/terraform.json;
+        }
+        location = /healthz {
+            return 200;
+        }
+        location ~ ^/(access-token|admin/v1|api|app|callback|context|importer|logs|migrate|notification|oauth|pat|policy|proxy|remote|terraform/index\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\.well-known)(/|$) {
+            proxy_pass $api_origin;
+        }
+        location / {
+            return 404;
+        }
+    }
+
+    server {
+        listen [::]:8083 default_server;
+        server_name ${registry_hostname};
+
+        set $api_origin http://terrakube-api-service.${namespace}.svc.cluster.local:8080;
+        set $registry_origin http://terrakube-registry-service.${namespace}.svc.cluster.local:8075;
+
+        location = /.well-known/terraform.json {
+            default_type application/json;
+            alias /etc/nginx/terrakube/terraform.json;
+        }
+        location = /healthz {
+            return 200;
+        }
+        location /registry/v1/ {
+            proxy_pass $api_origin;
+        }
+        location /terraform/ {
+            proxy_pass $registry_origin;
+        }
+        location / {
+            return 404;
+        }
+    }
 }

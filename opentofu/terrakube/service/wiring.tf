@@ -11,9 +11,12 @@ locals {
   chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name         = "terrakube"
   chart_version      = "4.7.20"
+  api_hostname       = module.terrakube_contracts.api_hostname
   dashboard_hostname = module.terrakube_contracts.dashboard_hostname
   hooks_hostname     = module.terrakube_contracts.hooks_hostname
+  registry_hostname  = module.terrakube_contracts.registry_hostname
   dashboard_url      = "https://${local.dashboard_hostname}"
+  registry_url       = "https://${local.registry_hostname}"
   dex_issuer         = "${local.dashboard_url}/dex"
   dex_client_id      = "terrakube"
   login_ports        = [10000, 10001]
@@ -137,27 +140,31 @@ locals {
   }
 
   chart_values = indent(4, trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
-    hostname         = local.dashboard_hostname
-    issuer           = local.dex_issuer
-    dex_client_id    = local.dex_client_id
-    admin_group      = local.admin_group
-    database         = local.database
-    storage_endpoint = local.storage_endpoint
-    storage_region   = local.storage_region
-    storage_bucket   = local.storage_bucket
-    secret_revision  = local.secret_revision
-    valkey_tag       = local.valkey_tag
+    api_hostname       = local.api_hostname
+    dashboard_hostname = local.dashboard_hostname
+    registry_hostname  = local.registry_hostname
+    issuer             = local.dex_issuer
+    dex_client_id      = local.dex_client_id
+    admin_group        = local.admin_group
+    database           = local.database
+    storage_endpoint   = local.storage_endpoint
+    storage_region     = local.storage_region
+    storage_bucket     = local.storage_bucket
+    secret_revision    = local.secret_revision
+    valkey_tag         = local.valkey_tag
   })))
 
   raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
+    api_hostname       = local.api_hostname
     dashboard_hostname = local.dashboard_hostname
     hooks_hostname     = local.hooks_hostname
+    registry_hostname  = local.registry_hostname
     dns                = local.cluster_network.dns_address
     namespace          = local.namespace
   })
 
   raw_discovery = templatefile("${path.module}/files/terraform.json.tftpl", {
-    dashboard_url = local.dashboard_url
+    registry_url  = local.registry_url
     dex_issuer    = local.dex_issuer
     dex_client_id = local.dex_client_id
     login_ports   = local.login_ports

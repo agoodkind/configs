@@ -28,6 +28,10 @@ spec:
               containerPort: 8080
             - name: hooks
               containerPort: 8081
+            - name: api
+              containerPort: 8082
+            - name: registry
+              containerPort: 8083
           readinessProbe:
             httpGet:
               path: /healthz

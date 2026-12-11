@@ -29,6 +29,17 @@ resource "cloudflare_certificate_pack" "terrakube" {
   validity_days         = 90
 }
 
+resource "cloudflare_dns_record" "terrakube_api" {
+  provider = cloudflare.dns
+
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
+  name    = module.terrakube_contracts.api_hostname
+  type    = "CNAME"
+  content = local.terrakube_tunnel_target
+  ttl     = 1
+  proxied = true
+}
+
 resource "cloudflare_dns_record" "terrakube_dashboard" {
   provider = cloudflare.dns
 
@@ -45,6 +56,17 @@ resource "cloudflare_dns_record" "terrakube_hooks" {
 
   zone_id = module.contracts.cloudflare_zones.goodkind_io.id
   name    = module.terrakube_contracts.hooks_hostname
+  type    = "CNAME"
+  content = local.terrakube_tunnel_target
+  ttl     = 1
+  proxied = true
+}
+
+resource "cloudflare_dns_record" "terrakube_registry" {
+  provider = cloudflare.dns
+
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
+  name    = module.terrakube_contracts.registry_hostname
   type    = "CNAME"
   content = local.terrakube_tunnel_target
   ttl     = 1

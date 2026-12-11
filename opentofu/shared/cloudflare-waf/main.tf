@@ -128,6 +128,30 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       }
       logging = { enabled = true }
     },
+    {
+      ref         = "terrakube_api"
+      enabled     = true
+      description = "Terrakube API and CLI clients"
+      expression  = local.terrakube_api_expression
+      action      = "skip"
+      action_parameters = {
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
+      }
+      logging = { enabled = true }
+    },
+    {
+      ref         = "terrakube_registry"
+      enabled     = true
+      description = "Terrakube provider and module registry"
+      expression  = local.terrakube_registry_expression
+      action      = "skip"
+      action_parameters = {
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
+      }
+      logging = { enabled = true }
+    },
   ]
 
   lifecycle {
