@@ -53,7 +53,7 @@ jobs:
           path: configs
       - name: Submit affected workspaces in merge order
         env:
-          TERRAKUBE_API_URL: https://dashboard.tf.infra.goodkind.io/api/v1
+          TERRAKUBE_API_URL: https://api.tf.infra.goodkind.io/api/v1
           TERRAKUBE_ORGANIZATION_ID: 7efc00c8-a0b2-457b-bc78-61cf48a59871
           TERRAKUBE_TEMPLATE_ID: c257b944-b2ab-4ab7-b089-29451055ae75
           PROMOTION_GITHUB_REPOSITORY: ${{ github.repository }}
