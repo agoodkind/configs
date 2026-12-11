@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     pveguest = {
-      source  = "dashboard.tf.infra.goodkind.io/goodkind/pveguest"
+      source  = "registry.tf.infra.goodkind.io/goodkind/pveguest"
       version = ">= 0.1.1"
     }
   }

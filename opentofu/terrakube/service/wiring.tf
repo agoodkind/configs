@@ -166,11 +166,9 @@ locals {
       name      = "dashboard"
       port      = 8080
       hostname  = local.dashboard_hostname
-      discovery = true
+      discovery = false
       routes = [
         { match = "~ ^/dex(/|$)", origin = local.dex_origin },
-        { match = local.api_route_match, origin = local.api_origin },
-        { match = local.terraform_route_match, origin = local.registry_origin },
       ]
       default_origin = local.ui_origin
     },
