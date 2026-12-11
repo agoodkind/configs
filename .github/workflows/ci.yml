@@ -60,7 +60,7 @@ jobs:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
       - name: Validate OpenTofu workspaces
-        uses: agoodkind/tofu-workflows/actions/tofu-validate@23c336b712db087fe1f512e6699524674afa00dd
+        uses: agoodkind/tofu-workflows/actions/tofu-validate@704ff6304162da36c82f2f74127a2607a612b9b5
         with:
           directory: opentofu
           provider-mirrors: |
