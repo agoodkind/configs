@@ -2,8 +2,10 @@
   "version": 1,
   "terrakube": {
     "api_url": "https://api.tf.infra.goodkind.io/api/v1",
+    "dashboard_url": "https://dashboard.tf.infra.goodkind.io",
     "organization_id": "7efc00c8-a0b2-457b-bc78-61cf48a59871",
-    "template_id": "c257b944-b2ab-4ab7-b089-29451055ae75"
+    "template_id": "c257b944-b2ab-4ab7-b089-29451055ae75",
+    "plan_template_id": "5e52c750-c564-4d24-8c94-5a9a3a017f50"
   },
   "apps": [
     {
