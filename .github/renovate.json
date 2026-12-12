@@ -108,6 +108,17 @@
         "(?m)RENOVATE_IMAGE:\\s*(?<depName>ghcr\\.io/renovatebot/renovate):(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^opentofu/modules/overlay/main\\.tf$/"
+      ],
+      "matchStrings": [
+        "(?m)overlay_version\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "depNameTemplate": "agoodkind/proxmox-overlays",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "platformCommit": "enabled",

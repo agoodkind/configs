@@ -19,7 +19,6 @@ module "overlay" {
   ssh_host        = each.value.ssh_host
   remote_host     = each.value.remote_host
   ssh_private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
-  commit          = each.value.commit
   automation_user = local.shared_vars.proxmox_api_user
   acme_account    = local.acme_account
   acme_plugin     = local.acme_plugin

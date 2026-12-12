@@ -33,11 +33,6 @@ variable "ssh_private_key" {
   sensitive   = true
 }
 
-variable "commit" {
-  description = "Commit SHA from agoodkind/proxmox-overlays that this hypervisor installs."
-  type        = string
-}
-
 variable "automation_user" {
   description = "Proxmox user that receives scoped overlay roles."
   type        = string
@@ -54,8 +49,9 @@ variable "acme_plugin" {
 }
 
 locals {
-  source = "https://raw.githubusercontent.com/agoodkind/proxmox-overlays/${var.commit}"
-  script = "/usr/local/sbin/pve-overlay"
+  overlay_version = "v0.0.1"
+  source          = "https://raw.githubusercontent.com/agoodkind/proxmox-overlays/${local.overlay_version}"
+  script          = "/usr/local/sbin/pve-overlay"
 
   template_directory = "/usr/local/share/pve-overlay/templates"
   template_sources = toset([
@@ -90,7 +86,6 @@ locals {
       "patches/pve-manager-30-host-artifacts.patch",
       "patches/pve-manager-31-host-secrets.patch",
       "patches/pve-manager-32-host-units.patch",
-      "patches/pve-manager-33-installed-source.patch",
       "patches/pve-manager-40-sriov.patch",
     ]
     "patches/qemu-server.patch" = [
