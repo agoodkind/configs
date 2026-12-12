@@ -44,11 +44,3 @@ data "cloudflare_zero_trust_organization" "current" {
 
   account_id = module.contracts.cloudflare_account_id
 }
-
-output "pragent_logs_access" {
-  description = "Access team domain and audience tag that the pragent-logs Worker verifies"
-  value = {
-    team_domain = data.cloudflare_zero_trust_organization.current.auth_domain
-    audience    = cloudflare_zero_trust_access_application.pragent_logs.aud
-  }
-}
