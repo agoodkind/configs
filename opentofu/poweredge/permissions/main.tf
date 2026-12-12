@@ -37,10 +37,6 @@ module "contracts" {
   source = "../../modules/contracts"
 }
 
-module "configuration" {
-  source = "../../modules/poweredge/permissions/configuration"
-}
-
 data "proxmox_virtual_environment_user" "automation" {
   user_id = module.contracts.shared_vars.proxmox_api_user
 }

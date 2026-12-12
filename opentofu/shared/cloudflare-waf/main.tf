@@ -158,5 +158,3 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
     prevent_destroy = true
   }
 }
-
-module "configuration" { source = "../../modules/shared/cloudflare-waf/configuration" }

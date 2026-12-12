@@ -1,4 +1,4 @@
-# This workflow checks infrastructure dependency releases and trusted roots that GitHub Actions runs weekly to auto-merge updates.
+# This workflow checks infrastructure dependency releases that GitHub Actions runs weekly to auto-merge updates.
 name: Infrastructure dependency releases
 
 on:
@@ -73,37 +73,3 @@ jobs:
           --env RENOVATE_ONBOARDING
           "$RENOVATE_IMAGE"
           --require-config=required
-
-  trusted-root:
-    name: Refresh host artifacts trusted root
-    # GitHub releases this App key only to jobs running on main.
-    environment: image-updates
-    if: vars.CONFIGS_IMAGE_UPDATER_APP_ID != ''
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    steps:
-      - name: Create a Configs image update token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ vars.CONFIGS_IMAGE_UPDATER_APP_ID }}
-          private-key: ${{ secrets.CONFIGS_IMAGE_UPDATER_PRIVATE_KEY }}
-          repositories: ${{ github.event.repository.name }}
-          permission-contents: write
-          permission-pull-requests: write
-      - uses: actions/checkout@v7
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-      - name: Refresh host artifacts trusted root
-        run: gh attestation trusted-root > opentofu/modules/overlay/host-artifacts-trusted-root.jsonl
-      - name: Open pull request on changes
-        id: create-pr
-        uses: peter-evans/create-pull-request@v8
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          branch: refresh-trusted-root
-          commit-message: Refresh host artifacts trusted root
-          title: Refresh host artifacts trusted root
-          body: Refresh `opentofu/modules/overlay/host-artifacts-trusted-root.jsonl` from `gh attestation trusted-root`.
-          sign-commits: true

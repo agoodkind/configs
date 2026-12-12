@@ -27,6 +27,11 @@ data "onepassword_item" "smtp2go_api_key" {
   title = "api-key"
 }
 
+data "onepassword_item" "cloudflared_tunnel_token" {
+  vault = module.contracts.onepassword_vaults.proxmox_xr11
+  title = "cloudflared-tunnel-token"
+}
+
 provider "proxmox" {
   alias     = "poweredge"
   endpoint  = "https://[${local.host.ipv6}]:8006/"
@@ -35,7 +40,13 @@ provider "proxmox" {
 }
 
 provider "pveguest" {
-  nodes = local.nodes
+  nodes = {
+    poweredge = {
+      endpoint  = "https://${local.host.ipv4}:8006"
+      api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_xr11_api_token.password}"
+      insecure  = true
+    }
+  }
 }
 
 terraform {

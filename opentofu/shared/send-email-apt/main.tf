@@ -33,5 +33,3 @@ resource "cloudflare_dns_record" "send_email_apt" {
   ttl     = 1
   proxied = true
 }
-
-module "configuration" { source = "../../modules/shared/send-email-apt/configuration" }

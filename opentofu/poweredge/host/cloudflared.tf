@@ -8,11 +8,6 @@ removed {
   lifecycle { destroy = false }
 }
 
-locals {
-  cloudflared_files                = "${path.module}/../../modules/poweredge/cloudflared"
-  poweredge_host_tunnel_token_file = "~/.config/configs/cloudflared/home-poweredge.token"
-}
-
 resource "linux_download" "cloudflared_keyring" {
   url  = "https://pkg.cloudflare.com/cloudflare-main.gpg"
   path = "/usr/share/keyrings/cloudflare-main.gpg"
@@ -20,7 +15,7 @@ resource "linux_download" "cloudflared_keyring" {
 
 resource "linux_file" "cloudflared_repository" {
   path    = "/etc/apt/sources.list.d/cloudflared.list"
-  content = file("${local.cloudflared_files}/cloudflared.list")
+  content = local.cloudflared_repository
 
   depends_on = [linux_download.cloudflared_keyring]
 }
@@ -34,14 +29,14 @@ resource "linux_package" "cloudflared" {
 resource "linux_file" "cloudflared_token" {
   path    = "/etc/cloudflared/token"
   mode    = "0600"
-  content = sensitive(file(pathexpand(local.poweredge_host_tunnel_token_file)))
+  content = sensitive(data.onepassword_item.cloudflared_tunnel_token.password)
 
   depends_on = [linux_package.cloudflared]
 }
 
 resource "linux_file" "cloudflared_service" {
   path    = "/etc/systemd/system/cloudflared.service"
-  content = file("${local.cloudflared_files}/cloudflared.service")
+  content = local.cloudflared_service
 }
 
 resource "linux_systemd_unit" "cloudflared" {

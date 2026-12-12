@@ -1,10 +1,5 @@
 # This file defines a certificate pack and DNS records that shared/cloudflare-dns uses to publish Terrakube over HTTPS.
 
-module "terrakube_contracts" {
-  source      = "../../modules/contracts/terrakube"
-  root_domain = module.contracts.root_domain
-}
-
 data "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {
   provider = cloudflare.tunnels
 
