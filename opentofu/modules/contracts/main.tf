@@ -36,8 +36,9 @@ locals {
 
   cloudflare_zone_ids = { for _, zone in local.cloudflare_zones : zone.domain => zone.id }
 
-  cloudflare_account_id  = "ee7d7ca7d611ef8c2a07885e8362de0c"
-  cloudflare_owner_email = "alex@goodkind.io"
+  cloudflare_account_id          = "ee7d7ca7d611ef8c2a07885e8362de0c"
+  cloudflare_owner_email         = "alex@goodkind.io"
+  proxmox_access_token_principal = "root@pam!opentofu-access"
 
   onepassword_vaults = jsondecode(file("${path.module}/onepassword-vaults.json"))
 }
@@ -71,6 +72,7 @@ output "sites" {
 
 output "shared_vars" { value = local.shared_vars }
 output "proxmox_token_principal" { value = "${local.shared_vars.proxmox_api_user}!${local.shared_vars.proxmox_token_id}" }
+output "proxmox_access_token_principal" { value = local.proxmox_access_token_principal }
 output "cloudflare_zones" { value = local.cloudflare_zones }
 output "cloudflare_zone_ids" { value = local.cloudflare_zone_ids }
 output "tack_domain_aliases" { value = local.tack_domain_aliases }

@@ -1,14 +1,15 @@
-# `pve-overlay apply` writes patched copies of the installed Proxmox Perl
-# modules to /etc/perl on the hypervisor. The patches add one privilege for
-# each operation that Proxmox otherwise allows only for root@pam.
+# This file defines Proxmox overlay patches and base scoped roles that host workspaces use to grant automation privileges without root API access.
+
 terraform {
   required_providers {
     http = {
       source  = "hashicorp/http"
       version = ">= 3.0"
     }
-    # The OpenTofu registry has no signing key for tenstad/remote, and
-    # `tofu init` skips the signature check for it.
+    proxmox = {
+      source  = "bpg/proxmox"
+      version = ">= 0.116.0"
+    }
     remote = {
       source  = "tenstad/remote"
       version = ">= 0.2.1"
@@ -17,103 +18,46 @@ terraform {
 }
 
 variable "ssh_host" {
-  description = "Host name or address of the hypervisor for root SSH."
+  description = "Host name or address of a hypervisor for root SSH."
+  type        = string
+}
+
+variable "remote_host" {
+  description = "Host address formatted for remote_file SSH connections, with brackets around IPv6 literals."
   type        = string
 }
 
 variable "ssh_private_key" {
-  description = "OpenSSH private key for root SSH access to the hypervisor."
+  description = "OpenSSH private key for root SSH access to a hypervisor."
   type        = string
   sensitive   = true
 }
 
-variable "node_name" {
-  description = "Proxmox node name of the hypervisor."
-  type        = string
-}
-
 variable "commit" {
-  description = "The hypervisor installs this commit from agoodkind/proxmox-overlays."
+  description = "Commit SHA from agoodkind/proxmox-overlays that this hypervisor installs."
   type        = string
-}
-
-variable "guest_api" {
-  description = "The automation user can execute guest commands and read and write guest files when this option is true. The selected commit must provide the guest API."
-  type        = bool
 }
 
 variable "automation_user" {
-  description = "Proxmox user that receives the scoped roles."
+  description = "Proxmox user that receives scoped overlay roles."
   type        = string
-}
-
-variable "kernel_modules" {
-  description = <<-EOT
-    The selected overlay commit must include the kernel module API. The API accepts
-    only the module names in allow. An empty list blocks all module names.
-
-    The overlay manages the ScopedKernelModules role for the automation user. If
-    kernel_modules is null, the overlay removes the role. Otherwise, it grants the
-    role on the Proxmox root path (/).
-  EOT
-  type = object({
-    allow = list(string)
-  })
-  default = null
-}
-
-variable "container_options" {
-  description = "An object grants bpfdelegate and hostnic privileges to the automation user on the selected containers and links. Container ACLs include retained_roles and existing VM roles. A null value removes ScopedBpfDelegate, ScopedHostNic, and ScopedHostNicUse."
-  type = object({
-    retained_roles = list(string)
-    hostnic = object({
-      vmids = list(number)
-      links = list(string)
-    })
-    bpfdelegate = object({
-      vmids   = list(number)
-      cmds    = list(string)
-      maps    = list(string)
-      progs   = list(string)
-      attachs = list(string)
-    })
-  })
-  default = null
-}
-
-variable "grub_cmdline_linux_default" {
-  description = "The module writes GRUB_CMDLINE_LINUX_DEFAULT to /etc/default/grub.d/boot-messages.cfg and runs update-grub and proxmox-boot-tool refresh after file changes. `null` writes no file and runs no command."
-  type        = string
-  default     = null
-}
-
-variable "base_patch_sources" {
-  description = "Add or replace the ordered list of repository-relative .patch paths for each flat patch destination."
-  type        = map(list(string))
-  default     = {}
-  nullable    = false
-}
-
-variable "sriov" {
-  description = "True grants the SR-IOV and PCI mapping roles to the automation user and false removes those roles."
-  type        = bool
-  default     = false
 }
 
 variable "acme_account" {
-  description = "Name of the ACME account that the automation user manages."
+  description = "Name of an ACME account that automation_user manages."
   type        = string
 }
 
 variable "acme_plugin" {
-  description = "Id of the ACME DNS plugin that the automation user manages."
+  description = "Identifier of an ACME DNS plugin that automation_user manages."
   type        = string
 }
 
-variable "retain_node_acme_role" {
-  description = "Set this value to true when another workspace manages the node certificate role."
-  type        = bool
-  default     = false
+variable "base_patch_sources" {
+  description = "Additional or replacement ordered lists of repository-relative .patch paths per flat patch destination."
+  type        = map(list(string))
+  default     = {}
+  nullable    = false
 }
 
 locals {
@@ -126,8 +70,9 @@ locals {
     "templates/upgrade-conflict.eml",
   ])
 
-  file_sources = merge({
-    "pve-overlay" = ["pve-overlay"]
+  script_source = "pve-overlay"
+
+  patch_sources = merge({
     "patches/pve-access-control.patch" = [
       "patches/pve-access-control-10-acme.patch",
       "patches/pve-access-control-20-container-features.patch",
@@ -162,16 +107,7 @@ locals {
     ]
   }, var.base_patch_sources)
 
-  # remote_file builds the SSH address as <host>:<port>. An IPv6 address needs
-  # brackets in that format.
-  remote_host = strcontains(var.ssh_host, ":") ? "[${var.ssh_host}]" : var.ssh_host
-
-  # Proxmox evaluates a user's privileges on a path from the most specific
-  # path with an ACL entry for that user. An entry on /vms or /nodes/<node>
-  # replaces every role granted to the user on /, including VM.Audit, and the
-  # inventory plugin then lists no guest. The guest and node roles are granted
-  # on / with the user's other roles.
-  guest_api_roles = var.guest_api ? {
+  roles = {
     ScopedGuestExec = {
       path = "/"
       privileges = [
@@ -180,69 +116,6 @@ locals {
         "VM.Guest.FileWrite",
       ]
     }
-  } : {}
-
-  kernel_modules_allow = var.kernel_modules == null ? [] : var.kernel_modules.allow
-
-  kernel_modules_roles = var.kernel_modules != null ? {
-    ScopedKernelModules = {
-      path = "/"
-      privileges = [
-        "Sys.KernelModules.Audit",
-        "Sys.KernelModules.Modify",
-      ]
-    }
-  } : {}
-
-  bpfdelegate_privilege_prefixes = {
-    cmds    = "VM.Config.BPFDelegate.Cmd"
-    maps    = "VM.Config.BPFDelegate.Map"
-    progs   = "VM.Config.BPFDelegate.Prog"
-    attachs = "VM.Config.BPFDelegate.Attach"
-  }
-
-  bpfdelegate_privileges = var.container_options == null ? [] : flatten([
-    for list_name in ["cmds", "maps", "progs", "attachs"] : [
-      for token in var.container_options.bpfdelegate[list_name] : join("", [
-        "${local.bpfdelegate_privilege_prefixes[list_name]}.",
-        join("", [for part in split("_", token) : "${upper(substr(part, 0, 1))}${substr(part, 1, -1)}"]),
-      ])
-    ]
-  ])
-
-  container_options_role_names = ["ScopedBpfDelegate", "ScopedHostNic", "ScopedHostNicUse"]
-
-  container_options_roles = var.container_options != null ? {
-    ScopedBpfDelegate = {
-      paths      = []
-      privileges = local.bpfdelegate_privileges
-    }
-    ScopedHostNic = {
-      paths = []
-      privileges = [
-        "VM.Config.HostNIC",
-      ]
-    }
-    ScopedHostNicUse = {
-      paths = [for link in var.container_options.hostnic.links : "/hostnic/${link}"]
-      privileges = [
-        "Sys.HostNIC.Use",
-      ]
-    }
-  } : {}
-
-  sriov_roles = {
-    ScopedSRIOV = {
-      path       = "/"
-      privileges = ["Sys.SRIOV.Audit", "Sys.SRIOV.Modify"]
-    }
-    ScopedPCIMapping = {
-      path       = "/mapping/pci"
-      privileges = ["Mapping.Audit", "Mapping.Use", "Mapping.Modify"]
-    }
-  }
-
-  roles = merge(var.sriov ? local.sriov_roles : {}, local.guest_api_roles, local.kernel_modules_roles, local.container_options_roles, {
     ScopedContainerFeatures = {
       path = "/"
       privileges = [
@@ -287,98 +160,11 @@ locals {
         "Sys.ACME.Config.Domain.Remove",
       ]
     }
-  })
-
-  container_options_vm_roles = var.container_options == null ? {} : {
-    ScopedHostNic     = var.container_options.hostnic.vmids
-    ScopedBpfDelegate = var.container_options.bpfdelegate.vmids
   }
-
-  container_options_vmids = sort(distinct(flatten([
-    for role, vmids in local.container_options_vm_roles : [for vmid in vmids : tostring(vmid)]
-  ])))
-
-  # Each container ACL needs the existing VM roles because a more specific user ACL overrides inherited user roles.
-  root_vm_roles = [
-    for role in keys(local.roles) : role
-    if try(local.roles[role].path, "") == "/" && anytrue([
-      for privilege in local.roles[role].privileges : startswith(privilege, "VM.")
-    ])
-  ]
-
-  container_options_acl_commands = [
-    for vmid in local.container_options_vmids : join(" ", [
-      "pveum acl modify /vms/${vmid} --users ${var.automation_user} --roles",
-      join(",", concat(var.container_options.retained_roles, local.root_vm_roles, [
-        for role in keys(local.container_options_vm_roles) : role
-        if contains([for id in local.container_options_vm_roles[role] : tostring(id)], vmid)
-      ])),
-      "--propagate 1",
-    ])
-  ]
-
-  # `pveum role add` fails for an existing role, and `pveum role modify` fails
-  # for a missing role.
-  grant_commands = concat(flatten([
-    for role in keys(local.roles) : [
-      join(" ", [
-        "if pveum role list --output-format json | grep -q '\"roleid\":\"${role}\"';",
-        "then pveum role modify ${role} --privs '${join(" ", local.roles[role].privileges)}';",
-        "else pveum role add ${role} --privs '${join(" ", local.roles[role].privileges)}'; fi",
-      ]),
-      [
-        for path in try(local.roles[role].paths, [local.roles[role].path]) :
-        "pveum acl modify ${path} --users ${var.automation_user} --roles ${role} --propagate 1"
-      ],
-    ]
-    if length(local.roles[role].privileges) > 0
-  ]), local.container_options_acl_commands)
-
-  # Earlier grants put these roles on /vms and /nodes/<node>. `pveum acl
-  # delete` succeeds when the entry is absent.
-  guest_api_revoke_commands = var.guest_api ? [] : [
-    join(" ", [
-      "if pveum role list --output-format json | grep -q '\"roleid\":\"ScopedGuestExec\"';",
-      "then pveum acl delete / --users ${var.automation_user} --roles ScopedGuestExec;",
-      "pveum role delete ScopedGuestExec; fi",
-    ]),
-  ]
-
-  kernel_modules_revoke_commands = var.kernel_modules != null ? [] : [
-    join(" ", [
-      "if pveum role list --output-format json | grep -q '\"roleid\":\"ScopedKernelModules\"';",
-      "then pveum acl delete / --users ${var.automation_user} --roles ScopedKernelModules;",
-      "pveum role delete ScopedKernelModules; fi",
-    ]),
-  ]
-
-  role_paths_to_revoke = merge(
-    var.container_options != null ? {} : { for role in local.container_options_role_names : role => "/" },
-    var.sriov ? {} : { for role, definition in local.sriov_roles : role => definition.path },
-  )
-
-  role_revoke_commands = [
-    for role, path in local.role_paths_to_revoke : join(" ", [
-      "if pveum role list --output-format json | grep -q '\"roleid\":\"${role}\"';",
-      "then pveum acl delete ${path} --users ${var.automation_user} --roles ${role};",
-      "pveum role delete ${role}; fi",
-    ])
-  ]
-
-  revoke_commands = concat([
-    "pveum acl delete /vms --users ${var.automation_user} --roles ScopedContainerFeatures,ScopedVsock",
-    ], var.retain_node_acme_role ? [] : [
-    "pveum acl delete /nodes/${var.node_name} --users ${var.automation_user} --roles ScopedAcmeCertificate",
-  ], local.guest_api_revoke_commands, local.kernel_modules_revoke_commands, local.role_revoke_commands)
-
-  allowlist_path = "/etc/pve-overlay/kernel-modules.allow"
-
-  grub_boot_messages_path = "/etc/default/grub.d/boot-messages.cfg"
-
 }
 
 data "http" "files" {
-  for_each = setunion(toset(flatten(values(local.file_sources))), local.template_sources)
+  for_each = setunion(toset([local.script_source]), toset(flatten(values(local.patch_sources))), local.template_sources)
 
   url = "${local.source}/${each.key}"
 }
@@ -400,7 +186,7 @@ resource "remote_file" "templates" {
   for_each = local.template_sources
 
   conn {
-    host        = local.remote_host
+    host        = var.remote_host
     user        = "root"
     private_key = var.ssh_private_key
   }
@@ -412,28 +198,39 @@ resource "remote_file" "templates" {
   depends_on = [terraform_data.template_directory]
 }
 
-resource "remote_file" "files" {
-  for_each = local.file_sources
-
+resource "remote_file" "script" {
   conn {
-    host        = local.remote_host
+    host        = var.remote_host
     user        = "root"
     private_key = var.ssh_private_key
   }
 
-  path        = each.key == "pve-overlay" ? local.script : "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"
-  content     = join("", [for source in each.value : data.http.files[source].response_body])
-  permissions = each.key == "pve-overlay" ? "0755" : "0644"
+  path        = local.script
+  content     = data.http.files[local.script_source].response_body
+  permissions = "0755"
 
-  # The dpkg hook can invoke the installed script during a package operation.
   depends_on = [remote_file.templates]
 }
 
-# The APT hook checks proposed packages before installation. The dpkg hook
-# reapplies overlays after each package operation.
+resource "remote_file" "patches" {
+  for_each = local.patch_sources
+
+  conn {
+    host        = var.remote_host
+    user        = "root"
+    private_key = var.ssh_private_key
+  }
+
+  path        = "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"
+  content     = join("", [for source in each.value : data.http.files[source].response_body])
+  permissions = "0644"
+
+  depends_on = [remote_file.templates]
+}
+
 resource "terraform_data" "apply" {
   triggers_replace = [
-    for file in merge(remote_file.files, remote_file.templates) : sha256(file.content)
+    for file in merge({ (local.script_source) = remote_file.script }, remote_file.patches, remote_file.templates) : sha256(file.content)
   ]
 
   connection {
@@ -448,92 +245,25 @@ resource "terraform_data" "apply" {
   }
 }
 
-# terraform_data.grant runs after terraform_data.apply. `pveum` rejects a role
-# with a privilege that `pve-overlay apply` has not added.
-resource "terraform_data" "grant" {
-  triggers_replace = [
-    terraform_data.apply.id,
-    sha256(join("\n", concat(local.grant_commands, local.revoke_commands))),
-  ]
+resource "proxmox_virtual_environment_role" "role" {
+  for_each = local.roles
 
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
+  role_id    = each.key
+  privileges = each.value.privileges
 
-  provisioner "remote-exec" {
-    inline = concat(["set -eu"], local.grant_commands, local.revoke_commands)
-  }
+  depends_on = [terraform_data.apply]
 }
 
-resource "terraform_data" "allowlist_directory" {
-  count = length(local.kernel_modules_allow) > 0 ? 1 : 0
+resource "proxmox_acl" "role" {
+  for_each = local.roles
 
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  provisioner "remote-exec" {
-    inline = ["install -d -m 0755 -o root -g root ${dirname(local.allowlist_path)}"]
-  }
+  user_id   = var.automation_user
+  path      = each.value.path
+  role_id   = proxmox_virtual_environment_role.role[each.key].role_id
+  propagate = true
 }
 
-# The API treats a missing allowlist file as an empty allowlist.
-resource "remote_file" "kernel_modules_allow" {
-  count = length(local.kernel_modules_allow) > 0 ? 1 : 0
-
-  conn {
-    host        = local.remote_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  path        = local.allowlist_path
-  content     = "${join("\n", local.kernel_modules_allow)}\n"
-  permissions = "0644"
-
-  depends_on = [terraform_data.allowlist_directory]
-}
-
-resource "remote_file" "grub_boot_messages" {
-  count = var.grub_cmdline_linux_default != null ? 1 : 0
-
-  conn {
-    host        = local.remote_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  path        = local.grub_boot_messages_path
-  content     = "GRUB_CMDLINE_LINUX_DEFAULT=\"${var.grub_cmdline_linux_default}\"\n"
-  permissions = "0644"
-}
-
-resource "terraform_data" "grub_refresh" {
-  count = var.grub_cmdline_linux_default != null ? 1 : 0
-
-  triggers_replace = [
-    sha256(remote_file.grub_boot_messages[0].content),
-  ]
-
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  provisioner "remote-exec" {
-    script = "${path.module}/files/refresh-grub.sh"
-  }
-}
-
-removed {
-  from = remote_file.network_interfaces
-  lifecycle { destroy = false }
+output "apply_id" {
+  description = "Identifier that tracks completed overlay patch runs."
+  value       = terraform_data.apply.id
 }
