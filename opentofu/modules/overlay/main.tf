@@ -1,4 +1,4 @@
-# This file defines Proxmox overlay patches and base scoped roles that host workspaces use to grant automation privileges without root API access.
+# This file defines Proxmox overlay patch downloads and installation steps that host workspaces use to apply Perl module overlays.
 
 terraform {
   required_providers {
@@ -51,6 +51,54 @@ variable "acme_account" {
 variable "acme_plugin" {
   description = "Identifier of an ACME DNS plugin that automation_user manages."
   type        = string
+}
+
+locals {
+  source = "https://raw.githubusercontent.com/agoodkind/proxmox-overlays/${var.commit}"
+  script = "/usr/local/sbin/pve-overlay"
+
+  template_directory = "/usr/local/share/pve-overlay/templates"
+  template_sources = toset([
+    "templates/apt-hook.conf",
+    "templates/upgrade-conflict.eml",
+  ])
+
+  script_source = "pve-overlay"
+
+  patch_sources = {
+    "patches/pve-access-control.patch" = [
+      "patches/pve-access-control-10-acme.patch",
+      "patches/pve-access-control-20-container-features.patch",
+      "patches/pve-access-control-30-vsock.patch",
+      "patches/pve-access-control-40-guest-api.patch",
+      "patches/pve-access-control-50-bpfdelegate.patch",
+      "patches/pve-access-control-60-hostnic.patch",
+      "patches/pve-access-control-70-kernel-modules.patch",
+      "patches/pve-access-control-80-host-artifacts.patch",
+      "patches/pve-access-control-90-sriov.patch",
+    ]
+    "patches/pve-container.patch" = [
+      "patches/pve-container-10-features.patch",
+      "patches/pve-container-20-guest-api.patch",
+      "patches/pve-container-30-bpfdelegate.patch",
+      "patches/pve-container-40-hostnic.patch",
+    ]
+    "patches/pve-http-server.patch"  = ["patches/pve-http-server.patch"]
+    "patches/pve-manager-acme.patch" = ["patches/pve-manager-10-acme.patch"]
+    "patches/pve-manager.patch" = [
+      "patches/pve-manager-20-kernel-modules.patch",
+      "patches/pve-manager-30-host-artifacts.patch",
+      "patches/pve-manager-31-host-secrets.patch",
+      "patches/pve-manager-32-host-units.patch",
+      "patches/pve-manager-33-installed-source.patch",
+      "patches/pve-manager-40-sriov.patch",
+    ]
+    "patches/qemu-server.patch" = [
+      "patches/qemu-server-10-vsock.patch",
+      "patches/qemu-server-20-guest-api.patch",
+      "patches/qemu-server-30-sriov.patch",
+    ]
+  }
 }
 
 data "http" "files" {
@@ -135,24 +183,6 @@ resource "terraform_data" "apply" {
   provisioner "remote-exec" {
     inline = ["${local.script} apply"]
   }
-}
-
-resource "proxmox_virtual_environment_role" "role" {
-  for_each = local.roles
-
-  role_id    = each.key
-  privileges = each.value.privileges
-
-  depends_on = [terraform_data.apply]
-}
-
-resource "proxmox_acl" "role" {
-  for_each = local.roles
-
-  user_id   = var.automation_user
-  path      = each.value.path
-  role_id   = proxmox_virtual_environment_role.role[each.key].role_id
-  propagate = true
 }
 
 output "apply_id" {
