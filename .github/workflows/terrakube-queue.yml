@@ -23,8 +23,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      pull-requests: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,3 +34,4 @@ jobs:
       - uses: agoodkind/tofu-workflows/actions/terrakube-queue@main
         with:
           commit: ${{ inputs.commit }}
+          comment-pr: 'true'
