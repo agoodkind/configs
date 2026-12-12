@@ -1,7 +1,7 @@
 # This file defines a Cloudflare Access application that pr-review-agent operators use to read service logs through pragent-logs without a Cloudflare API token.
 
 locals {
-  pragent_logs_hostname = "logs.agent.pr.infra.${module.contracts.root_domain}"
+  pragent_logs_hostname = "logs.pr-agent.infra.${module.contracts.root_domain}"
 }
 
 resource "cloudflare_zero_trust_access_policy" "pragent_logs_owner" {
