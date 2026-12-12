@@ -1,5 +1,17 @@
 # This file defines Terrakube organization and execution templates that homelab workspaces use for remote OpenTofu runs.
 
+locals {
+  github_plan_team_name     = "github-configs-plan"
+  github_plan_oidc_audience = "terrakube-plan"
+
+  github_plan_oidc_claims = {
+    repository = "agoodkind/configs"
+    event_name = "pull_request"
+    base_ref   = "main"
+    sub        = "repo:agoodkind/configs:pull_request"
+  }
+}
+
 resource "terrakube_organization" "goodkind_io" {
   name           = local.organization_name
   description    = module.contracts.root_domain
@@ -31,6 +43,29 @@ resource "terrakube_federated_credential_claim" "github_configs_deploy" {
   for_each = local.github_deploy_oidc_claims
 
   federated_credential_id = terrakube_federated_credential.github_configs_deploy.id
+  claim_key               = each.key
+  claim_value             = each.value
+}
+
+resource "terrakube_team" "github_configs_plan" {
+  organization_id = terrakube_organization.goodkind_io.id
+  name            = local.github_plan_team_name
+  manage_job      = false
+  plan_job        = true
+  approve_job     = false
+  destroy_job     = false
+}
+
+resource "terrakube_federated_credential" "github_configs_plan" {
+  name       = terrakube_team.github_configs_plan.name
+  issuer_url = local.github_oidc_issuer_url
+  audience   = local.github_plan_oidc_audience
+}
+
+resource "terrakube_federated_credential_claim" "github_configs_plan" {
+  for_each = local.github_plan_oidc_claims
+
+  federated_credential_id = terrakube_federated_credential.github_configs_plan.id
   claim_key               = each.key
   claim_value             = each.value
 }
