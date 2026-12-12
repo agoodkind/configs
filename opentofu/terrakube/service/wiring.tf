@@ -21,6 +21,7 @@ locals {
   dex_client_id      = "terrakube"
   login_ports        = [10000, 10001]
   secret_revision    = "1"
+  state_backend      = jsondecode(file("${path.root}/../../modules/contracts/state-backend.json"))
   storage_endpoint   = local.state_backend.endpoints.s3
   storage_region     = "us-east-1"
   storage_bucket     = local.state_backend.bucket
