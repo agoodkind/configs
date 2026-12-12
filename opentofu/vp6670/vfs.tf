@@ -23,5 +23,5 @@ resource "pveguest_host_sriov" "guests" {
   ifname     = local.host.guest_port
   numvfs     = local.host.guest_port_vfs
   vfs        = local.inventory.sriov_vfs
-  depends_on = [proxmox_network_applier.guest_port, module.overlay]
+  depends_on = [proxmox_network_applier.guest_port, module.overlay, module.overlay_sriov]
 }

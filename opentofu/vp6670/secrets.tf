@@ -3,6 +3,11 @@ ephemeral "onepassword_item" "proxmox_api_token" {
   title = "api-token"
 }
 
+ephemeral "onepassword_item" "proxmox_access_api_token" {
+  vault = module.contracts.onepassword_vaults[local.host.vault]
+  title = "access-api-token"
+}
+
 ephemeral "onepassword_item" "acme_cloudflare_token" {
   vault = module.contracts.onepassword_vaults[local.host.vault]
   title = "acme-cloudflare-token"
