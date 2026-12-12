@@ -1,9 +1,22 @@
+# This file defines ACME account, DNS plugin, and certificate resources that poweredge/host uses to manage TLS certificates.
+
+locals {
+  acme_account = "default"
+  acme_plugin  = "cf"
+
+  # OpenTofu sends data_wo to Proxmox again only when this number increases.
+  # Increase it after a change of a Cloudflare DNS token.
+  acme_plugin_data_version = 2
+}
+
+# Each ACME account and DNS plugin depends on module.overlay. The automation
+# token of the provider needs the Sys.ACME roles that module.overlay grants.
 resource "proxmox_acme_account" "poweredge" {
   provider  = proxmox.poweredge
   name      = local.acme_account
   contact   = module.contracts.cloudflare_owner_email
-  directory = local.acme_directory
-  tos       = local.acme_terms
+  directory = "https://acme-v02.api.letsencrypt.org/directory"
+  tos       = "https://letsencrypt.org/documents/LE-SA-v1.5-February-24-2025.pdf"
 
   depends_on = [module.overlay]
 }
@@ -35,24 +48,4 @@ resource "proxmox_acme_dns_plugin" "poweredge" {
   data_wo_version = local.acme_plugin_data_version
 
   depends_on = [module.overlay]
-}
-
-module "overlay" {
-  source   = "../../modules/overlay"
-  for_each = local.overlay_hosts
-
-  ssh_host              = each.value.ssh_host
-  ssh_private_key       = data.onepassword_item.deployment_ssh_key.private_key_openssh
-  node_name             = each.value.node_name
-  commit                = each.value.commit
-  guest_api             = each.value.guest_api
-  automation_user       = local.shared_vars.proxmox_api_user
-  kernel_modules        = each.value.kernel_modules
-  acme_account          = local.acme_account
-  acme_plugin           = local.acme_plugin
-  retain_node_acme_role = true
-
-  container_options = each.value.container_options
-
-  grub_cmdline_linux_default = each.value.grub_cmdline_linux_default
 }

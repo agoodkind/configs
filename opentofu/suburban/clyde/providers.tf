@@ -20,7 +20,14 @@ provider "proxmox" {
 }
 
 provider "pveguest" {
-  nodes = local.nodes
+  nodes = {
+    (module.suburban_config.node.key) = {
+      endpoint  = "https://[${local.suburban_hypervisor.ipv6}]:8006"
+      api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password}"
+      insecure  = true
+      node_name = module.suburban_config.node.name
+    }
+  }
 
   smtp2go_api_key = ephemeral.onepassword_item.smtp2go_api_key.password
 }

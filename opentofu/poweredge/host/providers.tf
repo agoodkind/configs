@@ -40,7 +40,13 @@ provider "proxmox" {
 }
 
 provider "pveguest" {
-  nodes = local.nodes
+  nodes = {
+    poweredge = {
+      endpoint  = "https://${local.host.ipv4}:8006"
+      api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_xr11_api_token.password}"
+      insecure  = true
+    }
+  }
 }
 
 terraform {

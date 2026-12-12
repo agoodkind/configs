@@ -15,7 +15,7 @@ resource "linux_download" "cloudflared_keyring" {
 
 resource "linux_file" "cloudflared_repository" {
   path    = "/etc/apt/sources.list.d/cloudflared.list"
-  content = file("${local.cloudflared_files}/cloudflared.list")
+  content = file("${path.module}/../../modules/poweredge/cloudflared/cloudflared.list")
 
   depends_on = [linux_download.cloudflared_keyring]
 }
@@ -29,14 +29,14 @@ resource "linux_package" "cloudflared" {
 resource "linux_file" "cloudflared_token" {
   path    = "/etc/cloudflared/token"
   mode    = "0600"
-  content = sensitive(trimspace(data.onepassword_item.cloudflared_tunnel_token.password))
+  content = sensitive(data.onepassword_item.cloudflared_tunnel_token.password)
 
   depends_on = [linux_package.cloudflared]
 }
 
 resource "linux_file" "cloudflared_service" {
   path    = "/etc/systemd/system/cloudflared.service"
-  content = file("${local.cloudflared_files}/cloudflared.service")
+  content = file("${path.module}/../../modules/poweredge/cloudflared/cloudflared.service")
 }
 
 resource "linux_systemd_unit" "cloudflared" {

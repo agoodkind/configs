@@ -1,65 +1,10 @@
-resource "proxmox_acme_account" "suburban" {
-  provider  = proxmox.suburban
-  name      = local.acme_account
-  contact   = module.contracts.cloudflare_owner_email
-  directory = local.acme_directory
-  tos       = local.acme_terms
-
-  depends_on = [module.overlay]
-}
-
-resource "proxmox_acme_certificate" "suburban" {
-  provider  = proxmox.suburban
-  node_name = "hypervisor"
-  account   = proxmox_acme_account.suburban.name
-
-  domains = [
-    {
-      domain = "hypervisor.suburban.goodkind.io"
-      plugin = proxmox_acme_dns_plugin.suburban.plugin
-    }
-  ]
-  depends_on = [module.overlay]
-}
-
-resource "proxmox_acme_dns_plugin" "suburban" {
-  provider = proxmox.suburban
-  plugin   = local.acme_plugin
-  api      = "cf"
-
-  data_wo = {
-    CF_Account_ID = module.contracts.cloudflare_account_id
-    CF_Zone_ID    = module.contracts.cloudflare_zones.goodkind_io.id
-    CF_Token      = ephemeral.onepassword_item.proxmox_p8z68_v_lx_acme_cloudflare_token.password
-  }
-  data_wo_version = local.acme_plugin_data_version
-
-  depends_on = [module.overlay]
-}
-
 module "suburban" {
   source = "../../modules/suburban/host"
 
   providers = { proxmox = proxmox.suburban }
 
-  service_mapping = local.service_mapping
-}
-
-module "overlay" {
-  source   = "../../modules/overlay"
-  for_each = local.overlay_hosts
-
-  ssh_host        = each.value.ssh_host
-  ssh_private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
-  node_name       = each.value.node_name
-  commit          = each.value.commit
-  guest_api       = each.value.guest_api
-  automation_user = local.shared_vars.proxmox_api_user
-  kernel_modules  = each.value.kernel_modules
-  acme_account    = local.acme_account
-  acme_plugin     = local.acme_plugin
-
-  container_options = each.value.container_options
-
-  grub_cmdline_linux_default = each.value.grub_cmdline_linux_default
+  service_mapping = {
+    vmbr1_suburban     = local.vmbr1_suburban
+    vmbrtrunk_suburban = { ipv4 = "10.240.4.5" }
+  }
 }

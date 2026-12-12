@@ -23,8 +23,8 @@ module "unattended_upgrades" {
 module "mail" {
   source = "../../modules/mail"
 
-  release_tag     = local.send_email_release_tag
-  sha256          = local.send_email_sha256
+  release_tag     = "202611160557-1d-9875b96"
+  sha256          = "ed240a4dd5baae5cb493861d294a4eed18e973d86615c00d3c279a15440203b4"
   local_recipient = "alex@goodkind.io"
 
   depends_on = [linux_file_line.hosts]
