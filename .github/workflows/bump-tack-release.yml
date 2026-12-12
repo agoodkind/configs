@@ -1,0 +1,52 @@
+# This workflow defines a GitHub Actions job that Tack release automation runs to commit production image digests to main.
+name: Bump Tack production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full 40-character Tack commit SHA to deploy
+        required: true
+        type: string
+      server_digest:
+        description: OCI digest (sha256:...) for ghcr.io/agoodkind/tack-server
+        required: true
+        type: string
+      consumer_digest:
+        description: OCI digest (sha256:...) for ghcr.io/agoodkind/tack-audit-consumer
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-tack-release
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Commit Tack production release manifest
+    environment: image-updates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Create Configs image update token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.CONFIGS_IMAGE_UPDATER_APP_ID }}
+          private-key: ${{ secrets.CONFIGS_IMAGE_UPDATER_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - name: Update Tack production release manifest
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          COMMIT: ${{ inputs.commit }}
+          SERVER_DIGEST: ${{ inputs.server_digest }}
+          CONSUMER_DIGEST: ${{ inputs.consumer_digest }}
+        run: ./.github/scripts/bump-tack-release.sh
