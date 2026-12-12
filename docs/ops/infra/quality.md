@@ -17,7 +17,7 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
 3. Validate all runnable OpenTofu workspaces:
 
    ```bash
-   go run github.com/agoodkind/tofu-workflows/cmd/tofu-workflows@latest workspace validate --directory opentofu --provider-mirror registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest --provider-mirror registry.opentofu.org/agoodkind/opadmin=agoodkind/onepassword-admin
+   go run github.com/agoodkind/tofu-workflows/cmd/tofu-workflows@main workspace validate --directory opentofu --provider-mirror registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest --provider-mirror registry.opentofu.org/agoodkind/opadmin=agoodkind/onepassword-admin
    ```
 
    `tofu-workflows` downloads the latest `pveguest` and `opadmin` provider releases into a temporary local mirror, initializes each workspace without a backend, and runs `tofu validate`.
