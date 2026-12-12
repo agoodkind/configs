@@ -50,7 +50,7 @@ resource "pveguest_container_options" "hostnic" {
   node       = local.host.name
   vmid       = each.value.vmid
   options    = { hostnic0 = each.value.hostnic }
-  depends_on = [proxmox_virtual_environment_container.guest]
+  depends_on = [proxmox_virtual_environment_container.guest, module.overlay_hostnic]
 }
 
 resource "pveguest_apt_packages" "network" {

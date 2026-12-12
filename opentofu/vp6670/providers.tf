@@ -23,6 +23,13 @@ provider "proxmox" {
   }
 }
 
+provider "proxmox" {
+  alias     = "access"
+  endpoint  = local.host.api_endpoint
+  api_token = "${module.contracts.proxmox_access_token_principal}=${ephemeral.onepassword_item.proxmox_access_api_token.password}"
+  insecure  = true
+}
+
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint  = local.host.api_endpoint
