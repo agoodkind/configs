@@ -171,28 +171,7 @@ locals {
   # replaces every role granted to the user on /, including VM.Audit, and the
   # inventory plugin then lists no guest. The guest and node roles are granted
   # on / with the user's other roles.
-  guest_api_roles = var.guest_api ? {
-    ScopedGuestExec = {
-      path = "/"
-      privileges = [
-        "VM.Guest.Exec",
-        "VM.Guest.FileRead",
-        "VM.Guest.FileWrite",
-      ]
-    }
-  } : {}
-
   kernel_modules_allow = var.kernel_modules == null ? [] : var.kernel_modules.allow
-
-  kernel_modules_roles = var.kernel_modules != null ? {
-    ScopedKernelModules = {
-      path = "/"
-      privileges = [
-        "Sys.KernelModules.Audit",
-        "Sys.KernelModules.Modify",
-      ]
-    }
-  } : {}
 
   bpfdelegate_privilege_prefixes = {
     cmds    = "VM.Config.BPFDelegate.Cmd"
@@ -210,54 +189,81 @@ locals {
     ]
   ])
 
-  container_options_role_names = ["ScopedBpfDelegate", "ScopedHostNic", "ScopedHostNicUse"]
-
-  container_options_roles = var.container_options != null ? {
+  role_definitions = {
+    ScopedGuestExec = {
+      enabled     = var.guest_api
+      paths       = ["/"]
+      revoke_path = "/"
+      privileges = [
+        "VM.Guest.Exec",
+        "VM.Guest.FileRead",
+        "VM.Guest.FileWrite",
+      ]
+    }
+    ScopedKernelModules = {
+      enabled     = var.kernel_modules != null
+      paths       = ["/"]
+      revoke_path = "/"
+      privileges = [
+        "Sys.KernelModules.Audit",
+        "Sys.KernelModules.Modify",
+      ]
+    }
     ScopedBpfDelegate = {
-      paths      = []
-      privileges = local.bpfdelegate_privileges
+      enabled     = var.container_options != null
+      paths       = []
+      revoke_path = "/"
+      privileges  = local.bpfdelegate_privileges
     }
     ScopedHostNic = {
-      paths = []
+      enabled     = var.container_options != null
+      paths       = []
+      revoke_path = "/"
       privileges = [
         "VM.Config.HostNIC",
       ]
     }
     ScopedHostNicUse = {
-      paths = [for link in var.container_options.hostnic.links : "/hostnic/${link}"]
+      enabled     = var.container_options != null
+      paths       = var.container_options == null ? [] : [for link in var.container_options.hostnic.links : "/hostnic/${link}"]
+      revoke_path = "/"
       privileges = [
         "Sys.HostNIC.Use",
       ]
     }
-  } : {}
-
-  sriov_roles = {
     ScopedSRIOV = {
-      path       = "/"
-      privileges = ["Sys.SRIOV.Audit", "Sys.SRIOV.Modify"]
+      enabled     = var.sriov
+      paths       = ["/"]
+      revoke_path = "/"
+      privileges  = ["Sys.SRIOV.Audit", "Sys.SRIOV.Modify"]
     }
     ScopedPCIMapping = {
-      path       = "/mapping/pci"
-      privileges = ["Mapping.Audit", "Mapping.Use", "Mapping.Modify"]
+      enabled     = var.sriov
+      paths       = ["/mapping/pci"]
+      revoke_path = "/mapping/pci"
+      privileges  = ["Mapping.Audit", "Mapping.Use", "Mapping.Modify"]
     }
-  }
-
-  roles = merge(var.sriov ? local.sriov_roles : {}, local.guest_api_roles, local.kernel_modules_roles, local.container_options_roles, {
     ScopedContainerFeatures = {
-      path = "/"
+      enabled     = true
+      paths       = ["/"]
+      revoke_path = "/"
       privileges = [
         "VM.Config.Nesting",
         "VM.Config.Keyctl",
       ]
     }
     ScopedVsock = {
-      path = "/"
+      enabled     = true
+      paths       = ["/"]
+      revoke_path = "/"
       privileges = [
         "VM.Config.Vsock",
       ]
     }
     ScopedAcmeAccount = {
-      path = "/acme/accounts/${var.acme_account}"
+      enabled     = true
+      paths       = ["/acme/accounts/${var.acme_account}"]
+      revoke_path = "/acme/accounts/${var.acme_account}"
       privileges = [
         "Sys.ACME.Account.Audit",
         "Sys.ACME.Account.Create",
@@ -266,7 +272,9 @@ locals {
       ]
     }
     ScopedAcmePlugin = {
-      path = "/acme/plugins/${var.acme_plugin}"
+      enabled     = true
+      paths       = ["/acme/plugins/${var.acme_plugin}"]
+      revoke_path = "/acme/plugins/${var.acme_plugin}"
       privileges = [
         "Sys.ACME.Plugin.Audit",
         "Sys.ACME.Plugin.Create",
@@ -276,7 +284,9 @@ locals {
       ]
     }
     ScopedAcmeCertificate = {
-      path = "/"
+      enabled     = true
+      paths       = ["/"]
+      revoke_path = "/"
       privileges = [
         "Sys.ACME.Certificate.Order",
         "Sys.ACME.Certificate.Renew",
@@ -287,7 +297,9 @@ locals {
         "Sys.ACME.Config.Domain.Remove",
       ]
     }
-  })
+  }
+
+  roles = { for name, role in local.role_definitions : name => role if role.enabled }
 
   container_options_vm_roles = var.container_options == null ? {} : {
     ScopedHostNic     = var.container_options.hostnic.vmids
@@ -301,7 +313,7 @@ locals {
   # Each container ACL needs the existing VM roles because a more specific user ACL overrides inherited user roles.
   root_vm_roles = [
     for role in keys(local.roles) : role
-    if try(local.roles[role].path, "") == "/" && anytrue([
+    if contains(local.roles[role].paths, "/") && anytrue([
       for privilege in local.roles[role].privileges : startswith(privilege, "VM.")
     ])
   ]
@@ -327,7 +339,7 @@ locals {
         "else pveum role add ${role} --privs '${join(" ", local.roles[role].privileges)}'; fi",
       ]),
       [
-        for path in try(local.roles[role].paths, [local.roles[role].path]) :
+        for path in local.roles[role].paths :
         "pveum acl modify ${path} --users ${var.automation_user} --roles ${role} --propagate 1"
       ],
     ]
@@ -336,40 +348,20 @@ locals {
 
   # Earlier grants put these roles on /vms and /nodes/<node>. `pveum acl
   # delete` succeeds when the entry is absent.
-  guest_api_revoke_commands = var.guest_api ? [] : [
-    join(" ", [
-      "if pveum role list --output-format json | grep -q '\"roleid\":\"ScopedGuestExec\"';",
-      "then pveum acl delete / --users ${var.automation_user} --roles ScopedGuestExec;",
-      "pveum role delete ScopedGuestExec; fi",
-    ]),
-  ]
-
-  kernel_modules_revoke_commands = var.kernel_modules != null ? [] : [
-    join(" ", [
-      "if pveum role list --output-format json | grep -q '\"roleid\":\"ScopedKernelModules\"';",
-      "then pveum acl delete / --users ${var.automation_user} --roles ScopedKernelModules;",
-      "pveum role delete ScopedKernelModules; fi",
-    ]),
-  ]
-
-  role_paths_to_revoke = merge(
-    var.container_options != null ? {} : { for role in local.container_options_role_names : role => "/" },
-    var.sriov ? {} : { for role, definition in local.sriov_roles : role => definition.path },
-  )
-
-  role_revoke_commands = [
-    for role, path in local.role_paths_to_revoke : join(" ", [
+  disabled_role_revoke_commands = [
+    for role in keys(local.role_definitions) : join(" ", [
       "if pveum role list --output-format json | grep -q '\"roleid\":\"${role}\"';",
-      "then pveum acl delete ${path} --users ${var.automation_user} --roles ${role};",
+      "then pveum acl delete ${local.role_definitions[role].revoke_path} --users ${var.automation_user} --roles ${role};",
       "pveum role delete ${role}; fi",
     ])
+    if !local.role_definitions[role].enabled
   ]
 
-  revoke_commands = concat([
-    "pveum acl delete /vms --users ${var.automation_user} --roles ScopedContainerFeatures,ScopedVsock",
-    ], var.retain_node_acme_role ? [] : [
-    "pveum acl delete /nodes/${var.node_name} --users ${var.automation_user} --roles ScopedAcmeCertificate",
-  ], local.guest_api_revoke_commands, local.kernel_modules_revoke_commands, local.role_revoke_commands)
+  revoke_commands = concat(
+    ["pveum acl delete /vms --users ${var.automation_user} --roles ScopedContainerFeatures,ScopedVsock"],
+    var.retain_node_acme_role ? [] : ["pveum acl delete /nodes/${var.node_name} --users ${var.automation_user} --roles ScopedAcmeCertificate"],
+    local.disabled_role_revoke_commands,
+  )
 
   allowlist_path = "/etc/pve-overlay/kernel-modules.allow"
 

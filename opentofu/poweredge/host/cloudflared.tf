@@ -8,10 +8,6 @@ removed {
   lifecycle { destroy = false }
 }
 
-locals {
-  cloudflared_files = "${path.module}/../../modules/poweredge/cloudflared"
-}
-
 resource "linux_download" "cloudflared_keyring" {
   url  = "https://pkg.cloudflare.com/cloudflare-main.gpg"
   path = "/usr/share/keyrings/cloudflare-main.gpg"

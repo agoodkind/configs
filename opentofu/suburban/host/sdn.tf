@@ -1,7 +1,3 @@
-module "suburban_config" {
-  source = "../../modules/configuration/hosts/suburban"
-}
-
 resource "proxmox_sdn_applier" "suburban_finalizer" {
   provider  = proxmox.suburban
   on_create = false

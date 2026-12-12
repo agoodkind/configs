@@ -1,9 +1,3 @@
-locals {
-  host                   = local.service_mapping.poweredge_hypervisor
-  send_email_release_tag = "202611160557-1d-9875b96"
-  send_email_sha256      = "ed240a4dd5baae5cb493861d294a4eed18e973d86615c00d3c279a15440203b4"
-}
-
 provider "linux" {
   ssh = {
     host        = local.host.ipv6

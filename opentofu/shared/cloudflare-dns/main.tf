@@ -1,12 +1,3 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
-
-locals {
-  service_mapping     = { poweredge_hypervisor = module.poweredge_hypervisor.value }
-  cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
-}
-
 resource "cloudflare_dns_record" "static" {
   provider = cloudflare.dns
   for_each = { for key, value in local.cloudflare_static_dns_records : key => value if value.zone == "goodkind.io" }
@@ -50,17 +41,17 @@ locals {
   cloudflare_static_dns_records = {
     "goodkind.io/A/poweredge.home.goodkind.io/561deda2" = {
       zone    = "goodkind.io"
-      name    = local.service_mapping.poweredge_hypervisor.hostname
+      name    = local.poweredge_hypervisor.hostname
       type    = "A"
-      content = local.service_mapping.poweredge_hypervisor.ipv4
+      content = local.poweredge_hypervisor.ipv4
       ttl     = 1
       proxied = false
     }
     "goodkind.io/AAAA/poweredge.home.goodkind.io/6e3b4e4f" = {
       zone    = "goodkind.io"
-      name    = local.service_mapping.poweredge_hypervisor.hostname
+      name    = local.poweredge_hypervisor.hostname
       type    = "AAAA"
-      content = local.service_mapping.poweredge_hypervisor.ipv6
+      content = local.poweredge_hypervisor.ipv6
       ttl     = 1
       proxied = false
     }
@@ -710,8 +701,4 @@ resource "cloudflare_dns_record" "dynamic_silver" {
     prevent_destroy = true
     ignore_changes  = [content]
   }
-}
-
-module "poweredge_hypervisor" {
-  source = "../../modules/poweredge/services/poweredge_hypervisor"
 }
