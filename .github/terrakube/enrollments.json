@@ -13,6 +13,13 @@
       "repository": "agoodkind/configs",
       "deployments": [
         {
+          "name": "kubernetes-tack-prod-collingwood",
+          "root": "opentofu/kubernetes/tack-prod/collingwood",
+          "workspace_id": "7ef29eca-ade5-4687-8ebc-7c819844e482",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "seaweedfs-prod",
           "root": "opentofu/seaweedfs/prod",
           "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",

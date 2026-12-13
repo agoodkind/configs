@@ -1,0 +1,29 @@
+# This file defines K3s artifact, network, snapshot, and credential version settings that kubernetes/tack-prod/collingwood supplies to module.k3s.
+
+locals {
+  k3s_initial_server = "tack-k3s-1"
+  k3s_ca_hash        = "52b900f9e37376a888cc07797ac015f8e43a408f8d354c27c78c15f4f81cedbe"
+  k3s_tls_sans       = ["k8s.tack-prod.${module.contracts.sites.collingwood.networks.vmnet.domain}"]
+  k3s_artifact = {
+    version = "v1.37.2+k3s1"
+    url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.2%2Bk3s1/k3s"
+    sha256  = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
+  }
+  k3s_cluster_network = {
+    pod_cidr     = "fd42:7461:636b:300::/56"
+    service_cidr = "fd42:7461:636b:400::/112"
+    dns_address  = "fd42:7461:636b:400::a"
+  }
+  k3s_snapshots_enabled = true
+  k3s_snapshot = {
+    endpoint = "[${local.seaweedfs.address}]:8333"
+    bucket   = "tack-backups"
+    folder   = "k3s/prod"
+    region   = "us-east-1"
+    insecure = true
+  }
+  k3s_snapshot_credentials_version = 1
+  k3s_server_token_version         = 1
+  k3s_registry_username            = "agoodkind"
+  k3s_registry_credentials_version = 1
+}
