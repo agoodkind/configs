@@ -1,3 +1,5 @@
+# This file defines SeaweedFS binary, S3 configuration, and systemd service resources that seaweedfs/prod manages on vp6670.
+
 resource "pveguest_download" "weed" {
   node           = local.seaweedfs.node
   vmid           = local.seaweedfs.vmid
@@ -16,10 +18,12 @@ resource "pveguest_file" "s3_config" {
   path = "/etc/seaweedfs/s3.json"
   mode = "0600"
   content_wo = templatefile("${path.module}/files/s3.json.tftpl", {
-    access_key = ephemeral.onepassword_item.s3_access_key.password
-    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+    access_key                = ephemeral.onepassword_item.s3_access_key.password
+    secret_key                = ephemeral.onepassword_item.s3_secret_key.password
+    tack_tidb_prod_access_key = ephemeral.onepassword_item.tack_tidb_prod_s3_access_key.password
+    tack_tidb_prod_secret_key = ephemeral.onepassword_item.tack_tidb_prod_s3_secret_key.password
   })
-  content_wo_version = 1
+  content_wo_version = 2
 }
 
 resource "pveguest_file" "unit" {

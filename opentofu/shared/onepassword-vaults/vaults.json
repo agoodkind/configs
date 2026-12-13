@@ -55,6 +55,10 @@
     "title": "seaweedfs_prod",
     "description": "Application credentials for production SeaweedFS."
   },
+  "seaweedfs_qa": {
+    "title": "seaweedfs_qa",
+    "description": "Application credentials for QA SeaweedFS."
+  },
   "smtp2go_shared": {
     "title": "smtp2go_shared",
     "description": "Shared SMTP2GO relay credentials across hosts and guests."
