@@ -1,14 +1,4 @@
-# This file loads host and cluster contracts that kubernetes/tack-prod/collingwood uses to locate K3s server VMs, SeaweedFS snapshot storage, and cluster API metadata.
-
-module "contracts" {
-  source = "../../../modules/contracts"
-}
-
-module "cluster_contract" {
-  source = "../../../modules/contracts/kubernetes/tack-prod/collingwood"
-
-  vmnet_domain = module.contracts.sites.collingwood.networks.vmnet.domain
-}
+# This file defines host and K3s server guest lookups that kubernetes/tack-prod/collingwood passes into module wiring and provider setup.
 
 locals {
   inventory = module.contracts.hosts.vp6670
