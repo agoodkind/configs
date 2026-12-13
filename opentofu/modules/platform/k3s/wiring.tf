@@ -31,7 +31,7 @@ locals {
         "node-name"             = guest.hostname
         "advertise-address"     = guest.address
         "bind-address"          = "::"
-        "tls-san"               = [guest.hostname, guest.address]
+        "tls-san"               = distinct(concat([guest.hostname, guest.address], var.tls_sans))
         "cluster-cidr"          = local.cluster_cidr
         "service-cidr"          = local.service_cidr
         "cluster-dns"           = var.cluster_network.dns_address

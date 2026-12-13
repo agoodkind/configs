@@ -20,6 +20,12 @@ variable "ca_hash" {
   default     = null
 }
 
+variable "tls_sans" {
+  description = "Additional hostnames or IP addresses added to each K3s server API certificate."
+  type        = list(string)
+  default     = []
+}
+
 variable "k3s_artifact" {
   description = "Immutable k3s version, binary URL, and published SHA-256 checksum."
   type = object({
