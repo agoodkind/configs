@@ -1,0 +1,48 @@
+# This file defines Helm chart values that tack/prod passes to oci://ghcr.io/agoodkind/tack for production Tack.
+environment: production
+sqlBackend: yugabyte
+kafkaBootstrap: ${jsonencode(kafka_bootstrap)}
+foundationdb:
+  secret: ${jsonencode(app_secret)}
+  key: fdb.cluster
+ledgerCa:
+  configMap: ${jsonencode(ledger_ca_cm)}
+  key: ledger-ca.crt
+hostAliases: ${jsonencode(host_aliases)}
+images:
+  server: ${jsonencode(server_image)}
+app:
+  enabled: true
+  replicas: ${replicas}
+  identity: ${jsonencode(app_identity)}
+  secret: ${jsonencode(app_secret)}
+  podAnnotations:
+    tack.goodkind.io/secret-versions: ${jsonencode(secret_versions)}
+    tack.goodkind.io/ledger-ca: ${jsonencode(ledger_ca_hash)}
+  settings:
+    FDB_TRANSACTION_TIMEOUT: "5s"
+    TACK_DATAGEN_ALLOW_TARGET: ""
+    OPENSEARCH_ENDPOINT: ${jsonencode(search_endpoint)}
+    OPENSEARCH_USERNAME: tack_runtime
+    OPENSEARCH_PUBLIC_ENABLED: "true"
+    OPENSEARCH_MODEL_REPAIR_ENABLED: "false"
+    OPENSEARCH_SHARDS: "1"
+    OPENSEARCH_ROUTING_SHARDS: "8"
+    OPENSEARCH_REPLICAS: "0"
+    OPENSEARCH_SESSION_IDLE_TIMEOUT: 2m
+    LOG_LEVEL: debug
+    LOG_JSON_FILE: "-"
+    LOG_TEXT_FILE: "-"
+    LOG_MAX_BACKUPS: "0"
+    LOG_MAX_AGE_DAYS: "0"
+    LOG_MAX_SIZE_MB: "100"
+    AUDIT_VALID_SIGNERS: "ed25519:f04a5d764fecb815"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+consumer:
+  enabled: false
