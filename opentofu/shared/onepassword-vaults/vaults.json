@@ -11,13 +11,13 @@
     "title": "idrac/shared",
     "description": "Legacy vault retained until secrets.json finishes migrating to proxmox_xr11."
   },
-  "kubernetes_collingwood": {
-    "title": "kubernetes_collingwood",
-    "description": "Cluster admin credentials and registry pull token for Collingwood K3s cluster."
-  },
   "kubernetes_tack_prod": {
     "title": "kubernetes_tack_prod",
-    "description": "Cluster credentials and TLS material for production Tack Kubernetes."
+    "description": "Deployer token and TLS material for production Tack Kubernetes."
+  },
+  "kubernetes_tack_prod_collingwood": {
+    "title": "kubernetes_tack_prod_collingwood",
+    "description": "Cluster admin credentials and registry pull token for Collingwood production Tack K3s cluster."
   },
   "kubernetes_tack_qa": {
     "title": "kubernetes_tack_qa",
