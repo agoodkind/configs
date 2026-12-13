@@ -1,21 +1,13 @@
+# This file reads ephemeral 1Password credentials that tack/prod passes to Kubernetes API authentication, Tack application secrets, and Proxmox guest access.
+
 ephemeral "onepassword_item" "proxmox_api_token" {
   vault = module.contracts.onepassword_vaults[local.host.vault]
   title = "api-token"
 }
 
-ephemeral "onepassword_item" "s3_access_key" {
-  vault = module.contracts.onepassword_vaults.seaweedfs_prod
-  title = "s3-access-key"
-}
-
-ephemeral "onepassword_item" "s3_secret_key" {
-  vault = module.contracts.onepassword_vaults.seaweedfs_prod
-  title = "s3-secret-key"
-}
-
-ephemeral "onepassword_item" "k3s_server_token" {
+ephemeral "onepassword_item" "k8s_deployer_token" {
   vault = module.contracts.onepassword_vaults.kubernetes_tack_prod
-  title = "k3s-server-token"
+  title = "k8s-deployer-token-collingwood"
 }
 
 ephemeral "onepassword_item" "fdb_bootstrap" {
@@ -46,9 +38,4 @@ ephemeral "onepassword_item" "search_password" {
 ephemeral "onepassword_item" "search_cursor_key" {
   vault = module.contracts.onepassword_vaults.tack_prod
   title = "search-cursor-key"
-}
-
-ephemeral "onepassword_item" "ghcr_pull_token" {
-  vault = module.contracts.onepassword_vaults.tack_prod
-  title = "ghcr-pull-token"
 }

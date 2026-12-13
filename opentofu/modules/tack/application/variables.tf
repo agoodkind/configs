@@ -54,3 +54,8 @@ variable "identity" {
 variable "application_strategy" {
   type = string
 }
+
+variable "cluster_ip" {
+  description = "Static IPv6 ClusterIP assigned to the Tack application Service."
+  type        = string
+}
