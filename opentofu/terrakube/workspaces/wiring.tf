@@ -16,6 +16,12 @@ locals {
   }
 
   workspaces = {
+    kubernetes-tack-prod-collingwood = {
+      folder        = "/opentofu/kubernetes/tack-prod/collingwood"
+      op_token_item = "op-token-kubernetes-tack-prod-collingwood"
+      token_version = 1
+      description   = "Collingwood production Tack K3s cluster and namespace deployer credentials"
+    }
     poweredge-permissions = {
       folder        = "/opentofu/poweredge/permissions"
       op_token_item = "op-token-poweredge-permissions"
@@ -25,7 +31,7 @@ locals {
     seaweedfs-prod = {
       folder        = "/opentofu/seaweedfs/prod"
       op_token_item = "op-token-seaweedfs-prod"
-      token_version = 1
+      token_version = 2
       description   = "SeaweedFS S3 storage service on vp6670"
     }
     shared-cloudflare-dns = {
