@@ -18,6 +18,20 @@
         "Write:tack-audit-archive",
         "List:tack-audit-archive"
       ]
+    },
+    {
+      "name": "tack-tidb-prod",
+      "credentials": [
+        {
+          "accessKey": "${tack_tidb_prod_access_key}",
+          "secretKey": "${tack_tidb_prod_secret_key}"
+        }
+      ],
+      "actions": [
+        "Read:tack-backups",
+        "Write:tack-backups",
+        "List:tack-backups"
+      ]
     }
   ]
 }
