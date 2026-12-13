@@ -72,7 +72,9 @@
           "root": "opentofu/tack/prod",
           "workspace_id": "0d98c466-dea8-4bc9-8fb1-ad7c56ae5dac",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "release_manifest": "opentofu/tack/prod/release.json",
+          "release_mode": "direct"
         }
       ],
       "release": {
