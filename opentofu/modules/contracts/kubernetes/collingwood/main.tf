@@ -9,7 +9,7 @@ output "cluster_name" {
 }
 
 output "api_endpoint" {
-  value = "https://tack-k3s-1.${var.vmnet_domain}:6443"
+  value = "https://k8s.${var.vmnet_domain}:6443"
 }
 
 output "cluster_ca_certificate" {
