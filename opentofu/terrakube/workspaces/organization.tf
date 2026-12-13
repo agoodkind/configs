@@ -1,6 +1,17 @@
 # This file defines Terrakube organization and execution templates that homelab workspaces use for remote OpenTofu runs.
 
 locals {
+  organization_name       = "goodkind"
+  github_deploy_team_name = "github-configs-deploy"
+  github_oidc_issuer_url  = "https://token.actions.githubusercontent.com"
+  github_oidc_audience    = "terrakube-deploy"
+
+  github_deploy_oidc_claims = {
+    repository       = "agoodkind/configs"
+    ref              = "refs/heads/main"
+    job_workflow_ref = "agoodkind/configs/.github/workflows/terrakube-queue.yml@refs/heads/main"
+  }
+
   github_plan_team_name     = "github-configs-plan"
   github_plan_oidc_audience = "terrakube-plan"
 
