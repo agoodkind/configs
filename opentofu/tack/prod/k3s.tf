@@ -4,7 +4,7 @@ module "k3s" {
   servers        = local.k3s_servers
   initial_server = "tack-k3s-1"
   ca_hash        = "52b900f9e37376a888cc07797ac015f8e43a408f8d354c27c78c15f4f81cedbe"
-  tls_sans       = ["k8s.${module.contracts.sites.collingwood.networks.vmnet.domain}"]
+  tls_sans       = ["k8s.tack-prod.${module.contracts.sites.collingwood.networks.vmnet.domain}"]
   k3s_artifact = {
     version = "v1.37.2+k3s1"
     url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.2%2Bk3s1/k3s"
