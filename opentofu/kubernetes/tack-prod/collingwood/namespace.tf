@@ -4,13 +4,6 @@ resource "kubernetes_namespace_v1" "tack" {
   metadata {
     name = "tack"
   }
-
-  lifecycle {
-    ignore_changes = [
-      metadata[0].annotations,
-      metadata[0].labels,
-    ]
-  }
 }
 
 resource "kubernetes_service_account_v1" "tack_deployer" {
