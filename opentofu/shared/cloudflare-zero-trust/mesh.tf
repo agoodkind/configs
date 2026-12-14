@@ -1,8 +1,12 @@
-# This file defines a scoped Cloudflare WARP Connector account token, Warp Login App policies, and an Include mode device profile that cross-region clusters use to join Cloudflare Mesh.
+# This file defines a scoped Cloudflare WARP Connector account token, Cloudflare Mesh connectors, Warp Login App policies, and an Include mode device profile that cross-region clusters use to join Cloudflare Mesh.
 
 locals {
   cloudflare_zero_trust_team_domain = "goodkind-io.cloudflareaccess.com"
   warp_connector_token_name         = "opentofu-warp-connector"
+
+  mesh_nodes = [
+    "terrakube",
+  ]
 
   warp_connector_permission_groups = {
     write = "5b5c774a5d174ca88d046c8889648b3f"
@@ -37,6 +41,14 @@ resource "cloudflare_account_token" "warp_connector" {
       "com.cloudflare.api.account.${module.contracts.cloudflare_account_id}" = "*"
     })
   }]
+}
+
+resource "cloudflare_zero_trust_tunnel_warp_connector" "mesh" {
+  provider = cloudflare.warp_connector
+  for_each = toset(local.mesh_nodes)
+
+  account_id = module.contracts.cloudflare_account_id
+  name       = each.key
 }
 
 resource "cloudflare_zero_trust_access_application" "warp_login" {

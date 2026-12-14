@@ -47,6 +47,11 @@ provider "cloudflare" {
   api_token = ephemeral.onepassword_item.cloudflare_account_token_minter.password
 }
 
+provider "cloudflare" {
+  alias     = "warp_connector"
+  api_token = cloudflare_account_token.warp_connector.value
+}
+
 provider "pveguest" {
   nodes = {
     for connector in values(local.tack_connectors) : connector.guest.node => {
