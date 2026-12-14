@@ -44,10 +44,11 @@ resource "helm_release" "foundationdb_operator" {
   atomic     = true
   wait       = true
 
-  values = [
-    templatefile("${path.module}/files/foundationdb-operator-values.yaml.tftpl", {
-      engine_version = local.fdb_engine_version
-    })
+  set = [
+    {
+      name  = "engineVersion"
+      value = local.fdb_engine_version
+    },
   ]
 }
 
