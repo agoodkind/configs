@@ -1,6 +1,4 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
+# This file defines Proxmox host and guest locals that seaweedfs/prod reads from contracts inventory.
 
 locals {
   inventory = module.contracts.hosts.vp6670

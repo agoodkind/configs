@@ -1,3 +1,5 @@
+# This file defines OpenTofu version requirements and provider configurations that seaweedfs/prod uses to authenticate with 1Password and Proxmox.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
