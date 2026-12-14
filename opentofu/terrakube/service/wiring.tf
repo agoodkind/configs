@@ -276,3 +276,18 @@ locals {
     })
   }
 }
+
+module "artifacts" {
+  source = "../../modules/configuration/artifacts"
+}
+
+module "cloudflare_mesh" {
+  source = "../../modules/platform/cloudflare-mesh"
+
+  namespace     = local.cloudflare_mesh.namespace
+  image         = local.cloudflare_mesh.image
+  token         = ephemeral.onepassword_item.mesh_node_token.password
+  token_version = local.cloudflare_mesh.token_version
+
+  depends_on = [pveguest_file.namespace]
+}
