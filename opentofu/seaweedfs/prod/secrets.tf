@@ -24,13 +24,3 @@ ephemeral "onepassword_item" "tack_tidb_prod_s3_secret_key" {
   vault = module.contracts.onepassword_vaults.seaweedfs_prod
   title = "tack-tidb-prod-s3-secret-key"
 }
-
-ephemeral "onepassword_item" "tack_tidb_qa_s3_access_key" {
-  vault = module.contracts.onepassword_vaults.seaweedfs_qa
-  title = "tack-tidb-qa-s3-access-key"
-}
-
-ephemeral "onepassword_item" "tack_tidb_qa_s3_secret_key" {
-  vault = module.contracts.onepassword_vaults.seaweedfs_qa
-  title = "tack-tidb-qa-s3-secret-key"
-}
