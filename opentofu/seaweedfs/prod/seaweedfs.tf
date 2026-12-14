@@ -22,10 +22,8 @@ resource "pveguest_file" "s3_config" {
     secret_key                = ephemeral.onepassword_item.s3_secret_key.password
     tack_tidb_prod_access_key = ephemeral.onepassword_item.tack_tidb_prod_s3_access_key.password
     tack_tidb_prod_secret_key = ephemeral.onepassword_item.tack_tidb_prod_s3_secret_key.password
-    tack_tidb_qa_access_key   = ephemeral.onepassword_item.tack_tidb_qa_s3_access_key.password
-    tack_tidb_qa_secret_key   = ephemeral.onepassword_item.tack_tidb_qa_s3_secret_key.password
   })
-  content_wo_version = 3
+  content_wo_version = 4
 }
 
 resource "pveguest_file" "unit" {
