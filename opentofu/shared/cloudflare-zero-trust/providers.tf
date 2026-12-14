@@ -17,6 +17,11 @@ ephemeral "onepassword_item" "cloudflare_zero_trust_api_token" {
   title = "zero-trust-api-token"
 }
 
+ephemeral "onepassword_item" "cloudflare_account_token_minter" {
+  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  title = "account-token-minter"
+}
+
 ephemeral "onepassword_item" "proxmox_vp6670_api_token" {
   vault = module.contracts.onepassword_vaults[module.contracts.hosts.vp6670.host.vault]
   title = "api-token"
@@ -35,6 +40,11 @@ provider "cloudflare" {
 provider "cloudflare" {
   alias     = "zero_trust"
   api_token = ephemeral.onepassword_item.cloudflare_zero_trust_api_token.password
+}
+
+provider "cloudflare" {
+  alias     = "token_minter"
+  api_token = ephemeral.onepassword_item.cloudflare_account_token_minter.password
 }
 
 provider "pveguest" {
