@@ -57,5 +57,5 @@ resource "cloudflare_zero_trust_tunnel_warp_connector" "terrakube" {
   provider = cloudflare.warp_connector
 
   account_id = module.contracts.cloudflare_account_id
-  name       = module.terrakube_contracts.tunnel_name
+  name       = "${module.terrakube_contracts.tunnel_name}-mesh"
 }
