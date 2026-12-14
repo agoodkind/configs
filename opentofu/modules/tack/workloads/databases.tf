@@ -1,10 +1,10 @@
-# This file defines Kubernetes secrets and Helm releases for TiDB, Kafka, FoundationDB, and SeaweedFS backup services that Tack deployment workspaces run alongside Tack.
+# This file defines Helm releases and backup secrets that Tack workspaces deploy.
 
 resource "kubernetes_secret_v1" "tidb_backup" {
-  for_each = local.tidb_releases
+  for_each = local.tidb_backup_secrets
 
   metadata {
-    name      = each.value.backup_secret_name
+    name      = each.value.name
     namespace = var.namespace
   }
 
@@ -12,7 +12,7 @@ resource "kubernetes_secret_v1" "tidb_backup" {
     access_key = var.tidb_backup_credentials.access_key
     secret_key = var.tidb_backup_credentials.secret_key
   }
-  data_wo_revision = each.value.backup_secret_revision
+  data_wo_revision = each.value.revision
 }
 
 resource "helm_release" "tidb" {

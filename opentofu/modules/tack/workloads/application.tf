@@ -1,61 +1,15 @@
-# This file defines Kubernetes secrets, ledger certificate configuration, and Helm release resources that Tack deployment workspaces use to run Tack services.
+# This file defines Kubernetes secrets, CA data, and Helm releases for Tack apps.
 
-resource "kubernetes_secret_v1" "app_secrets" {
+resource "kubernetes_secret_v1" "application" {
+  for_each = local.application_secrets
+
   metadata {
-    name      = var.application.app.secret_name
+    name      = each.value.name
     namespace = var.namespace
   }
 
-  data_wo          = var.app_secret_data
-  data_wo_revision = var.application.app.secret_revision
-}
-
-resource "kubernetes_secret_v1" "consumer_secrets" {
-  for_each = local.consumer_secrets
-
-  metadata {
-    name      = each.value.secret_name
-    namespace = var.namespace
-  }
-
-  data_wo          = var.consumer_secret_data
-  data_wo_revision = each.value.secret_revision
-}
-
-resource "kubernetes_secret_v1" "migration_secrets" {
-  for_each = local.migration_secrets
-
-  metadata {
-    name      = each.value.secret_name
-    namespace = var.namespace
-  }
-
-  data_wo          = var.migration_secret_data
-  data_wo_revision = each.value.secret_revision
-}
-
-resource "kubernetes_secret_v1" "role_secrets" {
-  for_each = local.role_secrets
-
-  metadata {
-    name      = each.value.role_secret_name
-    namespace = var.namespace
-  }
-
-  data_wo          = var.role_secret_data
-  data_wo_revision = each.value.role_secret_revision
-}
-
-resource "kubernetes_secret_v1" "seed_secrets" {
-  for_each = local.seed_secrets
-
-  metadata {
-    name      = each.value.seed_secret_name
-    namespace = var.namespace
-  }
-
-  data_wo          = var.seed_secret_data
-  data_wo_revision = each.value.seed_secret_revision
+  data_wo          = local.application_secret_data[each.key]
+  data_wo_revision = each.value.revision
 }
 
 resource "kubernetes_config_map_v1" "ledger_ca" {
@@ -135,11 +89,7 @@ resource "helm_release" "tack" {
   ]
 
   depends_on = [
-    kubernetes_secret_v1.app_secrets,
-    kubernetes_secret_v1.consumer_secrets,
-    kubernetes_secret_v1.migration_secrets,
-    kubernetes_secret_v1.role_secrets,
-    kubernetes_secret_v1.seed_secrets,
+    kubernetes_secret_v1.application,
     kubernetes_config_map_v1.ledger_ca,
   ]
 }

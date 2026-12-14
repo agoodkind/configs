@@ -1,4 +1,4 @@
-# This file defines OpenTofu and provider version constraints that Tack deployment workspaces use to install Kubernetes workloads with compatible Helm and Kubernetes providers.
+# This file defines OpenTofu and provider versions that Tack workspaces require.
 
 terraform {
   required_version = ">= 1.11"

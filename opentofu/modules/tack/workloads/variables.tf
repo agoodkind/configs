@@ -1,4 +1,4 @@
-# This file defines input variables that Tack deployment workspaces pass to configure Kubernetes databases, backup jobs, secrets, and application releases.
+# This file defines input variables that Tack workspaces pass to configure releases.
 
 variable "namespace" {
   description = "Kubernetes namespace for Tack workloads and secrets."
@@ -61,22 +61,23 @@ variable "tidb_backup_credentials" {
 variable "tidb_restore" {
   description = "Optional TiDB restore cluster release configuration."
   type = object({
-    release_name       = optional(string, "tack-tidb-restore")
-    chart_name         = optional(string, "tack-tidb")
-    fault_domain_label = optional(string, "kubernetes.io/hostname")
-    pd_storage         = optional(string, "10Gi")
-    tikv_replicas      = optional(number, 3)
-    tikv_storage       = string
-    tidb_replicas      = optional(number, 1)
-    backup_secret_name = optional(string, "tack-tidb-backup")
-    endpoint           = string
-    bucket             = string
-    region             = string
-    restore_name       = string
-    source_cluster     = string
-    snapshot_prefix    = string
-    log_prefix         = optional(string, "")
-    restored_at        = optional(string, "")
+    release_name           = optional(string, "tack-tidb-restore")
+    chart_name             = optional(string, "tack-tidb")
+    fault_domain_label     = optional(string, "kubernetes.io/hostname")
+    pd_storage             = optional(string, "10Gi")
+    tikv_replicas          = optional(number, 3)
+    tikv_storage           = string
+    tidb_replicas          = optional(number, 1)
+    backup_secret_name     = optional(string, "tack-tidb-backup")
+    backup_secret_revision = optional(number, 1)
+    endpoint               = string
+    bucket                 = string
+    region                 = string
+    restore_name           = string
+    source_cluster         = string
+    snapshot_prefix        = string
+    log_prefix             = optional(string, "")
+    restored_at            = optional(string, "")
   })
   default = null
 }
@@ -141,11 +142,7 @@ variable "application" {
       config_map_name = optional(string, "")
       key             = optional(string, "ca.crt")
       pem             = optional(string, "")
-      }), {
-      config_map_name = ""
-      key             = "ca.crt"
-      pem             = ""
-    })
+    }), {})
     host_aliases = optional(list(object({
       ip        = string
       hostnames = list(string)
@@ -159,10 +156,10 @@ variable "application" {
       secret_revision      = number
       secret_versions_json = string
       settings             = map(string)
-      resources = object({
-        requests = map(string)
-        limits   = map(string)
-      })
+      resources = optional(object({
+        requests = optional(map(string), {})
+        limits   = optional(map(string), {})
+      }), {})
     })
     consumer = object({
       enabled              = bool
@@ -191,27 +188,8 @@ variable "application" {
       resources = optional(object({
         requests = optional(map(string), {})
         limits   = optional(map(string), {})
-        }), {
-        requests = {}
-        limits   = {}
-      })
-      }), {
-      identity             = ""
-      secret_name          = ""
-      secret_revision      = 1
-      initialize_roles     = false
-      role_secret_name     = ""
-      role_secret_revision = 1
-      seed                 = false
-      seed_secret_name     = ""
-      seed_secret_revision = 1
-      seed_settings        = {}
-      settings             = {}
-      resources = {
-        requests = {}
-        limits   = {}
-      }
-    })
+      }), {})
+    }), {})
   })
 }
 
