@@ -6,7 +6,7 @@ resource "pveguest_download" "weed" {
   kind           = var.guest.kind
   path           = "/usr/local/bin/weed"
   url            = "https://github.com/seaweedfs/seaweedfs/releases/download/4.56/linux_amd64.tar.gz"
-  sha256         = "a8e88eddf8d3d11bcc1ed9da13f005a62f30d2c960d0f33e1ad1c3464223a77"
+  sha256         = "a8e88eddf8d3d11bcc1ed9da13f005a62f30d2c960d0f33e1ad1c34642223a77"
   archive_member = "weed"
   mode           = "0755"
 }
