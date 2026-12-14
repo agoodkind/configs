@@ -3,9 +3,9 @@
 locals {
   cloudflare_zero_trust_team_domain = "goodkind-io.cloudflareaccess.com"
 
-  mesh_nodes = toset([
+  mesh_nodes = [
     "terrakube",
-  ])
+  ]
 
   warp_login_policy_ids = {
     goodkind_io_gworkspace = "79192a28-9a53-4659-8a53-6561d13c1426"
@@ -21,7 +21,7 @@ locals {
 
 resource "cloudflare_zero_trust_tunnel_warp_connector" "mesh" {
   provider = cloudflare.tunnels
-  for_each = local.mesh_nodes
+  for_each = toset(local.mesh_nodes)
 
   account_id = module.contracts.cloudflare_account_id
   name       = each.key
@@ -47,11 +47,6 @@ resource "cloudflare_zero_trust_access_application" "warp_login" {
       precedence = 2
     },
   ]
-}
-
-moved {
-  from = cloudflare_zero_trust_device_custom_profile.terrakube_headless
-  to   = cloudflare_zero_trust_device_custom_profile.cloudflare_mesh
 }
 
 resource "cloudflare_zero_trust_device_custom_profile" "cloudflare_mesh" {
