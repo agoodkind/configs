@@ -5,7 +5,7 @@ locals {
   ghcr_username         = "agoodkind"
   tack_chart_repository = "oci://ghcr.io/agoodkind"
   tack_chart_name       = "tack"
-  tack_chart_version    = "0.1.0-sha.29d1f9d431d56925e4b47e63240910a5a3a0284c"
+  tack_chart_version    = "0.1.0-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
   tack_release_name     = "tack"
   tack_namespace        = module.tack_application_contract.identity.namespace
   tack_app_identity     = module.tack_application_contract.identity.name

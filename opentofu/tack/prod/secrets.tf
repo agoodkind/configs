@@ -44,3 +44,13 @@ ephemeral "onepassword_item" "ghcr_pull_token" {
   vault = module.contracts.onepassword_vaults.tack_prod
   title = "ghcr-pull-token"
 }
+
+ephemeral "onepassword_item" "tack_tidb_prod_s3_access_key" {
+  vault = module.contracts.onepassword_vaults.seaweedfs_prod
+  title = "tack-tidb-prod-s3-access-key"
+}
+
+ephemeral "onepassword_item" "tack_tidb_prod_s3_secret_key" {
+  vault = module.contracts.onepassword_vaults.seaweedfs_prod
+  title = "tack-tidb-prod-s3-secret-key"
+}
