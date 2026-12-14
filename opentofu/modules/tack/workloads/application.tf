@@ -1,25 +1,5 @@
 # This file defines Kubernetes secrets, ledger certificate configuration, and Helm release resources that Tack deployment workspaces use to run Tack services.
 
-locals {
-  ledger_ca_annotations = var.application.ledger_ca != null ? {
-    "tack.goodkind.io/ledger-ca" = sha256(var.application.ledger_ca.pem)
-  } : {}
-
-  app_pod_annotations = merge(
-    {
-      "tack.goodkind.io/secret-versions" = var.application.app.secret_versions_json
-    },
-    local.ledger_ca_annotations,
-  )
-
-  consumer_pod_annotations = merge(
-    var.application.consumer.secret_versions_json != "" ? {
-      "tack.goodkind.io/secret-versions" = var.application.consumer.secret_versions_json
-    } : {},
-    local.ledger_ca_annotations,
-  )
-}
-
 resource "kubernetes_secret_v1" "app_secrets" {
   metadata {
     name      = var.application.app.secret_name
@@ -31,63 +11,63 @@ resource "kubernetes_secret_v1" "app_secrets" {
 }
 
 resource "kubernetes_secret_v1" "consumer_secrets" {
-  count = var.application.consumer.enabled && var.application.consumer.secret_name != "" && var.application.consumer.secret_name != var.application.app.secret_name ? 1 : 0
+  for_each = local.consumer_secrets
 
   metadata {
-    name      = var.application.consumer.secret_name
+    name      = each.value.secret_name
     namespace = var.namespace
   }
 
   data_wo          = var.consumer_secret_data
-  data_wo_revision = var.application.consumer.secret_revision
+  data_wo_revision = each.value.secret_revision
 }
 
 resource "kubernetes_secret_v1" "migration_secrets" {
-  count = var.application.migrations_enabled && var.application.migrations != null && var.application.migrations.secret_name != var.application.app.secret_name ? 1 : 0
+  for_each = local.migration_secrets
 
   metadata {
-    name      = var.application.migrations.secret_name
+    name      = each.value.secret_name
     namespace = var.namespace
   }
 
   data_wo          = var.migration_secret_data
-  data_wo_revision = var.application.migrations.secret_revision
+  data_wo_revision = each.value.secret_revision
 }
 
 resource "kubernetes_secret_v1" "role_secrets" {
-  count = var.application.migrations_enabled && var.application.migrations != null && var.application.migrations.initialize_roles ? 1 : 0
+  for_each = local.role_secrets
 
   metadata {
-    name      = var.application.migrations.role_secret_name
+    name      = each.value.role_secret_name
     namespace = var.namespace
   }
 
   data_wo          = var.role_secret_data
-  data_wo_revision = var.application.migrations.role_secret_revision
+  data_wo_revision = each.value.role_secret_revision
 }
 
 resource "kubernetes_secret_v1" "seed_secrets" {
-  count = var.application.migrations_enabled && var.application.migrations != null && var.application.migrations.seed ? 1 : 0
+  for_each = local.seed_secrets
 
   metadata {
-    name      = var.application.migrations.seed_secret_name
+    name      = each.value.seed_secret_name
     namespace = var.namespace
   }
 
   data_wo          = var.seed_secret_data
-  data_wo_revision = var.application.migrations.seed_secret_revision
+  data_wo_revision = each.value.seed_secret_revision
 }
 
 resource "kubernetes_config_map_v1" "ledger_ca" {
-  count = var.application.ledger_ca != null ? 1 : 0
+  for_each = local.ledger_ca_config_maps
 
   metadata {
-    name      = var.application.ledger_ca.config_map_name
+    name      = each.value.config_map_name
     namespace = var.namespace
   }
 
   data = {
-    (var.application.ledger_ca.key) = var.application.ledger_ca.pem
+    (each.value.key) = each.value.pem
   }
 }
 
@@ -113,12 +93,9 @@ resource "helm_release" "tack" {
         secret    = var.application.foundationdb.secret
         key       = var.application.foundationdb.key
       }
-      ledgerCa = var.application.ledger_ca != null ? {
+      ledgerCa = {
         configMap = var.application.ledger_ca.config_map_name
         key       = var.application.ledger_ca.key
-        } : {
-        configMap = ""
-        key       = "ca.crt"
       }
       hostAliases    = var.application.host_aliases
       environment    = var.application.environment
@@ -143,7 +120,7 @@ resource "helm_release" "tack" {
         settings       = var.application.consumer.settings
         resources      = var.application.consumer.resources
       }
-      migrations = var.application.migrations != null ? {
+      migrations = {
         identity        = var.application.migrations.identity
         secret          = var.application.migrations.secret_name
         initializeRoles = var.application.migrations.initialize_roles
@@ -153,19 +130,6 @@ resource "helm_release" "tack" {
         seedSettings    = var.application.migrations.seed_settings
         settings        = var.application.migrations.settings
         resources       = var.application.migrations.resources
-        } : {
-        identity        = ""
-        secret          = ""
-        initializeRoles = false
-        roleSecret      = ""
-        seed            = false
-        seedSecret      = ""
-        seedSettings    = {}
-        settings        = {}
-        resources = {
-          requests = {}
-          limits   = {}
-        }
       }
     })
   ]

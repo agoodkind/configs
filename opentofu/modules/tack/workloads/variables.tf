@@ -50,7 +50,10 @@ variable "tidb_backup_credentials" {
     access_key = string
     secret_key = string
   })
-  default   = null
+  default = {
+    access_key = ""
+    secret_key = ""
+  }
   sensitive = true
   ephemeral = true
 }
@@ -135,10 +138,14 @@ variable "application" {
       key        = string
     })
     ledger_ca = optional(object({
-      config_map_name = string
-      key             = optional(string, "ledger-ca.crt")
-      pem             = string
-    }))
+      config_map_name = optional(string, "")
+      key             = optional(string, "ca.crt")
+      pem             = optional(string, "")
+      }), {
+      config_map_name = ""
+      key             = "ca.crt"
+      pem             = ""
+    })
     host_aliases = optional(list(object({
       ip        = string
       hostnames = list(string)
@@ -170,9 +177,9 @@ variable "application" {
       }), {})
     })
     migrations = optional(object({
-      identity             = string
-      secret_name          = string
-      secret_revision      = number
+      identity             = optional(string, "")
+      secret_name          = optional(string, "")
+      secret_revision      = optional(number, 1)
       initialize_roles     = optional(bool, false)
       role_secret_name     = optional(string, "")
       role_secret_revision = optional(number, 1)
@@ -184,8 +191,27 @@ variable "application" {
       resources = optional(object({
         requests = optional(map(string), {})
         limits   = optional(map(string), {})
-      }), {})
-    }))
+        }), {
+        requests = {}
+        limits   = {}
+      })
+      }), {
+      identity             = ""
+      secret_name          = ""
+      secret_revision      = 1
+      initialize_roles     = false
+      role_secret_name     = ""
+      role_secret_revision = 1
+      seed                 = false
+      seed_secret_name     = ""
+      seed_secret_revision = 1
+      seed_settings        = {}
+      settings             = {}
+      resources = {
+        requests = {}
+        limits   = {}
+      }
+    })
   })
 }
 
