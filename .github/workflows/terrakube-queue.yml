@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   submit:
+    name: Apply
     permissions:
       contents: read
       id-token: write
