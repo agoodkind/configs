@@ -1,4 +1,4 @@
-# This file wires contract and K3s modules that kubernetes/tack-prod/collingwood connects using definitions from hosts.tf, k3s.tf, and secrets.tf.
+# This file wires contract, K3s, and Tack cluster modules that kubernetes/tack-prod/collingwood connects using definitions from hosts.tf, k3s.tf, and secrets.tf.
 
 module "contracts" {
   source = "../../../modules/contracts"
@@ -33,4 +33,11 @@ module "k3s" {
     token    = ephemeral.onepassword_item.ghcr_pull_token.password
   }
   registry_credentials_version = local.k3s_registry_credentials_version
+}
+
+module "tack_cluster" {
+  source = "../../../modules/tack/cluster"
+
+  deployer_token_vault_id = module.contracts.onepassword_vaults.kubernetes_tack_prod
+  deployer_token_title    = local.deployer_token_title
 }

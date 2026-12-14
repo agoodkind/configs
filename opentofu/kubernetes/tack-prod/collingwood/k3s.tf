@@ -1,4 +1,4 @@
-# This file defines K3s artifact, network, snapshot, and credential version settings that kubernetes/tack-prod/collingwood supplies to module.k3s.
+# This file defines K3s, registry, and deployer token settings that kubernetes/tack-prod/collingwood supplies to providers, module.k3s, and module.tack_cluster.
 
 locals {
   k3s_initial_server = "tack-k3s-1"
@@ -26,4 +26,6 @@ locals {
   k3s_server_token_version         = 1
   k3s_registry_username            = "agoodkind"
   k3s_registry_credentials_version = 1
+  ghcr_registry_url                = "oci://ghcr.io"
+  deployer_token_title             = "k8s-deployer-token-collingwood"
 }
