@@ -5,4 +5,5 @@ locals {
   host      = local.inventory.host
   kafka     = local.inventory.guests.tack-prod-001
   search    = local.inventory.guests.tack-search1
+  seaweedfs = local.inventory.guests.seaweedfs
 }
