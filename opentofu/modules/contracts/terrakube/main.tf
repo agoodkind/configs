@@ -31,3 +31,7 @@ output "registry_hostname" {
 output "tunnel_name" {
   value = "terrakube"
 }
+
+output "k3s_cluster_ca_certificate" {
+  value = file("${path.module}/server-ca.crt")
+}
