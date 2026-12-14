@@ -1,7 +1,8 @@
-# This file defines Cloudflare Zero Trust WARP enrollment resources and an Include mode device profile that Terrakube VM 126 uses to route traffic to Suburban subnets.
+# This file defines a Cloudflare Mesh connector, Warp Login App policies, and an Include mode device profile that Terrakube VM 126 uses to route traffic to Suburban subnets.
 
 locals {
   cloudflare_zero_trust_team_domain = "goodkind-io.cloudflareaccess.com"
+  terrakube_mesh_connector_name     = "terrakube"
 
   warp_login_policy_ids = {
     goodkind_io_gworkspace = "79192a28-9a53-4659-8a53-6561d13c1426"
@@ -9,31 +10,17 @@ locals {
   }
 
   terrakube_warp_include = [
+    { address = "100.96.0.0/12", description = "Cloudflare Mesh addresses" },
     { address = "3d06:bad:b01:200::/56", description = "Suburban IPv6" },
     { address = "10.240.0.0/16", description = "Suburban IPv4" },
   ]
 }
 
-resource "cloudflare_zero_trust_access_service_token" "terrakube_warp" {
-  provider = cloudflare.zero_trust
+resource "cloudflare_zero_trust_tunnel_warp_connector" "terrakube" {
+  provider = cloudflare.tunnels
 
   account_id = module.contracts.cloudflare_account_id
-  name       = "terrakube-warp"
-  duration   = "forever"
-}
-
-resource "cloudflare_zero_trust_access_policy" "terrakube_warp_enrollment" {
-  provider = cloudflare.zero_trust
-
-  account_id = module.contracts.cloudflare_account_id
-  name       = "terrakube-warp-enrollment"
-  decision   = "non_identity"
-
-  include = [{
-    service_token = {
-      token_id = cloudflare_zero_trust_access_service_token.terrakube_warp.id
-    }
-  }]
+  name       = local.terrakube_mesh_connector_name
 }
 
 resource "cloudflare_zero_trust_access_application" "warp_login" {
@@ -55,10 +42,6 @@ resource "cloudflare_zero_trust_access_application" "warp_login" {
       id         = local.warp_login_policy_ids.bedeir_com_emails
       precedence = 2
     },
-    {
-      id         = cloudflare_zero_trust_access_policy.terrakube_warp_enrollment.id
-      precedence = 3
-    },
   ]
 }
 
@@ -67,8 +50,8 @@ resource "cloudflare_zero_trust_device_custom_profile" "terrakube_headless" {
 
   account_id  = module.contracts.cloudflare_account_id
   name        = "terrakube-headless"
-  description = "Route Suburban subnets through WARP for Terrakube"
-  match       = format("identity.email == %q", "non_identity@${local.cloudflare_zero_trust_team_domain}")
+  description = "Route Suburban subnets through Cloudflare Mesh for Terrakube"
+  match       = format("identity.email == %q", "warp_connector@${local.cloudflare_zero_trust_team_domain}")
   precedence  = 497
 
   enabled                        = true
