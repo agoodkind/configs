@@ -1,4 +1,4 @@
-# This file defines a Cloudflare Tunnel and ingress rules that shared/cloudflare-zero-trust uses to route public HTTPS requests to Terrakube.
+# This file defines a Cloudflare Tunnel, ingress rules, and a Cloudflare Mesh connector that shared/cloudflare-zero-trust uses to route public HTTPS requests to Terrakube and connect Terrakube to cross-region subnets.
 
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
@@ -51,4 +51,11 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "terrakube" {
     ]
     warp_routing = { enabled = false }
   }
+}
+
+resource "cloudflare_zero_trust_tunnel_warp_connector" "terrakube" {
+  provider = cloudflare.warp_connector
+
+  account_id = module.contracts.cloudflare_account_id
+  name       = module.terrakube_contracts.tunnel_name
 }
