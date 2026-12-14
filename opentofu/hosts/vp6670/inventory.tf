@@ -26,9 +26,9 @@ locals {
     tack-data2    = { kind = "lxc", vmid = 121, vf = 7, cores = 2, memory_mib = 3072, disk_gib = 70 }
     tack-data3    = { kind = "lxc", vmid = 122, vf = 8, cores = 3, memory_mib = 2816, disk_gib = 60 }
     tack-search1  = { kind = "lxc", vmid = 125, vf = 10, cores = 2, memory_mib = 6400, disk_gib = 40 }
-    tack-k3s-1    = { kind = "qemu", vmid = 124, vf = 0, cores = 2, memory_mib = 2048, disk_gib = 40 }
-    tack-k3s-2    = { kind = "qemu", vmid = 127, vf = 9, cores = 2, memory_mib = 2048, disk_gib = 40 }
-    tack-k3s-3    = { kind = "qemu", vmid = 128, vf = 1, cores = 2, memory_mib = 2048, disk_gib = 40 }
+    tack-k3s-1    = { kind = "qemu", vmid = 124, vf = 0, cores = 4, memory_mib = 10240, disk_gib = 120 }
+    tack-k3s-2    = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 10240, disk_gib = 120 }
+    tack-k3s-3    = { kind = "qemu", vmid = 128, vf = 1, cores = 4, memory_mib = 10240, disk_gib = 120 }
     terrakube     = { kind = "qemu", vmid = 126, vf = 3, cores = 2, memory_mib = 6144, disk_gib = 40 }
   }
 }
