@@ -1,7 +1,6 @@
-# This file defines StorageClass and Helm operator releases that kubernetes/tack-prod/collingwood deploys for Collingwood production Tack database workloads.
+# This file defines StorageClass and Helm operator releases that Tack cluster workspaces deploy for Tack database workloads.
 
 locals {
-  ghcr_registry_url           = "oci://ghcr.io"
   tack_chart_repository       = "oci://ghcr.io/agoodkind"
   strimzi_chart_repository    = "oci://quay.io/strimzi-helm"
   strimzi_chart_name          = "strimzi-kafka-operator"

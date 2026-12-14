@@ -1,4 +1,4 @@
-# This file manages Namespace/tack, scoped tack-deployer RBAC credentials, and a 1Password token item that tack/prod uses to authenticate to Collingwood production K3s.
+# This file defines Namespace/tack, scoped tack-deployer RBAC credentials, and a 1Password token item that Tack clusters provide for application deployment authentication.
 
 resource "kubernetes_namespace_v1" "tack" {
   metadata {
@@ -69,8 +69,8 @@ resource "kubernetes_secret_v1" "tack_deployer_token" {
 }
 
 resource "onepassword_item" "tack_deployer_token" {
-  vault    = module.contracts.onepassword_vaults.kubernetes_tack_prod
-  title    = "k8s-deployer-token-collingwood"
+  vault    = var.deployer_token_vault_id
+  title    = var.deployer_token_title
   category = "password"
   password = kubernetes_secret_v1.tack_deployer_token.data["token"]
 }
