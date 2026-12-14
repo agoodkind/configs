@@ -1,26 +1,30 @@
-# This file defines a Cloudflare Mesh connector, Warp Login App policies, and an Include mode device profile that Terrakube VM 126 uses to route traffic to Suburban subnets.
+# This file defines system-wide Cloudflare Mesh connectors, Warp Login App policies, and an Include mode device profile that cross-region clusters use to join Cloudflare Mesh.
 
 locals {
   cloudflare_zero_trust_team_domain = "goodkind-io.cloudflareaccess.com"
-  terrakube_mesh_connector_name     = "terrakube"
+
+  mesh_nodes = toset([
+    "terrakube",
+  ])
 
   warp_login_policy_ids = {
     goodkind_io_gworkspace = "79192a28-9a53-4659-8a53-6561d13c1426"
     bedeir_com_emails      = "6cb3c945-dc19-4900-b55c-4c2e72cdbf03"
   }
 
-  terrakube_warp_include = [
+  mesh_include = [
     { address = "100.96.0.0/12", description = "Cloudflare Mesh addresses" },
     { address = "3d06:bad:b01:200::/56", description = "Suburban IPv6" },
     { address = "10.240.0.0/16", description = "Suburban IPv4" },
   ]
 }
 
-resource "cloudflare_zero_trust_tunnel_warp_connector" "terrakube" {
+resource "cloudflare_zero_trust_tunnel_warp_connector" "mesh" {
   provider = cloudflare.tunnels
+  for_each = local.mesh_nodes
 
   account_id = module.contracts.cloudflare_account_id
-  name       = local.terrakube_mesh_connector_name
+  name       = each.key
 }
 
 resource "cloudflare_zero_trust_access_application" "warp_login" {
@@ -45,12 +49,17 @@ resource "cloudflare_zero_trust_access_application" "warp_login" {
   ]
 }
 
-resource "cloudflare_zero_trust_device_custom_profile" "terrakube_headless" {
+moved {
+  from = cloudflare_zero_trust_device_custom_profile.terrakube_headless
+  to   = cloudflare_zero_trust_device_custom_profile.cloudflare_mesh
+}
+
+resource "cloudflare_zero_trust_device_custom_profile" "cloudflare_mesh" {
   provider = cloudflare.zero_trust
 
   account_id  = module.contracts.cloudflare_account_id
-  name        = "terrakube-headless"
-  description = "Route Suburban subnets through Cloudflare Mesh for Terrakube"
+  name        = "cloudflare-mesh"
+  description = "Route cross-region subnets through Cloudflare Mesh"
   match       = format("identity.email == %q", "warp_connector@${local.cloudflare_zero_trust_team_domain}")
   precedence  = 497
 
@@ -72,5 +81,5 @@ resource "cloudflare_zero_trust_device_custom_profile" "terrakube_headless" {
   }
 
   dns_search_suffixes = []
-  include             = local.terrakube_warp_include
+  include             = local.mesh_include
 }
