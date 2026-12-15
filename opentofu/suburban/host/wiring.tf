@@ -1,7 +1,11 @@
-# This file wires shared modules that suburban/host uses to configure Suburban hypervisor.
+# This file wires shared modules and derived guest maps that suburban/host uses to configure Suburban hypervisor and QA guests.
 
 module "contracts" {
   source = "../../modules/contracts"
+}
+
+module "inventory" {
+  source = "../../hosts/suburban"
 }
 
 module "suburban_config" {
@@ -66,4 +70,19 @@ locals {
   vmbr1_suburban                 = module.vmbr1_suburban.value
   proxmox_token_principal        = module.contracts.proxmox_token_principal
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
+  managed_guests = {
+    for name, guest in module.inventory.guests : name => guest
+    if !contains(local.excluded_guest_names, name)
+  }
+  managed_lxc = {
+    for name, guest in module.inventory.lxc : name => guest
+    if !contains(local.excluded_guest_names, name)
+  }
+  managed_qemu = {
+    for name, guest in module.inventory.qemu : name => guest
+    if !contains(local.excluded_guest_names, name)
+  }
+  guest_ipv4_cidrs = {
+    for name, guest in local.managed_guests : name => "${cidrhost(module.inventory.host.guest_ipv4_cidr, guest.vmid)}${local.cidr_separator}${split(local.cidr_separator, module.inventory.host.guest_ipv4_cidr)[local.cidr_prefix_index]}"
+  }
 }
