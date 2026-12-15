@@ -48,6 +48,18 @@ locals {
       token_version = 1
       description   = "Cloudflare Pages project and DNS records for send-email APT repository"
     }
+    suburban-clyde = {
+      folder        = "/opentofu/suburban/clyde"
+      op_token_item = "op-token-suburban-clyde"
+      token_version = 1
+      description   = "Clyde container service on suburban"
+    }
+    suburban-host = {
+      folder        = "/opentofu/suburban/host"
+      op_token_item = "op-token-suburban-host"
+      token_version = 1
+      description   = "Proxmox host, networking, ACME, and guests on suburban"
+    }
     tack-prod = {
       folder        = "/opentofu/tack/prod"
       op_token_item = "op-token-tack-prod"
