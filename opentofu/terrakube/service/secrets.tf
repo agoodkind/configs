@@ -63,6 +63,21 @@ ephemeral "onepassword_item" "cloudflared_tunnel_token" {
   title = "cloudflared-tunnel-token"
 }
 
+ephemeral "onepassword_item" "cluster_admin_client_certificate" {
+  vault = module.contracts.onepassword_vaults.terrakube
+  title = "cluster-admin-client-certificate"
+}
+
+ephemeral "onepassword_item" "cluster_admin_client_key" {
+  vault = module.contracts.onepassword_vaults.terrakube
+  title = "cluster-admin-client-key"
+}
+
+ephemeral "onepassword_item" "mesh_node_token" {
+  vault = module.contracts.onepassword_vaults.terrakube
+  title = "mesh-node-token"
+}
+
 resource "pveguest_file" "secret" {
   for_each = local.secret_names
   node     = local.terrakube.node
