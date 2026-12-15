@@ -35,7 +35,7 @@ resource "helm_release" "tack" {
   wait       = true
 
   values = [
-    yamlencode({
+    yamlencode(merge({
       workloadsEnabled  = var.application.workloads_enabled
       migrationsEnabled = var.application.migrations_enabled
       images = {
@@ -85,11 +85,12 @@ resource "helm_release" "tack" {
         settings        = var.application.migrations.settings
         resources       = var.application.migrations.resources
       }
-    })
+    }, local.opensearch_ca_values))
   ]
 
   depends_on = [
     kubernetes_secret_v1.application,
     kubernetes_config_map_v1.ledger_ca,
+    helm_release.opensearch,
   ]
 }

@@ -105,6 +105,34 @@ variable "foundationdb" {
   default = null
 }
 
+variable "opensearch" {
+  description = "Optional OpenSearch cluster release configuration."
+  type = object({
+    release_name            = optional(string, "tack-opensearch")
+    chart_name              = optional(string, "tack-opensearch")
+    version                 = optional(string, "3.10.1")
+    replicas                = optional(number, 1)
+    storage_size            = string
+    jvm                     = optional(string, "-Xms3g -Xmx3g -XX:G1PeriodicGCInterval=5000 -Djava.net.preferIPv6Addresses=true")
+    cpu_request             = optional(string, "500m")
+    memory_request          = optional(string, "6Gi")
+    cpu_limit               = optional(string, "2")
+    memory_limit            = optional(string, "8Gi")
+    runtime_user            = optional(string, "tack-runtime")
+    runtime_secret_name     = optional(string, "tack-opensearch-runtime")
+    runtime_secret_revision = number
+  })
+  default = null
+}
+
+variable "opensearch_runtime_password" {
+  description = "Write-only runtime password for OpenSearch."
+  type        = string
+  default     = ""
+  sensitive   = true
+  ephemeral   = true
+}
+
 variable "seaweedfs_backup" {
   description = "Optional SeaweedFS backup release configuration."
   type = object({
@@ -142,6 +170,10 @@ variable "application" {
       config_map_name = optional(string, "")
       key             = optional(string, "ca.crt")
       pem             = optional(string, "")
+    }), {})
+    opensearch_ca = optional(object({
+      secret_name = optional(string, "")
+      key         = optional(string, "ca.crt")
     }), {})
     host_aliases = optional(list(object({
       ip        = string

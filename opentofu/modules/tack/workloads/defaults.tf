@@ -7,4 +7,5 @@ locals {
   }
 
   fdb_config_map_suffix = "-config"
+  opensearch_secret_key = "password"
 }

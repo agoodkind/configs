@@ -1,10 +1,11 @@
 # This file defines derived maps and annotations that Tack workload resources read.
 
 locals {
-  app        = var.application.app
-  consumer   = var.application.consumer
-  migrations = var.application.migrations
-  ledger_ca  = var.application.ledger_ca
+  app           = var.application.app
+  consumer      = var.application.consumer
+  migrations    = var.application.migrations
+  ledger_ca     = var.application.ledger_ca
+  opensearch_ca = var.application.opensearch_ca
 
   tidb_releases = {
     for release in [var.tidb] :
@@ -48,6 +49,28 @@ locals {
     release.release_name => release
     if release != null
   }
+
+  opensearch_releases = {
+    for release in [var.opensearch] :
+    release.release_name => release
+    if release != null
+  }
+
+  opensearch_runtime_secrets = {
+    for release in [var.opensearch] :
+    release.runtime_secret_name => {
+      name     = release.runtime_secret_name
+      revision = release.runtime_secret_revision
+    }
+    if release != null
+  }
+
+  opensearch_ca_values = length(compact([local.opensearch_ca.secret_name])) > 0 ? {
+    opensearchCa = {
+      secret = local.opensearch_ca.secret_name
+      key    = local.opensearch_ca.key
+    }
+  } : {}
 
   seaweedfs_backup_releases = {
     for release in [var.seaweedfs_backup] :
@@ -144,6 +167,7 @@ locals {
     tidb_restore     = one(values(helm_release.tidb_restore)[*].name)
     kafka            = one(values(helm_release.kafka)[*].name)
     foundationdb     = one(values(helm_release.foundationdb)[*].name)
+    opensearch       = one(values(helm_release.opensearch)[*].name)
     seaweedfs_backup = one(values(helm_release.seaweedfs_backup)[*].name)
     tack             = helm_release.tack.name
   }
