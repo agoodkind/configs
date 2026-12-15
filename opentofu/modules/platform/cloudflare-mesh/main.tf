@@ -1,4 +1,4 @@
-# This file creates Kubernetes Secret and StatefulSet resources that platform/cloudflare-mesh uses to connect a cluster node to Cloudflare Mesh.
+# This file defines Kubernetes Secret and StatefulSet resources for Cloudflare Mesh.
 
 resource "kubernetes_secret_v1" "mesh" {
   metadata {

@@ -1,4 +1,4 @@
-# This file declares provider requirements and inputs that Kubernetes clusters pass to platform/cloudflare-mesh to join Cloudflare Mesh.
+# This file defines inputs and provider versions for platform/cloudflare-mesh.
 
 terraform {
   required_version = ">= 1.11"
@@ -42,7 +42,7 @@ variable "storage_size" {
 }
 
 variable "srcnat_enabled" {
-  description = "Enable source NAT inside the Cloudflare Mesh container for pod return traffic."
+  description = "Enable source NAT in Cloudflare Mesh containers for pod return traffic."
   type        = bool
   default     = true
 }

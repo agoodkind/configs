@@ -1,4 +1,4 @@
-# This file configures 1Password, Proxmox guest, and Kubernetes providers that terrakube/service uses to manage Terrakube VM 126 and its K3s workloads.
+# This file defines providers that terrakube/service uses to manage VM 126 and K3s.
 
 terraform {
   required_version = ">= 1.11"

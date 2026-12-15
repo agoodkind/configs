@@ -1,4 +1,4 @@
-# This file defines Cloudflare Mesh instance settings that terrakube/service supplies to module.cloudflare_mesh.
+# This file defines Cloudflare Mesh settings that terrakube/service passes to K3s.
 
 locals {
   cloudflare_mesh = {
