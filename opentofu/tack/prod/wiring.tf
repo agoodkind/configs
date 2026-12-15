@@ -1,4 +1,4 @@
-# This file wires shared contracts and cluster configuration modules that tack/prod connects across application and release files.
+# This file wires shared contracts and workloads modules that tack/prod deploys.
 
 module "contracts" {
   source = "../../modules/contracts"
@@ -12,4 +12,21 @@ module "cluster_contract" {
 
 module "tack_application_contract" {
   source = "../../modules/configuration/tack/application"
+}
+
+module "workloads" {
+  source = "../../modules/tack/workloads"
+
+  namespace               = local.tack_namespace
+  chart_repository        = local.tack_chart_repository
+  chart_version           = local.tack_chart_version
+  storage_class           = local.storage_class_name
+  tidb                    = local.tack_tidb
+  tidb_backup_credentials = local.tack_tidb_backup_credentials
+  kafka                   = local.tack_kafka
+  foundationdb            = local.tack_foundationdb
+  application             = local.tack_application
+  app_secret_data         = local.tack_app_secret_data
+
+  depends_on = [pveguest_systemd_unit.kafka_listener]
 }
