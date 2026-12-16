@@ -1,4 +1,4 @@
-# This workflow approves and enables squash auto-merge on automated dependency pull requests opened by configs-image-update-bot or renovate in this repository.
+# This workflow defines an approval and auto-merge job that GitHub Actions runs for non-major automated pull requests in agoodkind/configs.
 name: Auto-approve dependency updates
 
 on:
@@ -19,6 +19,7 @@ jobs:
       (github.event.pull_request.user.login == 'configs-image-update-bot[bot]' ||
       github.event.pull_request.user.login == 'renovate[bot]') &&
       github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.event.pull_request.head.ref, 'renovate/major-') &&
       github.event.pull_request.draft == false
     permissions:
       contents: write

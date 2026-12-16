@@ -16,6 +16,8 @@
   "automergeType": "pr",
   "automergeStrategy": "squash",
   "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
+  "recreateWhen": "always",
   "ignoreUnstable": true,
   "packageRules": [
     {
@@ -26,6 +28,26 @@
         "/(^|\\/)agoodkind\\//"
       ],
       "enabled": false
+    },
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "additionalBranchPrefix": "major-"
+    },
+    {
+      "groupName": "container-images",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ]
     }
   ],
   "customManagers": [
@@ -120,16 +142,6 @@
       ],
       "depNameTemplate": "terraform-linters/tflint",
       "datasourceTemplate": "github-releases"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/dependency-releases\\.yml$/"
-      ],
-      "matchStrings": [
-        "(?m)RENOVATE_IMAGE:\\s*(?<depName>ghcr\\.io/renovatebot/renovate):(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
-      ],
-      "datasourceTemplate": "docker"
     },
     {
       "customType": "regex",
