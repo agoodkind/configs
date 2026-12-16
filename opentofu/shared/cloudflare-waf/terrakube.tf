@@ -21,6 +21,8 @@ locals {
   terrakube_api_path_prefixes = [
     "/access-token/",
     "/api/",
+    "/context/",
+    "/graphql/",
     "/logs/",
     "/oauth/",
     "/pat/",

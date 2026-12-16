@@ -159,7 +159,7 @@ locals {
   registry_origin       = "http://terrakube-registry-service.${local.namespace}.svc.cluster.local:8075"
   dex_origin            = "http://terrakube-dex.${local.namespace}.svc.cluster.local:5556"
   ui_origin             = "http://terrakube-ui-service.${local.namespace}.svc.cluster.local:8080"
-  api_route_match       = "~ ^/(access-token|admin/v1|api|app|callback|context|importer|logs|migrate|notification|oauth|pat|policy|proxy|registry/v1|remote|terraform/index\\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\\.well-known)(/|$)"
+  api_route_match       = local.api_route_match_pattern
   terraform_route_match = "/terraform/"
 
   proxy_servers = [

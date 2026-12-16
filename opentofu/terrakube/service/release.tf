@@ -36,3 +36,7 @@ resource "pveguest_file" "chart" {
 
   depends_on = [pveguest_file.manifest]
 }
+
+locals {
+  api_route_match_pattern = "~ ^/(access-token|admin/v1|api|app|callback|context|graphql|importer|logs|migrate|notification|oauth|pat|policy|proxy|registry/v1|remote|terraform/index\\.json|tfoutput|tfstate|tofu|v3/api-docs|vcs|version|\\.well-known)(/|$)"
+}
