@@ -30,6 +30,7 @@ resource "kubernetes_role_v1" "tack_deployer" {
       "pingcap.com",
       "kafka.strimzi.io",
       "apps.foundationdb.org",
+      "opensearch.org",
     ]
     resources = ["*"]
     verbs     = ["*"]
