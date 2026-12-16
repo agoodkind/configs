@@ -48,27 +48,35 @@ Keep secret values out of chat, logs, and committed files.
 
    - **Bad** Override `vmid` inside `merge()` and repeat a retention value in every backup job.
 
+     `opentofu/shop/prod/wiring.tf`:
+
      ```hcl
      module "backup_shop" {
-       source = "./modules/backup"
+       source = "../../modules/backup"
        config = merge(local.backup_defaults, { vmid = 140, retention_days = 7 })
      }
 
      module "backup_search" {
-       source = "./modules/backup"
+       source = "../../modules/backup"
        config = merge(local.backup_defaults, { vmid = 141, retention_days = 7 })
      }
      ```
 
-   - **Good** Set `vmid = module.vm.vmid` directly and reuse one retention value across backup jobs.
+   - **Good** Set `vmid = each.value.vmid` directly in `wiring.tf` and define the shared retention value once in `backup.tf`.
+
+     `opentofu/shop/prod/backup.tf`:
 
      ```hcl
      locals {
        retention_days = 7
      }
+     ```
 
+     `opentofu/shop/prod/wiring.tf`:
+
+     ```hcl
      module "backup" {
-       source         = "./modules/backup"
+       source         = "../../modules/backup"
        for_each       = module.vm
        vmid           = each.value.vmid
        retention_days = local.retention_days
@@ -148,13 +156,19 @@ Keep secret values out of chat, logs, and committed files.
 
    - **Bad** Hardcode an internal tool’s commit SHA and copy a provider version from an old example without checking available releases.
 
+     `opentofu/host-a/providers.tf`:
+
      ```hcl
      terraform {
        required_providers {
          proxmox = { source = "bpg/proxmox", version = "0.66.0" }
        }
      }
+     ```
 
+     `opentofu/host-a/tools.tf`:
+
+     ```hcl
      locals {
        tool_url = "https://github.com/agoodkind/tool/archive/3f2a9c1e.tar.gz"
      }
@@ -162,13 +176,19 @@ Keep secret values out of chat, logs, and committed files.
 
    - **Good** Download an internal tool’s latest published binary and check for a current provider release before updating.
 
+     `opentofu/host-a/providers.tf`:
+
      ```hcl
      terraform {
        required_providers {
          proxmox = { source = "bpg/proxmox", version = "0.125.1" }
        }
      }
+     ```
 
+     `opentofu/host-a/tools.tf`:
+
+     ```hcl
      locals {
        tool_url = "https://github.com/agoodkind/tool/releases/latest/download/tool-linux-amd64"
      }
@@ -262,8 +282,9 @@ Keep secret values out of chat, logs, and committed files.
 
     - **Bad** Declare `module "base"` in `guest-base.tf` and put literal constants inside `wiring.tf`.
 
+      `opentofu/host-a/guest-base.tf`:
+
       ```hcl
-      # guest-base.tf
       module "base" {
         source   = "../modules/base"
         timezone = "America/Los_Angeles"
@@ -272,13 +293,17 @@ Keep secret values out of chat, logs, and committed files.
 
     - **Good** Define literal settings in `guests.tf` and wire `module "base"` in `wiring.tf`.
 
+      `opentofu/host-a/guests.tf`:
+
       ```hcl
-      # guests.tf
       locals {
         guest_timezone = "America/Los_Angeles"
       }
+      ```
 
-      # wiring.tf
+      `opentofu/host-a/wiring.tf`:
+
+      ```hcl
       module "base" {
         source   = "../modules/base"
         timezone = local.guest_timezone
@@ -289,13 +314,25 @@ Keep secret values out of chat, logs, and committed files.
 
     - **Bad** Branch with a ternary expression inside a module or resource argument.
 
+      `opentofu/modules/acme/workloads/wiring.tf`:
+
       ```hcl
       locals {
         ca_values = length(compact([local.ca.secret])) > 0 ? { ca = local.ca } : {}
       }
       ```
 
-    - **Good** Derive optional map entries in `wiring.tf` with a `compact()` comprehension and a key constant from a defaults file.
+    - **Good** Derive optional map entries in `wiring.tf` with a `compact()` comprehension and a key constant from `defaults.tf`.
+
+      `opentofu/modules/acme/workloads/defaults.tf`:
+
+      ```hcl
+      locals {
+        ca_values_key = "customCa"
+      }
+      ```
+
+      `opentofu/modules/acme/workloads/wiring.tf`:
 
       ```hcl
       locals {
@@ -362,6 +399,8 @@ Keep secret values out of chat, logs, and committed files.
 
     - **Bad** Add a pinned upstream Helm chart version in `.tf` locals without a matching `.github/renovate.json` manager, leaving chart upgrades manual.
 
+      `opentofu/modules/acme/cluster/operators.tf`:
+
       ```hcl
       locals {
         operator_repo = "https://charts.example.com"
@@ -370,6 +409,8 @@ Keep secret values out of chat, logs, and committed files.
       ```
 
     - **Good** Use the local naming pattern matched by `.github/renovate.json` or add a `customManagers` regex entry in `.github/renovate.json` in the same pull request.
+
+      `opentofu/modules/acme/cluster/operators.tf`:
 
       ```hcl
       locals {
@@ -429,8 +470,9 @@ Keep secret values out of chat, logs, and committed files.
 
   - **Good** Read host inventory through `module "host"` in `wiring.tf` and plan only the selected workspace.
 
+    `opentofu/shop/qa/wiring.tf`:
+
     ```hcl
-    # wiring.tf
     module "host" {
       source = "../../hosts/host-a"
     }
@@ -454,6 +496,8 @@ Keep secret values out of chat, logs, and committed files.
     ```
 
   - **Good** Create K3s VMs in the host workspace, install K3s and database operators in `kubernetes/shop-qa/site-a`, and deploy `helm_release` charts in `shop/qa` using Kubernetes API credentials only.
+
+    `opentofu/shop/qa/application.tf`:
 
     ```hcl
     resource "helm_release" "shop" {
