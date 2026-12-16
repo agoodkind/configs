@@ -1,7 +1,11 @@
-# This file wires shared modules that suburban/host uses to configure Suburban hypervisor.
+# This file wires shared modules and derived guest maps that suburban/host uses to configure Suburban hypervisor and QA guests.
 
 module "contracts" {
   source = "../../modules/contracts"
+}
+
+module "inventory" {
+  source = "../../hosts/suburban"
 }
 
 module "suburban_config" {
@@ -58,6 +62,85 @@ module "smtp2go" {
   source = "../../modules/smtp2go"
 
   api_key = data.onepassword_item.smtp2go_api_key.password
+}
+
+module "vm" {
+  source   = "../../modules/platform/cloud-vm"
+  for_each = module.inventory.qemu
+
+  providers = {
+    proxmox = proxmox.suburban
+  }
+
+  guest = {
+    node              = each.value.node
+    node_name         = module.inventory.host.proxmox_node
+    vmid              = each.value.vmid
+    hostname          = each.value.hostname
+    service_key       = each.value.name
+    bridge            = each.value.bridge
+    mac_address       = each.value.mac
+    ipv4_cidr         = each.value.ipv4_cidr
+    ipv4_gateway      = module.inventory.host.guest_ipv4_gateway
+    ipv6_cidr         = each.value.cidr
+    ipv6_gateway      = each.value.gateway
+    dns_servers       = module.inventory.host.dns_servers
+    datastore_id      = each.value.datastore_id
+    image_datastore   = module.inventory.host.image_datastore
+    snippet_datastore = module.inventory.host.snippet_datastore
+  }
+
+  cloud_image           = local.vm_cloud_image
+  shared_cloud_image_id = proxmox_download_file.debian.id
+  network_data_file_id  = local.vm_network_data_file_id
+  pci_mapping           = local.vm_pci_mapping
+  tags                  = [each.value.kind]
+
+  vm_capacity = {
+    cores      = each.value.cores
+    memory_mib = each.value.memory_mib
+    disk_gib   = each.value.disk_gib
+  }
+
+  initialization = {
+    public_keys     = local.guest_public_keys
+    packages        = local.vm_packages
+    filename_prefix = each.value.name
+  }
+
+  depends_on = [proxmox_sdn_applier.suburban]
+}
+
+module "base" {
+  source   = "../../modules/base"
+  for_each = module.inventory.guests
+
+  node = each.value.node
+  vmid = each.value.vmid
+  kind = each.value.kind
+  name = each.key
+
+  public_keys                  = local.guest_public_keys
+  authorized_key_lines         = local.guest_authorized_key_lines
+  restricted_key_lines         = local.guest_restricted_key_lines
+  networkd_wait_online_enabled = local.guest_networkd_wait_online_enabled
+  timezone                     = local.guest_timezone
+  login_dir                    = local.shared_vars.login_dir
+  revision                     = local.shared_vars.guest_prep_revision
+  revision_file                = local.shared_vars.guest_prep_revision_file
+
+  mail_relay = {
+    username         = each.value.mail_username
+    host             = local.shared_vars.smtp_host
+    port             = tonumber(local.shared_vars.smtp_port)
+    from             = each.value.mail_from
+    password_version = local.mail_relay_password_version
+  }
+
+  scripts_updater_activation_run           = local.scripts_updater_activation_run
+  scripts_updater_randomized_delay_seconds = local.scripts_updater_randomized_delay_seconds
+
+  depends_on = [proxmox_virtual_environment_container.guest, module.vm]
 }
 
 locals {

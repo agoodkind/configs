@@ -1,4 +1,4 @@
-# This file defines Suburban host settings and QA guest records that OpenTofu workspaces use to provision Proxmox guests consistently.
+# This file defines Suburban host settings and guest records that OpenTofu workspaces use to provision Proxmox guests consistently.
 
 locals {
   mac_prefix               = "bc:24:11:04"
@@ -19,6 +19,7 @@ locals {
   ipv6_close_bracket       = "]"
   lxc_kind                 = "lxc"
   qemu_kind                = "qemu"
+  lxc_network_snippet      = null
   mac_octet_offset_first   = 0
   mac_octet_offset_second  = 2
   mac_octet_digits         = 2
@@ -27,29 +28,30 @@ locals {
   vmid_format_suffix       = "d"
 
   host = {
-    name                   = "suburban"
-    proxmox_node           = "hypervisor"
-    vault                  = "proxmox_p8z68_v_lx"
-    site                   = "suburban"
-    domain                 = "goodkind.io"
-    guest_network          = "vmnet"
-    guest_bridge           = "vmnet"
-    guest_ipv4_cidr        = "10.240.5.0/24"
-    guest_ipv4_gateway     = "10.240.5.254"
-    guest_prefix           = "3d06:bad:b01:210::"
-    guest_prefix_length    = 64
-    guest_ipv6_gateway     = "3d06:bad:b01:210::254"
-    management_network     = "management"
-    management_interface   = "vmbr1"
-    management_ipv4        = "10.240.200.1"
-    management_ipv4_prefix = 24
-    management_ipv6        = "3d06:bad:b01:200::1"
-    management_ipv6_prefix = 64
-    ssh_host_key           = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBDYly+YudbJH20zzDOycUVbN+slPUF1DACTfyId4WZY/NLaYS7eCFB2lsO8KmBvM1swIgeXE8JxR/08dgnYjwqDI8c3h4gtiLTnb4EL3GKwNvGfdiWeybCMn5+zB2V6EQA=="
-    dns_servers            = ["2a07:a8c0::7d:698e", "2a07:a8c1::7d:698e"]
-    datastore_id           = "local-zfs"
-    image_datastore        = "local"
-    snippet_datastore      = "local"
+    name                     = "suburban"
+    proxmox_node             = "hypervisor"
+    vault                    = "proxmox_p8z68_v_lx"
+    site                     = "suburban"
+    domain                   = "goodkind.io"
+    guest_network            = "vmnet"
+    guest_bridge             = "vmnet"
+    guest_ipv4_cidr          = "10.240.5.0/24"
+    guest_ipv4_prefix_length = 24
+    guest_ipv4_gateway       = "10.240.5.254"
+    guest_prefix             = "3d06:bad:b01:210::"
+    guest_prefix_length      = 64
+    guest_ipv6_gateway       = "3d06:bad:b01:210::254"
+    management_network       = "management"
+    management_interface     = "vmbr1"
+    management_ipv4          = "10.240.200.1"
+    management_ipv4_prefix   = 24
+    management_ipv6          = "3d06:bad:b01:200::1"
+    management_ipv6_prefix   = 64
+    ssh_host_key             = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBDYly+YudbJH20zzDOycUVbN+slPUF1DACTfyId4WZY/NLaYS7eCFB2lsO8KmBvM1swIgeXE8JxR/08dgnYjwqDI8c3h4gtiLTnb4EL3GKwNvGfdiWeybCMn5+zB2V6EQA=="
+    dns_servers              = ["2a07:a8c0::7d:698e", "2a07:a8c1::7d:698e"]
+    datastore_id             = "local-zfs"
+    image_datastore          = "local"
+    snippet_datastore        = "local"
   }
 
   guests = {
