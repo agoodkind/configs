@@ -6,8 +6,9 @@
   ],
   "includePaths": [
     ".go-version",
-    "opentofu/**",
-    ".github/workflows/**"
+    ".opentofu-version",
+    ".tflint-version",
+    "opentofu/**"
   ],
   "dependencyDashboard": {
     "enabled": false
@@ -28,6 +29,34 @@
         "/(^|\\/)agoodkind\\//"
       ],
       "enabled": false
+    },
+    {
+      "matchDatasources": [
+        "terraform-provider"
+      ],
+      "matchPackageNames": [
+        "goodkind/pveguest",
+        "agoodkind/opadmin"
+      ],
+      "enabled": false
+    },
+    {
+      "groupName": "terrakube-service k3s",
+      "matchPackageNames": [
+        "k3s-io/k3s"
+      ],
+      "matchFileNames": [
+        "opentofu/terrakube/service/**"
+      ]
+    },
+    {
+      "groupName": "kubernetes-tack-prod-collingwood k3s",
+      "matchPackageNames": [
+        "k3s-io/k3s"
+      ],
+      "matchFileNames": [
+        "opentofu/kubernetes/tack-prod/collingwood/**"
+      ]
     },
     {
       "matchUpdateTypes": [
@@ -121,11 +150,11 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^\\.github/workflows/ci\\.yml$/",
+        "/(^|/)\\.opentofu-version$/",
         "/^opentofu/terrakube/workspaces/workspaces\\.tf$/"
       ],
       "matchStrings": [
-        "(?m)(?:TOFU_VERSION|tofu_version):\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)",
+        "^(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\\s*$",
         "(?m)tofu_version\\s*=\\s*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
       ],
       "depNameTemplate": "opentofu/opentofu",
@@ -135,10 +164,10 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^\\.github/workflows/ci\\.yml$/"
+        "/(^|/)\\.tflint-version$/"
       ],
       "matchStrings": [
-        "(?m)tflint_version:\\s*(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
+        "^(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\s*$"
       ],
       "depNameTemplate": "terraform-linters/tflint",
       "datasourceTemplate": "github-releases"
@@ -167,6 +196,6 @@
     }
   ],
   "platformCommit": "enabled",
-  "prHourlyLimit": 2,
+  "prHourlyLimit": 5,
   "prConcurrentLimit": 5
 }
