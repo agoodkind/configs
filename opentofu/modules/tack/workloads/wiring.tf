@@ -65,6 +65,43 @@ locals {
     if release != null
   }
 
+  opensearch_maintenance_releases = {
+    for release in [var.opensearch] :
+    release.release_name => release
+    if release != null && contains(compact([release.maintenance_secret_name]), release.maintenance_secret_name)
+  }
+
+  opensearch_maintenance_secrets = {
+    for key, release in local.opensearch_maintenance_releases :
+    release.maintenance_secret_name => {
+      name     = release.maintenance_secret_name
+      revision = release.maintenance_secret_revision
+    }
+  }
+
+  opensearch_runtime_roles = {
+    for key, release in local.opensearch_releases :
+    key => {
+      name         = release.runtime_role
+      cluster_name = release.release_name
+      cluster_permissions = tolist(concat(
+        local.opensearch_runtime_base_cluster_permissions,
+        [
+          for enabled in [release.runtime_node_stats_enabled] :
+          local.opensearch_node_stats_permission
+          if enabled
+        ],
+      ))
+      users = tolist(concat(
+        [release.runtime_user],
+        [
+          for _ in compact([release.maintenance_secret_name]) :
+          release.maintenance_user
+        ],
+      ))
+    }
+  }
+
   opensearch_ca_values = {
     for secret in compact([local.opensearch_ca.secret_name]) :
     local.opensearch_ca_values_key => {

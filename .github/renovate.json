@@ -141,6 +141,17 @@
       ],
       "depNameTemplate": "agoodkind/proxmox-overlays",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^opentofu/modules/tack/workloads/variables\\.tf$/"
+      ],
+      "matchStrings": [
+        "(?m)version\\s*=\\s*optional\\(string,\\s*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\"\\)"
+      ],
+      "depNameTemplate": "docker.io/opensearchproject/opensearch",
+      "datasourceTemplate": "docker"
     }
   ],
   "platformCommit": "enabled",

@@ -148,62 +148,6 @@ resource "helm_release" "foundationdb" {
   ]
 }
 
-resource "kubernetes_secret_v1" "opensearch_runtime" {
-  for_each = local.opensearch_runtime_secrets
-
-  metadata {
-    name      = each.value.name
-    namespace = var.namespace
-  }
-
-  data_wo = {
-    (local.opensearch_secret_key) = var.opensearch_runtime_password
-  }
-  data_wo_revision = each.value.revision
-}
-
-resource "helm_release" "opensearch" {
-  for_each = local.opensearch_releases
-
-  name       = each.value.release_name
-  namespace  = var.namespace
-  repository = var.chart_repository
-  chart      = each.value.chart_name
-  version    = var.chart_version
-  atomic     = true
-  wait       = true
-
-  values = [
-    yamlencode({
-      clusterName = each.value.release_name
-      version     = each.value.version
-      replicas    = each.value.replicas
-      storage = {
-        class = var.storage_class
-        size  = each.value.storage_size
-      }
-      jvm = each.value.jvm
-      resources = {
-        requests = {
-          cpu    = each.value.cpu_request
-          memory = each.value.memory_request
-        }
-        limits = {
-          cpu    = each.value.cpu_limit
-          memory = each.value.memory_limit
-        }
-      }
-      runtimeUser = {
-        name           = each.value.runtime_user
-        passwordSecret = each.value.runtime_secret_name
-        passwordKey    = local.opensearch_secret_key
-      }
-    })
-  ]
-
-  depends_on = [kubernetes_secret_v1.opensearch_runtime]
-}
-
 resource "helm_release" "seaweedfs_backup" {
   for_each = local.seaweedfs_backup_releases
 
