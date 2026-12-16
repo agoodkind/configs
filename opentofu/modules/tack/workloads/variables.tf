@@ -106,27 +106,41 @@ variable "foundationdb" {
 }
 
 variable "opensearch" {
-  description = "Optional OpenSearch cluster release configuration."
+  description = "Optional OpenSearch cluster release and security configuration."
   type = object({
-    release_name            = optional(string, "tack-opensearch")
-    chart_name              = optional(string, "tack-opensearch")
-    version                 = optional(string, "3.10.1")
-    replicas                = optional(number, 1)
-    storage_size            = string
-    jvm                     = optional(string, "-Xms3g -Xmx3g -XX:G1PeriodicGCInterval=5000 -Djava.net.preferIPv6Addresses=true")
-    cpu_request             = optional(string, "500m")
-    memory_request          = optional(string, "6Gi")
-    cpu_limit               = optional(string, "2")
-    memory_limit            = optional(string, "8Gi")
-    runtime_user            = optional(string, "tack-runtime")
-    runtime_secret_name     = optional(string, "tack-opensearch-runtime")
-    runtime_secret_revision = number
+    release_name                = optional(string, "tack-opensearch")
+    chart_name                  = optional(string, "tack-opensearch")
+    version                     = optional(string, "3.10.1")
+    replicas                    = optional(number, 1)
+    storage_size                = string
+    jvm                         = optional(string, "-Xms3g -Xmx3g -XX:G1PeriodicGCInterval=5000 -Djava.net.preferIPv6Addresses=true")
+    cpu_request                 = optional(string, "500m")
+    memory_request              = optional(string, "6Gi")
+    cpu_limit                   = optional(string, "2")
+    memory_limit                = optional(string, "8Gi")
+    runtime_role                = optional(string, "tack-runtime")
+    runtime_user                = optional(string, "tack-runtime")
+    runtime_node_stats_enabled  = optional(bool, false)
+    runtime_secret_name         = optional(string, "tack-opensearch-runtime")
+    runtime_secret_revision     = number
+    maintenance_role            = optional(string, "tack-maintenance")
+    maintenance_user            = optional(string, "tack-maintenance")
+    maintenance_secret_name     = optional(string, "")
+    maintenance_secret_revision = optional(number, 1)
   })
   default = null
 }
 
 variable "opensearch_runtime_password" {
   description = "Write-only runtime password for OpenSearch."
+  type        = string
+  default     = ""
+  sensitive   = true
+  ephemeral   = true
+}
+
+variable "opensearch_maintenance_password" {
+  description = "Write-only maintenance password for OpenSearch."
   type        = string
   default     = ""
   sensitive   = true

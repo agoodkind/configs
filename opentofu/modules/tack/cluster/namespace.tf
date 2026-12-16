@@ -75,3 +75,33 @@ resource "onepassword_item" "tack_deployer_token" {
   category = "password"
   password = kubernetes_secret_v1.tack_deployer_token.data["token"]
 }
+
+resource "kubernetes_cluster_role_v1" "tack_deployer_crd_reader" {
+  metadata {
+    name = "tack-deployer-crd-reader"
+  }
+
+  rule {
+    api_groups = ["apiextensions.k8s.io"]
+    resources  = ["customresourcedefinitions"]
+    verbs      = ["get", "list"]
+  }
+}
+
+resource "kubernetes_cluster_role_binding_v1" "tack_deployer_crd_reader" {
+  metadata {
+    name = "tack-deployer-crd-reader"
+  }
+
+  role_ref {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "ClusterRole"
+    name      = one(kubernetes_cluster_role_v1.tack_deployer_crd_reader.metadata).name
+  }
+
+  subject {
+    kind      = "ServiceAccount"
+    name      = one(kubernetes_service_account_v1.tack_deployer.metadata).name
+    namespace = one(kubernetes_namespace_v1.tack.metadata).name
+  }
+}
