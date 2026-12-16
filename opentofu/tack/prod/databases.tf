@@ -39,4 +39,17 @@ locals {
     cpu_request     = "250m"
     memory_request  = "512Mi"
   }
+
+  tack_opensearch = {
+    release_name            = "tack-opensearch"
+    chart_name              = "tack-opensearch"
+    storage_size            = "40Gi"
+    jvm                     = "-Xms2g -Xmx2g -XX:G1PeriodicGCInterval=5000 -Djava.net.preferIPv6Addresses=true"
+    memory_request          = "4Gi"
+    memory_limit            = "6Gi"
+    runtime_secret_name     = "tack-opensearch-runtime"
+    runtime_secret_revision = 1
+  }
+
+  tack_opensearch_runtime_password = ephemeral.onepassword_item.search_password.password
 }
