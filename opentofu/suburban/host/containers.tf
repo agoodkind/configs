@@ -1,8 +1,8 @@
-# This file defines Proxmox LXC containers that suburban/host provisions on Suburban hypervisor for QA services.
+# This file defines Proxmox LXC containers that suburban/host provisions on Suburban hypervisor for Clyde and QA services.
 
 resource "proxmox_virtual_environment_container" "guest" {
   provider      = proxmox.suburban
-  for_each      = local.managed_lxc
+  for_each      = module.inventory.lxc
   node_name     = module.inventory.host.proxmox_node
   vm_id         = each.value.vmid
   tags          = [each.value.kind]
@@ -20,7 +20,7 @@ resource "proxmox_virtual_environment_container" "guest" {
 
     ip_config {
       ipv4 {
-        address = local.guest_ipv4_cidrs[each.key]
+        address = each.value.ipv4_cidr
         gateway = module.inventory.host.guest_ipv4_gateway
       }
 
@@ -63,6 +63,6 @@ resource "proxmox_virtual_environment_container" "guest" {
   depends_on = [proxmox_sdn_applier.suburban, proxmox_storage_directory.local]
 
   lifecycle {
-    ignore_changes = [initialization[0].user_account, operating_system[0].template_file_id]
+    ignore_changes = [operating_system]
   }
 }
