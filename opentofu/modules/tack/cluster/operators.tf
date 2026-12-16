@@ -4,7 +4,7 @@ locals {
   tack_chart_repository                = "oci://ghcr.io/agoodkind"
   strimzi_chart_repository             = "oci://quay.io/strimzi-helm"
   strimzi_chart_name                   = "strimzi-kafka-operator"
-  strimzi_chart_version                = "1.3.1"
+  strimzi_chart_version                = "1.4.0"
   fdb_operator_chart_name              = "foundationdb-operator"
   fdb_operator_chart_version           = "2.36.0-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
   fdb_engine_version                   = "7.4.8"
