@@ -51,7 +51,6 @@ locals {
         "indices:data/write/index",
         "indices:data/write/update",
         "indices:data/read/mget*",
-        "indices:data/read/count",
         "indices:data/read/search*",
         "indices:data/read/point_in_time/create",
         "indices:data/read/point_in_time/delete",
