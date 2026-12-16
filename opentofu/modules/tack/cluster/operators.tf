@@ -66,7 +66,7 @@ resource "helm_release" "tidb_operator" {
 
 resource "helm_release" "opensearch_operator" {
   name       = "opensearch-operator"
-  namespace  = kubernetes_namespace_v1.tack.metadata[0].name
+  namespace  = one(kubernetes_namespace_v1.tack.metadata).name
   repository = local.opensearch_operator_repository
   chart      = local.opensearch_operator_chart_name
   version    = local.opensearch_operator_version
@@ -83,7 +83,7 @@ resource "helm_release" "opensearch_operator" {
         enabled = false
       }
       manager = {
-        watchNamespace = kubernetes_namespace_v1.tack.metadata[0].name
+        watchNamespace = one(kubernetes_namespace_v1.tack.metadata).name
       }
     }),
   ]

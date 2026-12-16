@@ -65,12 +65,18 @@ locals {
     if release != null
   }
 
-  opensearch_ca_values = length(compact([local.opensearch_ca.secret_name])) > 0 ? {
-    opensearchCa = {
-      secret = local.opensearch_ca.secret_name
+  opensearch_ca_values = {
+    for secret in compact([local.opensearch_ca.secret_name]) :
+    local.opensearch_ca_values_key => {
+      secret = secret
       key    = local.opensearch_ca.key
     }
-  } : {}
+  }
+
+  tack_helm_values = merge(
+    local.application_helm_values,
+    local.opensearch_ca_values,
+  )
 
   seaweedfs_backup_releases = {
     for release in [var.seaweedfs_backup] :
