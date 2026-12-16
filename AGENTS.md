@@ -199,7 +199,7 @@ Keep secret values out of chat, logs, and committed files.
      Plan: 0 to add, 1 to change, 0 to destroy.
      ```
 
-8. Handle one-time removals and state moves during a reviewed cutover and keep only current desired infrastructure in OpenTofu configuration.
+8. Handle one-time imports, removals, and state moves during a reviewed cutover and keep only current desired infrastructure in OpenTofu configuration. Place `import` blocks only in `imports.tf`, `moved` blocks only in `moved.tf`, and `removed` blocks only in `removed.tf` inside the workspace directory, and keep those blocks out of feature `.tf` files. Delete `imports.tf`, `moved.tf`, and `removed.tf` in the immediate follow-up PR after apply verification.
 
    - **Bad** Replace its resource block with a permanent record of its removal.
 
@@ -227,13 +227,18 @@ Keep secret values out of chat, logs, and committed files.
 
    If a resource must stay live when OpenTofu stops managing it, use two PRs:
 
-     1. Replace its resource block with `removed` and set `destroy = false` in PR 1, then apply and check that OpenTofu no longer tracks it and it still exists.
-     2. Delete that `removed` block in PR 2 after both checks pass.
+     1. Delete its resource block from its feature `.tf` file and add a `removed` block with `destroy = false` in `removed.tf` in PR 1, then apply and verify that OpenTofu dropped it from state while the live resource still runs.
+     2. Delete `removed.tf` in PR 2 after both checks pass.
 
    If a resource or module needs a new OpenTofu address, use two PRs:
 
-     1. Change the address and add a `moved` block in PR 1.
-     2. After PR 1 applies successfully, verify that every affected workspace tracks the same resources at their new addresses. Open PR 2 to remove the `moved` block.
+     1. Update the address and add a `moved` block in `moved.tf` in PR 1.
+     2. After PR 1 applies successfully, verify that every affected workspace tracks the same resources at their new addresses. Open PR 2 to delete `moved.tf`.
+
+   If OpenTofu must adopt an existing live resource, use two PRs:
+
+     1. Declare the resource in its feature `.tf` file and add an `import` block in `imports.tf` in PR 1, then apply and verify that OpenTofu imports the resource without replacing it.
+     2. Delete `imports.tf` in PR 2 after apply verification passes.
 
 9. Each PR that changes deployment configuration must support an automatic OpenTofu apply after merge. Supply all required values through the merged configuration or the workspace’s preconfigured inputs and credentials. Give each rollout stage its own PR and verify that its apply succeeds before merging the next stage.
 
@@ -253,17 +258,138 @@ Keep secret values out of chat, logs, and committed files.
      +  k3s-3: { kind: vm, vmid: 128, group: k3s }
      ```
 
+10. Put `module` blocks, `for` comprehensions, `merge()` calls, derived expressions, and module output bindings in `wiring.tf` without literal values other than `module` `source` and `version` strings. Keep literal settings and `resource`, `data`, and `ephemeral` blocks in feature `.tf` files without `module` blocks, `for` comprehensions, or `merge()` calls.
+
+    - **Bad** Declare `module "base"` in `guest-base.tf` and put literal constants inside `wiring.tf`.
+
+      ```hcl
+      # guest-base.tf
+      module "base" {
+        source   = "../modules/base"
+        timezone = "America/Los_Angeles"
+      }
+      ```
+
+    - **Good** Define literal settings in `guests.tf` and wire `module "base"` in `wiring.tf`.
+
+      ```hcl
+      # guests.tf
+      locals {
+        guest_timezone = "America/Los_Angeles"
+      }
+
+      # wiring.tf
+      module "base" {
+        source   = "../modules/base"
+        timezone = local.guest_timezone
+      }
+      ```
+
+11. Express conditional values through declarative maps and `compact()` comprehensions in `wiring.tf` instead of ternary expressions (`? :`).
+
+    - **Bad** Branch with a ternary expression inside a module or resource argument.
+
+      ```hcl
+      locals {
+        ca_values = length(compact([local.ca.secret])) > 0 ? { ca = local.ca } : {}
+      }
+      ```
+
+    - **Good** Derive optional map entries in `wiring.tf` with a `compact()` comprehension and a key constant from a defaults file.
+
+      ```hcl
+      locals {
+        ca_values = {
+          for secret in compact([local.ca.secret]) :
+          local.ca_values_key => { secret = secret, key = local.ca.key }
+        }
+      }
+      ```
+
+12. Reference map entries and single nested blocks with dot access (`.key`), `one()`, and top-level block names instead of bracket subscripts (`["key"]` or `[0]`) outside `imports.tf`, `moved.tf`, and `removed.tf`.
+
+    - **Bad** Use `[0]` block indices or bracket map lookups in resource configuration.
+
+      ```hcl
+      resource "helm_release" "operator" {
+        namespace = kubernetes_namespace_v1.app.metadata[0].name
+      }
+
+      resource "proxmox_virtual_environment_container" "guest" {
+        lifecycle {
+          ignore_changes = [operating_system[0].template_file_id]
+        }
+      }
+      ```
+
+    - **Good** Use `one()` for single nested blocks and top-level block names in `ignore_changes`.
+
+      ```hcl
+      resource "helm_release" "operator" {
+        namespace = one(kubernetes_namespace_v1.app.metadata).name
+      }
+
+      resource "proxmox_virtual_environment_container" "guest" {
+        lifecycle {
+          ignore_changes = [operating_system]
+        }
+      }
+      ```
+
+13. Omit `prevent_destroy`, `validation`, `precondition`, `postcondition`, and OpenTofu test or `check` blocks.
+
+    - **Bad** Add `prevent_destroy` or variable `validation` blocks in OpenTofu files.
+
+      ```hcl
+      resource "proxmox_virtual_environment_container" "guest" {
+        lifecycle {
+          prevent_destroy = true
+        }
+      }
+      ```
+
+    - **Good** Rely on reviewed OpenTofu plans and workspace scope without `prevent_destroy` or inline `validation` blocks.
+
+      ```hcl
+      resource "proxmox_virtual_environment_container" "guest" {
+        lifecycle {
+          ignore_changes = [operating_system]
+        }
+      }
+      ```
+
+14. Whenever adding an upstream versioned dependency such as an OpenTofu provider, Helm chart, container image, binary download, or CLI tool version, verify or add matching Renovate tracking in `.github/renovate.json` in the same pull request.
+
+    - **Bad** Add a pinned upstream Helm chart version in `.tf` locals without a matching `.github/renovate.json` manager, leaving chart upgrades manual.
+
+      ```hcl
+      locals {
+        operator_repo = "https://charts.example.com"
+        operator_ver  = "3.0.14"
+      }
+      ```
+
+    - **Good** Use the local naming pattern matched by `.github/renovate.json` or add a `customManagers` regex entry in `.github/renovate.json` in the same pull request.
+
+      ```hcl
+      locals {
+        operator_chart_repository = "https://charts.example.com"
+        operator_chart_name       = "example-operator"
+        operator_chart_version    = "3.0.14"
+      }
+      ```
+
 ## Workspace scope
 
-- Give each independent application deployment its own OpenTofu root, encrypted state, and state lock, with host placement as a configuration input.
+- Keep `opentofu/<app>/*` directories for runnable OpenTofu workspaces only, each with its own remote state and lock. Place non-runnable shared definitions under `opentofu/hosts/<host>`, `opentofu/sites/<site>`, `opentofu/modules/contracts`, and `opentofu/modules/<area>`.
 
-  - **Bad** Put Acme QA and production in one workspace and deploy QA with `-target`.
+  - **Bad** Put Acme QA and production in one workspace and deploy QA with `-target`, or place a non-runnable helper module inside `opentofu/acme/shared`.
 
     ```sh
     tofu -chdir=acme apply -target=module.qa
     ```
 
-  - **Good** In this fictional rename, Acme gives QA and production separate workspaces and keeps host placement in configuration.
+  - **Good** Give each environment its own runnable workspace and keep host placement in configuration.
 
     | What changes | Old name | New name |
     | --- | --- | --- |
@@ -272,9 +398,9 @@ Keep secret values out of chat, logs, and committed files.
     | Proxmox node | `hostabc` | `proxmox-01` |
     | Shared host workspace | `hostabc/host` | `proxmox-01` |
 
-- Keep shared networking, storage, permissions, and guests in a host workspace, and give shared services their own workspaces.
+- Keep hardware, base networking, generic Proxmox resource pools (`/pool/kubernetes`, `/pool/storage`, `/pool/control-plane`), and generic infrastructure guests (`k3s` nodes, `terrakube`, `seaweedfs`, `clyde`) in Proxmox host workspaces (`vp6670`, `suburban/host`, `poweredge/host`) without referencing application names or writing into application vaults.
 
-  - **Bad** Make Shop QA create its own VM, and a network bridge and DNS zone that production also uses.
+  - **Bad** Create an application VM, shared network bridge, and shared DNS zone inside `shop/qa`.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "shop" {
@@ -283,35 +409,59 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-  - **Good** Create Shop QA's VM in `host-a`, and manage shared DNS records in `shared/dns`.
+  - **Good** Create generic guests, disks, VFs, and base setup in the host workspace, and manage shared DNS records in `shared/cloudflare-dns`.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "guest" {
       for_each  = local.guests
-      node_name = "host-a"
+      node_name = local.host.node
       vm_id     = each.value.vmid
     }
     ```
 
-- Pass nonsecret inputs explicitly and limit each plan and apply to its selected workspace.
+- Define one flat `guests` map in `opentofu/hosts/<host>/inventory.tf` and derive addresses, CIDRs, MAC addresses, FQDNs, routes, and mail relays in `opentofu/hosts/<host>/wiring.tf`. Define site domains and network prefixes in `opentofu/sites/<site>` (exported through `module.contracts.sites`), global zones and vault IDs in `opentofu/modules/contracts`, and app-scoped contracts in `opentofu/modules/contracts/<app>`. Pass nonsecret inputs explicitly and limit each plan and apply to its selected workspace.
 
-  - **Bad** Plan `host-a` along with Shop QA just to find a VM ID.
+  - **Bad** Plan `host-a` along with `shop/qa` just to read a VM ID, or read raw YAML files with inline `for` filters inside a root workspace.
 
     ```sh
     tofu -chdir=host-a output -raw shop_qa_vmid
     ```
 
-  - **Good** Read Shop QA's hosts from `hosts/host-a.yaml` and plan only `shop/qa`.
-
-    ```yaml
-    guests:
-      shop-qa-1: { kind: vm, vmid: 140, group: shop-qa }
-    ```
+  - **Good** Read host inventory through `module "host"` in `wiring.tf` and plan only the selected workspace.
 
     ```hcl
-    locals {
-      host_a = yamldecode(file("${path.root}/../../hosts/host-a.yaml"))
-      hosts  = { for name, guest in local.host_a.guests : name => guest if guest.group == "shop-qa" }
+    # wiring.tf
+    module "host" {
+      source = "../../hosts/host-a"
+    }
+    ```
+
+- Separate Kubernetes cluster workspaces (`kubernetes/<app>-<env>/<site>`) from namespace-scoped application workspaces (`<app>/<env>`). Cluster workspaces bootstrap K3s, install `StorageClass` and database operators, configure namespace RBAC, and write scoped deployer credentials to the cluster 1Password vault. Application workspaces authenticate only to the Kubernetes API without Proxmox credentials and deploy standalone OCI Helm charts through `helm_release`, using one standalone YAML template per Kubernetes manifest instead of multi-document templates or Helmfile. Keep QA storage and clusters (`seaweedfs/qa`, `kubernetes/<app>-qa/<site>`) isolated from production without cross-environment runtime links.
+
+  - **Bad** Create a VM, install K3s, and deploy application Helm releases in one `shop/qa` workspace, or connect QA backups to production SeaweedFS.
+
+    ```hcl
+    resource "proxmox_virtual_environment_vm" "shop" {
+      node_name = "host-a"
+      vm_id     = 140
+    }
+
+    resource "helm_release" "shop" {
+      name       = "shop"
+      repository = "oci://ghcr.io/example"
+      chart      = "shop"
+    }
+    ```
+
+  - **Good** Create K3s VMs in the host workspace, install K3s and database operators in `kubernetes/shop-qa/site-a`, and deploy `helm_release` charts in `shop/qa` using Kubernetes API credentials only.
+
+    ```hcl
+    resource "helm_release" "shop" {
+      name       = "shop"
+      namespace  = local.namespace
+      repository = local.chart_repository
+      chart      = local.chart_name
+      version    = local.chart_version
     }
     ```
 
@@ -341,36 +491,6 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-- Keep guest creation, disks, and base setup in the host workspace, and keep services in each app environment’s workspace.
-
-  - **Bad** Create and configure Shop QA’s VM, disks, and services in `shop/qa`.
-
-    ```hcl
-    resource "proxmox_virtual_environment_vm" "shop" {
-      node_name = "host-a"
-      vm_id     = 140
-    }
-
-    resource "pveguest_systemd_unit" "shop" {
-      node = "host-a"
-      vmid = proxmox_virtual_environment_vm.shop.vm_id
-      kind = "vm"
-      name = "shop.service"
-    }
-    ```
-
-  - **Good** Create Shop QA’s VM and disks in `host-a`, and configure its services in `shop/qa`.
-
-    ```hcl
-    resource "pveguest_systemd_unit" "shop" {
-      for_each = local.hosts
-      node     = "host-a"
-      vmid     = each.value.vmid
-      kind     = each.value.kind
-      name     = "shop.service"
-    }
-    ```
-
 - When moving resources between workspaces, verify that resource IDs and planned actions match before and after transfer.
 
   - **Bad** Accept a workspace move even though OpenTofu plans to replace Shop QA’s existing VM.
@@ -396,5 +516,8 @@ Keep secret values out of chat, logs, and committed files.
 - State credentials belong to an **OpenTofu workspace**.
 - Shared tooling credentials belong to the **tool or service**.
 - Addresses and connection settings belong in **configuration**.
+- Use underscores instead of hyphens or dots in active 1Password vault names and contract map keys.
+- Store each secret in its own 1Password item (`Password` for single-line values, `Document` for multiline values, `SSH Key` for SSH keys), and read secrets with `ephemeral "onepassword_item"`. Use `data "onepassword_item"` only when a provider argument rejects ephemeral values.
+- Scope Proxmox feature and pool tokens to `proxmox_<host>` vaults without referencing application names, and authenticate each Terrakube workspace with its own read-only `tofu-<workspace>` 1Password service account.
 
 Name application credentials by app and environment so moving an app to another host does not require renaming its credentials.
