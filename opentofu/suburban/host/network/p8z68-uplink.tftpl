@@ -1,0 +1,12 @@
+# This file configures non-blocking DHCPv4, IPv6 SLAAC, and Suburban internal NAT and NAT66 masquerading on ${uplink_bridge}.
+
+iface ${uplink_bridge} inet dhcp
+    post-up iptables -w -t nat -C POSTROUTING -s ${suburban_ipv4_cidr} -o ${uplink_bridge} -j MASQUERADE 2>/dev/null || iptables -w -t nat -A POSTROUTING -s ${suburban_ipv4_cidr} -o ${uplink_bridge} -j MASQUERADE
+    post-down iptables -w -t nat -D POSTROUTING -s ${suburban_ipv4_cidr} -o ${uplink_bridge} -j MASQUERADE || true
+
+iface ${uplink_bridge} inet6 manual
+    accept-ra 2
+    autoconf 1
+    post-up /usr/sbin/sysctl --load=${sysctl_path}
+    post-up ip6tables -w -t nat -C POSTROUTING -s ${suburban_ipv6_cidr} -o ${uplink_bridge} -j MASQUERADE 2>/dev/null || ip6tables -w -t nat -A POSTROUTING -s ${suburban_ipv6_cidr} -o ${uplink_bridge} -j MASQUERADE
+    post-down ip6tables -w -t nat -D POSTROUTING -s ${suburban_ipv6_cidr} -o ${uplink_bridge} -j MASQUERADE || true

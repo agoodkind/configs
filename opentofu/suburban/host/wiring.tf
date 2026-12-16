@@ -8,26 +8,6 @@ module "inventory" {
   source = "../../hosts/suburban"
 }
 
-module "suburban_config" {
-  source = "../../modules/configuration/hosts/suburban"
-}
-
-module "suburban_hypervisor" {
-  source = "../../modules/configuration/services/suburban_hypervisor"
-}
-
-module "vmbr1_suburban" {
-  source = "../../modules/configuration/services/vmbr1_suburban"
-}
-
-module "suburban" {
-  source = "../../modules/suburban/host"
-
-  providers = { proxmox = proxmox.suburban }
-
-  service_mapping = local.suburban_service_mapping
-}
-
 module "overlay" {
   source   = "../../modules/overlay"
   for_each = local.overlay_hosts
@@ -145,8 +125,10 @@ module "base" {
 
 locals {
   shared_vars                    = module.contracts.shared_vars
-  suburban_hypervisor            = module.suburban_hypervisor.value
-  vmbr1_suburban                 = module.vmbr1_suburban.value
   proxmox_token_principal        = module.contracts.proxmox_token_principal
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
+  uplink_ipv6_content_hashes = {
+    for name, file in remote_file.uplink_ipv6 :
+    name => sha256(file.content)
+  }
 }

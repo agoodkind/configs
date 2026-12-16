@@ -1,6 +1,6 @@
-# This file imports existing Clyde container on Suburban hypervisor into suburban/host state during adoption from suburban/clyde.
+# This file imports uplink bridge vmbr0 on Suburban hypervisor into OpenTofu state before removing its static Xfinity IPv4 address.
 
 import {
-  to = proxmox_virtual_environment_container.guest["clyde"]
-  id = module.inventory.lxc.clyde.import_id
+  to = proxmox_network_linux_bridge.uplink
+  id = "hypervisor:vmbr0"
 }
