@@ -7,7 +7,7 @@ locals {
   strimzi_chart_version                = "1.3.1"
   fdb_operator_chart_name              = "foundationdb-operator"
   fdb_operator_chart_version           = "2.36.0-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
-  fdb_engine_version                   = "7.4.6"
+  fdb_engine_version                   = "7.4.8"
   tidb_operator_chart_name             = "tidb-operator"
   tidb_operator_chart_version          = "1.6.6-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
   opensearch_operator_chart_repository = "https://opensearch-project.github.io/opensearch-k8s-operator"
