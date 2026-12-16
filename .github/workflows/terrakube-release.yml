@@ -2,6 +2,8 @@
 name: Terrakube release update
 
 on:
+  repository_dispatch:
+    types: [terrakube-release]
   workflow_dispatch:
     inputs:
       source_repository:
@@ -47,6 +49,6 @@ jobs:
       - uses: agoodkind/tofu-workflows/actions/terrakube-release@main
         with:
           github-token: ${{ steps.app-token.outputs.token }}
-          source-repository: ${{ inputs.source_repository }}
-          commit: ${{ inputs.commit }}
-          digests: ${{ inputs.digests }}
+          source-repository: ${{ inputs.source_repository || github.event.client_payload.source_repository }}
+          commit: ${{ inputs.commit || github.event.client_payload.commit }}
+          digests: ${{ inputs.digests || github.event.client_payload.digests }}
