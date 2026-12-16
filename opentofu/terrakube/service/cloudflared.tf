@@ -1,22 +1,14 @@
 # This file defines a cloudflared connector that terrakube/service uses to connect Terrakube to Cloudflare.
 
-module "cloudflared" {
-  source = "../../modules/platform/cloudflared"
-
-  guest = {
+locals {
+  cloudflared_guest = {
     node        = local.terrakube.node
     vmid        = local.terrakube.vmid
     dns_servers = local.host.dns_servers
   }
-  tunnel_id        = module.terrakube_contracts.tunnel_name
-  token            = trimspace(ephemeral.onepassword_item.cloudflared_tunnel_token.password)
-  token_version    = 1
-  connector_count  = 1
-  namespace        = local.namespace
-  connector_prefix = "cloudflared"
-  manifest_prefix  = "terrakube-cloudflared"
-  revision_label   = "terrakube-revision"
-  image            = local.images.cloudflared
-
-  depends_on = [pveguest_file.namespace]
+  cloudflared_token_version   = 1
+  cloudflared_connector_count = 1
+  cloudflared_prefix          = "cloudflared"
+  cloudflared_manifest_prefix = "terrakube-cloudflared"
+  cloudflared_revision_label  = "terrakube-revision"
 }

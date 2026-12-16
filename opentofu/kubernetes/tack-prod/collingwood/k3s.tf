@@ -4,10 +4,12 @@ locals {
   k3s_initial_server = "tack-k3s-1"
   k3s_ca_hash        = "52b900f9e37376a888cc07797ac015f8e43a408f8d354c27c78c15f4f81cedbe"
   k3s_tls_sans       = ["k8s.tack-prod.${module.contracts.sites.collingwood.networks.vmnet.domain}"]
+  k3s_version        = "v1.37.2+k3s1"
+  k3s_sha256         = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
   k3s_artifact = {
-    version = "v1.37.2+k3s1"
-    url     = "https://github.com/k3s-io/k3s/releases/download/v1.37.2%2Bk3s1/k3s"
-    sha256  = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
+    version = local.k3s_version
+    url     = "https://github.com/k3s-io/k3s/releases/download/${replace(local.k3s_version, "+", "%2B")}/k3s"
+    sha256  = local.k3s_sha256
   }
   k3s_cluster_network = {
     pod_cidr     = "fd42:7461:636b:300::/56"

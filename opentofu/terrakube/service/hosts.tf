@@ -1,11 +1,4 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
-
-module "terrakube_contracts" {
-  source      = "../../modules/contracts/terrakube"
-  root_domain = module.contracts.root_domain
-}
+# This file defines host inventory and K3s server locals that terrakube/service uses to place workloads.
 
 locals {
   inventory = module.contracts.hosts.vp6670
