@@ -438,6 +438,14 @@ locals {
       ttl     = 3600
       proxied = false
     }
+    "goodkind.io/TXT/_tailscale-challenge.tailscale.goodkind.io" = {
+      zone    = "goodkind.io"
+      name    = "_tailscale-challenge.tailscale.goodkind.io"
+      type    = "TXT"
+      content = "\"v2=reodYsbm2FSrm7JQc6gcxiYRn8CnDEMjcGcBTUNYLDuE\""
+      ttl     = 3600
+      proxied = false
+    }
     "goodkind.io/TXT/goodkind.io/07cc8cf9" = {
       zone    = "goodkind.io"
       name    = "goodkind.io"
