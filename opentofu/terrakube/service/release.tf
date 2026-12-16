@@ -74,12 +74,12 @@ locals {
   }
 
   images = {
-    postgres    = "docker.io/library/postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241"
+    postgres    = "docker.io/library/postgres:19.0-bookworm@sha256:6ce69b5c941d3b4216a299a612b9b823547ac47e947190e5541ea4be9ff9dab7"
     openldap    = "ghcr.io/genesary/openldap:2.7.2-debian-13@sha256:7989cf799434d550060292db696c17323cee5aff894d63ef0c9c68218a82ce33"
     dex         = "ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab"
     nginx       = "docker.io/library/nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8"
-    valkey      = "docker.io/valkey/valkey:9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70"
-    cloudflared = "docker.io/cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
+    valkey      = "docker.io/valkey/valkey:9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
+    cloudflared = "docker.io/cloudflare/cloudflared:2026.12.1@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7"
   }
 
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
