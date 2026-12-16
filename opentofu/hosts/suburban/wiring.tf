@@ -28,15 +28,13 @@ locals {
 
   lxc = {
     for name, guest in local.base_guests : name => merge(guest, {
-      network_snippet              = local.lxc_network_snippet
-      networkd_wait_online_enabled = local.lxc_networkd_wait_online_enabled
+      network_snippet = local.lxc_network_snippet
     }) if guest.kind == local.lxc_kind
   }
 
   qemu = {
     for name, guest in local.base_guests : name => merge(guest, {
-      network_snippet              = "${name}${local.network_snippet_suffix}"
-      networkd_wait_online_enabled = local.qemu_networkd_wait_online_enabled
+      network_snippet = "${name}${local.network_snippet_suffix}"
     }) if guest.kind == local.qemu_kind
   }
 

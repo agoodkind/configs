@@ -12,6 +12,7 @@ locals {
   guest_public_keys                        = []
   guest_authorized_key_lines               = []
   guest_restricted_key_lines               = []
+  guest_networkd_wait_online_enabled       = false
   guest_timezone                           = "America/Los_Angeles"
   mail_relay_password_version              = 1
   scripts_updater_activation_run           = true

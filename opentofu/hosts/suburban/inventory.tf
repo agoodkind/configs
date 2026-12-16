@@ -1,33 +1,31 @@
-# This file defines Suburban host settings and QA guest records that OpenTofu workspaces use to provision Proxmox guests consistently.
+# This file defines Suburban host settings and guest records that OpenTofu workspaces use to provision Proxmox guests consistently.
 
 locals {
-  mac_prefix                        = "bc:24:11:04"
-  vmid_digit_count                  = 4
-  lxc_interface                     = "eth0"
-  proxmox_api_port                  = 8006
-  management_fqdn_prefix            = "pve"
-  network_snippet_suffix            = "-network.yaml"
-  mail_username_prefix              = "host-"
-  mail_from_suffix                  = "-mailer"
-  dot_separator                     = "."
-  hyphen_separator                  = "-"
-  colon_separator                   = ":"
-  slash_separator                   = "/"
-  at_separator                      = "@"
-  https_prefix                      = "https://"
-  ipv6_open_bracket                 = "["
-  ipv6_close_bracket                = "]"
-  lxc_kind                          = "lxc"
-  qemu_kind                         = "qemu"
-  lxc_network_snippet               = null
-  lxc_networkd_wait_online_enabled  = false
-  qemu_networkd_wait_online_enabled = null
-  mac_octet_offset_first            = 0
-  mac_octet_offset_second           = 2
-  mac_octet_digits                  = 2
-  route_host_prefix_length          = 128
-  vmid_format_prefix                = "%0"
-  vmid_format_suffix                = "d"
+  mac_prefix               = "bc:24:11:04"
+  vmid_digit_count         = 4
+  lxc_interface            = "eth0"
+  proxmox_api_port         = 8006
+  management_fqdn_prefix   = "pve"
+  network_snippet_suffix   = "-network.yaml"
+  mail_username_prefix     = "host-"
+  mail_from_suffix         = "-mailer"
+  dot_separator            = "."
+  hyphen_separator         = "-"
+  colon_separator          = ":"
+  slash_separator          = "/"
+  at_separator             = "@"
+  https_prefix             = "https://"
+  ipv6_open_bracket        = "["
+  ipv6_close_bracket       = "]"
+  lxc_kind                 = "lxc"
+  qemu_kind                = "qemu"
+  lxc_network_snippet      = null
+  mac_octet_offset_first   = 0
+  mac_octet_offset_second  = 2
+  mac_octet_digits         = 2
+  route_host_prefix_length = 128
+  vmid_format_prefix       = "%0"
+  vmid_format_suffix       = "d"
 
   host = {
     name                     = "suburban"

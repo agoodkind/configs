@@ -72,7 +72,6 @@ provider "proxmox" {
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    http        = { source = "hashicorp/http", version = ">= 3.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
     proxmox     = { source = "bpg/proxmox", version = "0.116.0" }
     pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
