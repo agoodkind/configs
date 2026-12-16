@@ -1,11 +1,4 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
-
-module "terrakube_contracts" {
-  source      = "../../modules/contracts/terrakube"
-  root_domain = module.contracts.root_domain
-}
+# This file defines host and guest inventory lookups that terrakube/service passes to providers and modules.
 
 locals {
   inventory = module.contracts.hosts.vp6670

@@ -22,6 +22,6 @@ provider "pveguest" {
 provider "kubernetes" {
   host                   = "https://[${local.terrakube.address}]:6443"
   cluster_ca_certificate = module.terrakube_contracts.k3s_cluster_ca_certificate
-  client_certificate     = ephemeral.onepassword_item.cluster_admin_client_certificate.file[0].content
-  client_key             = ephemeral.onepassword_item.cluster_admin_client_key.file[0].content
+  client_certificate     = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
+  client_key             = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
 }
