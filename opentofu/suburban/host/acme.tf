@@ -28,7 +28,7 @@ resource "proxmox_acme_certificate" "host" {
 
   domains = [
     {
-      domain = "hypervisor.suburban.goodkind.io"
+      domain = module.inventory.host.management_fqdn
       plugin = proxmox_acme_dns_plugin.suburban.plugin
     }
   ]
