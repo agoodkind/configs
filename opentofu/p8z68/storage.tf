@@ -1,4 +1,4 @@
-# This file defines Proxmox local storage directory configuration that suburban/host uses for templates, snippets, and images.
+# This file defines Proxmox local storage directory configuration that p8z68 uses for templates, snippets, and images.
 
 resource "proxmox_storage_directory" "local" {
   provider = proxmox.suburban

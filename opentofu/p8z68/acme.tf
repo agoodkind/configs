@@ -1,4 +1,4 @@
-# This file defines ACME account, DNS plugin, and certificate resources that suburban/host uses to manage TLS certificates.
+# This file defines ACME account, DNS plugin, and certificate resources that p8z68 uses to manage TLS certificates.
 
 locals {
   acme_account = "default"
