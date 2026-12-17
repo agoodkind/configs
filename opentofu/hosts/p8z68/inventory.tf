@@ -64,16 +64,6 @@ locals {
       value    = "0"
       filename = "net-ipv6-conf-default-accept_ra_defrtr"
     }
-    ipv6_vmbr0_accept_ra = {
-      name     = "net.ipv6.conf.vmbr0.accept_ra"
-      value    = "2"
-      filename = "net-ipv6-conf-vmbr0-accept_ra"
-    }
-    ipv6_vmbr0_autoconf = {
-      name     = "net.ipv6.conf.vmbr0.autoconf"
-      value    = "1"
-      filename = "net-ipv6-conf-vmbr0-autoconf"
-    }
     ipv6_vmbr0_accept_ra_defrtr = {
       name     = "net.ipv6.conf.vmbr0.accept_ra_defrtr"
       value    = "1"
@@ -101,20 +91,20 @@ locals {
     domain                   = "goodkind.io"
     guest_network            = "vmnet"
     guest_bridge             = "vmnet"
-    guest_ipv4_cidr          = "10.240.5.0/24"
+    guest_ipv4_cidr          = "10.240.1.0/24"
     guest_ipv4_prefix_length = 24
-    guest_ipv4_gateway       = "10.240.5.254"
-    guest_prefix             = "3d06:bad:b01:210::"
+    guest_ipv4_gateway       = "10.240.1.254"
+    guest_prefix             = "3d06:bad:b01:201::"
     guest_prefix_length      = 64
-    guest_ipv6_gateway       = "3d06:bad:b01:210::254"
+    guest_ipv6_gateway       = "3d06:bad:b01:201::254"
     management_network       = "management"
     management_interface     = "vmbr1"
-    management_ipv4          = "10.240.200.1"
+    management_ipv4          = "10.240.0.1"
     management_ipv4_prefix   = 24
     management_ipv6          = "3d06:bad:b01:200::1"
     management_ipv6_prefix   = 64
     ssh_host_key             = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBDYly+YudbJH20zzDOycUVbN+slPUF1DACTfyId4WZY/NLaYS7eCFB2lsO8KmBvM1swIgeXE8JxR/08dgnYjwqDI8c3h4gtiLTnb4EL3GKwNvGfdiWeybCMn5+zB2V6EQA=="
-    dns_servers              = ["2a07:a8c0::7d:698e", "2a07:a8c1::7d:698e"]
+    dns_servers              = ["2a07:a8c0::7d:698e", "2a07:a8c1::7d:698e", "45.90.28.87", "45.90.30.87"]
     datastore_id             = "local-zfs"
     image_datastore          = "local"
     snippet_datastore        = "local"
