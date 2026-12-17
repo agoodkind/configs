@@ -2,9 +2,9 @@
 
 locals {
   overlay_hosts = {
-    suburban = {
-      ssh_host    = local.suburban_hypervisor.ipv6
-      remote_host = "[${local.suburban_hypervisor.ipv6}]"
+    (module.inventory.host.name) = {
+      ssh_host    = module.inventory.host.management_ipv6
+      remote_host = "[${module.inventory.host.management_ipv6}]"
     }
   }
 }

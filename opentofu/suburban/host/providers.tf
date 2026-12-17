@@ -34,7 +34,7 @@ data "onepassword_item" "smtp2go_api_key" {
 
 provider "proxmox" {
   alias     = "suburban"
-  endpoint  = "https://[${local.suburban_hypervisor.ipv6}]:8006/"
+  endpoint  = "${module.inventory.host.api_endpoint}/"
   api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password}"
   insecure  = true
 
@@ -51,7 +51,7 @@ provider "proxmox" {
 
 provider "pveguest" {
   nodes = {
-    (module.inventory.host.proxmox_node) = {
+    (module.inventory.host.pveguest_node_key) = {
       endpoint  = module.inventory.host.api_endpoint
       api_token = "${local.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password}"
       insecure  = true
@@ -64,7 +64,7 @@ provider "pveguest" {
 
 provider "proxmox" {
   alias     = "access"
-  endpoint  = "https://[${local.suburban_hypervisor.ipv6}]:8006/"
+  endpoint  = "${module.inventory.host.api_endpoint}/"
   api_token = "${local.proxmox_access_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_access_api_token.password}"
   insecure  = true
 }

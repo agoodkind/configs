@@ -1,7 +1,14 @@
 # This file defines base scoped Proxmox roles and ACLs that host workspaces use to grant overlay privileges without root API access.
 
 locals {
-  roles = {
+  host_network_role = "ScopedHostNetwork"
+  host_network_path = "/nodes/"
+  host_network_privileges = [
+    "Sys.HostNetwork.Audit",
+    "Sys.HostNetwork.Modify",
+  ]
+
+  base_roles = {
     ScopedGuestExec = {
       path = "/"
       privileges = [
