@@ -8,8 +8,17 @@ module "vp6670" {
   source = "../../hosts/vp6670"
 }
 
+module "p8z68" {
+  source = "../../hosts/p8z68"
+}
+
 module "collingwood" {
   source      = "../../sites/collingwood"
+  root_domain = module.contracts.root_domain
+}
+
+module "suburban" {
+  source      = "../../sites/suburban"
   root_domain = module.contracts.root_domain
 }
 
