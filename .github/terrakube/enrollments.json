@@ -20,6 +20,13 @@
           "shared_inputs": []
         },
         {
+          "name": "p8z68",
+          "root": "opentofu/p8z68",
+          "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "seaweedfs-prod",
           "root": "opentofu/seaweedfs/prod",
           "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
@@ -51,20 +58,6 @@
           "name": "shared-send-email-apt",
           "root": "opentofu/shared/send-email-apt",
           "workspace_id": "75973656-4e95-4501-a839-666d3be275d2",
-          "enabled": true,
-          "shared_inputs": []
-        },
-        {
-          "name": "suburban-clyde",
-          "root": "opentofu/suburban/clyde",
-          "workspace_id": "138557cf-c5ac-4b36-aaab-5cbf720ac5c2",
-          "enabled": true,
-          "shared_inputs": []
-        },
-        {
-          "name": "suburban-host",
-          "root": "opentofu/suburban/host",
-          "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
           "enabled": true,
           "shared_inputs": []
         },

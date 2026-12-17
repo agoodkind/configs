@@ -1,4 +1,4 @@
-# This file configures Proxmox, pveguest, and 1Password providers that suburban/host uses to manage Suburban hypervisor and QA guests.
+# This file configures Proxmox, pveguest, and 1Password providers that p8z68 uses to manage Suburban hypervisor and QA guests.
 
 provider "onepassword" {}
 

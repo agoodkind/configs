@@ -12,6 +12,12 @@ locals {
       token_version = 1
       description   = "Collingwood production Tack K3s cluster and namespace deployer credentials"
     }
+    p8z68 = {
+      folder        = "/opentofu/p8z68"
+      op_token_item = "op-token-suburban-host"
+      token_version = 1
+      description   = "Proxmox host, networking, ACME, and guests on p8z68"
+    }
     poweredge-permissions = {
       folder        = "/opentofu/poweredge/permissions"
       op_token_item = "op-token-poweredge-permissions"
@@ -47,18 +53,6 @@ locals {
       op_token_item = "op-token-shared-send-email-apt"
       token_version = 1
       description   = "Cloudflare Pages project and DNS records for send-email APT repository"
-    }
-    suburban-clyde = {
-      folder        = "/opentofu/suburban/clyde"
-      op_token_item = "op-token-suburban-clyde"
-      token_version = 1
-      description   = "Clyde container service on suburban"
-    }
-    suburban-host = {
-      folder        = "/opentofu/suburban/host"
-      op_token_item = "op-token-suburban-host"
-      token_version = 1
-      description   = "Proxmox host, networking, ACME, and guests on suburban"
     }
     tack-prod = {
       folder        = "/opentofu/tack/prod"

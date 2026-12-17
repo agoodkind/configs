@@ -1,4 +1,4 @@
-# This file defines guest provisioning constants that suburban/host uses to create and configure Suburban guests.
+# This file defines guest provisioning constants that p8z68 uses to create and configure Suburban guests.
 
 locals {
   debian_cloud_image_file_name             = "debian-13-generic-amd64-20261103-2651.qcow2"
