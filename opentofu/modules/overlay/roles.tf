@@ -2,7 +2,7 @@
 
 locals {
   host_network_role = "ScopedHostNetwork"
-  host_network_path = "/nodes/"
+  host_network_path = "/"
   host_network_privileges = [
     "Sys.HostNetwork.Audit",
     "Sys.HostNetwork.Modify",

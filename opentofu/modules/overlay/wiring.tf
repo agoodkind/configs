@@ -4,7 +4,7 @@ locals {
   network_nodes = compact([var.host_network_node])
   network_roles = {
     for node in local.network_nodes : local.host_network_role => {
-      path       = "${local.host_network_path}${node}"
+      path       = local.host_network_path
       privileges = local.host_network_privileges
     }
   }
