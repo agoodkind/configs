@@ -48,8 +48,15 @@ variable "acme_plugin" {
   type        = string
 }
 
+variable "host_network_node" {
+  description = "Proxmox node that uses API-managed uplink settings."
+  type        = string
+  default     = null
+}
+
 locals {
-  overlay_version = "v0.0.1"
+  patch_separator = ""
+  overlay_version = "v0.0.2"
   source          = "https://raw.githubusercontent.com/agoodkind/proxmox-overlays/${local.overlay_version}"
   script          = "/usr/local/sbin/pve-overlay"
 
@@ -61,7 +68,12 @@ locals {
 
   script_source = "pve-overlay"
 
-  patch_sources = {
+  host_network_patches = {
+    "patches/pve-access-control.patch" = "patches/pve-access-control-95-host-network.patch"
+    "patches/pve-manager.patch"        = "patches/pve-manager-50-host-network.patch"
+  }
+
+  base_patch_sources = {
     "patches/pve-access-control.patch" = [
       "patches/pve-access-control-10-acme.patch",
       "patches/pve-access-control-20-container-features.patch",
@@ -97,7 +109,7 @@ locals {
 }
 
 data "http" "files" {
-  for_each = setunion(toset([local.script_source]), toset(flatten(values(local.patch_sources))), local.template_sources)
+  for_each = local.overlay_files
 
   url = "${local.source}/${each.key}"
 }
@@ -155,18 +167,14 @@ resource "remote_file" "patches" {
   }
 
   path        = "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"
-  content     = join("", [for source in each.value : data.http.files[source].response_body])
+  content     = local.patch_contents[each.key]
   permissions = "0644"
 
   depends_on = [remote_file.templates]
 }
 
 resource "terraform_data" "apply" {
-  triggers_replace = concat(
-    [for file in remote_file.patches : sha256(file.content)],
-    [sha256(remote_file.script.content)],
-    [for file in remote_file.templates : sha256(file.content)],
-  )
+  triggers_replace = local.overlay_hashes
 
   connection {
     type        = "ssh"

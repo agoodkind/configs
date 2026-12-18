@@ -1,4 +1,4 @@
-# This file defines Suburban host settings and guest records that OpenTofu workspaces use to provision Proxmox guests consistently.
+# This file defines p8z68 host settings and Suburban guest records that OpenTofu workspaces use to provision Proxmox guests consistently.
 
 locals {
   mac_prefix               = "bc:24:11:04"
@@ -14,6 +14,7 @@ locals {
   colon_separator          = ":"
   slash_separator          = "/"
   at_separator             = "@"
+  space_separator          = " "
   https_prefix             = "https://"
   ipv6_open_bracket        = "["
   ipv6_close_bracket       = "]"
@@ -26,10 +27,75 @@ locals {
   route_host_prefix_length = 128
   vmid_format_prefix       = "%0"
   vmid_format_suffix       = "d"
+  hosts_ipv4_match_prefix  = "^[0-9.]+[[:space:]].*[[:space:]]"
+  hosts_ipv6_match_prefix  = "^[0-9a-f:]+[[:space:]].*[[:space:]]"
+  hosts_match_suffix       = "$"
+  sysctl_dir_prefix        = "/etc/sysctl.d/99-"
+  sysctl_file_suffix       = ".conf"
+
+  sysctl_entries = {
+    ipv4_forwarding = {
+      name     = "net.ipv4.ip_forward"
+      value    = "1"
+      filename = "net-ipv4-ip_forward"
+    }
+    ipv6_all_forwarding = {
+      name     = "net.ipv6.conf.all.forwarding"
+      value    = "1"
+      filename = "net-ipv6-conf-all-forwarding"
+    }
+    ipv6_default_forwarding = {
+      name     = "net.ipv6.conf.default.forwarding"
+      value    = "1"
+      filename = "net-ipv6-conf-default-forwarding"
+    }
+    ipv6_default_accept_ra = {
+      name     = "net.ipv6.conf.default.accept_ra"
+      value    = "0"
+      filename = "net-ipv6-conf-default-accept_ra"
+    }
+    ipv6_default_autoconf = {
+      name     = "net.ipv6.conf.default.autoconf"
+      value    = "0"
+      filename = "net-ipv6-conf-default-autoconf"
+    }
+    ipv6_default_accept_ra_defrtr = {
+      name     = "net.ipv6.conf.default.accept_ra_defrtr"
+      value    = "0"
+      filename = "net-ipv6-conf-default-accept_ra_defrtr"
+    }
+    ipv6_vmbr0_accept_ra = {
+      name     = "net.ipv6.conf.vmbr0.accept_ra"
+      value    = "2"
+      filename = "net-ipv6-conf-vmbr0-accept_ra"
+    }
+    ipv6_vmbr0_autoconf = {
+      name     = "net.ipv6.conf.vmbr0.autoconf"
+      value    = "1"
+      filename = "net-ipv6-conf-vmbr0-autoconf"
+    }
+    ipv6_vmbr0_accept_ra_defrtr = {
+      name     = "net.ipv6.conf.vmbr0.accept_ra_defrtr"
+      value    = "1"
+      filename = "net-ipv6-conf-vmbr0-accept_ra_defrtr"
+    }
+    ipv6_vmbr1_accept_dad = {
+      name     = "net.ipv6.conf.vmbr1.accept_dad"
+      value    = "0"
+      filename = "net-ipv6-conf-vmbr1-accept_dad"
+    }
+    vm_max_map_count = {
+      name     = "vm.max_map_count"
+      value    = "262144"
+      filename = "vm-max_map_count"
+    }
+  }
 
   host = {
-    name                     = "suburban"
-    proxmox_node             = "hypervisor"
+    name         = "p8z68"
+    proxmox_node = "p8z68"
+    # Changing this provider key would replace existing guest resources.
+    pveguest_node_key        = "hypervisor"
     vault                    = "proxmox_p8z68_v_lx"
     site                     = "suburban"
     domain                   = "goodkind.io"

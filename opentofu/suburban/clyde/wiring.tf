@@ -5,5 +5,5 @@ module "contracts" {
 }
 
 module "inventory" {
-  source = "../../hosts/suburban"
+  source = "../../hosts/p8z68"
 }

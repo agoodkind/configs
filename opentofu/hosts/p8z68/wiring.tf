@@ -1,15 +1,36 @@
-# This file defines derived Suburban host metadata, guest attributes, and module outputs that OpenTofu workspaces use to configure networking, storage, and services.
+# This file defines derived p8z68 host metadata, guest attributes, and module outputs that OpenTofu workspaces use to configure networking, storage, and services.
 
 locals {
-  guest_domain      = "${local.host.guest_network}${local.dot_separator}${local.host.site}${local.dot_separator}${local.host.domain}"
-  management_domain = "${local.host.management_network}${local.dot_separator}${local.host.site}${local.dot_separator}${local.host.domain}"
+  site_domain       = "${local.host.site}${local.dot_separator}${local.host.domain}"
+  guest_domain      = "${local.host.guest_network}${local.dot_separator}${local.site_domain}"
+  management_domain = "${local.host.management_network}${local.dot_separator}${local.site_domain}"
   management_fqdn   = "${local.management_fqdn_prefix}${local.dot_separator}${local.host.name}${local.dot_separator}${local.management_domain}"
+  hosts_names       = "${local.management_fqdn}${local.space_separator}${local.host.proxmox_node}"
   vmid_format       = "${local.vmid_format_prefix}${local.vmid_digit_count}${local.vmid_format_suffix}"
+
+  hosts_entries = {
+    ipv4 = {
+      line  = "${local.host.management_ipv4}${local.space_separator}${local.hosts_names}"
+      match = "${local.hosts_ipv4_match_prefix}${local.host.proxmox_node}${local.hosts_match_suffix}"
+    }
+    ipv6 = {
+      line  = "${local.host.management_ipv6}${local.space_separator}${local.hosts_names}"
+      match = "${local.hosts_ipv6_match_prefix}${local.host.proxmox_node}${local.hosts_match_suffix}"
+    }
+  }
+
+  sysctls = {
+    for key, entry in local.sysctl_entries : key => {
+      name  = entry.name
+      value = entry.value
+      file  = "${local.sysctl_dir_prefix}${local.host.name}${local.hyphen_separator}${entry.filename}${local.sysctl_file_suffix}"
+    }
+  }
 
   base_guests = {
     for name, guest in local.guests : name => merge(guest, {
       name          = name
-      node          = local.host.proxmox_node
+      node          = local.host.pveguest_node_key
       host_key      = local.host.name
       import_id     = "${local.host.proxmox_node}${local.slash_separator}${guest.vmid}"
       ipv4_address  = cidrhost(local.host.guest_ipv4_cidr, guest.vmid)
@@ -51,6 +72,8 @@ output "host" {
     lxc_interface        = local.lxc_interface
     management_ipv4_cidr = "${local.host.management_ipv4}${local.slash_separator}${local.host.management_ipv4_prefix}"
     management_ipv6_cidr = "${local.host.management_ipv6}${local.slash_separator}${local.host.management_ipv6_prefix}"
+    hosts_entries        = local.hosts_entries
+    sysctls              = local.sysctls
   })
 }
 

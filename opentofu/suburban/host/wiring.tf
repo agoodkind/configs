@@ -5,27 +5,7 @@ module "contracts" {
 }
 
 module "inventory" {
-  source = "../../hosts/suburban"
-}
-
-module "suburban_config" {
-  source = "../../modules/configuration/hosts/suburban"
-}
-
-module "suburban_hypervisor" {
-  source = "../../modules/configuration/services/suburban_hypervisor"
-}
-
-module "vmbr1_suburban" {
-  source = "../../modules/configuration/services/vmbr1_suburban"
-}
-
-module "suburban" {
-  source = "../../modules/suburban/host"
-
-  providers = { proxmox = proxmox.suburban }
-
-  service_mapping = local.suburban_service_mapping
+  source = "../../hosts/p8z68"
 }
 
 module "overlay" {
@@ -36,12 +16,13 @@ module "overlay" {
     proxmox = proxmox.access
   }
 
-  ssh_host        = each.value.ssh_host
-  remote_host     = each.value.remote_host
-  ssh_private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
-  automation_user = local.shared_vars.proxmox_api_user
-  acme_account    = local.acme_account
-  acme_plugin     = local.acme_plugin
+  ssh_host          = each.value.ssh_host
+  remote_host       = each.value.remote_host
+  ssh_private_key   = data.onepassword_item.deployment_ssh_key.private_key_openssh
+  automation_user   = local.shared_vars.proxmox_api_user
+  host_network_node = module.inventory.host.proxmox_node
+  acme_account      = local.acme_account
+  acme_plugin       = local.acme_plugin
 }
 
 module "unattended_upgrades" {
@@ -145,8 +126,6 @@ module "base" {
 
 locals {
   shared_vars                    = module.contracts.shared_vars
-  suburban_hypervisor            = module.suburban_hypervisor.value
-  vmbr1_suburban                 = module.vmbr1_suburban.value
   proxmox_token_principal        = module.contracts.proxmox_token_principal
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
 }

@@ -1,48 +1,37 @@
+# This file defines host identity, kernel settings and management bridge configuration for p8z68.
+
 locals {
-  uplink_ipv6_files = {
-    interface = {
-      path   = "/etc/network/interfaces.d/suburban-uplink-ipv6"
-      source = "suburban-uplink-ipv6"
-    }
-    sysctl = {
-      path   = "/etc/sysctl.d/99-suburban-uplink-ipv6.conf"
-      source = "uplink-ipv6.conf"
-    }
-  }
+  hosts_file_path = "/etc/hosts"
 }
 
-resource "remote_file" "uplink_ipv6" {
-  for_each = local.uplink_ipv6_files
+resource "linux_sysctl" "host" {
+  for_each = module.inventory.host.sysctls
 
-  conn {
-    host        = "[${local.overlay_hosts.suburban.ssh_host}]"
-    user        = "root"
-    private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
-  }
-
-  path        = each.value.path
-  content     = file("${path.module}/network/${each.value.source}")
-  permissions = "0644"
+  name  = each.value.name
+  value = each.value.value
+  file  = each.value.file
 }
 
-resource "terraform_data" "uplink_ipv6_activate" {
-  triggers_replace = [
-    filesha256("${path.module}/network/activate-uplink-ipv6.sh"),
-    { for name, file in remote_file.uplink_ipv6 : name => sha256(file.content) },
-  ]
+resource "proxmox_network_linux_bridge" "management" {
+  provider  = proxmox.suburban
+  node_name = module.inventory.host.proxmox_node
+  name      = module.inventory.host.management_interface
+  autostart = true
+  address   = module.inventory.host.management_ipv4_cidr
+  address6  = module.inventory.host.management_ipv6_cidr
+}
 
-  lifecycle {
-    create_before_destroy = true
-  }
+resource "linux_file_line" "hosts" {
+  for_each = module.inventory.host.hosts_entries
 
-  connection {
-    type        = "ssh"
-    host        = local.overlay_hosts.suburban.ssh_host
-    user        = "root"
-    private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
-  }
+  path              = local.hosts_file_path
+  line              = each.value.line
+  match             = each.value.match
+  remove_on_destroy = false
+}
 
-  provisioner "remote-exec" {
-    script = "${path.module}/network/activate-uplink-ipv6.sh"
-  }
+resource "linux_hostname" "host" {
+  name = module.inventory.host.proxmox_node
+
+  depends_on = [linux_file_line.hosts]
 }

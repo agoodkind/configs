@@ -2,7 +2,7 @@
 
 data "proxmox_virtual_environment_container" "clyde" {
   provider  = proxmox.suburban
-  node_name = module.inventory.lxc.clyde.node
+  node_name = module.inventory.host.proxmox_node
   vm_id     = module.inventory.lxc.clyde.vmid
 }
 

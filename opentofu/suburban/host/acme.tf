@@ -21,9 +21,9 @@ resource "proxmox_acme_account" "suburban" {
   depends_on = [module.overlay]
 }
 
-resource "proxmox_acme_certificate" "suburban" {
+resource "proxmox_acme_certificate" "host" {
   provider  = proxmox.suburban
-  node_name = "hypervisor"
+  node_name = module.inventory.host.proxmox_node
   account   = proxmox_acme_account.suburban.name
 
   domains = [
