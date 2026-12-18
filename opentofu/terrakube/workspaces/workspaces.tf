@@ -3,7 +3,7 @@
 locals {
   repository_url    = "https://github.com/agoodkind/configs.git"
   repository_branch = "main"
-  tofu_version      = "1.13.11"
+  tofu_version      = "1.13.12"
 
   workspaces = {
     kubernetes-tack-prod-collingwood = {
