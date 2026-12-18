@@ -1,4 +1,4 @@
-# This file wires shared contracts, K3s, cloudflared, artifacts, Cloudflare Mesh, and merged secret maps for terrakube/service.
+# This file combines shared settings and credentials that Terrakube uses to configure K3s and its services.
 
 module "contracts" {
   source = "../../modules/contracts"
@@ -56,6 +56,41 @@ module "cloudflare_mesh" {
 }
 
 locals {
+  proxmox_nodes = {
+    (local.host.name) = {
+      endpoint  = local.host.api_endpoint
+      api_token = format(local.proxmox_token_format, module.contracts.proxmox_token_principal, ephemeral.onepassword_item.proxmox_api_token.password)
+      insecure  = local.proxmox_insecure
+    }
+  }
+
+  kubernetes_client = {
+    host                   = format(local.kubernetes_url_format, local.terrakube.address)
+    cluster_ca_certificate = module.terrakube_contracts.k3s_cluster_ca_certificate
+    client_certificate     = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
+    client_key             = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
+  }
+
+  terrakube_vault_id = module.contracts.onepassword_vaults.terrakube
+  connect_secret_data = {
+    (local.connect_file) = one(ephemeral.onepassword_item.connect_credentials.file).content
+  }
+
+  connect_chart_values = yamlencode({
+    connect = {
+      create          = local.connect_enabled
+      applicationName = local.connect_name
+      serviceType     = local.connect_service_type
+      credentialsName = one(kubernetes_secret_v1.connect.metadata).name
+      credentialsKey  = local.connect_file
+      api             = { httpPort = local.connect_api_port }
+      podAnnotations = {
+        (local.connect_revision_key) = tostring(local.connect_revision)
+      }
+    }
+    operator = { create = local.operator_enabled }
+  })
+
   terrakube_secrets = merge(local.base_terrakube_secrets, {
     terrakube-api-secrets      = merge(local.api_storage_credentials, local.api_secret_values)
     terrakube-registry-secrets = merge(local.api_storage_credentials, local.registry_secret_values)
