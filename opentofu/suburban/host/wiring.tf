@@ -128,4 +128,20 @@ locals {
   shared_vars                    = module.contracts.shared_vars
   proxmox_token_principal        = module.contracts.proxmox_token_principal
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
+
+  node_dns_servers = [
+    for index, server in module.inventory.host.dns_servers : server
+    if index < local.node_dns_server_limit
+  ]
+
+  nftables_unit_triggers = {
+    masquerade = pveguest_host_masquerade.guests.change_id
+  }
+
+  network_applier_triggers = {
+    uplink          = pveguest_host_network_bridge.uplink.change_id
+    dhcp            = pveguest_host_dhcp.uplink.change_id
+    management_ipv4 = proxmox_network_linux_bridge.management.address
+    management_ipv6 = proxmox_network_linux_bridge.management.address6
+  }
 }

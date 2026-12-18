@@ -44,7 +44,8 @@ resource "proxmox_sdn_applier" "suburban" {
   depends_on = [
     proxmox_sdn_subnet.suburban_ipv4,
     proxmox_sdn_subnet.suburban_ipv6,
-    proxmox_network_linux_bridge.management,
+    proxmox_network_applier.host,
+    linux_systemd_unit.nftables,
   ]
 
   lifecycle {
