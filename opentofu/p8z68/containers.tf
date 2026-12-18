@@ -1,4 +1,4 @@
-# This file defines Proxmox LXC containers that suburban/host provisions on Suburban hypervisor for Clyde and QA services.
+# This file defines Proxmox LXC containers that p8z68 provisions on Suburban hypervisor for Clyde and QA services.
 
 resource "proxmox_virtual_environment_container" "guest" {
   provider      = proxmox.suburban

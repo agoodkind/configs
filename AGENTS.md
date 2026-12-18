@@ -439,7 +439,7 @@ Keep secret values out of chat, logs, and committed files.
     | Proxmox node | `hostabc` | `proxmox-01` |
     | Shared host workspace | `hostabc/host` | `proxmox-01` |
 
-- Keep hardware, base networking, generic Proxmox resource pools (`/pool/kubernetes`, `/pool/storage`, `/pool/control-plane`), and generic infrastructure guests (`k3s` nodes, `terrakube`, `seaweedfs`, `clyde`) in Proxmox host workspaces (`vp6670`, `suburban/host`, `poweredge/host`) without referencing application names or writing into application vaults.
+- Keep hardware, base networking, generic Proxmox resource pools (`/pool/kubernetes`, `/pool/storage`, `/pool/control-plane`), and generic infrastructure guests (`k3s` nodes, `terrakube`, `seaweedfs`, `clyde`) in Proxmox host workspaces (`vp6670`, `p8z68`, `poweredge/host`) without referencing application names or writing into application vaults.
 
   - **Bad** Create an application VM, shared network bridge, and shared DNS zone inside `shop/qa`.
 
