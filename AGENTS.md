@@ -152,9 +152,9 @@ Keep secret values out of chat, logs, and committed files.
      # This file defines a private network that acme.inc clusters use to connect to their databases.
      ```
 
-6. Check providers and images for current releases and use each `agoodkind` dependency’s latest published release.
+6. Check providers and images for current stable releases, and consume internal tools from published release artifacts rather than unversioned source commits.
 
-   - **Bad** Hardcode an internal tool’s commit SHA and copy a provider version from an old example without checking available releases.
+   - **Bad** Hardcode an internal tool commit SHA and copy a provider version from an old example without checking current releases.
 
      `opentofu/host-a/providers.tf`:
 
@@ -170,11 +170,11 @@ Keep secret values out of chat, logs, and committed files.
 
      ```hcl
      locals {
-       tool_url = "https://github.com/agoodkind/tool/archive/3f2a9c1e.tar.gz"
+       tool_url = "https://github.com/example-org/tool/archive/3f2a9c1e.tar.gz"
      }
      ```
 
-   - **Good** Download an internal tool’s latest published binary and check for a current provider release before updating.
+   - **Good** Download an internal tool's published release binary and check for a current provider release before updating.
 
      `opentofu/host-a/providers.tf`:
 
@@ -190,7 +190,7 @@ Keep secret values out of chat, logs, and committed files.
 
      ```hcl
      locals {
-       tool_url = "https://github.com/agoodkind/tool/releases/latest/download/tool-linux-amd64"
+       tool_url = "https://github.com/example-org/tool/releases/latest/download/tool-linux-amd64"
      }
      ```
 
@@ -420,15 +420,15 @@ Keep secret values out of chat, logs, and committed files.
       }
       ```
 
-15. Keep host inventory, site modules, application contracts, and per-area 1Password vault IDs out of shared global contracts. Store global settings in a leaf directory (`opentofu/modules/contracts/global`), store each 1Password vault ID in its own leaf module under `opentofu/modules/contracts/vaults/<vault>`, and import only the host, site, application, and vault modules that each workspace uses.
+15. Isolate blast radius across shared modules so changing one host, site, or service does not trigger plans in unrelated workspaces. Split shared settings into small leaf modules, look up external resources directly in the consuming workspace, and avoid central aggregator modules or shared service lists.
 
-    - **Bad** Re-export host inventory, site modules, and a combined vault ID map from a parent `opentofu/modules/contracts` module so editing one host, site, or vault triggers plans across unrelated workspaces.
+    - **Bad** Re-export host inventory, site modules, and a combined secret store map from one parent module so editing one entry triggers plans across unrelated workspaces.
 
       `opentofu/modules/contracts/main.tf`:
 
       ```hcl
       locals {
-        onepassword_vaults = jsondecode(file("${path.module}/onepassword-vaults.json"))
+        vaults = jsondecode(file("${path.module}/vaults.json"))
       }
 
       module "site_a" {
@@ -441,7 +441,7 @@ Keep secret values out of chat, logs, and committed files.
       }
       ```
 
-    - **Good** Keep global settings in `opentofu/modules/contracts/global` and wire each workspace in `wiring.tf` only to the host, site, and vault leaf modules it reads.
+    - **Good** Import only the leaf modules that a workspace reads and look up that workspace's own secret store directly by name.
 
       `opentofu/shop/qa/wiring.tf`:
 
@@ -450,23 +450,27 @@ Keep secret values out of chat, logs, and committed files.
         source = "../../modules/contracts/global"
       }
 
-      module "host" {
-        source = "../../hosts/host-a"
-      }
-
       module "site" {
         source      = "../../sites/site-a"
         root_domain = module.contracts.root_domain
       }
+      ```
 
-      module "vault_shop_qa" {
-        source = "../../modules/contracts/vaults/shop_qa"
+      `opentofu/shop/qa/secrets.tf`:
+
+      ```hcl
+      locals {
+        vault_name = "shop_qa"
+      }
+
+      data "onepassword_vault" "service" {
+        name = local.vault_name
       }
       ```
 
 ## Workspace scope
 
-- Keep `opentofu/<app>/*` directories for runnable OpenTofu workspaces only, each with its own remote state and lock. Place non-runnable shared definitions under `opentofu/hosts/<host>`, `opentofu/sites/<site>`, `opentofu/modules/contracts`, and `opentofu/modules/<area>`.
+- Align each runnable workspace with one independent deployment and failure boundary, backed by its own remote state and lock. Keep non-runnable shared modules separate from runnable workspaces, and do not combine environments in one state or deploy routine changes with `-target`.
 
   - **Bad** Put Acme QA and production in one workspace and deploy QA with `-target`, or place a non-runnable helper module inside `opentofu/acme/shared`.
 
@@ -480,12 +484,12 @@ Keep secret values out of chat, logs, and committed files.
     | --- | --- | --- |
     | Acme production workspace | `hostabc/acme-prod` | `acme/prod` |
     | Acme QA workspace | `hostxyz/acme-qa` | `acme/qa` |
-    | Proxmox node | `hostabc` | `proxmox-01` |
-    | Shared host workspace | `hostabc/host` | `proxmox-01` |
+    | Hypervisor node | `hostabc` | `host-a` |
+    | Shared host workspace | `hostabc/host` | `host-a` |
 
-- Keep hardware, base networking, generic Proxmox resource pools (`/pool/kubernetes`, `/pool/storage`, `/pool/control-plane`), and generic infrastructure guests (`k3s` nodes, `terrakube`, `seaweedfs`, `clyde`) in Proxmox host workspaces (`vp6670`, `suburban/host`, `poweredge/host`) without referencing application names or writing into application vaults.
+- Separate physical host capacity from the workloads that run on it. Manage hypervisors, host networking, storage pools, and generic compute guests in host workspaces without referencing application names or application secret stores.
 
-  - **Bad** Create an application VM, shared network bridge, and shared DNS zone inside `shop/qa`.
+  - **Bad** Create an application VM and shared network bridge inside `shop/qa`.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "shop" {
@@ -494,7 +498,7 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-  - **Good** Create generic guests, disks, VFs, and base setup in the host workspace, and manage shared DNS records in `shared/cloudflare-dns`.
+  - **Good** Create generic compute guests, disks, and network interfaces in the host workspace from declarative inventory.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "guest" {
@@ -504,27 +508,27 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-- Define one flat `guests` map in `opentofu/hosts/<host>/inventory.tf` and derive addresses, CIDRs, MAC addresses, FQDNs, routes, and mail relays in `opentofu/hosts/<host>/wiring.tf`. Define site domains and network prefixes in `opentofu/sites/<site>`, global domains and shared settings in `opentofu/modules/contracts/global`, per-vault 1Password IDs in `opentofu/modules/contracts/vaults/<vault>`, and app-scoped contracts in `opentofu/modules/contracts/<app>`. Import each host, site, vault, and app contract directly from workspaces that read it, pass nonsecret inputs explicitly, and limit each plan and apply to its selected workspace.
+- Co-locate declarative settings with the workspace that owns them instead of maintaining central registries across workspaces. Derive repeatable network or identity fields from one source definition, and pass nonsecret inputs explicitly through modules rather than cross-workspace state queries.
 
-  - **Bad** Plan `host-a` along with `shop/qa` just to read a VM ID, or read raw YAML files with inline `for` filters inside a root workspace.
+  - **Bad** Plan `host-a` along with `shop/qa` just to read a VM ID from remote state.
 
     ```sh
     tofu -chdir=host-a output -raw shop_qa_vmid
     ```
 
-  - **Good** Read host inventory through `module "host"` in `wiring.tf` and plan only the selected workspace.
+  - **Good** Read host inventory through `module "host"` in `wiring.tf` within the platform workspace that provisions the cluster, and plan only the selected workspace.
 
-    `opentofu/shop/qa/wiring.tf`:
+    `opentofu/kubernetes/shop-qa/site-a/wiring.tf`:
 
     ```hcl
     module "host" {
-      source = "../../hosts/host-a"
+      source = "../../../hosts/host-a"
     }
     ```
 
-- Separate Kubernetes cluster workspaces (`kubernetes/<app>-<env>/<site>`) from namespace-scoped application workspaces (`<app>/<env>`). Cluster workspaces bootstrap K3s, install `StorageClass` and database operators, configure namespace RBAC, and write scoped deployer credentials to the cluster 1Password vault. Application workspaces authenticate only to the Kubernetes API without Proxmox credentials and deploy standalone OCI Helm charts through `helm_release`, using one standalone YAML template per Kubernetes manifest instead of multi-document templates or Helmfile. Keep QA storage and clusters (`seaweedfs/qa`, `kubernetes/<app>-qa/<site>`) isolated from production without cross-environment runtime links.
+- Separate platform cluster workspaces from tenant service workspaces, and keep non-production environments isolated from production. Cluster workspaces provision the container runtime, cluster-wide networking or operators, and tenant namespaces, then publish scoped tenant credentials. Tenant workspaces authenticate only to their target platform and edge APIs without hypervisor access or host imports, and manage their own public ingress, DNS records, and certificates alongside their workload.
 
-  - **Bad** Create a VM, install K3s, and deploy application Helm releases in one `shop/qa` workspace, or connect QA backups to production SeaweedFS.
+  - **Bad** Create a VM, bootstrap a cluster, and deploy application Helm releases in one `shop/qa` workspace, or connect QA backups to production storage.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "shop" {
@@ -539,7 +543,7 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-  - **Good** Create K3s VMs in the host workspace, install K3s and database operators in `kubernetes/shop-qa/site-a`, and deploy `helm_release` charts in `shop/qa` using Kubernetes API credentials only.
+  - **Good** Provision VMs in the host workspace, bootstrap the cluster and namespace RBAC in `kubernetes/shop-qa/site-a`, and deploy `helm_release` charts and public endpoints in `shop/qa` without hypervisor credentials.
 
     `opentofu/shop/qa/application.tf`:
 
@@ -555,7 +559,7 @@ Keep secret values out of chat, logs, and committed files.
 
 - Give each managed setting one OpenTofu resource as its owner.
 
-  - **Bad** Set memory for that same VM in both a VM resource and a separate guest configuration resource.
+  - **Bad** Set memory for the same VM in both a VM resource and a separate guest options resource.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "shop" {
@@ -569,7 +573,7 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-  - **Good** Set Shop QA VM memory in its VM resource.
+  - **Good** Set VM memory in its owning VM resource.
 
     ```hcl
     resource "proxmox_virtual_environment_vm" "shop" {
@@ -579,9 +583,9 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-- When moving resources between workspaces, verify that resource IDs and planned actions match before and after transfer.
+- When moving resources between workspaces, verify that resource IDs remain unchanged and that plans before and after transfer propose zero unintended replacements.
 
-  - **Bad** Accept a workspace move even though OpenTofu plans to replace Shop QA’s existing VM.
+  - **Bad** Accept a workspace move when OpenTofu plans to replace an existing VM.
 
     ```
       # proxmox_virtual_environment_vm.guest["shop-qa-1"] must be replaced
@@ -589,7 +593,7 @@ Keep secret values out of chat, logs, and committed files.
     Plan: 1 to add, 0 to change, 1 to destroy.
     ```
 
-  - **Good** Verify that Shop QA keeps its VM ID and that plans before and after a state transfer both propose zero changes.
+  - **Good** Verify that the resource keeps its ID and that plans before and after state transfer propose zero changes.
 
     ```
     No changes.
@@ -597,17 +601,20 @@ Keep secret values out of chat, logs, and committed files.
 
 ## Credential scope
 
-**Scope a credential to what it controls. Keep deployment location separate.**
+Scope each credential to the single boundary it controls rather than the host that currently runs the workload. Moving an application or service to another host or cluster must not require renaming its credentials.
 
-- Application credentials belong to an **app and environment**.
-- Infrastructure credentials belong to a **specific cluster**.
-- State credentials belong to an **OpenTofu workspace**.
-- Shared tooling credentials belong to the **tool or service**.
-- Addresses and connection settings belong in **configuration**.
-- Use underscores instead of hyphens or dots in active 1Password vault names and contract map keys.
-- Store each secret in its own 1Password item (`Password` for single-line values, `Document` for multiline values, `SSH Key` for SSH keys), and read secrets with `ephemeral "onepassword_item"`. Use `data "onepassword_item"` only when a provider argument rejects ephemeral values.
-- Scope Proxmox feature and pool tokens to `proxmox_<host>` vaults without referencing application names, and authenticate each Terrakube workspace with its own read-only `tofu-<workspace>` 1Password service account.
-- Use `Touch ID` only for `1Password` administrator actions that infrastructure code cannot automate. `1Password` allows only a human administrator to create or edit `Connect` tokens and service accounts. Onboarding a new service workspace requires `Touch ID` once to create its `Connect` token and add its vault to the `shared/cloudflare-tokens` token. After onboarding, do not use `Touch ID` or custom scripts to copy tunnel tokens or narrow API keys that `OpenTofu` can manage through ordered PRs.
-- Mint narrow `Cloudflare` API keys only in `opentofu/shared/cloudflare-tokens`. As a narrow exception, its `Connect` token receives write access to all service vaults so adding a tunnel to an existing service later requires only a PR without `Touch ID`. That workspace reads `account-token-minter` and saves each narrow key in the target service vault with `password_wo`. Each service workspace creates its own `Cloudflare` tunnel and installs `cloudflared` using the key in its own vault. Do not grant service workspaces access to vault `cloudflare_shared` or deploy service connectors from `shared/cloudflare-zero-trust`.
+Credential boundaries:
 
-Name application credentials by app and environment so moving an app to another host does not require renaming its credentials.
+| Scope | Controls |
+| --- | --- |
+| Application and environment | Runtime secrets and external APIs for one service in one environment |
+| Platform cluster | Node bootstrap, cluster operators, and tenant namespace provisioning for one cluster |
+| Workspace state | State storage and locking for one OpenTofu workspace |
+| Physical host | Hypervisor, host networking, and generic guest provisioning on one machine |
+| Shared tool | One shared automation or delivery service |
+
+- Keep secret values out of OpenTofu state. Read secrets through `ephemeral` resources and write generated secrets through write-only attributes such as `password_wo` with explicit version counters, using non-ephemeral data sources only when a provider schema rejects ephemeral values.
+- Use underscores in secret vault names and contract map keys so identifiers match across providers and HCL attribute access.
+- Require interactive human approval only for trust-root bootstrap actions that provider APIs cannot automate, such as creating an initial workspace identity. After onboarding a workspace, manage all downstream keys, tokens, and workload credentials declaratively through ordered OpenTofu pull requests without manual secret copying or custom scripts.
+- Keep recovery credentials independent of the services they recover. Authenticate foundational cluster or secret-broker workspaces with an out-of-band identity so operators can rebuild an offline broker without circular dependencies, while routine workspaces authenticate through scoped broker tokens.
+- Confine high-privilege minting credentials to a dedicated minter workspace when an upstream provider lacks self-service scoping. Let individual services opt in through a small manifest in their own directory discovered with `fileset()`, and write a narrow key into each service's own secret store so services do not read shared administrative vaults.
