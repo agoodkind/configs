@@ -2,8 +2,8 @@
 
 locals {
   k3s_initial_server               = "onepassword-connect"
-  k3s_version                      = "v1.37.3+k3s1"
-  k3s_sha256                       = "08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c"
+  k3s_version                      = "v1.37.4+k3s1"
+  k3s_sha256                       = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
   k3s_download_url_format          = "https://github.com/k3s-io/k3s/releases/download/%s/k3s"
   k3s_url_plus_search              = "+"
   k3s_url_plus_replacement         = "%2B"
