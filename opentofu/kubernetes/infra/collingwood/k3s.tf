@@ -1,9 +1,10 @@
-# This file defines K3s version, dual-stack network CIDRs, and registry settings that kubernetes/infra/collingwood passes to module.k3s.
+# This file defines K3s version, dual-stack network CIDRs, API endpoint formatting, and registry settings that kubernetes/infra/collingwood passes to providers and module.k3s.
 
 locals {
   k3s_initial_server       = "onepassword-connect"
   k3s_api_subdomain_prefix = "k8s.infra"
   k3s_api_hostname_format  = "%s.%s"
+  k3s_api_endpoint_format  = "https://%s:6443"
   k3s_version              = "v1.37.4+k3s1"
   k3s_sha256               = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
   k3s_download_url_format  = "https://github.com/k3s-io/k3s/releases/download/%s/k3s"

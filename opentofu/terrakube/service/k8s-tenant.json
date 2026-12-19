@@ -1,0 +1,5 @@
+{
+  "cluster": "infra",
+  "namespace": "terrakube",
+  "vault": "terrakube"
+}
