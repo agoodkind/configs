@@ -56,7 +56,7 @@ variable "host_network_node" {
 
 locals {
   patch_separator = ""
-  overlay_version = "v0.0.2"
+  overlay_version = "v0.0.4"
   source          = "https://raw.githubusercontent.com/agoodkind/proxmox-overlays/${local.overlay_version}"
   script          = "/usr/local/sbin/pve-overlay"
 
