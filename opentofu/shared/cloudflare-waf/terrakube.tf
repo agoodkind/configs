@@ -1,10 +1,5 @@
 # This file defines Terrakube WAF path lists and rule expressions that shared/cloudflare-waf uses to skip Super Bot Fight Mode for automated clients.
 
-module "terrakube_contracts" {
-  source      = "../../modules/contracts/terrakube"
-  root_domain = module.contracts.root_domain
-}
-
 locals {
   terrakube_exact_paths = [
     "/healthz",

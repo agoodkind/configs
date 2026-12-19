@@ -14,12 +14,8 @@ variable "vault_tofu_state_passphrase" {
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "proxmox_xr11_root_password" {
-  vault = module.contracts.onepassword_vaults.proxmox_xr11
+  vault = module.vault_proxmox_xr11.id
   title = "root-password"
-}
-
-module "poweredge_hypervisor" {
-  source = "../../modules/poweredge/services/poweredge_hypervisor"
 }
 
 locals {
@@ -31,10 +27,6 @@ provider "proxmox" {
   insecure = false
   username = "root@pam"
   password = ephemeral.onepassword_item.proxmox_xr11_root_password.password
-}
-
-module "contracts" {
-  source = "../../modules/contracts"
 }
 
 data "proxmox_virtual_environment_user" "automation" {

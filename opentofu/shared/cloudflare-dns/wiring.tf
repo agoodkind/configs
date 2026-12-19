@@ -1,7 +1,24 @@
 # This file wires shared contracts and host lookups that shared/cloudflare-dns uses to build Cloudflare DNS records.
 
 module "contracts" {
-  source = "../../modules/contracts"
+  source = "../../modules/contracts/global"
+}
+
+module "vp6670" {
+  source = "../../hosts/vp6670"
+}
+
+module "collingwood" {
+  source      = "../../sites/collingwood"
+  root_domain = module.contracts.root_domain
+}
+
+module "tack_contracts" {
+  source = "../../modules/contracts/tack"
+}
+
+module "vault_cloudflare_shared" {
+  source = "../../modules/contracts/vaults/cloudflare_shared"
 }
 
 module "poweredge_hypervisor" {

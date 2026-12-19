@@ -1,10 +1,8 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
+# This file defines Cloudflare Zero Trust WARP split tunnel routes and managed network settings that shared/cloudflare-zero-trust passes to module.cloudflare.
 
 locals {
   tack_static_route_label = "tack-tmp-statics"
-  tack_static_routes      = module.contracts.hosts.vp6670.guest_routes
+  tack_static_routes      = module.vp6670.guest_routes
 
   warp_include = concat([
     { address = "3eef::/48", description = "Suburban testbed IPv6" },

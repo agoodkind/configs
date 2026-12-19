@@ -1,13 +1,38 @@
 # This file wires contract, K3s, and Tack cluster modules that kubernetes/tack-prod/collingwood connects using definitions from hosts.tf, k3s.tf, and secrets.tf.
 
 module "contracts" {
-  source = "../../../modules/contracts"
+  source = "../../../modules/contracts/global"
+}
+
+module "inventory" {
+  source = "../../../hosts/vp6670"
+}
+
+module "site" {
+  source      = "../../../sites/collingwood"
+  root_domain = module.contracts.root_domain
+}
+
+module "vault_proxmox_vp6670" {
+  source = "../../../modules/contracts/vaults/proxmox_vp6670"
+}
+
+module "vault_seaweedfs_prod" {
+  source = "../../../modules/contracts/vaults/seaweedfs_prod"
+}
+
+module "vault_kubernetes_tack_prod_collingwood" {
+  source = "../../../modules/contracts/vaults/kubernetes_tack_prod_collingwood"
+}
+
+module "vault_kubernetes_tack_prod" {
+  source = "../../../modules/contracts/vaults/kubernetes_tack_prod"
 }
 
 module "cluster_contract" {
   source = "../../../modules/contracts/kubernetes/tack-prod/collingwood"
 
-  vmnet_domain = module.contracts.sites.collingwood.networks.vmnet.domain
+  vmnet_domain = module.site.networks.vmnet.domain
 }
 
 module "k3s" {
@@ -38,6 +63,6 @@ module "k3s" {
 module "tack_cluster" {
   source = "../../../modules/tack/cluster"
 
-  deployer_token_vault_id = module.contracts.onepassword_vaults.kubernetes_tack_prod
+  deployer_token_vault_id = module.vault_kubernetes_tack_prod.id
   deployer_token_title    = local.deployer_token_title
 }

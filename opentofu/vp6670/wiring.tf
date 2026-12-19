@@ -1,4 +1,20 @@
-# This file wires overlay modules that vp6670 uses to install Proxmox patches and grant automation roles.
+# This file wires shared contracts, vp6670 host inventory, vault references, and overlay modules for vp6670.
+
+module "contracts" {
+  source = "../modules/contracts/global"
+}
+
+module "inventory" {
+  source = "../hosts/vp6670"
+}
+
+module "vault_proxmox_vp6670" {
+  source = "../modules/contracts/vaults/proxmox_vp6670"
+}
+
+module "vault_smtp2go_shared" {
+  source = "../modules/contracts/vaults/smtp2go_shared"
+}
 
 module "overlay" {
   source = "../modules/overlay"

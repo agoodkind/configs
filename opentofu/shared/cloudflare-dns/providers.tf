@@ -3,27 +3,27 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "cloudflare_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_goodkind_io_certificates_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "goodkind-io-certificates-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_silver_flare_dns_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "silver-flare-dns-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_tack_dns_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "tack-dns-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_tunnel_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "tunnel-api-token"
 }
 

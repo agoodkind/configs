@@ -420,6 +420,50 @@ Keep secret values out of chat, logs, and committed files.
       }
       ```
 
+15. Keep host inventory, site modules, application contracts, and per-area 1Password vault IDs out of shared global contracts. Store global settings in a leaf directory (`opentofu/modules/contracts/global`), store each 1Password vault ID in its own leaf module under `opentofu/modules/contracts/vaults/<vault>`, and import only the host, site, application, and vault modules that each workspace uses.
+
+    - **Bad** Re-export host inventory, site modules, and a combined vault ID map from a parent `opentofu/modules/contracts` module so editing one host, site, or vault triggers plans across unrelated workspaces.
+
+      `opentofu/modules/contracts/main.tf`:
+
+      ```hcl
+      locals {
+        onepassword_vaults = jsondecode(file("${path.module}/onepassword-vaults.json"))
+      }
+
+      module "site_a" {
+        source      = "../../sites/site-a"
+        root_domain = local.root_domain
+      }
+
+      module "host_a" {
+        source = "../../hosts/host-a"
+      }
+      ```
+
+    - **Good** Keep global settings in `opentofu/modules/contracts/global` and wire each workspace in `wiring.tf` only to the host, site, and vault leaf modules it reads.
+
+      `opentofu/shop/qa/wiring.tf`:
+
+      ```hcl
+      module "contracts" {
+        source = "../../modules/contracts/global"
+      }
+
+      module "host" {
+        source = "../../hosts/host-a"
+      }
+
+      module "site" {
+        source      = "../../sites/site-a"
+        root_domain = module.contracts.root_domain
+      }
+
+      module "vault_shop_qa" {
+        source = "../../modules/contracts/vaults/shop_qa"
+      }
+      ```
+
 ## Workspace scope
 
 - Keep `opentofu/<app>/*` directories for runnable OpenTofu workspaces only, each with its own remote state and lock. Place non-runnable shared definitions under `opentofu/hosts/<host>`, `opentofu/sites/<site>`, `opentofu/modules/contracts`, and `opentofu/modules/<area>`.
@@ -460,7 +504,7 @@ Keep secret values out of chat, logs, and committed files.
     }
     ```
 
-- Define one flat `guests` map in `opentofu/hosts/<host>/inventory.tf` and derive addresses, CIDRs, MAC addresses, FQDNs, routes, and mail relays in `opentofu/hosts/<host>/wiring.tf`. Define site domains and network prefixes in `opentofu/sites/<site>` (exported through `module.contracts.sites`), global zones and vault IDs in `opentofu/modules/contracts`, and app-scoped contracts in `opentofu/modules/contracts/<app>`. Pass nonsecret inputs explicitly and limit each plan and apply to its selected workspace.
+- Define one flat `guests` map in `opentofu/hosts/<host>/inventory.tf` and derive addresses, CIDRs, MAC addresses, FQDNs, routes, and mail relays in `opentofu/hosts/<host>/wiring.tf`. Define site domains and network prefixes in `opentofu/sites/<site>`, global domains and shared settings in `opentofu/modules/contracts/global`, per-vault 1Password IDs in `opentofu/modules/contracts/vaults/<vault>`, and app-scoped contracts in `opentofu/modules/contracts/<app>`. Import each host, site, vault, and app contract directly from workspaces that read it, pass nonsecret inputs explicitly, and limit each plan and apply to its selected workspace.
 
   - **Bad** Plan `host-a` along with `shop/qa` just to read a VM ID, or read raw YAML files with inline `for` filters inside a root workspace.
 

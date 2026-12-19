@@ -1,6 +1,4 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
+# This file defines custom Cloudflare WAF firewall rulesets that shared/cloudflare-waf manages for goodkind.io.
 
 locals {
   zone_id = module.contracts.cloudflare_zones.goodkind_io.id

@@ -1,7 +1,15 @@
 # This file wires shared modules and external cloudflared files that poweredge/host uses to configure PowerEdge hypervisor.
 
 module "contracts" {
-  source = "../../modules/contracts"
+  source = "../../modules/contracts/global"
+}
+
+module "vault_proxmox_xr11" {
+  source = "../../modules/contracts/vaults/proxmox_xr11"
+}
+
+module "vault_smtp2go_shared" {
+  source = "../../modules/contracts/vaults/smtp2go_shared"
 }
 
 module "poweredge_hypervisor" {

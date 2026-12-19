@@ -3,7 +3,7 @@
 locals {
   k3s_initial_server = "tack-k3s-1"
   k3s_ca_hash        = "52b900f9e37376a888cc07797ac015f8e43a408f8d354c27c78c15f4f81cedbe"
-  k3s_tls_sans       = ["k8s.tack-prod.${module.contracts.sites.collingwood.networks.vmnet.domain}"]
+  k3s_tls_sans       = ["k8s.tack-prod.${module.site.networks.vmnet.domain}"]
   k3s_version        = "v1.37.4+k3s1"
   k3s_sha256         = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
   k3s_artifact = {

@@ -1,10 +1,5 @@
 # This file defines a Cloudflare Tunnel, ingress rules, and a Cloudflare Mesh connector that shared/cloudflare-zero-trust uses to route public HTTPS requests to Terrakube and connect Terrakube to cross-region subnets.
 
-module "terrakube_contracts" {
-  source      = "../../modules/contracts/terrakube"
-  root_domain = module.contracts.root_domain
-}
-
 locals {
   terrakube_origin_host = "terrakube-proxy.terrakube.svc.cluster.local."
 }
