@@ -1,31 +1,20 @@
-# This file declares scoped Cloudflare Tunnel API tokens and their 1Password items for individual service workspaces.
+# This file declares scoped Cloudflare Tunnel API tokens and 1Password items minted by shared/cloudflare-tokens for service workspaces.
 
+# Only shared/cloudflare-tokens reads master key account-token-minter.
+# Add a new service in wiring.tf by importing its vault module and adding one entry to tunnel_token_vaults.
+# Bump a service version in tunnel_token_version_overrides here only when rotating its token.
 locals {
-  tunnel_write_permission_name  = "Cloudflare Tunnel Write"
-  tunnel_read_permission_name   = "Cloudflare Tunnel Read"
-  token_policy_effect           = "allow"
-  account_resource_scope_format = "com.cloudflare.api.account.%s"
-  account_resource_wildcard     = "*"
-  onepassword_item_title        = "cloudflare-tunnel-api-token"
-
-  tunnel_tokens = {
-    onepassword_connect = {
-      name          = "configs-onepassword-connect-tunnel"
-      token_version = 1
-    }
-    terrakube_service = {
-      name          = "configs-terrakube-service-tunnel"
-      token_version = 1
-    }
-    tack_prod = {
-      name          = "configs-tack-prod-tunnel"
-      token_version = 1
-    }
-    tack_qa = {
-      name          = "configs-tack-qa-tunnel"
-      token_version = 1
-    }
-  }
+  tunnel_write_permission_name   = "Cloudflare Tunnel Write"
+  tunnel_read_permission_name    = "Cloudflare Tunnel Read"
+  token_policy_effect            = "allow"
+  account_resource_scope_format  = "com.cloudflare.api.account.%s"
+  account_resource_wildcard      = "*"
+  tunnel_token_name_format       = "configs-%s-tunnel"
+  service_key_separator          = "_"
+  token_name_separator           = "-"
+  onepassword_item_title         = "cloudflare-tunnel-api-token"
+  default_token_version          = 1
+  tunnel_token_version_overrides = {}
 }
 
 data "cloudflare_account_api_token_permission_groups_list" "tunnel_write" {
@@ -54,7 +43,7 @@ resource "cloudflare_account_token" "tunnel" {
 resource "onepassword_item" "tunnel_token" {
   for_each = local.tunnel_tokens
 
-  vault               = lookup(local.tunnel_token_vaults, each.key, null)
+  vault               = each.value.vault_id
   title               = local.onepassword_item_title
   category            = "password"
   password_wo         = lookup(local.tunnel_token_values, each.key, null)
