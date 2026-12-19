@@ -59,6 +59,15 @@
       ]
     },
     {
+      "groupName": "onepassword-connect k3s",
+      "matchPackageNames": [
+        "k3s-io/k3s"
+      ],
+      "matchFileNames": [
+        "opentofu/onepassword/connect/**"
+      ]
+    },
+    {
       "matchUpdateTypes": [
         "major"
       ],
