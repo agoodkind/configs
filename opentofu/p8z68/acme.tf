@@ -1,4 +1,4 @@
-# This file defines ACME account, DNS plugin, and certificate resources that suburban/host uses to manage TLS certificates.
+# This file defines ACME account, DNS plugin, and certificate resources that p8z68 uses to manage TLS certificates.
 
 locals {
   acme_account = "default"
@@ -25,6 +25,7 @@ resource "proxmox_acme_certificate" "host" {
   provider  = proxmox.suburban
   node_name = module.inventory.host.proxmox_node
   account   = proxmox_acme_account.suburban.name
+  force     = true
 
   domains = [
     {
