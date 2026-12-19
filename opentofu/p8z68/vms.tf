@@ -1,4 +1,4 @@
-# This file defines Debian cloud image download that suburban/host uses to provision Suburban QA virtual machines.
+# This file defines Debian cloud image download that p8z68 uses to provision Suburban QA virtual machines.
 
 resource "proxmox_download_file" "debian" {
   provider           = proxmox.suburban
