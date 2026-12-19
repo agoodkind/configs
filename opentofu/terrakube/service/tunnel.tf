@@ -16,7 +16,7 @@ locals {
   dns_proxied                 = true
   cloudflared_name            = "cloudflared"
   cloudflared_token_version   = 1
-  cloudflared_connector_count = 0
+  cloudflared_connector_count = 1
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {

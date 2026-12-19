@@ -1,11 +1,7 @@
-# This file wires shared contracts, cloudflared, temporary migration Proxmox host lookups, and merged secret maps for terrakube/service.
+# This file wires shared contracts, cloudflared, and merged secret maps for terrakube/service.
 
 module "contracts" {
   source = "../../modules/contracts/global"
-}
-
-module "vp6670" {
-  source = "../../hosts/vp6670"
 }
 
 module "terrakube_contracts" {
@@ -31,38 +27,6 @@ module "cloudflared_connector" {
 }
 
 locals {
-  hosts = {
-    (module.vp6670.host.name) = module.vp6670.host
-  }
-
-  host_vault_names = {
-    for host_name, host in local.hosts :
-    host_name => host.vault
-  }
-
-  proxmox_vault_ids = {
-    for host_name, vault in data.onepassword_vault.proxmox :
-    host_name => vault.uuid
-  }
-
-  proxmox_api_tokens = {
-    for host_name, item in ephemeral.onepassword_item.proxmox_api_token :
-    host_name => item.password
-  }
-
-  proxmox_nodes = {
-    for host_name, host in local.hosts :
-    host_name => {
-      endpoint = host.api_endpoint
-      api_token = format(
-        local.proxmox_token_format,
-        module.contracts.proxmox_token_principal,
-        lookup(local.proxmox_api_tokens, host_name, local.lookup_default),
-      )
-      insecure = local.proxmox_tls_insecure
-    }
-  }
-
   k8s_cluster_ca_certificate   = trimspace(ephemeral.onepassword_item.k8s_cluster_ca.password)
   k8s_deployer_token           = trimspace(ephemeral.onepassword_item.k8s_deployer_token.password)
   cloudflare_service_api_token = trimspace(ephemeral.onepassword_item.cloudflare_service_api_token.password)

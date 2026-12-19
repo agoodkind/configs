@@ -1,4 +1,4 @@
-# This file configures 1Password, Kubernetes, Helm, Cloudflare, and temporary migration Proxmox guest providers for terrakube/service.
+# This file configures 1Password, Kubernetes, Helm, and Cloudflare providers that terrakube/service uses to deploy Terrakube and publish its Cloudflare Tunnel.
 
 terraform {
   required_version = ">= 1.11"
@@ -7,15 +7,10 @@ terraform {
     helm        = { source = "hashicorp/helm", version = ">= 3.3.0" }
     kubernetes  = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
   }
 }
 
 provider "onepassword" {}
-
-provider "pveguest" {
-  nodes = local.proxmox_nodes
-}
 
 provider "kubernetes" {
   host                   = local.k8s_api_endpoint
