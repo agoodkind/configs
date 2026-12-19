@@ -79,8 +79,6 @@ resource "proxmox_network_applier" "host" {
   node_name  = module.inventory.host.proxmox_node
   on_destroy = false
   triggers   = local.network_applier_triggers
-
-  depends_on = [linux_sysctl.host]
 }
 
 resource "proxmox_virtual_environment_dns" "host" {
