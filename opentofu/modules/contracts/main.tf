@@ -1,3 +1,5 @@
+# This file defines global Cloudflare zones, vault mappings, site contracts, and host inventories shared across OpenTofu workspaces.
+
 locals {
   tack_k3s_tunnel_names = {
     prod = "tack-k3s"
@@ -60,6 +62,7 @@ module "vp6670" {
 output "hosts" {
   value = {
     vp6670 = module.vp6670
+    p8z68  = module.p8z68
   }
 }
 

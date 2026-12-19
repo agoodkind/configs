@@ -55,38 +55,6 @@ locals {
       ttl     = 1
       proxied = false
     }
-    "goodkind.io/A/hypervisor.suburban.goodkind.io/8f069cdc" = {
-      zone    = "goodkind.io"
-      name    = "hypervisor.suburban.goodkind.io"
-      type    = "A"
-      content = "10.240.0.148"
-      ttl     = 1
-      proxied = false
-    }
-    "goodkind.io/A/jetkvm.suburban.goodkind.io/f61a6f29" = {
-      zone    = "goodkind.io"
-      name    = "jetkvm.suburban.goodkind.io"
-      type    = "A"
-      content = "10.240.0.48"
-      ttl     = 1
-      proxied = false
-    }
-    "goodkind.io/A/router.suburban.goodkind.io/6161dd31" = {
-      zone    = "goodkind.io"
-      name    = "router.suburban.goodkind.io"
-      type    = "A"
-      content = "10.240.0.1"
-      ttl     = 1
-      proxied = false
-    }
-    "goodkind.io/A/suburban-hypervisor.goodkind.io/60cc2139" = {
-      zone    = "goodkind.io"
-      name    = "suburban-hypervisor.goodkind.io"
-      type    = "A"
-      content = "10.240.0.148"
-      ttl     = 1
-      proxied = false
-    }
     "goodkind.io/AAAA/berylax.goodkind.io/71fc9381" = {
       zone    = "goodkind.io"
       name    = "berylax.goodkind.io"
@@ -100,14 +68,6 @@ locals {
       name    = "consul.home.goodkind.io"
       type    = "AAAA"
       content = "3d06:bad:b01::106"
-      ttl     = 1
-      proxied = false
-    }
-    "goodkind.io/AAAA/hypervisor.suburban.goodkind.io/98ab7c88" = {
-      zone    = "goodkind.io"
-      name    = "hypervisor.suburban.goodkind.io"
-      type    = "AAAA"
-      content = "3d06:bad:b01:200::1"
       ttl     = 1
       proxied = false
     }
@@ -266,17 +226,6 @@ locals {
       content = "ghs.googlehosted.com"
       ttl     = 1
       proxied = true
-      settings = {
-        flatten_cname = false
-      }
-    }
-    "goodkind.io/CNAME/router.128-nj.goodkind.io/50d22c45" = {
-      zone    = "goodkind.io"
-      name    = "router.128-nj.goodkind.io"
-      type    = "CNAME"
-      content = "router.suburban.goodkind.io"
-      ttl     = 1
-      proxied = false
       settings = {
         flatten_cname = false
       }
