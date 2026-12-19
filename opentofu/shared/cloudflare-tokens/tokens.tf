@@ -1,6 +1,7 @@
 # This file declares scoped Cloudflare Tunnel API tokens and 1Password items minted by shared/cloudflare-tokens for service workspaces.
 
 # Only shared/cloudflare-tokens reads master key account-token-minter.
+# Narrow exception: this workspace's Connect token receives write access to all service vaults solely to save minted Cloudflare keys so adding tunnels to existing services never requires Touch ID.
 # Add a new service in services.tf. Bump a service version in tunnel_token_version_overrides here only when rotating its token.
 locals {
   tunnel_write_permission_name   = "Cloudflare Tunnel Write"
