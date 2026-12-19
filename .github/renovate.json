@@ -41,15 +41,6 @@
       "enabled": false
     },
     {
-      "groupName": "terrakube-service k3s",
-      "matchPackageNames": [
-        "k3s-io/k3s"
-      ],
-      "matchFileNames": [
-        "opentofu/terrakube/service/**"
-      ]
-    },
-    {
       "groupName": "kubernetes-tack-prod-collingwood k3s",
       "matchPackageNames": [
         "k3s-io/k3s"

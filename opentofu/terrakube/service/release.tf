@@ -1,63 +1,30 @@
-# This file defines Terrakube release settings, container images, manifests, and guest file resources that terrakube/service installs on K3s.
-
-resource "pveguest_file" "namespace" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-namespace.yaml"
-  content = templatefile("${path.module}/files/namespace.yaml.tftpl", {
-    namespace = local.namespace
-  })
-
-  depends_on = [module.k3s]
-}
-
-resource "pveguest_file" "manifest" {
-  for_each = local.manifests
-  node     = local.terrakube.node
-  vmid     = local.terrakube.vmid
-  kind     = local.terrakube.kind
-  path     = "${local.manifest_path}/${each.key}"
-  content  = each.value
-
-  depends_on = [pveguest_file.secret]
-}
-
-resource "pveguest_file" "chart" {
-  node = local.terrakube.node
-  vmid = local.terrakube.vmid
-  kind = local.terrakube.kind
-  path = "${local.manifest_path}/terrakube-chart.yaml"
-  content = templatefile("${path.module}/files/chart.yaml.tftpl", {
-    chart_repo    = local.chart_repo
-    chart_name    = local.chart_name
-    chart_version = local.chart_version
-    namespace     = local.namespace
-    values        = local.chart_values
-  })
-
-  depends_on = [pveguest_file.manifest]
-}
+# This file defines PostgreSQL, OpenLDAP, Dex, nginx proxy, and Helm release resources that terrakube/service deploys inside namespace terrakube.
 
 locals {
-  namespace          = "terrakube"
-  manifest_path      = "/var/lib/rancher/k3s/server/manifests"
-  chart_repo         = "https://terrakube-io.github.io/terrakube-helm-chart"
-  chart_name         = "terrakube"
-  chart_version      = "4.7.20"
-  api_hostname       = module.terrakube_contracts.api_hostname
-  dashboard_hostname = module.terrakube_contracts.dashboard_hostname
-  hooks_hostname     = module.terrakube_contracts.hooks_hostname
-  registry_hostname  = module.terrakube_contracts.registry_hostname
-  dashboard_url      = "https://${local.dashboard_hostname}"
-  registry_url       = "https://${local.registry_hostname}"
-  dex_issuer         = "${local.dashboard_url}/dex"
-  dex_client_id      = "terrakube"
-  login_ports        = [10000, 10001]
-  state_backend      = jsondecode(file("${path.root}/../../modules/contracts/state-backend.json"))
-  storage_endpoint   = local.state_backend.endpoints.s3
-  storage_region     = "us-east-1"
-  storage_bucket     = local.state_backend.bucket
+  k8s_api_endpoint     = "https://k8s.infra.vmnet.collingwood.goodkind.io:6443"
+  cluster_dns_address  = "fd42:696e:6672:200::a"
+  namespace            = "terrakube"
+  release_name         = "terrakube"
+  chart_repo           = "https://terrakube-io.github.io/terrakube-helm-chart"
+  chart_name           = "terrakube"
+  chart_version        = "4.7.20"
+  chart_skip_crds      = true
+  api_hostname         = module.terrakube_contracts.api_hostname
+  dashboard_hostname   = module.terrakube_contracts.dashboard_hostname
+  hooks_hostname       = module.terrakube_contracts.hooks_hostname
+  registry_hostname    = module.terrakube_contracts.registry_hostname
+  dashboard_url        = "https://${local.dashboard_hostname}"
+  registry_url         = "https://${local.registry_hostname}"
+  dex_issuer           = "${local.dashboard_url}/dex"
+  dex_client_id        = "terrakube"
+  login_ports          = [10000, 10001]
+  state_backend        = jsondecode(file("${path.root}/../../modules/contracts/state-backend.json"))
+  storage_endpoint     = local.state_backend.endpoints.s3
+  storage_region       = "us-east-1"
+  storage_bucket       = local.state_backend.bucket
+  java_tool_options    = "-XX:MaxDirectMemorySize=128M"
+  postgres_storage_gib = "10Gi"
+  local_storage_class  = "local-path"
 
   ldap_root   = "dc=terrakube,dc=internal"
   ldap_user   = "cn=operator,ou=users,${local.ldap_root}"
@@ -84,7 +51,7 @@ locals {
 
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
-  chart_values = indent(4, trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
+  chart_values = trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
     api_hostname       = local.api_hostname
     dashboard_hostname = local.dashboard_hostname
     registry_hostname  = local.registry_hostname
@@ -95,9 +62,10 @@ locals {
     storage_endpoint   = local.storage_endpoint
     storage_region     = local.storage_region
     storage_bucket     = local.storage_bucket
+    java_tool_options  = local.java_tool_options
     secret_revision    = local.secret_revision
     valkey_tag         = local.valkey_tag
-  })))
+  }))
 
   api_origin              = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"
   registry_origin         = "http://terrakube-registry-service.${local.namespace}.svc.cluster.local:8075"
@@ -152,7 +120,7 @@ locals {
   ]
 
   raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
-    dns     = local.cluster_network.dns_address
+    dns     = local.cluster_dns_address
     servers = local.proxy_servers
   })
 
@@ -164,60 +132,512 @@ locals {
     tfe_v2_path   = "/remote/tfe/v2/"
   })
 
-  proxy_config   = indent(4, local.raw_proxy_config)
   discovery      = jsonencode(jsondecode(local.raw_discovery))
   proxy_revision = sha256(jsonencode([local.raw_proxy_config, local.raw_discovery]))
 
-  init_sql = indent(4, trimspace(templatefile("${path.module}/files/database.sql.tftpl", {
+  init_sql = trimspace(templatefile("${path.module}/files/database.sql.tftpl", {
     database = local.database
-  })))
+  }))
+}
 
-  manifests = {
-    "terrakube-postgres-service.yaml" = templatefile("${path.module}/files/database-service.yaml.tftpl", {
-      namespace = local.namespace
-      database  = local.database
-    })
-    "terrakube-postgres-init.yaml" = templatefile("${path.module}/files/database-init.yaml.tftpl", {
-      namespace = local.namespace
-      init_sql  = local.init_sql
-    })
-    "terrakube-postgres-statefulset.yaml" = templatefile("${path.module}/files/database-statefulset.yaml.tftpl", {
-      namespace = local.namespace
-      database  = local.database
-      images    = local.images
-    })
-    "terrakube-openldap-service.yaml" = templatefile("${path.module}/files/openldap-service.yaml.tftpl", {
-      namespace = local.namespace
-    })
-    "terrakube-openldap-deployment.yaml" = templatefile("${path.module}/files/openldap-deployment.yaml.tftpl", {
-      namespace       = local.namespace
-      images          = local.images
-      ldap_root       = local.ldap_root
-      secret_revision = local.secret_revision
-    })
-    "terrakube-dex-service.yaml" = templatefile("${path.module}/files/dex-service.yaml.tftpl", {
-      namespace = local.namespace
-    })
-    "terrakube-dex-deployment.yaml" = templatefile("${path.module}/files/dex-deployment.yaml.tftpl", {
-      namespace       = local.namespace
-      images          = local.images
-      secret_revision = local.secret_revision
-    })
-    "terrakube-proxy-configmap.yaml" = templatefile("${path.module}/files/proxy-configmap.yaml.tftpl", {
-      namespace    = local.namespace
-      proxy_config = local.proxy_config
-      discovery    = local.discovery
-    })
-    "terrakube-proxy-service.yaml" = templatefile("${path.module}/files/proxy-service.yaml.tftpl", {
-      namespace = local.namespace
-      servers   = local.proxy_servers
-    })
-    "terrakube-proxy-deployment.yaml" = templatefile("${path.module}/files/proxy-deployment.yaml.tftpl", {
-      namespace       = local.namespace
-      images          = local.images
-      proxy_revision  = local.proxy_revision
-      secret_revision = local.secret_revision
-      servers         = local.proxy_servers
-    })
+resource "kubernetes_config_map_v1" "postgres_init" {
+  metadata {
+    name      = "terrakube-postgres-init"
+    namespace = local.namespace
   }
+
+  data = {
+    "terrakube.sql" = "${local.init_sql}\n"
+  }
+}
+
+resource "kubernetes_service_v1" "postgres" {
+  metadata {
+    name      = local.database.service
+    namespace = local.namespace
+  }
+
+  spec {
+    selector = {
+      app = local.database.service
+    }
+
+    port {
+      name = "postgres"
+      port = local.database.port
+    }
+  }
+}
+
+resource "kubernetes_stateful_set_v1" "postgres" {
+  metadata {
+    name      = local.database.service
+    namespace = local.namespace
+  }
+
+  spec {
+    service_name = local.database.service
+    replicas     = 1
+
+    selector {
+      match_labels = {
+        app = local.database.service
+      }
+    }
+
+    template {
+      metadata {
+        labels = {
+          app = local.database.service
+        }
+      }
+
+      spec {
+        automount_service_account_token = false
+
+        container {
+          name  = "postgres"
+          image = local.images.postgres
+
+          port {
+            name           = "postgres"
+            container_port = local.database.port
+          }
+
+          env {
+            name  = "POSTGRES_DB"
+            value = local.database.name
+          }
+
+          env {
+            name  = "POSTGRES_USER"
+            value = local.database.admin
+          }
+
+          env {
+            name = "POSTGRES_PASSWORD"
+            value_from {
+              secret_key_ref {
+                name = local.database.service
+                key  = "admin-password"
+              }
+            }
+          }
+
+          env {
+            name = "TERRAKUBE_POSTGRES_PASSWORD"
+            value_from {
+              secret_key_ref {
+                name = local.database.service
+                key  = "app-password"
+              }
+            }
+          }
+
+          env {
+            name  = "PGDATA"
+            value = "/var/lib/postgresql/pgdata"
+          }
+
+          readiness_probe {
+            exec {
+              command = ["pg_isready", "-h", local.database.loopback, "-U", local.database.admin, "-d", local.database.admin]
+            }
+          }
+
+          volume_mount {
+            name       = "init"
+            mount_path = "/docker-entrypoint-initdb.d"
+            read_only  = true
+          }
+
+          volume_mount {
+            name       = "data"
+            mount_path = "/var/lib/postgresql"
+          }
+        }
+
+        volume {
+          name = "init"
+          config_map {
+            name = one(kubernetes_config_map_v1.postgres_init.metadata).name
+          }
+        }
+      }
+    }
+
+    volume_claim_template {
+      metadata {
+        name = "data"
+      }
+
+      spec {
+        storage_class_name = local.local_storage_class
+        access_modes       = ["ReadWriteOnce"]
+
+        resources {
+          requests = {
+            storage = local.postgres_storage_gib
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    kubernetes_secret_v1.terrakube,
+    kubernetes_config_map_v1.postgres_init,
+    kubernetes_service_v1.postgres,
+  ]
+}
+
+resource "kubernetes_service_v1" "openldap" {
+  metadata {
+    name      = "terrakube-openldap-service"
+    namespace = local.namespace
+  }
+
+  spec {
+    selector = {
+      app = "terrakube-openldap"
+    }
+
+    port {
+      name = "ldap"
+      port = 1389
+    }
+  }
+}
+
+resource "kubernetes_deployment_v1" "openldap" {
+  metadata {
+    name      = "terrakube-openldap"
+    namespace = local.namespace
+  }
+
+  spec {
+    replicas = 1
+
+    strategy {
+      type = "Recreate"
+    }
+
+    selector {
+      match_labels = {
+        app = "terrakube-openldap"
+      }
+    }
+
+    template {
+      metadata {
+        labels = {
+          app = "terrakube-openldap"
+        }
+        annotations = {
+          "terrakube.goodkind.io/credential-version" = local.secret_revision
+        }
+      }
+
+      spec {
+        automount_service_account_token = false
+
+        container {
+          name  = "openldap"
+          image = local.images.openldap
+
+          port {
+            name           = "ldap"
+            container_port = 1389
+          }
+
+          env {
+            name  = "LDAP_ROOT"
+            value = local.ldap_root
+          }
+
+          env {
+            name  = "LDAP_ADMIN_USERNAME"
+            value = "admin"
+          }
+
+          env {
+            name = "LDAP_ADMIN_PASSWORD"
+            value_from {
+              secret_key_ref {
+                name = "terrakube-ldap"
+                key  = "password"
+              }
+            }
+          }
+
+          env {
+            name  = "LDAP_SKIP_DEFAULT_TREE"
+            value = "yes"
+          }
+
+          env {
+            name  = "LDAP_ALLOW_ANON_BINDING"
+            value = "no"
+          }
+
+          env {
+            name  = "LDAP_CUSTOM_LDIF_DIR"
+            value = "/ldifs"
+          }
+
+          readiness_probe {
+            tcp_socket {
+              port = "ldap"
+            }
+          }
+
+          volume_mount {
+            name       = "ldif"
+            mount_path = "/ldifs"
+            read_only  = true
+          }
+        }
+
+        volume {
+          name = "ldif"
+          secret {
+            secret_name = "terrakube-ldap"
+            items {
+              key  = "local.ldif"
+              path = "local.ldif"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    kubernetes_secret_v1.terrakube,
+    kubernetes_service_v1.openldap,
+  ]
+}
+
+resource "kubernetes_service_v1" "dex" {
+  metadata {
+    name      = "terrakube-dex"
+    namespace = local.namespace
+  }
+
+  spec {
+    selector = {
+      app = "terrakube-dex"
+    }
+
+    port {
+      name = "http"
+      port = 5556
+    }
+  }
+}
+
+resource "kubernetes_deployment_v1" "dex" {
+  metadata {
+    name      = "terrakube-dex"
+    namespace = local.namespace
+  }
+
+  spec {
+    replicas = 1
+
+    strategy {
+      type = "Recreate"
+    }
+
+    selector {
+      match_labels = {
+        app = "terrakube-dex"
+      }
+    }
+
+    template {
+      metadata {
+        labels = {
+          app = "terrakube-dex"
+        }
+        annotations = {
+          "terrakube.goodkind.io/credential-version" = local.secret_revision
+        }
+      }
+
+      spec {
+        automount_service_account_token = false
+
+        container {
+          name  = "dex"
+          image = local.images.dex
+          args  = ["dex", "serve", "/etc/dex/config.yaml"]
+
+          port {
+            name           = "http"
+            container_port = 5556
+          }
+
+          port {
+            name           = "telemetry"
+            container_port = 5558
+          }
+
+          readiness_probe {
+            http_get {
+              path = "/healthz/ready"
+              port = "telemetry"
+            }
+          }
+
+          volume_mount {
+            name       = "config"
+            mount_path = "/etc/dex"
+            read_only  = true
+          }
+        }
+
+        volume {
+          name = "config"
+          secret {
+            secret_name = "terrakube-dex"
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    kubernetes_secret_v1.terrakube,
+    kubernetes_deployment_v1.openldap,
+    kubernetes_service_v1.dex,
+  ]
+}
+
+resource "kubernetes_config_map_v1" "proxy" {
+  metadata {
+    name      = "terrakube-proxy"
+    namespace = local.namespace
+  }
+
+  data = {
+    "nginx.conf"     = local.raw_proxy_config
+    "terraform.json" = "${local.discovery}\n"
+  }
+}
+
+resource "kubernetes_service_v1" "proxy" {
+  metadata {
+    name      = "terrakube-proxy"
+    namespace = local.namespace
+  }
+
+  spec {
+    selector = {
+      app = "terrakube-proxy"
+    }
+
+    dynamic "port" {
+      for_each = local.proxy_servers
+      content {
+        name        = port.value.name
+        port        = port.value.port
+        target_port = port.value.port
+      }
+    }
+  }
+}
+
+resource "kubernetes_deployment_v1" "proxy" {
+  metadata {
+    name      = "terrakube-proxy"
+    namespace = local.namespace
+  }
+
+  spec {
+    replicas = 1
+
+    strategy {
+      type = "Recreate"
+    }
+
+    selector {
+      match_labels = {
+        app = "terrakube-proxy"
+      }
+    }
+
+    template {
+      metadata {
+        labels = {
+          app = "terrakube-proxy"
+        }
+        annotations = {
+          "terrakube.goodkind.io/proxy-revision"     = local.proxy_revision
+          "terrakube.goodkind.io/credential-version" = local.secret_revision
+        }
+      }
+
+      spec {
+        automount_service_account_token = false
+
+        container {
+          name    = "nginx"
+          image   = local.images.nginx
+          command = ["nginx", "-g", "daemon off;", "-c", "/etc/nginx/terrakube/nginx.conf"]
+
+          dynamic "port" {
+            for_each = local.proxy_servers
+            content {
+              name           = port.value.name
+              container_port = port.value.port
+            }
+          }
+
+          readiness_probe {
+            http_get {
+              path = "/healthz"
+              port = "dashboard"
+            }
+          }
+
+          volume_mount {
+            name       = "proxy"
+            mount_path = "/etc/nginx/terrakube"
+            read_only  = true
+          }
+        }
+
+        volume {
+          name = "proxy"
+          config_map {
+            name = one(kubernetes_config_map_v1.proxy.metadata).name
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    kubernetes_config_map_v1.proxy,
+    kubernetes_service_v1.proxy,
+  ]
+}
+
+resource "helm_release" "terrakube" {
+  name       = local.release_name
+  namespace  = local.namespace
+  repository = local.chart_repo
+  chart      = local.chart_name
+  version    = local.chart_version
+  skip_crds  = local.chart_skip_crds
+  values     = [local.chart_values]
+
+  depends_on = [
+    kubernetes_secret_v1.terrakube,
+    kubernetes_stateful_set_v1.postgres,
+    kubernetes_deployment_v1.openldap,
+    kubernetes_deployment_v1.dex,
+    kubernetes_deployment_v1.proxy,
+  ]
 }

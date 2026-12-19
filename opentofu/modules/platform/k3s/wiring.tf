@@ -51,6 +51,24 @@ locals {
     )
   }
 
+  agent_ca_prefixes = {
+    for hash in compact([var.ca_hash]) :
+    local.server_key => format(local.ca_token_prefix_format, hash)
+  }
+
+  agent_token_prefix = lookup(local.agent_ca_prefixes, local.server_key, local.empty_token_prefix)
+
+  agent_configurations = {
+    for name, guest in var.agents : name => merge(
+      { for key, value in { (local.node_ip_key) = guest.address } : key => value if !local.dual_stack },
+      {
+        (local.server_key)     = local.initial_endpoint
+        (local.node_name_key)  = guest.hostname
+        (local.token_file_key) = local.agent_token_path
+      },
+    )
+  }
+
   servers = {
     for name, guest in var.servers : name => {
       node         = guest.node
@@ -61,5 +79,31 @@ locals {
     }
   }
 
+  agents = {
+    for name, guest in var.agents : name => {
+      node         = guest.node
+      vmid         = guest.vmid
+      guest        = guest
+      config_yaml  = lookup(local.encoded_agent_configurations, name, local.empty_token_prefix)
+      token_prefix = local.agent_token_prefix
+    }
+  }
+
+  encoded_agent_configurations = {
+    for name, config in local.agent_configurations :
+    name => yamlencode(config)
+  }
+
   snapshot_servers = var.snapshots_enabled ? local.servers : {}
+}
+
+module "agent_runtime" {
+  source                       = "../k3s-runtime"
+  for_each                     = local.agents
+  guest                        = each.value.guest
+  k3s_artifact                 = var.k3s_artifact
+  registry_credentials         = var.registry_credentials
+  registry_credentials_version = var.registry_credentials_version
+
+  depends_on = [pveguest_systemd_unit.agent_disable_server]
 }

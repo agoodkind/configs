@@ -8,6 +8,17 @@ variable "servers" {
   }))
 }
 
+variable "agents" {
+  description = "Map of K3s agent worker guests keyed by guest name."
+  type = map(object({
+    node     = string
+    vmid     = number
+    hostname = string
+    address  = string
+  }))
+  default = {}
+}
+
 variable "initial_server" {
   description = "Key in var.servers that initializes embedded etcd; defaults to the first key alphabetically."
   type        = string

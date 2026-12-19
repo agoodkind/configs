@@ -1,8 +1,18 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.3" }
+    pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
   }
+}
+
+locals {
+  node_ip_key            = "node-ip"
+  server_key             = "server"
+  node_name_key          = "node-name"
+  token_file_key         = "token-file"
+  agent_token_path       = "/etc/rancher/k3s/agent-token"
+  ca_token_prefix_format = "K10%s::server:"
+  empty_token_prefix     = ""
 }
 
 module "runtime" {
@@ -75,4 +85,74 @@ resource "pveguest_systemd_unit" "server" {
     registry             = module.runtime[each.key].registry_write_id
     service              = pveguest_file.service[each.key].write_id
   }
+}
+
+resource "pveguest_systemd_unit" "agent_disable_server" {
+  for_each      = local.agents
+  node          = each.value.node
+  vmid          = each.value.vmid
+  kind          = "qemu"
+  name          = "k3s.service"
+  enabled       = false
+  active        = false
+  allow_missing = true
+}
+
+resource "pveguest_file" "agent_configuration" {
+  for_each = local.agents
+  node     = each.value.node
+  vmid     = each.value.vmid
+  kind     = "qemu"
+  path     = "/etc/rancher/k3s/config.yaml"
+  mode     = "0600"
+  content  = each.value.config_yaml
+
+  depends_on = [pveguest_systemd_unit.agent_disable_server]
+}
+
+resource "pveguest_file" "agent_token" {
+  for_each           = local.agents
+  node               = each.value.node
+  vmid               = each.value.vmid
+  kind               = "qemu"
+  path               = "/etc/rancher/k3s/agent-token"
+  mode               = "0600"
+  content_wo         = "${each.value.token_prefix}${trimspace(var.server_token)}\n"
+  content_wo_version = var.server_token_version
+
+  depends_on = [pveguest_systemd_unit.agent_disable_server]
+}
+
+resource "pveguest_file" "agent_service" {
+  for_each = local.agents
+  node     = each.value.node
+  vmid     = each.value.vmid
+  kind     = "qemu"
+  path     = "/etc/systemd/system/k3s-agent.service"
+  content  = file("${path.module}/files/k3s-agent.service")
+
+  depends_on = [pveguest_systemd_unit.agent_disable_server]
+}
+
+resource "pveguest_systemd_unit" "agent" {
+  for_each = local.agents
+  node     = each.value.node
+  vmid     = each.value.vmid
+  kind     = "qemu"
+  name     = "k3s-agent.service"
+  enabled  = true
+  active   = true
+
+  restart_on = {
+    binary        = module.agent_runtime[each.key].binary_write_id
+    configuration = pveguest_file.agent_configuration[each.key].write_id
+    agent_token   = pveguest_file.agent_token[each.key].write_id
+    registry      = module.agent_runtime[each.key].registry_write_id
+    service       = pveguest_file.agent_service[each.key].write_id
+  }
+
+  depends_on = [
+    pveguest_systemd_unit.server,
+    pveguest_systemd_unit.agent_disable_server,
+  ]
 }
