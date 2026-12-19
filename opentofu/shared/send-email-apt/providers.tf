@@ -3,12 +3,12 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "cloudflare_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_pages_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "pages-api-token"
 }
 

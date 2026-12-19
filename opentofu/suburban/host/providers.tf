@@ -3,32 +3,32 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "proxmox_p8z68_v_lx_api_token" {
-  vault = module.contracts.onepassword_vaults.proxmox_p8z68_v_lx
+  vault = module.vault_proxmox_p8z68_v_lx.id
   title = "api-token"
 }
 
 ephemeral "onepassword_item" "proxmox_p8z68_v_lx_access_api_token" {
-  vault = module.contracts.onepassword_vaults.proxmox_p8z68_v_lx
+  vault = module.vault_proxmox_p8z68_v_lx.id
   title = "access-api-token"
 }
 
 ephemeral "onepassword_item" "proxmox_p8z68_v_lx_acme_cloudflare_token" {
-  vault = module.contracts.onepassword_vaults.proxmox_p8z68_v_lx
+  vault = module.vault_proxmox_p8z68_v_lx.id
   title = "acme-cloudflare-token"
 }
 
 ephemeral "onepassword_item" "deployment_ssh_key" {
-  vault = module.contracts.onepassword_vaults.proxmox_p8z68_v_lx
+  vault = module.vault_proxmox_p8z68_v_lx.id
   title = "deployment-ssh-key"
 }
 
 data "onepassword_item" "deployment_ssh_key" {
-  vault = module.contracts.onepassword_vaults.proxmox_p8z68_v_lx
+  vault = module.vault_proxmox_p8z68_v_lx.id
   title = "deployment-ssh-key"
 }
 
 data "onepassword_item" "smtp2go_api_key" {
-  vault = module.contracts.onepassword_vaults.smtp2go_shared
+  vault = module.vault_smtp2go_shared.id
   title = "api-key"
 }
 

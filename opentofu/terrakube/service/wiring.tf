@@ -1,7 +1,19 @@
 # This file wires shared contracts, K3s, cloudflared, artifacts, Cloudflare Mesh, and merged secret maps for terrakube/service.
 
 module "contracts" {
-  source = "../../modules/contracts"
+  source = "../../modules/contracts/global"
+}
+
+module "inventory" {
+  source = "../../hosts/vp6670"
+}
+
+module "vault_proxmox_vp6670" {
+  source = "../../modules/contracts/vaults/proxmox_vp6670"
+}
+
+module "vault_terrakube" {
+  source = "../../modules/contracts/vaults/terrakube"
 }
 
 module "terrakube_contracts" {

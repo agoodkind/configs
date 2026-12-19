@@ -1,6 +1,4 @@
-module "contracts" {
-  source = "../../modules/contracts"
-}
+# This file defines Cloudflare Pages and DNS resources that shared/send-email-apt manages for apt.goodkind.io.
 
 locals {
   zone     = "goodkind.io"

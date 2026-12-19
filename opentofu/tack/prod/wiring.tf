@@ -1,13 +1,38 @@
 # This file wires shared contracts and workloads modules that tack/prod deploys.
 
 module "contracts" {
-  source = "../../modules/contracts"
+  source = "../../modules/contracts/global"
+}
+
+module "inventory" {
+  source = "../../hosts/vp6670"
+}
+
+module "site" {
+  source      = "../../sites/collingwood"
+  root_domain = module.contracts.root_domain
+}
+
+module "vault_proxmox_vp6670" {
+  source = "../../modules/contracts/vaults/proxmox_vp6670"
+}
+
+module "vault_kubernetes_tack_prod" {
+  source = "../../modules/contracts/vaults/kubernetes_tack_prod"
+}
+
+module "vault_tack_prod" {
+  source = "../../modules/contracts/vaults/tack_prod"
+}
+
+module "vault_seaweedfs_prod" {
+  source = "../../modules/contracts/vaults/seaweedfs_prod"
 }
 
 module "cluster_contract" {
   source = "../../modules/contracts/kubernetes/tack-prod/collingwood"
 
-  vmnet_domain = module.contracts.sites.collingwood.networks.vmnet.domain
+  vmnet_domain = module.site.networks.vmnet.domain
 }
 
 module "tack_application_contract" {

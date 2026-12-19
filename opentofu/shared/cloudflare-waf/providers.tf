@@ -3,7 +3,7 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "cloudflare_goodkind_io_waf_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "goodkind-io-waf-api-token"
 }
 

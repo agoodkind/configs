@@ -1,9 +1,7 @@
-module "contracts" {
-  source = "../modules/contracts"
-}
+# This file defines host inventory and Proxmox API token locals that vp6670 passes to providers and resources.
 
 locals {
-  inventory = module.contracts.hosts.vp6670
+  inventory = module.inventory
   host      = local.inventory.host
   api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
 }

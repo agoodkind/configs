@@ -3,7 +3,7 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
 
   account_id = module.contracts.cloudflare_account_id
   filter = {
-    name       = module.contracts.tack_k3s_tunnel_names.prod
+    name       = module.tack_contracts.k3s_tunnel_names.prod
     is_deleted = false
   }
 }

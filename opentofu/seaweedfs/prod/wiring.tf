@@ -1,7 +1,19 @@
 # This file defines module calls that seaweedfs/prod uses to load shared contracts and apply platform/seaweedfs.
 
 module "contracts" {
-  source = "../../modules/contracts"
+  source = "../../modules/contracts/global"
+}
+
+module "inventory" {
+  source = "../../hosts/vp6670"
+}
+
+module "vault_proxmox_vp6670" {
+  source = "../../modules/contracts/vaults/proxmox_vp6670"
+}
+
+module "vault_seaweedfs_prod" {
+  source = "../../modules/contracts/vaults/seaweedfs_prod"
 }
 
 module "seaweedfs" {

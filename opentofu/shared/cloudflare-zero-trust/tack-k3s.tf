@@ -27,14 +27,6 @@ locals {
     },
   ]
 
-  tack_alias_ingress = [
-    for hostname in keys(module.contracts.tack_domain_aliases) : {
-      hostname       = hostname
-      service        = local.tack_origin
-      origin_request = { http_host_header = local.tack_home_hostname }
-    }
-  ]
-
   tack_ingress = concat(
     local.tack_primary_ingress,
     local.tack_alias_ingress,
@@ -43,16 +35,17 @@ locals {
 
   tack_connectors = {
     prod = {
+      tunnel_name     = module.tack_contracts.k3s_tunnel_names.prod
       connector_count = 2
       token_version   = 1
       guest = {
-        node        = module.contracts.hosts.vp6670.guests.tack-k3s-1.node
-        vmid        = module.contracts.hosts.vp6670.guests.tack-k3s-1.vmid
-        dns_servers = module.contracts.hosts.vp6670.host.dns_servers
+        node        = module.vp6670.guests.tack-k3s-1.node
+        vmid        = module.vp6670.guests.tack-k3s-1.vmid
+        dns_servers = module.vp6670.host.dns_servers
       }
       hypervisor = {
-        api_endpoint = module.contracts.hosts.vp6670.host.api_endpoint
-        node_name    = module.contracts.hosts.vp6670.host.name
+        api_endpoint = module.vp6670.host.api_endpoint
+        node_name    = module.vp6670.host.name
       }
     }
   }
@@ -63,7 +56,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "tack_k3s" {
   for_each = local.tack_connectors
 
   account_id = module.contracts.cloudflare_account_id
-  name       = module.contracts.tack_k3s_tunnel_names[each.key]
+  name       = each.value.tunnel_name
   config_src = "cloudflare"
 }
 

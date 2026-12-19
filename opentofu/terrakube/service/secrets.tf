@@ -1,82 +1,82 @@
 # This file reads ephemeral 1Password items and renders Kubernetes secret manifests that terrakube/service installs on K3s.
 
 ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.contracts.onepassword_vaults.proxmox_vp6670
+  vault = module.vault_proxmox_vp6670.id
   title = "api-token"
 }
 
 ephemeral "onepassword_item" "k3s_server_token" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "k3s-server-token"
 }
 
 ephemeral "onepassword_item" "ghcr_pull_token" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "ghcr-pull-token"
 }
 
 ephemeral "onepassword_item" "internal_secret" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "internal-secret"
 }
 
 ephemeral "onepassword_item" "pat_secret" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "pat-secret"
 }
 
 ephemeral "onepassword_item" "postgres_admin_password" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "postgres-admin-password"
 }
 
 ephemeral "onepassword_item" "postgres_password" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "postgres-password"
 }
 
 ephemeral "onepassword_item" "valkey_password" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "valkey-password"
 }
 
 ephemeral "onepassword_item" "ldap_bind_password" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "ldap-bind-password"
 }
 
 ephemeral "onepassword_item" "login_password_hash" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "login-password-hash"
 }
 
 ephemeral "onepassword_item" "s3_access_key" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "s3-access-key"
 }
 
 ephemeral "onepassword_item" "s3_secret_key" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "s3-secret-key"
 }
 
 ephemeral "onepassword_item" "cloudflared_tunnel_token" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "cloudflared-tunnel-token"
 }
 
 ephemeral "onepassword_item" "cluster_admin_client_certificate" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "cluster-admin-client-certificate"
 }
 
 ephemeral "onepassword_item" "cluster_admin_client_key" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "cluster-admin-client-key"
 }
 
 ephemeral "onepassword_item" "mesh_node_token" {
-  vault = module.contracts.onepassword_vaults.terrakube
+  vault = module.vault_terrakube.id
   title = "mesh-node-token"
 }
 

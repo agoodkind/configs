@@ -3,27 +3,27 @@
 provider "onepassword" {}
 
 ephemeral "onepassword_item" "cloudflare_tunnel_routes_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "tunnel-routes-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_tunnel_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "tunnel-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_zero_trust_api_token" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "zero-trust-api-token"
 }
 
 ephemeral "onepassword_item" "cloudflare_account_token_minter" {
-  vault = module.contracts.onepassword_vaults.cloudflare_shared
+  vault = module.vault_cloudflare_shared.id
   title = "account-token-minter"
 }
 
 ephemeral "onepassword_item" "proxmox_vp6670_api_token" {
-  vault = module.contracts.onepassword_vaults[module.contracts.hosts.vp6670.host.vault]
+  vault = module.vault_proxmox_vp6670.id
   title = "api-token"
 }
 
