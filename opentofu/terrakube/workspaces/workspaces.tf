@@ -1,79 +1,109 @@
-# This file declares Terrakube VCS workspaces, version defaults, and scoped 1Password environment tokens that terrakube/workspaces manages.
+# This file declares Terrakube VCS workspaces, version defaults, and scoped 1Password environment variables that terrakube/workspaces manages.
 
 locals {
-  repository_url    = "https://github.com/agoodkind/configs.git"
-  repository_branch = "main"
-  tofu_version      = "1.13.12"
+  repository_url            = "https://github.com/agoodkind/configs.git"
+  repository_branch         = "main"
+  tofu_version              = "1.13.12"
+  service_account_auth_mode = "service_account"
+  connect_auth_mode         = "connect"
+  connect_host_url_format   = "https://%s"
+  env_variable_category     = "ENV"
 
   workspaces = {
     kubernetes-tack-prod-collingwood = {
       folder        = "/opentofu/kubernetes/tack-prod/collingwood"
+      auth_mode     = "connect"
       op_token_item = "op-token-kubernetes-tack-prod-collingwood"
       token_version = 1
       description   = "Collingwood production Tack K3s cluster and namespace deployer credentials"
     }
+    onepassword-connect = {
+      folder        = "/opentofu/onepassword/connect"
+      auth_mode     = "service_account"
+      op_token_item = "op-token-onepassword-connect"
+      token_version = 1
+      description   = "Standalone 1Password Connect K3s server and Cloudflare Tunnel on vp6670"
+    }
     poweredge-permissions = {
       folder        = "/opentofu/poweredge/permissions"
+      auth_mode     = "connect"
       op_token_item = "op-token-poweredge-permissions"
       token_version = 1
       description   = "Proxmox ACME certificate role ACL for poweredge"
     }
     seaweedfs-prod = {
       folder        = "/opentofu/seaweedfs/prod"
+      auth_mode     = "connect"
       op_token_item = "op-token-seaweedfs-prod"
-      token_version = 2
+      token_version = 1
       description   = "SeaweedFS S3 storage service on vp6670"
     }
     shared-cloudflare-dns = {
       folder        = "/opentofu/shared/cloudflare-dns"
+      auth_mode     = "connect"
       op_token_item = "op-token-shared-cloudflare-dns"
       token_version = 1
       description   = "Cloudflare DNS zones, records, and certificate packs"
     }
     shared-cloudflare-waf = {
       folder        = "/opentofu/shared/cloudflare-waf"
+      auth_mode     = "connect"
       op_token_item = "op-token-shared-cloudflare-waf"
       token_version = 1
       description   = "Cloudflare WAF rulesets for goodkind.io"
     }
     shared-cloudflare-zero-trust = {
       folder        = "/opentofu/shared/cloudflare-zero-trust"
+      auth_mode     = "connect"
       op_token_item = "op-token-shared-cloudflare-zero-trust"
       token_version = 1
       description   = "Cloudflare Tunnels, routes, and Zero Trust Access applications"
     }
     shared-send-email-apt = {
       folder        = "/opentofu/shared/send-email-apt"
+      auth_mode     = "connect"
       op_token_item = "op-token-shared-send-email-apt"
       token_version = 1
       description   = "Cloudflare Pages project and DNS records for send-email APT repository"
     }
     suburban-clyde = {
       folder        = "/opentofu/suburban/clyde"
+      auth_mode     = "connect"
       op_token_item = "op-token-suburban-clyde"
       token_version = 1
       description   = "Clyde container service on suburban"
     }
     suburban-host = {
       folder        = "/opentofu/suburban/host"
+      auth_mode     = "connect"
       op_token_item = "op-token-suburban-host"
       token_version = 1
       description   = "Proxmox host, networking, ACME, and guests on suburban"
     }
     tack-prod = {
       folder        = "/opentofu/tack/prod"
+      auth_mode     = "connect"
       op_token_item = "op-token-tack-prod"
       token_version = 1
       description   = "Tack production K3s cluster and workloads on vp6670"
     }
     terrakube-service = {
       folder        = "/opentofu/terrakube/service"
-      op_token_item = "op-token-terrakube-prod"
+      auth_mode     = "connect"
+      op_token_item = "op-token-terrakube-service"
       token_version = 1
       description   = "Terrakube K3s service, PostgreSQL, Dex, OpenLDAP, and nginx proxy on vp6670"
     }
+    terrakube-workspaces = {
+      folder        = "/opentofu/terrakube/workspaces"
+      auth_mode     = "connect"
+      op_token_item = "op-token-terrakube-workspaces"
+      token_version = 1
+      description   = "Terrakube organization, templates, workspaces, and 1Password environment variables"
+    }
     vp6670 = {
       folder        = "/opentofu/vp6670"
+      auth_mode     = "connect"
       op_token_item = "op-token-vp6670"
       token_version = 1
       description   = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
@@ -102,15 +132,42 @@ resource "terrakube_workspace_vcs" "workspace" {
 }
 
 resource "terrakube_workspace_variable" "op_service_account_token" {
-  for_each = local.workspaces
+  for_each = local.service_account_workspaces
 
   organization_id  = terrakube_organization.goodkind_io.id
-  workspace_id     = terrakube_workspace_vcs.workspace[each.key].id
+  workspace_id     = lookup(local.workspace_ids, each.key, null)
   key              = "OP_SERVICE_ACCOUNT_TOKEN"
-  value_wo         = trimspace(ephemeral.onepassword_item.workspace_token[each.key].password)
+  value_wo         = lookup(local.workspace_token_values, each.key, null)
   value_wo_version = each.value.token_version
-  description      = "Read-only 1Password service account token for ${each.key}"
-  category         = "ENV"
+  description      = "Read-only 1Password Business service account token for ${each.key}"
+  category         = local.env_variable_category
+  sensitive        = true
+  hcl              = false
+}
+
+resource "terrakube_workspace_variable" "op_connect_host" {
+  for_each = local.connect_workspaces
+
+  organization_id = terrakube_organization.goodkind_io.id
+  workspace_id    = lookup(local.workspace_ids, each.key, null)
+  key             = "OP_CONNECT_HOST"
+  value           = local.connect_host_url
+  description     = "1Password Connect endpoint for ${each.key}"
+  category        = local.env_variable_category
+  sensitive       = false
+  hcl             = false
+}
+
+resource "terrakube_workspace_variable" "op_connect_token" {
+  for_each = local.connect_workspaces
+
+  organization_id  = terrakube_organization.goodkind_io.id
+  workspace_id     = lookup(local.workspace_ids, each.key, null)
+  key              = "OP_CONNECT_TOKEN"
+  value_wo         = lookup(local.workspace_token_values, each.key, null)
+  value_wo_version = each.value.token_version
+  description      = "Scoped 1Password Connect token for ${each.key}"
+  category         = local.env_variable_category
   sensitive        = true
   hcl              = false
 }
