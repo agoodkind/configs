@@ -1,8 +1,6 @@
 # This file defines custom Cloudflare WAF firewall rulesets that shared/cloudflare-waf manages for goodkind.io.
 
 locals {
-  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
-
   bot_fight_mode = ["http_request_sbfm"]
   bot_fight_mode_and_managed_rules = [
     "http_request_sbfm",
@@ -10,11 +8,6 @@ locals {
   ]
   browser_integrity_check = ["bic"]
   update_feed_products    = ["securityLevel", "bic", "waf", "rateLimit"]
-}
-
-import {
-  to = cloudflare_ruleset.goodkind_io_custom_firewall
-  id = "zones/${local.zone_id}/2a726804d74e4d198e1b5490cd00b3e4"
 }
 
 resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
@@ -150,9 +143,17 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       }
       logging = { enabled = true }
     },
+    {
+      ref         = "onepassword_connect_api"
+      enabled     = true
+      description = "1Password Connect API and health checks"
+      expression  = local.connect_expression
+      action      = "skip"
+      action_parameters = {
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
+      }
+      logging = { enabled = true }
+    },
   ]
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }

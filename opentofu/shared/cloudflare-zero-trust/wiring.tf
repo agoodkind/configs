@@ -1,4 +1,4 @@
-# This file wires shared contracts, host inventory, and vault references that shared/cloudflare-zero-trust uses for tunnels and Zero Trust policies.
+# This file wires shared contracts, host inventory, vault references, and derived tunnel settings that shared/cloudflare-zero-trust uses for tunnels and Zero Trust policies.
 
 module "contracts" {
   source = "../../modules/contracts/global"
@@ -14,6 +14,11 @@ module "tack_contracts" {
 
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
+  root_domain = module.contracts.root_domain
+}
+
+module "onepassword_connect_contracts" {
+  source      = "../../modules/contracts/onepassword-connect"
   root_domain = module.contracts.root_domain
 }
 
@@ -33,4 +38,6 @@ locals {
       origin_request = { http_host_header = local.tack_home_hostname }
     }
   ]
+
+  connect_origin_url = format(local.connect_origin_url_format, local.connect_origin_host, local.connect_origin_port)
 }
