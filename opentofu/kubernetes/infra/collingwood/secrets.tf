@@ -8,6 +8,7 @@ locals {
   cluster_ca_certificate_title = "cluster-ca-certificate"
   cluster_admin_cert_title     = "cluster-admin-client-certificate"
   cluster_admin_key_title      = "cluster-admin-client-key"
+  mesh_node_token_title        = "mesh-node-token"
   lookup_default               = null
 }
 
@@ -49,4 +50,9 @@ ephemeral "onepassword_item" "cluster_admin_client_certificate" {
 ephemeral "onepassword_item" "cluster_admin_client_key" {
   vault = data.onepassword_vault.cluster.uuid
   title = local.cluster_admin_key_title
+}
+
+ephemeral "onepassword_item" "mesh_node_token" {
+  vault = data.onepassword_vault.cluster.uuid
+  title = local.mesh_node_token_title
 }

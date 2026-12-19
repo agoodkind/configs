@@ -1,105 +1,114 @@
-# This file reads ephemeral 1Password items and renders Kubernetes secret manifests that terrakube/service installs on K3s.
+# This file looks up 1Password vaults by name, reads ephemeral credentials, and creates Kubernetes Secrets for terrakube/service.
+
+locals {
+  terrakube_vault_name               = "terrakube"
+  proxmox_api_token_title            = "api-token"
+  k8s_cluster_ca_title               = "k8s-cluster-ca"
+  k8s_deployer_token_title           = "k8s-deployer-token"
+  cloudflare_service_api_token_title = "cloudflare-service-api-token"
+  lookup_default                     = null
+  secret_revision                    = "1"
+  secret_revision_number             = 1
+
+  secret_names = toset([
+    "terrakube-api-secrets",
+    "terrakube-executor-secrets",
+    "terrakube-registry-secrets",
+    "terrakube-postgres",
+    "terrakube-valkey",
+    "terrakube-dex",
+    "terrakube-ldap",
+  ])
+}
+
+data "onepassword_vault" "terrakube" {
+  name = local.terrakube_vault_name
+}
+
+data "onepassword_vault" "proxmox" {
+  for_each = local.host_vault_names
+  name     = each.value
+}
 
 ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = "api-token"
+  for_each = local.proxmox_vault_ids
+  vault    = each.value
+  title    = local.proxmox_api_token_title
 }
 
-ephemeral "onepassword_item" "k3s_server_token" {
-  vault = module.vault_terrakube.id
-  title = "k3s-server-token"
+ephemeral "onepassword_item" "k8s_cluster_ca" {
+  vault = data.onepassword_vault.terrakube.uuid
+  title = local.k8s_cluster_ca_title
 }
 
-ephemeral "onepassword_item" "ghcr_pull_token" {
-  vault = module.vault_terrakube.id
-  title = "ghcr-pull-token"
+ephemeral "onepassword_item" "k8s_deployer_token" {
+  vault = data.onepassword_vault.terrakube.uuid
+  title = local.k8s_deployer_token_title
+}
+
+ephemeral "onepassword_item" "cloudflare_service_api_token" {
+  vault = data.onepassword_vault.terrakube.uuid
+  title = local.cloudflare_service_api_token_title
 }
 
 ephemeral "onepassword_item" "internal_secret" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "internal-secret"
 }
 
 ephemeral "onepassword_item" "pat_secret" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "pat-secret"
 }
 
 ephemeral "onepassword_item" "postgres_admin_password" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "postgres-admin-password"
 }
 
 ephemeral "onepassword_item" "postgres_password" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "postgres-password"
 }
 
 ephemeral "onepassword_item" "valkey_password" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "valkey-password"
 }
 
 ephemeral "onepassword_item" "ldap_bind_password" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "ldap-bind-password"
 }
 
 ephemeral "onepassword_item" "login_password_hash" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "login-password-hash"
 }
 
 ephemeral "onepassword_item" "s3_access_key" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "s3-access-key"
 }
 
 ephemeral "onepassword_item" "s3_secret_key" {
-  vault = module.vault_terrakube.id
+  vault = data.onepassword_vault.terrakube.uuid
   title = "s3-secret-key"
 }
 
-ephemeral "onepassword_item" "cloudflared_tunnel_token" {
-  vault = module.vault_terrakube.id
-  title = "cloudflared-tunnel-token"
-}
-
-ephemeral "onepassword_item" "cluster_admin_client_certificate" {
-  vault = module.vault_terrakube.id
-  title = "cluster-admin-client-certificate"
-}
-
-ephemeral "onepassword_item" "cluster_admin_client_key" {
-  vault = module.vault_terrakube.id
-  title = "cluster-admin-client-key"
-}
-
-ephemeral "onepassword_item" "mesh_node_token" {
-  vault = module.vault_terrakube.id
-  title = "mesh-node-token"
-}
-
-resource "pveguest_file" "secret" {
+resource "kubernetes_secret_v1" "terrakube" {
   for_each = local.secret_names
-  node     = local.terrakube.node
-  vmid     = local.terrakube.vmid
-  kind     = local.terrakube.kind
-  path     = "${local.manifest_path}/terrakube-secret-${each.key}.yaml"
-  mode     = "0600"
-  content_wo = templatefile("${path.module}/files/secret.yaml.tftpl", {
+
+  metadata {
     name      = each.key
     namespace = local.namespace
-    values    = local.terrakube_secrets[each.key]
-  })
-  content_wo_version = tonumber(local.secret_revision)
+  }
 
-  depends_on = [pveguest_file.namespace]
+  data_wo          = lookup(local.terrakube_secrets, each.key, local.lookup_default)
+  data_wo_revision = local.secret_revision_number
 }
 
 locals {
-  secret_revision = "1"
-
   credentials = {
     internal_secret         = trimspace(ephemeral.onepassword_item.internal_secret.password)
     pat_secret              = trimspace(ephemeral.onepassword_item.pat_secret.password)
@@ -129,16 +138,6 @@ locals {
     AwsStorageAccessKey = local.credentials.s3_access_key
     AwsStorageSecretKey = local.credentials.s3_secret_key
   }
-
-  secret_names = toset([
-    "terrakube-api-secrets",
-    "terrakube-executor-secrets",
-    "terrakube-registry-secrets",
-    "terrakube-postgres",
-    "terrakube-valkey",
-    "terrakube-dex",
-    "terrakube-ldap",
-  ])
 
   api_secret_values = {
     InternalSecret         = local.signing_secret

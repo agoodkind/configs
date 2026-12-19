@@ -1,8 +1,10 @@
-# This file defines providers that terrakube/service uses to manage VM 126 and K3s.
+# This file configures 1Password, Kubernetes, Helm, Cloudflare, and temporary migration Proxmox guest providers for terrakube/service.
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
+    cloudflare  = { source = "cloudflare/cloudflare", version = ">= 5.21.0" }
+    helm        = { source = "hashicorp/helm", version = ">= 3.3.0" }
     kubernetes  = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
     pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
@@ -12,16 +14,23 @@ terraform {
 provider "onepassword" {}
 
 provider "pveguest" {
-  nodes = { (local.host.name) = {
-    endpoint  = local.host.api_endpoint
-    api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
-    insecure  = true
-  } }
+  nodes = local.proxmox_nodes
 }
 
 provider "kubernetes" {
-  host                   = "https://[${local.terrakube.address}]:6443"
-  cluster_ca_certificate = module.terrakube_contracts.k3s_cluster_ca_certificate
-  client_certificate     = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
-  client_key             = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
+  host                   = local.k8s_api_endpoint
+  cluster_ca_certificate = local.k8s_cluster_ca_certificate
+  token                  = local.k8s_deployer_token
+}
+
+provider "helm" {
+  kubernetes = {
+    host                   = local.k8s_api_endpoint
+    cluster_ca_certificate = local.k8s_cluster_ca_certificate
+    token                  = local.k8s_deployer_token
+  }
+}
+
+provider "cloudflare" {
+  api_token = local.cloudflare_service_api_token
 }

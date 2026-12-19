@@ -13,10 +13,15 @@ module "vp6670" {
   source = "../../../hosts/vp6670"
 }
 
+module "artifacts" {
+  source = "../../../modules/configuration/artifacts"
+}
+
 module "k3s" {
   source = "../../../modules/platform/k3s"
 
   servers                      = local.k3s_servers
+  agents                       = local.k3s_agents
   initial_server               = local.k3s_initial_server
   tls_sans                     = local.k3s_tls_sans
   k3s_artifact                 = local.k3s_artifact
@@ -26,6 +31,17 @@ module "k3s" {
   server_token_version         = local.k3s_server_token_version
   registry_credentials         = local.k3s_registry_credentials
   registry_credentials_version = local.k3s_registry_credentials_version
+}
+
+module "cloudflare_mesh" {
+  source = "../../../modules/platform/cloudflare-mesh"
+
+  namespace     = local.cloudflare_mesh_namespace
+  image         = module.artifacts.cloudflare_mesh_image
+  token         = ephemeral.onepassword_item.mesh_node_token.password
+  token_version = local.cloudflare_mesh_token_version
+
+  depends_on = [module.k3s]
 }
 
 locals {
@@ -62,6 +78,7 @@ locals {
   }
 
   initial_guest = module.vp6670.guests.onepassword-connect
+  worker_guest  = module.vp6670.guests.infra-k3s-2
 
   k3s_servers = {
     (local.initial_guest.name) = {
@@ -69,6 +86,15 @@ locals {
       vmid     = local.initial_guest.vmid
       hostname = local.initial_guest.hostname
       address  = local.initial_guest.address
+    }
+  }
+
+  k3s_agents = {
+    (local.worker_guest.name) = {
+      node     = local.worker_guest.node
+      vmid     = local.worker_guest.vmid
+      hostname = local.worker_guest.hostname
+      address  = local.worker_guest.address
     }
   }
 

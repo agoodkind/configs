@@ -106,7 +106,7 @@ locals {
       auth_mode     = "connect"
       op_token_item = "op-token-terrakube-service"
       token_version = 1
-      description   = "Terrakube K3s service, PostgreSQL, Dex, OpenLDAP, and nginx proxy on vp6670"
+      description   = "Terrakube service, PostgreSQL, Dex, OpenLDAP, nginx proxy, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
     terrakube-workspaces = {
       folder        = "/opentofu/terrakube/workspaces"

@@ -1,10 +1,6 @@
-# This file defines host and guest inventory lookups that terrakube/service passes to providers and modules.
+# This file defines temporary Proxmox connection constants used only while removed.tf forgets legacy VM 126 resources from terrakube/service state.
 
 locals {
-  inventory = module.inventory
-  host      = local.inventory.host
-  terrakube = local.inventory.guests.terrakube
-  k3s_servers = {
-    terrakube = local.terrakube
-  }
+  proxmox_tls_insecure = true
+  proxmox_token_format = "%s=%s"
 }

@@ -1,19 +1,11 @@
-# This file wires shared contracts, K3s, cloudflared, artifacts, Cloudflare Mesh, and merged secret maps for terrakube/service.
+# This file wires shared contracts, cloudflared, temporary migration Proxmox host lookups, and merged secret maps for terrakube/service.
 
 module "contracts" {
   source = "../../modules/contracts/global"
 }
 
-module "inventory" {
+module "vp6670" {
   source = "../../hosts/vp6670"
-}
-
-module "vault_proxmox_vp6670" {
-  source = "../../modules/contracts/vaults/proxmox_vp6670"
-}
-
-module "vault_terrakube" {
-  source = "../../modules/contracts/vaults/terrakube"
 }
 
 module "terrakube_contracts" {
@@ -21,53 +13,63 @@ module "terrakube_contracts" {
   root_domain = module.contracts.root_domain
 }
 
-module "artifacts" {
-  source = "../../modules/configuration/artifacts"
-}
+module "cloudflared_connector" {
+  source = "../../modules/platform/cloudflared-k8s"
 
-module "k3s" {
-  source = "../../modules/platform/k3s"
+  namespace     = local.namespace
+  name          = local.cloudflared_name
+  image         = local.images.cloudflared
+  replicas      = local.cloudflared_connector_count
+  token         = data.cloudflare_zero_trust_tunnel_cloudflared_token.terrakube.token
+  token_version = local.cloudflared_token_version
 
-  servers                      = local.k3s_servers
-  initial_server               = local.k3s_initial_server
-  k3s_artifact                 = local.k3s_artifact
-  cluster_network              = local.cluster_network
-  snapshots_enabled            = local.k3s_snapshots_enabled
-  server_token                 = local.k3s_server_token
-  server_token_version         = local.k3s_server_token_version
-  registry_credentials         = local.k3s_registry_credentials
-  registry_credentials_version = local.k3s_registry_credentials_version
-}
-
-module "cloudflared" {
-  source = "../../modules/platform/cloudflared"
-
-  guest            = local.cloudflared.guest
-  tunnel_id        = local.cloudflared.tunnel_id
-  token            = local.cloudflared.token
-  token_version    = local.cloudflared.token_version
-  connector_count  = local.cloudflared.connector_count
-  namespace        = local.cloudflared.namespace
-  connector_prefix = local.cloudflared.connector_prefix
-  manifest_prefix  = local.cloudflared.manifest_prefix
-  revision_label   = local.cloudflared.revision_label
-  image            = local.cloudflared.image
-
-  depends_on = [pveguest_file.namespace]
-}
-
-module "cloudflare_mesh" {
-  source = "../../modules/platform/cloudflare-mesh"
-
-  namespace     = local.cloudflare_mesh.namespace
-  image         = local.cloudflare_mesh.image
-  token         = ephemeral.onepassword_item.mesh_node_token.password
-  token_version = local.cloudflare_mesh.token_version
-
-  depends_on = [pveguest_file.namespace]
+  depends_on = [
+    helm_release.terrakube,
+    kubernetes_deployment_v1.proxy,
+    cloudflare_zero_trust_tunnel_cloudflared_config.terrakube,
+  ]
 }
 
 locals {
+  hosts = {
+    (module.vp6670.host.name) = module.vp6670.host
+  }
+
+  host_vault_names = {
+    for host_name, host in local.hosts :
+    host_name => host.vault
+  }
+
+  proxmox_vault_ids = {
+    for host_name, vault in data.onepassword_vault.proxmox :
+    host_name => vault.uuid
+  }
+
+  proxmox_api_tokens = {
+    for host_name, item in ephemeral.onepassword_item.proxmox_api_token :
+    host_name => item.password
+  }
+
+  proxmox_nodes = {
+    for host_name, host in local.hosts :
+    host_name => {
+      endpoint = host.api_endpoint
+      api_token = format(
+        local.proxmox_token_format,
+        module.contracts.proxmox_token_principal,
+        lookup(local.proxmox_api_tokens, host_name, local.lookup_default),
+      )
+      insecure = local.proxmox_tls_insecure
+    }
+  }
+
+  k8s_cluster_ca_certificate   = trimspace(ephemeral.onepassword_item.k8s_cluster_ca.password)
+  k8s_deployer_token           = trimspace(ephemeral.onepassword_item.k8s_deployer_token.password)
+  cloudflare_service_api_token = trimspace(ephemeral.onepassword_item.cloudflare_service_api_token.password)
+  terrakube_wildcard_hostname  = format(local.wildcard_domain_format, module.terrakube_contracts.domain)
+  terrakube_cert_hosts         = [module.contracts.cloudflare_zones.goodkind_io.domain, local.terrakube_wildcard_hostname]
+  terrakube_tunnel_target      = "${cloudflare_zero_trust_tunnel_cloudflared.terrakube.id}${local.tunnel_domain_suffix}"
+
   terrakube_secrets = merge(local.base_terrakube_secrets, {
     terrakube-api-secrets      = merge(local.api_storage_credentials, local.api_secret_values)
     terrakube-registry-secrets = merge(local.api_storage_credentials, local.registry_secret_values)
