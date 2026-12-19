@@ -25,6 +25,7 @@ resource "proxmox_acme_certificate" "host" {
   provider  = proxmox.suburban
   node_name = module.inventory.host.proxmox_node
   account   = proxmox_acme_account.suburban.name
+  force     = true
 
   domains = [
     {
