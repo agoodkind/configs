@@ -32,6 +32,6 @@ locals {
     tack-k3s-2          = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 10240, disk_gib = 120 }
     tack-k3s-3          = { kind = "qemu", vmid = 128, vf = 1, cores = 4, memory_mib = 10240, disk_gib = 120 }
     terrakube           = { kind = "qemu", vmid = 126, vf = 3, cores = 2, memory_mib = 6144, disk_gib = 40 }
-    onepassword-connect = { kind = "qemu", vmid = 129, vf = 2, cores = 2, memory_mib = 2048, disk_gib = 20 }
+    onepassword-connect = { kind = "qemu", vmid = 129, vf = 11, cores = 2, memory_mib = 2048, disk_gib = 20 }
   }
 }
