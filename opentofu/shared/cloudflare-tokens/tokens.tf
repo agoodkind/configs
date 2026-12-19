@@ -1,8 +1,7 @@
 # This file declares scoped Cloudflare Tunnel API tokens and 1Password items minted by shared/cloudflare-tokens for service workspaces.
 
 # Only shared/cloudflare-tokens reads master key account-token-minter.
-# Add a new service in wiring.tf by importing its vault module and adding one entry to tunnel_token_vaults.
-# Bump a service version in tunnel_token_version_overrides here only when rotating its token.
+# Add a new service in services.tf. Bump a service version in tunnel_token_version_overrides here only when rotating its token.
 locals {
   tunnel_write_permission_name   = "Cloudflare Tunnel Write"
   tunnel_read_permission_name    = "Cloudflare Tunnel Read"
@@ -15,6 +14,11 @@ locals {
   onepassword_item_title         = "cloudflare-tunnel-api-token"
   default_token_version          = 1
   tunnel_token_version_overrides = {}
+}
+
+data "onepassword_vault" "target" {
+  for_each = local.tunnel_token_vault_names
+  name     = each.value
 }
 
 data "cloudflare_account_api_token_permission_groups_list" "tunnel_write" {
@@ -43,7 +47,7 @@ resource "cloudflare_account_token" "tunnel" {
 resource "onepassword_item" "tunnel_token" {
   for_each = local.tunnel_tokens
 
-  vault               = each.value.vault_id
+  vault               = lookup(local.tunnel_token_vault_ids, each.key, null)
   title               = local.onepassword_item_title
   category            = "password"
   password_wo         = lookup(local.tunnel_token_values, each.key, null)

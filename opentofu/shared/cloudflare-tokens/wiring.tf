@@ -1,4 +1,4 @@
-# This file wires global contracts, service vault leaf modules, and derived token inputs for shared/cloudflare-tokens.
+# This file wires global contracts, token-minter vault module, and derived token inputs for shared/cloudflare-tokens.
 
 module "contracts" {
   source = "../../modules/contracts/global"
@@ -9,38 +9,19 @@ module "vault_cloudflare_shared" {
   source = "../../modules/contracts/vaults/cloudflare_shared"
 }
 
-# Service vault imports and tunnel_token_vaults stay together here so adding a service requires editing only wiring.tf.
-module "vault_connect_service" {
-  source = "../../modules/contracts/vaults/connect_service"
-}
-
-module "vault_terrakube" {
-  source = "../../modules/contracts/vaults/terrakube"
-}
-
-module "vault_tack_prod" {
-  source = "../../modules/contracts/vaults/tack_prod"
-}
-
-module "vault_tack_qa" {
-  source = "../../modules/contracts/vaults/tack_qa"
-}
-
 locals {
-  tunnel_token_vaults = {
-    onepassword_connect = module.vault_connect_service.id
-    terrakube_service   = module.vault_terrakube.id
-    tack_prod           = module.vault_tack_prod.id
-    tack_qa             = module.vault_tack_qa.id
-  }
-
   tunnel_tokens = {
-    for service, vault_id in local.tunnel_token_vaults :
+    for service, vault_name in local.tunnel_token_vault_names :
     service => {
       name          = format(local.tunnel_token_name_format, replace(service, local.service_key_separator, local.token_name_separator))
-      vault_id      = vault_id
+      vault_name    = vault_name
       token_version = lookup(local.tunnel_token_version_overrides, service, local.default_token_version)
     }
+  }
+
+  tunnel_token_vault_ids = {
+    for service, vault in data.onepassword_vault.target :
+    service => vault.uuid
   }
 
   cloudflare_account_token_minter      = trimspace(ephemeral.onepassword_item.cloudflare_account_token_minter.password)
