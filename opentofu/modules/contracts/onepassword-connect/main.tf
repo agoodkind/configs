@@ -5,7 +5,7 @@ variable "root_domain" {
 }
 
 locals {
-  subdomain       = "connect.infra"
+  subdomain       = "1password.infra"
   hostname_format = "%s.%s"
   tunnel_name     = "onepassword-connect"
 }

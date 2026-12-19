@@ -1,0 +1,5 @@
+{
+  "cluster": "infra",
+  "namespace": "onepassword-connect",
+  "vault": "onepassword_connect"
+}
