@@ -39,7 +39,14 @@ module "terrakube_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "onepassword_connect_contracts" {
+  source      = "../../modules/contracts/onepassword-connect"
+  root_domain = module.contracts.root_domain
+}
+
 locals {
-  poweredge_hypervisor = module.poweredge_hypervisor.value
-  cloudflare_zone_ids  = module.contracts.cloudflare_zone_ids
+  poweredge_hypervisor  = module.poweredge_hypervisor.value
+  cloudflare_zone_ids   = module.contracts.cloudflare_zone_ids
+  connect_tunnel_target = "${data.cloudflare_zero_trust_tunnel_cloudflared.onepassword_connect.id}${local.connect_tunnel_domain_suffix}"
+  connect_cert_hosts    = [module.contracts.cloudflare_zones.goodkind_io.domain, module.onepassword_connect_contracts.hostname]
 }
