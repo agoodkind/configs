@@ -13,9 +13,23 @@
       "repository": "agoodkind/configs",
       "deployments": [
         {
+          "name": "kubernetes-infra-collingwood",
+          "root": "opentofu/kubernetes/infra/collingwood",
+          "workspace_id": "cf866602-77da-4694-b448-cd0d5bc6285f",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "kubernetes-tack-prod-collingwood",
           "root": "opentofu/kubernetes/tack-prod/collingwood",
           "workspace_id": "7ef29eca-ade5-4687-8ebc-7c819844e482",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "onepassword-connect",
+          "root": "opentofu/onepassword/connect",
+          "workspace_id": "5b3daf3b-27e7-48f7-9d13-8d324dcac944",
           "enabled": true,
           "shared_inputs": []
         },
@@ -30,6 +44,13 @@
           "name": "shared-cloudflare-dns",
           "root": "opentofu/shared/cloudflare-dns",
           "workspace_id": "0650a31f-81c2-4e9d-a161-6cafe8dfd3d4",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "shared-cloudflare-tokens",
+          "root": "opentofu/shared/cloudflare-tokens",
+          "workspace_id": "d5edb3d7-db77-4dc5-b6e2-f05da26024d7",
           "enabled": true,
           "shared_inputs": []
         },
@@ -72,6 +93,13 @@
           "name": "terrakube-service",
           "root": "opentofu/terrakube/service",
           "workspace_id": "95060ea7-46d9-45db-8a42-e128639e8545",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "terrakube-workspaces",
+          "root": "opentofu/terrakube/workspaces",
+          "workspace_id": "e6a3ba37-9a7a-4ca9-b65d-417c46d86e0e",
           "enabled": true,
           "shared_inputs": []
         },

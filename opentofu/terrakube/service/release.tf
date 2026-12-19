@@ -8,6 +8,7 @@ locals {
   chart_repo           = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name           = "terrakube"
   chart_version        = "4.7.20"
+  chart_skip_crds      = true
   api_hostname         = module.terrakube_contracts.api_hostname
   dashboard_hostname   = module.terrakube_contracts.dashboard_hostname
   hooks_hostname       = module.terrakube_contracts.hooks_hostname
@@ -21,6 +22,7 @@ locals {
   storage_endpoint     = local.state_backend.endpoints.s3
   storage_region       = "us-east-1"
   storage_bucket       = local.state_backend.bucket
+  java_tool_options    = "-XX:MaxDirectMemorySize=128M"
   postgres_storage_gib = "10Gi"
   local_storage_class  = "local-path"
 
@@ -60,6 +62,7 @@ locals {
     storage_endpoint   = local.storage_endpoint
     storage_region     = local.storage_region
     storage_bucket     = local.storage_bucket
+    java_tool_options  = local.java_tool_options
     secret_revision    = local.secret_revision
     valkey_tag         = local.valkey_tag
   }))
@@ -627,6 +630,7 @@ resource "helm_release" "terrakube" {
   repository = local.chart_repo
   chart      = local.chart_name
   version    = local.chart_version
+  skip_crds  = local.chart_skip_crds
   values     = [local.chart_values]
 
   depends_on = [
