@@ -17,11 +17,6 @@ module "terrakube_contracts" {
   root_domain = module.contracts.root_domain
 }
 
-module "onepassword_connect_contracts" {
-  source      = "../../modules/contracts/onepassword-connect"
-  root_domain = module.contracts.root_domain
-}
-
 module "vault_cloudflare_shared" {
   source = "../../modules/contracts/vaults/cloudflare_shared"
 }
@@ -38,6 +33,4 @@ locals {
       origin_request = { http_host_header = local.tack_home_hostname }
     }
   ]
-
-  connect_origin_url = format(local.connect_origin_url_format, local.connect_origin_host, local.connect_origin_port)
 }
