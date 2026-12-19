@@ -1,12 +1,21 @@
-# This file reads Terrakube API credentials and per-workspace 1Password tokens that terrakube/workspaces sends to Terrakube without saving secrets in state.
+# This file looks up 1Password Business vault terrakube_workspaces by name and reads Terrakube API credentials and per-workspace tokens without saving secrets in state.
+
+locals {
+  terrakube_workspaces_vault_name = "terrakube_workspaces"
+  terrakube_api_token_title       = "terrakube-api-token"
+}
+
+data "onepassword_vault" "terrakube_workspaces" {
+  name = local.terrakube_workspaces_vault_name
+}
 
 ephemeral "onepassword_item" "terrakube_api_token" {
-  vault = module.vault_terrakube.id
-  title = "terrakube-api-token"
+  vault = data.onepassword_vault.terrakube_workspaces.uuid
+  title = local.terrakube_api_token_title
 }
 
 ephemeral "onepassword_item" "workspace_token" {
   for_each = local.workspaces
-  vault    = module.vault_terrakube.id
+  vault    = data.onepassword_vault.terrakube_workspaces.uuid
   title    = each.value.op_token_item
 }
