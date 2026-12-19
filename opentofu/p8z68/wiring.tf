@@ -1,15 +1,15 @@
-# This file wires shared modules and derived guest maps that suburban/host uses to configure Suburban hypervisor and QA guests.
+# This file wires shared modules and derived guest maps that p8z68 uses to configure Suburban hypervisor and QA guests.
 
 module "contracts" {
-  source = "../../modules/contracts"
+  source = "../modules/contracts"
 }
 
 module "inventory" {
-  source = "../../hosts/p8z68"
+  source = "../hosts/p8z68"
 }
 
 module "overlay" {
-  source   = "../../modules/overlay"
+  source   = "../modules/overlay"
   for_each = local.overlay_hosts
 
   providers = {
@@ -26,13 +26,13 @@ module "overlay" {
 }
 
 module "unattended_upgrades" {
-  source = "../../modules/unattended-upgrades"
+  source = "../modules/unattended-upgrades"
 
   mail_to = local.unattended_upgrades_mail_to
 }
 
 module "mail" {
-  source = "../../modules/mail"
+  source = "../modules/mail"
 
   release_tag     = local.send_email_release_tag
   sha256          = local.send_email_sha256
@@ -40,13 +40,13 @@ module "mail" {
 }
 
 module "smtp2go" {
-  source = "../../modules/smtp2go"
+  source = "../modules/smtp2go"
 
   api_key = data.onepassword_item.smtp2go_api_key.password
 }
 
 module "vm" {
-  source   = "../../modules/platform/cloud-vm"
+  source   = "../modules/platform/cloud-vm"
   for_each = module.inventory.qemu
 
   providers = {
@@ -93,7 +93,7 @@ module "vm" {
 }
 
 module "base" {
-  source   = "../../modules/base"
+  source   = "../modules/base"
   for_each = module.inventory.guests
 
   node = each.value.node

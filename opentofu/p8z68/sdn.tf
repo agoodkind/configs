@@ -1,4 +1,4 @@
-# This file defines Proxmox SDN zone, virtual network, and subnet resources that suburban/host uses for Suburban guest networking.
+# This file defines Proxmox SDN zone, virtual network, and subnet resources that p8z68 uses for Suburban guest networking.
 
 resource "proxmox_sdn_applier" "suburban_finalizer" {
   provider  = proxmox.suburban
