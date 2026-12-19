@@ -4,7 +4,7 @@ terraform {
     http        = { source = "hashicorp/http", version = ">= 3.0" }
     linux       = { source = "labbs/linux", version = "1.3.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    proxmox     = { source = "bpg/proxmox", version = "0.126.0" }
+    proxmox     = { source = "bpg/proxmox", version = "0.127.0" }
     pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
     remote      = { source = "tenstad/remote", version = ">= 0.2.1" }
   }
