@@ -606,6 +606,6 @@ Keep secret values out of chat, logs, and committed files.
 - Addresses and connection settings belong in **configuration**.
 - Use underscores instead of hyphens or dots in active 1Password vault names and contract map keys.
 - Store each secret in its own 1Password item (`Password` for single-line values, `Document` for multiline values, `SSH Key` for SSH keys), and read secrets with `ephemeral "onepassword_item"`. Use `data "onepassword_item"` only when a provider argument rejects ephemeral values.
-- Scope Proxmox feature and pool tokens to `proxmox_<host>` vaults without referencing application names, and authenticate each Terrakube workspace with its own read-only `tofu-<workspace>` 1Password service account.
+- Scope Proxmox feature and pool tokens to `proxmox_<host>` vaults without referencing application names, authenticate `onepassword-connect` with its own read-only Business 1Password service account, and authenticate every other Terrakube workspace with a scoped 1Password Connect token.
 
 Name application credentials by app and environment so moving an app to another host does not require renaming its credentials.
