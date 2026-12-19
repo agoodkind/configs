@@ -15,6 +15,7 @@ locals {
   connect_service_type    = "ClusterIP"
   connect_enabled         = true
   connect_operator_enable = false
+  connect_skip_crds       = true
   connect_revision_key    = "connect.goodkind.io/credentials-version"
 }
 
@@ -34,6 +35,7 @@ resource "helm_release" "connect" {
   repository = local.connect_chart_repo
   chart      = local.connect_chart_name
   version    = local.connect_chart_version
+  skip_crds  = local.connect_skip_crds
   values     = local.connect_helm_values
 
   depends_on = [kubernetes_secret_v1.connect_credentials]
