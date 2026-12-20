@@ -64,4 +64,15 @@ locals {
     for service, token in cloudflare_account_token.service :
     service => token.value
   }
+
+  account_tokens_inventory = [
+    for token in data.cloudflare_account_tokens.inventory.result : {
+      id           = token.id
+      name         = token.name
+      status       = token.status
+      issued_on    = token.issued_on
+      expires_on   = token.expires_on
+      last_used_on = token.last_used_on
+    }
+  ]
 }

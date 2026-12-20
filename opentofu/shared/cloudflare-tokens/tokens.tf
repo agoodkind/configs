@@ -60,6 +60,10 @@ data "cloudflare_account_api_token_permission_groups_list" "ssl_read" {
   name       = local.ssl_read_permission_name_encoded
 }
 
+data "cloudflare_account_tokens" "inventory" {
+  account_id = module.contracts.cloudflare_account_id
+}
+
 resource "cloudflare_account_token" "service" {
   for_each = local.service_tokens
 
