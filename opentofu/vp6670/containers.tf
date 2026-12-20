@@ -1,3 +1,5 @@
+# This file defines unprivileged containers and network packages that vp6670 provisions for Collingwood guests.
+
 resource "proxmox_virtual_environment_container" "guest" {
   for_each      = local.inventory.lxc
   node_name     = local.host.name
@@ -37,7 +39,7 @@ resource "proxmox_virtual_environment_container" "guest" {
     type             = "debian"
   }
 
-  depends_on = [pveguest_host_sriov.guests]
+  depends_on = [pveguest_host_sriov_vf.guest]
 
   lifecycle {
     prevent_destroy = true
