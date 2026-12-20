@@ -25,6 +25,26 @@ locals {
     secret_key = ephemeral.onepassword_item.tack_tidb_prod_s3_secret_key.password
   }
 
+  tack_tidb_restore = {
+    release_name           = "tack-tidb-restore"
+    chart_name             = "tack-tidb"
+    fault_domain_label     = "kubernetes.io/hostname"
+    pd_storage             = "5Gi"
+    tikv_replicas          = 3
+    tikv_storage           = "10Gi"
+    tidb_replicas          = 2
+    backup_secret_name     = "tack-tidb-backup"
+    backup_secret_revision = 1
+    endpoint               = "http://[${local.seaweedfs.address}]:8333"
+    bucket                 = "tack-backups"
+    region                 = "us-east-1"
+    restore_name           = "tack-tidb-pitr-drill"
+    source_cluster         = "tack-tidb"
+    snapshot_prefix        = "tack-prod/tidb/snapshots/tack-tidb-pd.tack-2379-2026-12-19t22-57-46"
+    log_prefix             = "tack-prod/tidb/logs/log-2026-12-14t05-59-51"
+    restored_at            = "2026-12-20T03:27:24Z"
+  }
+
   tack_kafka = {
     release_name = "tack-kafka"
     chart_name   = "tack-kafka"
