@@ -38,9 +38,9 @@ locals {
     endpoint               = "http://[${local.seaweedfs.address}]:8333"
     bucket                 = "tack-backups"
     region                 = "us-east-1"
-    restore_name           = "tack-tidb-pitr-drill"
+    restore_name           = "tack-tidb-pitr-drill-2"
     source_cluster         = "tack-tidb"
-    snapshot_prefix        = "tack-prod/tidb/snapshots/tack-tidb-pd.tack-2379-2026-12-19t22-57-46"
+    snapshot_prefix        = "tack-prod/tidb/snapshots/tack-tidb-pd.tack-2379-2026-12-20t03-00-16"
     log_prefix             = "tack-prod/tidb/logs/log-2026-12-14t05-59-51"
     restored_at            = "2026-12-20T03:27:24Z"
   }
