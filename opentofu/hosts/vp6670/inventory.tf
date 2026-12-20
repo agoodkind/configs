@@ -24,9 +24,9 @@ locals {
   guests = {
     tack-prod-001       = { kind = "lxc", vmid = 117, vf = 4, cores = 4, memory_mib = 5632, disk_gib = 300 }
     seaweedfs           = { kind = "lxc", vmid = 118, vf = 5, cores = 1, memory_mib = 2304, disk_gib = 200 }
-    tack-data1          = { kind = "lxc", vmid = 120, vf = 6, cores = 3, memory_mib = 4096, disk_gib = 70 }
-    tack-data2          = { kind = "lxc", vmid = 121, vf = 7, cores = 2, memory_mib = 4096, disk_gib = 70 }
-    tack-data3          = { kind = "lxc", vmid = 122, vf = 8, cores = 3, memory_mib = 4096, disk_gib = 60 }
+    tack-data1          = { kind = "lxc", vmid = 120, vf = 6, cores = 3, memory_mib = 8192, disk_gib = 70 }
+    tack-data2          = { kind = "lxc", vmid = 121, vf = 7, cores = 2, memory_mib = 8192, disk_gib = 70 }
+    tack-data3          = { kind = "lxc", vmid = 122, vf = 8, cores = 3, memory_mib = 8192, disk_gib = 60 }
     tack-search1        = { kind = "lxc", vmid = 125, vf = 10, cores = 2, memory_mib = 6400, disk_gib = 40 }
     tack-k3s-1          = { kind = "qemu", vmid = 124, vf = 0, cores = 4, memory_mib = 10240, disk_gib = 120 }
     tack-k3s-2          = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 10240, disk_gib = 120 }
