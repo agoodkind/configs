@@ -65,4 +65,9 @@ module "tack_cluster" {
 
   deployer_token_vault_id = module.vault_kubernetes_tack_prod.id
   deployer_token_title    = local.deployer_token_title
+  fdb_backup              = local.fdb_backup
+  fdb_backup_credentials = {
+    access_key = ephemeral.onepassword_item.s3_access_key.password
+    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+  }
 }

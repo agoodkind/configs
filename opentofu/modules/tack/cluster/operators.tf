@@ -1,13 +1,18 @@
-# This file defines StorageClass and Helm operator releases that Tack cluster workspaces deploy for Tack database workloads.
+# This file defines StorageClass, FoundationDB backup secret, and Helm operator releases that Tack cluster workspaces deploy for Tack database workloads.
 
 locals {
-  tack_chart_repository                = "oci://ghcr.io/agoodkind"
-  strimzi_chart_repository             = "oci://quay.io/strimzi-helm"
-  strimzi_chart_name                   = "strimzi-kafka-operator"
-  strimzi_chart_version                = "1.4.0"
-  fdb_operator_chart_name              = "foundationdb-operator"
-  fdb_operator_chart_version           = "2.36.0-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
-  fdb_engine_version                   = "7.4.8"
+  tack_chart_repository      = "oci://ghcr.io/agoodkind"
+  strimzi_chart_repository   = "oci://quay.io/strimzi-helm"
+  strimzi_chart_name         = "strimzi-kafka-operator"
+  strimzi_chart_version      = "1.4.0"
+  fdb_operator_chart_name    = "foundationdb-operator"
+  fdb_operator_chart_version = "2.36.0-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
+  fdb_engine_version         = "7.4.8"
+  fdb_backup_values_key      = "backup"
+  fdb_backup_enabled         = true
+  fdb_operator_base_values = {
+    engineVersion = local.fdb_engine_version
+  }
   tidb_operator_chart_name             = "tidb-operator"
   tidb_operator_chart_version          = "1.6.6-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
   opensearch_operator_chart_repository = "https://opensearch-project.github.io/opensearch-k8s-operator"
@@ -37,6 +42,27 @@ resource "helm_release" "strimzi_kafka_operator" {
   wait       = true
 }
 
+resource "kubernetes_secret_v1" "foundationdb_operator_backup" {
+  for_each = local.fdb_backup_secrets
+
+  metadata {
+    name      = each.value.secret_name
+    namespace = one(kubernetes_namespace_v1.tack.metadata).name
+  }
+
+  data_wo = {
+    (each.value.secret_key) = jsonencode({
+      accounts = {
+        "@${each.value.host}" = {
+          api_key = var.fdb_backup_credentials.access_key
+          secret  = var.fdb_backup_credentials.secret_key
+        }
+      }
+    })
+  }
+  data_wo_revision = each.value.secret_revision
+}
+
 resource "helm_release" "foundationdb_operator" {
   name       = "foundationdb-operator"
   namespace  = one(kubernetes_namespace_v1.tack.metadata).name
@@ -46,12 +72,11 @@ resource "helm_release" "foundationdb_operator" {
   atomic     = true
   wait       = true
 
-  set = [
-    {
-      name  = "engineVersion"
-      value = local.fdb_engine_version
-    },
+  values = [
+    yamlencode(local.fdb_operator_helm_values),
   ]
+
+  depends_on = [kubernetes_secret_v1.foundationdb_operator_backup]
 }
 
 resource "helm_release" "tidb_operator" {

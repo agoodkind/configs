@@ -42,7 +42,7 @@ locals {
     }
     app = {
       enabled              = true
-      replicas             = 2
+      replicas             = 0
       identity             = local.tack_app_identity
       secret_name          = local.tack_app_secret_name
       secret_revision      = local.tack_secret_revision
@@ -78,7 +78,7 @@ locals {
       }
     }
     consumer = {
-      enabled              = true
+      enabled              = false
       replicas             = 1
       secret_name          = local.tack_consumer_secret_name
       secret_revision      = local.tack_consumer_secret_revision

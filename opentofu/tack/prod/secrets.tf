@@ -35,6 +35,16 @@ ephemeral "onepassword_item" "ghcr_pull_token" {
   title = "ghcr-pull-token"
 }
 
+ephemeral "onepassword_item" "s3_access_key" {
+  vault = module.vault_seaweedfs_prod.id
+  title = "s3-access-key"
+}
+
+ephemeral "onepassword_item" "s3_secret_key" {
+  vault = module.vault_seaweedfs_prod.id
+  title = "s3-secret-key"
+}
+
 ephemeral "onepassword_item" "tack_tidb_prod_s3_access_key" {
   vault = module.vault_seaweedfs_prod.id
   title = "tack-tidb-prod-s3-access-key"

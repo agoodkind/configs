@@ -136,6 +136,27 @@ resource "helm_release" "kafka" {
   ]
 }
 
+resource "kubernetes_secret_v1" "foundationdb_backup" {
+  for_each = local.foundationdb_backup_secrets
+
+  metadata {
+    name      = each.value.secret_name
+    namespace = var.namespace
+  }
+
+  data_wo = {
+    (each.value.secret_key) = jsonencode({
+      accounts = {
+        "@${each.value.host}" = {
+          api_key = var.foundationdb_backup_credentials.access_key
+          secret  = var.foundationdb_backup_credentials.secret_key
+        }
+      }
+    })
+  }
+  data_wo_revision = each.value.secret_revision
+}
+
 resource "helm_release" "foundationdb" {
   for_each = local.foundationdb_releases
 
@@ -160,8 +181,46 @@ resource "helm_release" "foundationdb" {
           memory = each.value.memory_request
         }
       }
+      backup = {
+        enabled               = each.value.backup.enabled
+        state                 = each.value.backup.state
+        agentCount            = each.value.backup.agent_count
+        snapshotPeriodSeconds = each.value.backup.snapshot_period_seconds
+        blobStoreConfiguration = {
+          accountName   = each.value.backup.account_name
+          bucket        = each.value.backup.bucket
+          backupName    = each.value.backup.backup_name
+          urlParameters = each.value.backup.url_parameters
+        }
+        credentials = {
+          secretName = each.value.backup.secret_name
+          key        = each.value.backup.secret_key
+        }
+        resources = {
+          requests = {
+            cpu    = each.value.backup.cpu_request
+            memory = each.value.backup.memory_request
+          }
+        }
+      }
+      retention = {
+        enabled           = each.value.retention.enabled
+        suspend           = each.value.retention.suspend
+        schedule          = each.value.retention.schedule
+        backupURL         = each.value.retention.backup_url
+        deleteBeforeDays  = each.value.retention.delete_before_days
+        minRestorableDays = each.value.retention.min_restorable_days
+        resources = {
+          requests = {
+            cpu    = each.value.retention.cpu_request
+            memory = each.value.retention.memory_request
+          }
+        }
+      }
     })
   ]
+
+  depends_on = [kubernetes_secret_v1.foundationdb_backup]
 }
 
 resource "helm_release" "seaweedfs_backup" {
