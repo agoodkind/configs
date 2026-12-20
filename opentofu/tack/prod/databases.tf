@@ -4,12 +4,20 @@ locals {
   storage_class_name = "local-path-retain"
 
   tack_tidb = {
-    release_name           = "tack-tidb"
-    chart_name             = "tack-tidb"
-    fault_domain_label     = "kubernetes.io/hostname"
-    tikv_storage           = "60Gi"
-    backup_secret_name     = "tack-tidb-backup"
-    backup_secret_revision = 1
+    release_name              = "tack-tidb"
+    chart_name                = "tack-tidb"
+    fault_domain_label        = "kubernetes.io/hostname"
+    pd_requests               = { cpu = "50m", memory = "256Mi" }
+    pd_limits                 = { memory = "512Mi" }
+    tikv_storage              = "60Gi"
+    tikv_memory_usage_limit   = "4GiB"
+    tikv_block_cache_capacity = "2GiB"
+    tikv_requests             = { cpu = "150m", memory = "2Gi" }
+    tikv_limits               = { memory = "6Gi" }
+    tidb_requests             = { cpu = "100m", memory = "512Mi" }
+    tidb_limits               = { memory = "2Gi" }
+    backup_secret_name        = "tack-tidb-backup"
+    backup_secret_revision    = 1
     backup = {
       schedule  = "0 3 * * *"
       retention = "168h"
