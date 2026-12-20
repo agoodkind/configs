@@ -1,3 +1,5 @@
+# This file defines cloud images, network snippets, and virtual machines that vp6670 provisions for cluster guests.
+
 resource "proxmox_download_file" "debian" {
   node_name          = local.host.name
   datastore_id       = "local"
@@ -6,22 +8,6 @@ resource "proxmox_download_file" "debian" {
   url                = "https://cloud.debian.org/images/cloud/trixie/20261103-2651/debian-13-generic-amd64-20261103-2651.qcow2"
   checksum           = "1207e6e3efaff8ee77ab7a32c156a3eea6a9e53f94cfc48efbd1f49ba554ca36ac62ab27395aa813a1775a8c0a393b1a1ce5377d9e5670f6113e3110c57fee4b"
   checksum_algorithm = "sha512"
-}
-
-data "pveguest_host_sriov" "guests" {
-  node       = local.host.name
-  ifname     = local.host.guest_port
-  depends_on = [pveguest_host_sriov.guests]
-}
-
-module "vf_mapping" {
-  source   = "../modules/proxmox/vf-mapping"
-  for_each = local.inventory.qemu
-
-  node = each.value.node
-  name = each.value.name
-  vf   = each.value.vf
-  vfs  = data.pveguest_host_sriov.guests.actual_vfs
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {

@@ -1,4 +1,4 @@
-# This file wires shared contracts, vp6670 host inventory, vault references, and overlay modules for vp6670.
+# This file wires shared contracts, host inventory, hardware mappings, and overlay modules for vp6670.
 
 module "contracts" {
   source = "../modules/contracts/global"
@@ -56,4 +56,29 @@ module "overlay_hostnic" {
   retained_roles  = local.hostnic_retained_roles
 
   depends_on = [module.overlay]
+}
+
+module "vf_mapping" {
+  source   = "../modules/proxmox/vf-mapping"
+  for_each = local.qemu_vf_mappings
+
+  node = each.value.node
+  name = each.value.name
+  pci  = each.value.pci
+}
+
+locals {
+  guest_vf_pci = {
+    for guest_name, vf in pveguest_host_sriov_vf.guest :
+    guest_name => vf.pci
+  }
+
+  qemu_vf_mappings = {
+    for guest_name, guest in local.inventory.qemu :
+    guest_name => {
+      node = guest.node
+      name = guest.name
+      pci  = lookup(local.guest_vf_pci, guest_name, local.lookup_default)
+    }
+  }
 }

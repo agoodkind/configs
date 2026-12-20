@@ -1,3 +1,5 @@
+# This file defines a Proxmox PCI hardware mapping module that host workspaces use to pass SR-IOV virtual functions to virtual machines.
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
@@ -15,24 +17,15 @@ variable "name" {
   type        = string
 }
 
-variable "vf" {
-  description = "VF number."
-  type        = number
-}
-
-variable "vfs" {
-  description = "PCI address per VF number."
-  type        = map(object({ pci = string }))
-}
-
-locals {
-  pci = var.vfs[tostring(var.vf)].pci
+variable "pci" {
+  description = "PCI domain, bus, slot, and function address of virtual function."
+  type        = string
 }
 
 data "proxmox_hardware_pci" "vf" {
   node_name           = var.node
   pci_class_blacklist = []
-  filters             = { id = local.pci }
+  filters             = { id = var.pci }
 }
 
 locals {
