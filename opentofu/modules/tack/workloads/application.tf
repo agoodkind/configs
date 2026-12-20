@@ -1,4 +1,4 @@
-# This file defines Kubernetes secrets, CA data, and Helm releases for Tack apps.
+# This file defines Kubernetes secrets and Helm releases that Tack workspaces deploy for application workloads.
 
 resource "kubernetes_secret_v1" "application" {
   for_each = local.application_secrets
@@ -10,19 +10,6 @@ resource "kubernetes_secret_v1" "application" {
 
   data_wo          = local.application_secret_data[each.key]
   data_wo_revision = each.value.revision
-}
-
-resource "kubernetes_config_map_v1" "ledger_ca" {
-  for_each = local.ledger_ca_config_maps
-
-  metadata {
-    name      = each.value.config_map_name
-    namespace = var.namespace
-  }
-
-  data = {
-    (each.value.key) = each.value.pem
-  }
 }
 
 locals {
@@ -38,13 +25,8 @@ locals {
       secret    = var.application.foundationdb.secret
       key       = var.application.foundationdb.key
     }
-    ledgerCa = {
-      configMap = var.application.ledger_ca.config_map_name
-      key       = var.application.ledger_ca.key
-    }
     hostAliases    = var.application.host_aliases
     environment    = var.application.environment
-    sqlBackend     = var.application.sql_backend
     kafkaBootstrap = var.application.kafka_bootstrap
     auditTopic     = var.application.audit_topic
     settings       = var.application.settings
@@ -66,15 +48,13 @@ locals {
       resources      = var.application.consumer.resources
     }
     migrations = {
-      identity        = var.application.migrations.identity
-      secret          = var.application.migrations.secret_name
-      initializeRoles = var.application.migrations.initialize_roles
-      roleSecret      = var.application.migrations.role_secret_name
-      seed            = var.application.migrations.seed
-      seedSecret      = var.application.migrations.seed_secret_name
-      seedSettings    = var.application.migrations.seed_settings
-      settings        = var.application.migrations.settings
-      resources       = var.application.migrations.resources
+      identity     = var.application.migrations.identity
+      secret       = var.application.migrations.secret_name
+      seed         = var.application.migrations.seed
+      seedSecret   = var.application.migrations.seed_secret_name
+      seedSettings = var.application.migrations.seed_settings
+      settings     = var.application.migrations.settings
+      resources    = var.application.migrations.resources
     }
   }
 }
@@ -94,7 +74,6 @@ resource "helm_release" "tack" {
 
   depends_on = [
     kubernetes_secret_v1.application,
-    kubernetes_config_map_v1.ledger_ca,
     helm_release.opensearch,
   ]
 }

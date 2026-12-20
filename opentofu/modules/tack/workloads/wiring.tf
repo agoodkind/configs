@@ -4,7 +4,6 @@ locals {
   app           = var.application.app
   consumer      = var.application.consumer
   migrations    = var.application.migrations
-  ledger_ca     = var.application.ledger_ca
   opensearch_ca = var.application.opensearch_ca
 
   tidb_releases = {
@@ -127,35 +126,15 @@ locals {
     if release != null
   }
 
-  ledger_ca_config_maps = {
-    for name in compact([local.ledger_ca.config_map_name]) :
-    name => local.ledger_ca
-  }
-
-  ledger_ca_annotations = {
-    for _ in compact([local.ledger_ca.config_map_name]) :
-    local.annotation_keys.ledger_ca => sha256(local.ledger_ca.pem)
-  }
-
-  app_secret_annotations = {
+  app_pod_annotations = {
     for versions in compact([local.app.secret_versions_json]) :
     local.annotation_keys.secret_versions => versions
   }
 
-  consumer_secret_annotations = {
+  consumer_pod_annotations = {
     for versions in compact([local.consumer.secret_versions_json]) :
     local.annotation_keys.secret_versions => versions
   }
-
-  app_pod_annotations = merge(
-    local.app_secret_annotations,
-    local.ledger_ca_annotations,
-  )
-
-  consumer_pod_annotations = merge(
-    local.consumer_secret_annotations,
-    local.ledger_ca_annotations,
-  )
 
   secret_specs = {
     app = {
@@ -179,14 +158,6 @@ locals {
       name     = local.migrations.secret_name
       revision = local.migrations.secret_revision
     }
-    roles = {
-      enabled = alltrue([
-        var.application.migrations_enabled,
-        local.migrations.initialize_roles,
-      ])
-      name     = local.migrations.role_secret_name
-      revision = local.migrations.role_secret_revision
-    }
     seed = {
       enabled = alltrue([
         var.application.migrations_enabled,
@@ -207,7 +178,6 @@ locals {
     app        = var.app_secret_data
     consumer   = var.consumer_secret_data
     migrations = var.migration_secret_data
-    roles      = var.role_secret_data
     seed       = var.seed_secret_data
   }
 

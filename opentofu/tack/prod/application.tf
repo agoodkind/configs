@@ -14,11 +14,9 @@ locals {
     database_url      = 3
     search_password   = 1
     search_cursor_key = 1
-    search_ca         = 1
-    fdb_bootstrap     = 1
   }
 
-  tack_secret_revision = sum(values(local.tack_secret_versions))
+  tack_secret_revision = 8
 
   tack_consumer_secret_versions = {
     audit_consumer_tidb_writer_dsn    = 1
@@ -32,17 +30,20 @@ locals {
     release_name    = "tack"
     chart_name      = "tack"
     environment     = "production"
-    sql_backend     = "tidb"
     server_image    = local.server_image
     consumer_image  = local.consumer_image
-    kafka_bootstrap = "[${local.kafka_address}]:29092"
+    kafka_bootstrap = "tack-kafka-kafka-bootstrap.tack.svc.cluster.local:9092"
     foundationdb = {
-      secret = local.tack_app_secret_name
-      key    = "fdb.cluster"
+      config_map = "tack-foundationdb-config"
+      key        = "cluster-file"
+    }
+    opensearch_ca = {
+      secret_name = "tack-opensearch-ca"
+      key         = "ca.crt"
     }
     app = {
       enabled              = true
-      replicas             = 0
+      replicas             = 2
       identity             = local.tack_app_identity
       secret_name          = local.tack_app_secret_name
       secret_revision      = local.tack_secret_revision
@@ -50,8 +51,8 @@ locals {
       settings = {
         FDB_TRANSACTION_TIMEOUT         = "5s"
         TACK_DATAGEN_ALLOW_TARGET       = ""
-        OPENSEARCH_ENDPOINT             = "https://[${local.search.address}]:9200"
-        OPENSEARCH_USERNAME             = "tack_runtime"
+        OPENSEARCH_ENDPOINT             = "https://tack-opensearch.tack.svc.cluster.local:9200"
+        OPENSEARCH_USERNAME             = "tack-runtime"
         OPENSEARCH_PUBLIC_ENABLED       = "true"
         OPENSEARCH_MODEL_REPAIR_ENABLED = "false"
         OPENSEARCH_SHARDS               = "1"
@@ -78,7 +79,7 @@ locals {
       }
     }
     consumer = {
-      enabled              = false
+      enabled              = true
       replicas             = 1
       secret_name          = local.tack_consumer_secret_name
       secret_revision      = local.tack_consumer_secret_revision
@@ -100,8 +101,6 @@ locals {
     DATABASE_URL          = ephemeral.onepassword_item.tidb_app_dsn.password
     OPENSEARCH_PASSWORD   = ephemeral.onepassword_item.search_password.password
     OPENSEARCH_CURSOR_KEY = ephemeral.onepassword_item.search_cursor_key.password
-    "search-ca.crt"       = one(ephemeral.onepassword_item.search_ca.file).content
-    "fdb.cluster"         = one(ephemeral.onepassword_item.fdb_bootstrap.file).content
   }
 
   tack_consumer_secret_data = {
