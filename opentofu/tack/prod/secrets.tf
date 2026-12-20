@@ -54,3 +54,43 @@ ephemeral "onepassword_item" "tack_tidb_prod_s3_secret_key" {
   vault = module.vault_seaweedfs_prod.id
   title = "tack-tidb-prod-s3-secret-key"
 }
+
+ephemeral "onepassword_item" "tidb_app_dsn" {
+  vault = module.vault_tack_prod.id
+  title = "tidb-app-dsn"
+}
+
+ephemeral "onepassword_item" "tidb_audit_writer_dsn" {
+  vault = module.vault_tack_prod.id
+  title = "tidb-audit-writer-dsn"
+}
+
+ephemeral "onepassword_item" "tidb_audit_publisher_dsn" {
+  vault = module.vault_tack_prod.id
+  title = "tidb-audit-publisher-dsn"
+}
+
+ephemeral "onepassword_item" "tidb_audit_reader_dsn" {
+  vault = module.vault_tack_prod.id
+  title = "tidb-audit-reader-dsn"
+}
+
+ephemeral "onepassword_item" "tidb_audit_redactor_dsn" {
+  vault = module.vault_tack_prod.id
+  title = "tidb-audit-redactor-dsn"
+}
+
+ephemeral "onepassword_item" "tidb_audit_operator_dsn" {
+  vault = module.vault_tack_prod.id
+  title = "tidb-audit-operator-dsn"
+}
+
+ephemeral "onepassword_item" "audit_signing_key" {
+  vault = module.vault_tack_prod.id
+  title = "audit-signing-key"
+}
+
+ephemeral "onepassword_item" "migrator_password" {
+  vault = module.vault_tack_prod.id
+  title = "migrator-password"
+}
