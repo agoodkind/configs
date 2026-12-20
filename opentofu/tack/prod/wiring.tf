@@ -13,10 +13,6 @@ module "site" {
   root_domain = module.contracts.root_domain
 }
 
-module "vault_proxmox_vp6670" {
-  source = "../../modules/contracts/vaults/proxmox_vp6670"
-}
-
 module "vault_kubernetes_tack_prod" {
   source = "../../modules/contracts/vaults/kubernetes_tack_prod"
 }
