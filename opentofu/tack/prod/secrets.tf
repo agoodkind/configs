@@ -1,9 +1,4 @@
-# This file declares ephemeral 1Password secret lookups that tack/prod passes to Proxmox, Kubernetes, and Helm resources.
-
-ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = "api-token"
-}
+# This file declares ephemeral 1Password secret lookups that tack/prod passes to Kubernetes and Helm resources.
 
 ephemeral "onepassword_item" "k8s_deployer_token" {
   vault = module.vault_kubernetes_tack_prod.id
