@@ -54,6 +54,7 @@ module "workloads" {
   opensearch_runtime_password = local.tack_opensearch_runtime_password
   application                 = local.tack_application
   app_secret_data             = local.tack_app_secret_data
+  consumer_secret_data        = local.tack_consumer_secret_data
 
   depends_on = [pveguest_systemd_unit.kafka_listener]
 }

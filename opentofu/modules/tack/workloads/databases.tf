@@ -31,14 +31,22 @@ resource "helm_release" "tidb" {
       storageClass     = var.storage_class
       faultDomainLabel = each.value.fault_domain_label
       pd = {
-        storage = each.value.pd_storage
+        storage  = each.value.pd_storage
+        requests = each.value.pd_requests
+        limits   = each.value.pd_limits
       }
       tikv = {
-        replicas = each.value.tikv_replicas
-        storage  = each.value.tikv_storage
+        replicas           = each.value.tikv_replicas
+        storage            = each.value.tikv_storage
+        memoryUsageLimit   = each.value.tikv_memory_usage_limit
+        blockCacheCapacity = each.value.tikv_block_cache_capacity
+        requests           = each.value.tikv_requests
+        limits             = each.value.tikv_limits
       }
       tidb = {
         replicas = each.value.tidb_replicas
+        requests = each.value.tidb_requests
+        limits   = each.value.tidb_limits
       }
       backup = {
         schedule   = each.value.backup.schedule
@@ -71,14 +79,22 @@ resource "helm_release" "tidb_restore" {
       storageClass     = var.storage_class
       faultDomainLabel = each.value.fault_domain_label
       pd = {
-        storage = each.value.pd_storage
+        storage  = each.value.pd_storage
+        requests = each.value.pd_requests
+        limits   = each.value.pd_limits
       }
       tikv = {
-        replicas = each.value.tikv_replicas
-        storage  = each.value.tikv_storage
+        replicas           = each.value.tikv_replicas
+        storage            = each.value.tikv_storage
+        memoryUsageLimit   = each.value.tikv_memory_usage_limit
+        blockCacheCapacity = each.value.tikv_block_cache_capacity
+        requests           = each.value.tikv_requests
+        limits             = each.value.tikv_limits
       }
       tidb = {
         replicas = each.value.tidb_replicas
+        requests = each.value.tidb_requests
+        limits   = each.value.tidb_limits
       }
       backup = {
         endpoint   = each.value.endpoint

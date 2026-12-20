@@ -23,15 +23,23 @@ variable "storage_class" {
 variable "tidb" {
   description = "Optional TiDB cluster release and backup configuration."
   type = object({
-    release_name           = optional(string, "tack-tidb")
-    chart_name             = optional(string, "tack-tidb")
-    fault_domain_label     = optional(string, "kubernetes.io/hostname")
-    pd_storage             = optional(string, "10Gi")
-    tikv_replicas          = optional(number, 3)
-    tikv_storage           = string
-    tidb_replicas          = optional(number, 2)
-    backup_secret_name     = optional(string, "tack-tidb-backup")
-    backup_secret_revision = number
+    release_name              = optional(string, "tack-tidb")
+    chart_name                = optional(string, "tack-tidb")
+    fault_domain_label        = optional(string, "kubernetes.io/hostname")
+    pd_storage                = optional(string, "10Gi")
+    pd_requests               = optional(map(string), { cpu = "50m", memory = "256Mi" })
+    pd_limits                 = optional(map(string), { memory = "512Mi" })
+    tikv_replicas             = optional(number, 3)
+    tikv_storage              = string
+    tikv_memory_usage_limit   = optional(string, "4GiB")
+    tikv_block_cache_capacity = optional(string, "2GiB")
+    tikv_requests             = optional(map(string), { cpu = "150m", memory = "2Gi" })
+    tikv_limits               = optional(map(string), { memory = "6Gi" })
+    tidb_replicas             = optional(number, 2)
+    tidb_requests             = optional(map(string), { cpu = "100m", memory = "512Mi" })
+    tidb_limits               = optional(map(string), { memory = "2Gi" })
+    backup_secret_name        = optional(string, "tack-tidb-backup")
+    backup_secret_revision    = number
     backup = object({
       schedule  = string
       retention = string
@@ -61,23 +69,31 @@ variable "tidb_backup_credentials" {
 variable "tidb_restore" {
   description = "Optional TiDB restore cluster release configuration."
   type = object({
-    release_name           = optional(string, "tack-tidb-restore")
-    chart_name             = optional(string, "tack-tidb")
-    fault_domain_label     = optional(string, "kubernetes.io/hostname")
-    pd_storage             = optional(string, "10Gi")
-    tikv_replicas          = optional(number, 3)
-    tikv_storage           = string
-    tidb_replicas          = optional(number, 1)
-    backup_secret_name     = optional(string, "tack-tidb-backup")
-    backup_secret_revision = optional(number, 1)
-    endpoint               = string
-    bucket                 = string
-    region                 = string
-    restore_name           = string
-    source_cluster         = string
-    snapshot_prefix        = string
-    log_prefix             = optional(string, "")
-    restored_at            = optional(string, "")
+    release_name              = optional(string, "tack-tidb-restore")
+    chart_name                = optional(string, "tack-tidb")
+    fault_domain_label        = optional(string, "kubernetes.io/hostname")
+    pd_storage                = optional(string, "10Gi")
+    pd_requests               = optional(map(string), { cpu = "50m", memory = "256Mi" })
+    pd_limits                 = optional(map(string), { memory = "512Mi" })
+    tikv_replicas             = optional(number, 3)
+    tikv_storage              = string
+    tikv_memory_usage_limit   = optional(string, "4GiB")
+    tikv_block_cache_capacity = optional(string, "2GiB")
+    tikv_requests             = optional(map(string), { cpu = "150m", memory = "2Gi" })
+    tikv_limits               = optional(map(string), { memory = "6Gi" })
+    tidb_replicas             = optional(number, 1)
+    tidb_requests             = optional(map(string), { cpu = "100m", memory = "512Mi" })
+    tidb_limits               = optional(map(string), { memory = "2Gi" })
+    backup_secret_name        = optional(string, "tack-tidb-backup")
+    backup_secret_revision    = optional(number, 1)
+    endpoint                  = string
+    bucket                    = string
+    region                    = string
+    restore_name              = string
+    source_cluster            = string
+    snapshot_prefix           = string
+    log_prefix                = optional(string, "")
+    restored_at               = optional(string, "")
   })
   default = null
 }

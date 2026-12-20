@@ -7,5 +7,6 @@ locals {
     server_digest   = local.release_manifest.server_digest
     consumer_digest = local.release_manifest.consumer_digest
   }
-  server_image = "ghcr.io/agoodkind/tack-server@${local.release.server_digest}"
+  server_image   = "ghcr.io/agoodkind/tack-server@${local.release.server_digest}"
+  consumer_image = "ghcr.io/agoodkind/tack-audit-consumer@${local.release.consumer_digest}"
 }
