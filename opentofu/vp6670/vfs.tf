@@ -36,11 +36,3 @@ resource "pveguest_host_sriov_vf" "guest" {
   driver    = each.value.vf_driver
   vf_ifname = each.value.vf_link
 }
-
-resource "pveguest_host_sriov_vf" "retired_terrakube" {
-  node   = pveguest_host_sriov.guests.node
-  ifname = pveguest_host_sriov.guests.ifname
-  vf     = local.retired_terrakube_vf
-  mac    = local.retired_terrakube_mac
-  driver = local.retired_vf_driver
-}
