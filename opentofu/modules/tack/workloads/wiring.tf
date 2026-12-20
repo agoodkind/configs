@@ -50,6 +50,12 @@ locals {
     if release != null
   }
 
+  foundationdb_backup_secrets = {
+    for key, release in local.foundationdb_releases :
+    release.backup.secret_name => release.backup
+    if release.backup.enabled
+  }
+
   opensearch_releases = {
     for release in [var.opensearch] :
     release.release_name => release

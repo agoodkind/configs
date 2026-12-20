@@ -46,6 +46,30 @@ locals {
     storage_size    = "10Gi"
     cpu_request     = "250m"
     memory_request  = "512Mi"
+    backup = {
+      enabled                 = true
+      state                   = "Stopped"
+      agent_count             = 2
+      snapshot_period_seconds = 3600
+      host                    = local.seaweedfs.hostname
+      account_name            = "@${local.seaweedfs.hostname}:8333"
+      bucket                  = "tack-backups"
+      backup_name             = "tack-prod-k3s"
+      url_parameters          = ["region=us-east-1", "secure_connection=0"]
+      secret_name             = "tack-foundationdb-backup"
+      secret_key              = "credentials"
+      secret_revision         = 1
+      cpu_request             = "100m"
+      memory_request          = "256Mi"
+    }
+    retention = {
+      enabled = false
+    }
+  }
+
+  tack_foundationdb_backup_credentials = {
+    access_key = ephemeral.onepassword_item.s3_access_key.password
+    secret_key = ephemeral.onepassword_item.s3_secret_key.password
   }
 
   tack_opensearch = {

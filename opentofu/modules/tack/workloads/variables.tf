@@ -109,7 +109,7 @@ variable "kafka" {
 }
 
 variable "foundationdb" {
-  description = "Optional FoundationDB cluster release configuration."
+  description = "Optional FoundationDB cluster release, backup, and retention configuration."
   type = object({
     release_name    = optional(string, "tack-foundationdb")
     chart_name      = optional(string, "tack-foundationdb")
@@ -117,8 +117,48 @@ variable "foundationdb" {
     storage_size    = string
     cpu_request     = string
     memory_request  = string
+    backup = optional(object({
+      enabled                 = optional(bool, false)
+      state                   = optional(string, "Running")
+      agent_count             = optional(number, 0)
+      snapshot_period_seconds = optional(number, 0)
+      host                    = optional(string, "")
+      account_name            = optional(string, "")
+      bucket                  = optional(string, "")
+      backup_name             = optional(string, "")
+      url_parameters          = optional(list(string), [])
+      secret_name             = optional(string, "tack-foundationdb-backup")
+      secret_key              = optional(string, "credentials")
+      secret_revision         = optional(number, 1)
+      cpu_request             = optional(string, "")
+      memory_request          = optional(string, "")
+    }), {})
+    retention = optional(object({
+      enabled             = optional(bool, false)
+      suspend             = optional(bool, true)
+      schedule            = optional(string, "")
+      backup_url          = optional(string, "")
+      delete_before_days  = optional(number, 0)
+      min_restorable_days = optional(number, 0)
+      cpu_request         = optional(string, "")
+      memory_request      = optional(string, "")
+    }), {})
   })
   default = null
+}
+
+variable "foundationdb_backup_credentials" {
+  description = "Write-only S3 access and secret keys for FoundationDB backups."
+  type = object({
+    access_key = string
+    secret_key = string
+  })
+  default = {
+    access_key = ""
+    secret_key = ""
+  }
+  sensitive = true
+  ephemeral = true
 }
 
 variable "opensearch" {
