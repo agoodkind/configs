@@ -48,7 +48,6 @@ module "workloads" {
   storage_class               = local.storage_class_name
   tidb                        = local.tack_tidb
   tidb_backup_credentials     = local.tack_tidb_backup_credentials
-  tidb_restore                = local.tack_tidb_restore
   kafka                       = local.tack_kafka
   foundationdb                = local.tack_foundationdb
   opensearch                  = local.tack_opensearch

@@ -55,7 +55,7 @@ locals {
     host_aliases = local.tack_ledger_hosts
     app = {
       enabled              = true
-      replicas             = 2
+      replicas             = 0
       identity             = local.tack_app_identity
       secret_name          = local.tack_app_secret_name
       secret_revision      = local.tack_secret_revision
