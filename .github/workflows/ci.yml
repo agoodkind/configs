@@ -65,4 +65,3 @@ jobs:
           directory: opentofu
           provider-mirrors: |
             registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest
-            registry.opentofu.org/agoodkind/opadmin=agoodkind/onepassword-admin
