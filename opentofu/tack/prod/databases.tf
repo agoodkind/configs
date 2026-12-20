@@ -48,7 +48,7 @@ locals {
     memory_request  = "512Mi"
     backup = {
       enabled                 = true
-      state                   = "Stopped"
+      state                   = "Running"
       agent_count             = 2
       snapshot_period_seconds = 3600
       host                    = local.seaweedfs.hostname
@@ -63,7 +63,14 @@ locals {
       memory_request          = "256Mi"
     }
     retention = {
-      enabled = false
+      enabled             = true
+      suspend             = false
+      schedule            = "0 4 * * *"
+      backup_url          = "blobstore://@${local.seaweedfs.hostname}:8333/tack-prod-k3s?bucket=tack-backups&region=us-east-1&secure_connection=0"
+      delete_before_days  = 14
+      min_restorable_days = 7
+      cpu_request         = "100m"
+      memory_request      = "256Mi"
     }
   }
 

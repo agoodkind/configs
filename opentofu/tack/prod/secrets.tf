@@ -10,16 +10,6 @@ ephemeral "onepassword_item" "k8s_deployer_token" {
   title = "k8s-deployer-token-collingwood"
 }
 
-ephemeral "onepassword_item" "fdb_bootstrap" {
-  vault = module.vault_kubernetes_tack_prod.id
-  title = "fdb-bootstrap"
-}
-
-ephemeral "onepassword_item" "search_ca" {
-  vault = module.vault_kubernetes_tack_prod.id
-  title = "search-ca"
-}
-
 ephemeral "onepassword_item" "search_password" {
   vault = module.vault_tack_prod.id
   title = "search-password"

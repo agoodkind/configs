@@ -224,7 +224,6 @@ variable "application" {
     release_name       = optional(string, "tack")
     chart_name         = optional(string, "tack")
     environment        = string
-    sql_backend        = string
     workloads_enabled  = optional(bool, true)
     migrations_enabled = optional(bool, false)
     server_image       = string
@@ -236,11 +235,6 @@ variable "application" {
       secret     = optional(string, "")
       key        = string
     })
-    ledger_ca = optional(object({
-      config_map_name = optional(string, "")
-      key             = optional(string, "ca.crt")
-      pem             = optional(string, "")
-    }), {})
     opensearch_ca = optional(object({
       secret_name = optional(string, "")
       key         = optional(string, "ca.crt")
@@ -279,9 +273,6 @@ variable "application" {
       identity             = optional(string, "")
       secret_name          = optional(string, "")
       secret_revision      = optional(number, 1)
-      initialize_roles     = optional(bool, false)
-      role_secret_name     = optional(string, "")
-      role_secret_revision = optional(number, 1)
       seed                 = optional(bool, false)
       seed_secret_name     = optional(string, "")
       seed_secret_revision = optional(number, 1)
@@ -313,14 +304,6 @@ variable "consumer_secret_data" {
 
 variable "migration_secret_data" {
   description = "Write-only secret data for Tack migration jobs."
-  type        = map(string)
-  default     = {}
-  sensitive   = true
-  ephemeral   = true
-}
-
-variable "role_secret_data" {
-  description = "Write-only secret data for Tack role initialization jobs."
   type        = map(string)
   default     = {}
   sensitive   = true

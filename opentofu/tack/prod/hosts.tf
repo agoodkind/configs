@@ -1,9 +1,7 @@
-# This file resolves Proxmox host and guest inventory lookups that tack/prod uses for Kafka, search, and legacy YugabyteDB addresses.
+# This file resolves SeaweedFS guest and temporary Proxmox host inventory lookups that tack/prod uses for backups and Kafka unit teardown.
 
 locals {
   inventory = module.inventory
   host      = local.inventory.host
-  kafka     = local.inventory.guests.tack-prod-001
-  search    = local.inventory.guests.tack-search1
   seaweedfs = local.inventory.guests.seaweedfs
 }
