@@ -3,12 +3,12 @@
 resource "cloudflare_dns_record" "vp6670_management" {
   provider = cloudflare.dns
   for_each = {
-    A    = module.vp6670.host.management_ipv4
-    AAAA = module.vp6670.host.management_ipv6
+    A    = module.vp6670_host.management_ipv4
+    AAAA = module.vp6670_host.management_ipv6
   }
 
   zone_id = module.contracts.cloudflare_zones.goodkind_io.id
-  name    = module.vp6670.host.management_fqdn
+  name    = module.vp6670_host.management_fqdn
   type    = each.key
   content = each.value
   ttl     = 1

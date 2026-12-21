@@ -5,7 +5,7 @@ module "contracts" {
 }
 
 module "vp6670" {
-  source = "../../hosts/vp6670"
+  source = "../../hosts/vp6670/guests"
 }
 
 module "tack_contracts" {

@@ -5,7 +5,11 @@ module "contracts" {
 }
 
 module "vp6670" {
-  source = "../../hosts/vp6670"
+  source = "../../hosts/vp6670/guests"
+}
+
+module "vp6670_host" {
+  source = "../../hosts/vp6670/host"
 }
 
 module "p8z68" {
