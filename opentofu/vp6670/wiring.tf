@@ -4,8 +4,12 @@ module "contracts" {
   source = "../modules/contracts/global"
 }
 
+module "host_inventory" {
+  source = "../hosts/vp6670/host"
+}
+
 module "inventory" {
-  source = "../hosts/vp6670"
+  source = "../hosts/vp6670/guests"
 }
 
 module "vault_proxmox_vp6670" {

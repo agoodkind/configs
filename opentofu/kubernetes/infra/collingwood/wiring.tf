@@ -10,7 +10,7 @@ module "site" {
 }
 
 module "vp6670" {
-  source = "../../../hosts/vp6670"
+  source = "../../../hosts/vp6670/guests"
 }
 
 module "artifacts" {

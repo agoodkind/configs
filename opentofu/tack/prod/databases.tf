@@ -21,10 +21,10 @@ locals {
     backup = {
       schedule  = "0 3 * * *"
       retention = "168h"
-      endpoint  = "http://[${local.seaweedfs.address}]:8333"
-      bucket    = "tack-backups"
+      endpoint  = module.seaweedfs_contract.endpoint
+      bucket    = module.seaweedfs_contract.bucket
       prefix    = "tack-prod/tidb"
-      region    = "us-east-1"
+      region    = module.seaweedfs_contract.region
     }
   }
 
@@ -51,11 +51,11 @@ locals {
       state                   = "Running"
       agent_count             = 2
       snapshot_period_seconds = 3600
-      host                    = local.seaweedfs.hostname
-      account_name            = "@${local.seaweedfs.hostname}:8333"
-      bucket                  = "tack-backups"
+      host                    = module.seaweedfs_contract.hostname
+      account_name            = "@${module.seaweedfs_contract.hostname}:8333"
+      bucket                  = module.seaweedfs_contract.bucket
       backup_name             = "tack-prod-k3s"
-      url_parameters          = ["region=us-east-1", "secure_connection=0"]
+      url_parameters          = ["region=${module.seaweedfs_contract.region}", "secure_connection=0"]
       secret_name             = "tack-foundationdb-backup"
       secret_key              = "credentials"
       secret_revision         = 1
@@ -66,7 +66,7 @@ locals {
       enabled             = true
       suspend             = false
       schedule            = "0 4 * * *"
-      backup_url          = "blobstore://@${local.seaweedfs.hostname}:8333/tack-prod-k3s?bucket=tack-backups&region=us-east-1&secure_connection=0"
+      backup_url          = "blobstore://@${module.seaweedfs_contract.hostname}:8333/tack-prod-k3s?bucket=${module.seaweedfs_contract.bucket}&region=${module.seaweedfs_contract.region}&secure_connection=0"
       delete_before_days  = 14
       min_restorable_days = 7
       cpu_request         = "100m"

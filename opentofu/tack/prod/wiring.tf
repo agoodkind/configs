@@ -4,8 +4,10 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
-module "inventory" {
-  source = "../../hosts/vp6670"
+module "seaweedfs_contract" {
+  source = "../../modules/contracts/seaweedfs/prod"
+
+  vmnet_domain = module.site.networks.vmnet.domain
 }
 
 module "site" {

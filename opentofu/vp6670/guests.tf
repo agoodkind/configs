@@ -2,7 +2,7 @@
 
 locals {
   inventory      = module.inventory
-  host           = local.inventory.host
+  host           = module.host_inventory
   api_token      = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
   lookup_default = ""
 }

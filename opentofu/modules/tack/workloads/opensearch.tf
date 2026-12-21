@@ -84,6 +84,10 @@ resource "kubernetes_secret_v1" "opensearch_runtime" {
     (local.opensearch_secret_key) = var.opensearch_runtime_password
   }
   data_wo_revision = each.value.revision
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
 }
 
 resource "kubernetes_secret_v1" "opensearch_maintenance" {
@@ -98,6 +102,10 @@ resource "kubernetes_secret_v1" "opensearch_maintenance" {
     (local.opensearch_secret_key) = var.opensearch_maintenance_password
   }
   data_wo_revision = each.value.revision
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
 }
 
 resource "helm_release" "opensearch" {
