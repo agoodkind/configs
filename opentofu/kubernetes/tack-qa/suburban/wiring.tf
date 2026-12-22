@@ -66,4 +66,6 @@ module "tack_cluster" {
     access_key = ephemeral.onepassword_item.s3_access_key.password
     secret_key = ephemeral.onepassword_item.s3_secret_key.password
   }
+
+  depends_on = [module.k3s]
 }
