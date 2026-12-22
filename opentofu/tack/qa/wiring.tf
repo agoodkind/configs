@@ -1,0 +1,56 @@
+# This file wires shared contracts and workloads modules that tack/qa deploys.
+
+module "contracts" {
+  source = "../../modules/contracts/global"
+}
+
+module "seaweedfs_contract" {
+  source = "../../modules/contracts/seaweedfs/qa"
+
+  vmnet_domain = module.site.networks.vmnet.domain
+}
+
+module "site" {
+  source      = "../../sites/suburban"
+  root_domain = module.contracts.root_domain
+}
+
+module "vault_kubernetes_tack_qa" {
+  source = "../../modules/contracts/vaults/kubernetes_tack_qa"
+}
+
+module "vault_tack_qa" {
+  source = "../../modules/contracts/vaults/tack_qa"
+}
+
+module "vault_seaweedfs_qa" {
+  source = "../../modules/contracts/vaults/seaweedfs_qa"
+}
+
+module "cluster_contract" {
+  source = "../../modules/contracts/kubernetes/tack-qa/suburban"
+
+  vmnet_domain = module.site.networks.vmnet.domain
+}
+
+module "tack_application_contract" {
+  source = "../../modules/configuration/tack/application"
+}
+
+module "workloads" {
+  source = "../../modules/tack/workloads"
+
+  namespace                   = local.tack_namespace
+  chart_repository            = local.tack_chart_repository
+  chart_version               = local.tack_chart_version
+  storage_class               = local.storage_class_name
+  tidb                        = local.tack_tidb
+  tidb_backup_credentials     = local.tack_tidb_backup_credentials
+  kafka                       = local.tack_kafka
+  foundationdb                = local.tack_foundationdb
+  opensearch                  = local.tack_opensearch
+  opensearch_runtime_password = local.tack_opensearch_runtime_password
+  application                 = local.tack_application
+  app_secret_data             = local.tack_app_secret_data
+  consumer_secret_data        = local.tack_consumer_secret_data
+}

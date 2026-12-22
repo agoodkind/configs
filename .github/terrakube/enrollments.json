@@ -138,6 +138,15 @@
           "shared_inputs": [],
           "release_manifest": "opentofu/tack/prod/release.json",
           "release_mode": "direct"
+        },
+        {
+          "name": "tack-qa",
+          "root": "opentofu/tack/qa",
+          "workspace_id": "36a23497-1731-496c-8ba1-b8b8513388be",
+          "enabled": true,
+          "shared_inputs": [],
+          "release_manifest": "opentofu/tack/qa/release.json",
+          "release_mode": "direct"
         }
       ],
       "release": {
