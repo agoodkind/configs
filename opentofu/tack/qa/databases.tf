@@ -45,9 +45,9 @@ locals {
   tack_foundationdb = {
     release_name    = "tack-foundationdb"
     chart_name      = "tack-foundationdb"
-    redundancy_mode = "double"
+    redundancy_mode = "single"
     storage_size    = "10Gi"
-    cpu_request     = "250m"
+    cpu_request     = "100m"
     memory_request  = "512Mi"
   }
 
