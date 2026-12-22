@@ -1,4 +1,4 @@
-# This file wires contract and K3s modules that kubernetes/tack-qa/suburban uses to bootstrap an initial Suburban QA K3s server.
+# This file wires contract, K3s, and Tack cluster modules that kubernetes/tack-qa/suburban connects using definitions from hosts.tf, k3s.tf, and secrets.tf.
 
 module "contracts" {
   source = "../../../modules/contracts/global"
@@ -25,11 +25,18 @@ module "vault_kubernetes_tack_qa" {
   source = "../../../modules/contracts/vaults/kubernetes_tack_qa"
 }
 
+module "cluster_contract" {
+  source = "../../../modules/contracts/kubernetes/tack-qa/suburban"
+
+  vmnet_domain = module.site.networks.vmnet.domain
+}
+
 module "k3s" {
   source = "../../../modules/platform/k3s"
 
   servers           = local.k3s_servers
   initial_server    = local.k3s_initial_server
+  ca_hash           = local.k3s_ca_hash
   tls_sans          = local.k3s_tls_sans
   k3s_artifact      = local.k3s_artifact
   cluster_network   = local.k3s_cluster_network
@@ -47,4 +54,16 @@ module "k3s" {
     token    = ephemeral.onepassword_item.ghcr_pull_token.password
   }
   registry_credentials_version = local.k3s_registry_credentials_version
+}
+
+module "tack_cluster" {
+  source = "../../../modules/tack/cluster"
+
+  deployer_token_vault_id = module.vault_kubernetes_tack_qa.id
+  deployer_token_title    = local.deployer_token_title
+  fdb_backup              = local.fdb_backup
+  fdb_backup_credentials = {
+    access_key = ephemeral.onepassword_item.s3_access_key.password
+    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+  }
 }
