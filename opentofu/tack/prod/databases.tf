@@ -82,6 +82,7 @@ locals {
   tack_opensearch = {
     release_name            = "tack-opensearch"
     chart_name              = "tack-opensearch"
+    image                   = local.opensearch_image
     storage_size            = "40Gi"
     jvm                     = "-Xms2g -Xmx2g -XX:G1PeriodicGCInterval=5000 -Djava.net.preferIPv6Addresses=true"
     memory_request          = "4Gi"
