@@ -167,6 +167,7 @@ variable "opensearch" {
     release_name                = optional(string, "tack-opensearch")
     chart_name                  = optional(string, "tack-opensearch")
     version                     = optional(string, "3.10.1")
+    image                       = optional(string, "")
     replicas                    = optional(number, 1)
     storage_size                = string
     jvm                         = optional(string, "-Xms3g -Xmx3g -XX:G1PeriodicGCInterval=5000 -Djava.net.preferIPv6Addresses=true")

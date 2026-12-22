@@ -123,6 +123,7 @@ resource "helm_release" "opensearch" {
     yamlencode({
       clusterName = each.value.release_name
       version     = each.value.version
+      image       = each.value.image
       replicas    = each.value.replicas
       storage = {
         class = var.storage_class
