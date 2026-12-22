@@ -1,7 +1,7 @@
 # This file defines multi-record IPv6 DNS entries that shared/cloudflare-dns uses to publish Suburban QA Tack Kubernetes API servers.
 
 locals {
-  tack_qa_suburban_k3s_hostname = "k8s.tack-qa.${module.suburban.networks.vmnet.domain}"
+  tack_qa_suburban_k3s_hostname = "k8s.qa.tack.${module.suburban.networks.vmnet.domain}"
   tack_qa_suburban_k3s_servers = {
     tack-qa-k3s-1 = module.p8z68.guests.tack-qa-k3s-1
     tack-qa-k3s-2 = module.p8z68.guests.tack-qa-k3s-2

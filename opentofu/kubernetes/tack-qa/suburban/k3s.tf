@@ -2,7 +2,7 @@
 
 locals {
   k3s_initial_server = "tack-qa-k3s-1"
-  k3s_tls_sans       = ["k8s.tack-qa.${module.site.networks.vmnet.domain}"]
+  k3s_tls_sans       = ["k8s.qa.tack.${module.site.networks.vmnet.domain}"]
   k3s_version        = "v1.37.4+k3s1"
   k3s_sha256         = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
   k3s_artifact = {

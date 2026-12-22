@@ -9,5 +9,5 @@ output "cluster_name" {
 }
 
 output "api_endpoint" {
-  value = "https://k8s.tack-qa.${var.vmnet_domain}:6443"
+  value = "https://k8s.qa.tack.${var.vmnet_domain}:6443"
 }
