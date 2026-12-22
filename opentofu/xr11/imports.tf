@@ -1,4 +1,4 @@
-# This file defines one-time imports that xr11 uses to adopt existing Proxmox host, ACME, storage, and overlay resources into Terrakube state.
+# This file defines imports that XR11 uses to adopt existing ACME, storage, and overlay resources in Terrakube.
 
 locals {
   overlay_import_paths = {
@@ -23,12 +23,7 @@ import {
 
 import {
   to = proxmox_storage_directory.local
-  id = "local"
-}
-
-import {
-  to = pveguest_host_network_interface.management
-  id = local.host.management_interface_id
+  id = local.local_storage_id
 }
 
 import {
