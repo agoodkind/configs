@@ -1,4 +1,4 @@
-# This file reads ephemeral 1Password credentials that kubernetes/tack-qa/suburban uses to configure the initial K3s server, etcd snapshots, and registry access.
+# This file reads ephemeral 1Password credentials that kubernetes/tack-qa/suburban uses to configure an initial K3s server, etcd snapshots, and registry access.
 
 ephemeral "onepassword_item" "proxmox_api_token" {
   vault = module.vault_proxmox_p8z68_v_lx.id

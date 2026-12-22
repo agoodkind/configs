@@ -1,4 +1,4 @@
-# This file configures 1Password and Proxmox guest providers that kubernetes/tack-qa/suburban uses to bootstrap the initial Suburban QA K3s server.
+# This file configures 1Password and Proxmox guest providers that kubernetes/tack-qa/suburban uses to bootstrap an initial Suburban QA K3s server.
 
 terraform {
   required_version = ">= 1.11"

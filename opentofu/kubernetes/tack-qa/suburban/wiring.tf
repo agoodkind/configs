@@ -1,4 +1,4 @@
-# This file wires contract and K3s modules that kubernetes/tack-qa/suburban uses to bootstrap the initial Suburban QA K3s server.
+# This file wires contract and K3s modules that kubernetes/tack-qa/suburban uses to bootstrap an initial Suburban QA K3s server.
 
 module "contracts" {
   source = "../../../modules/contracts/global"
