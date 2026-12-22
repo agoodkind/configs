@@ -27,6 +27,13 @@
           "shared_inputs": []
         },
         {
+          "name": "kubernetes-tack-qa-suburban",
+          "root": "opentofu/kubernetes/tack-qa/suburban",
+          "workspace_id": "b0f8c30f-5ad7-445c-86a6-5f91e079889f",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "onepassword-connect",
           "root": "opentofu/onepassword/connect",
           "workspace_id": "5b3daf3b-27e7-48f7-9d13-8d324dcac944",
