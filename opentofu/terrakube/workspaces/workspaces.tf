@@ -45,13 +45,6 @@ locals {
       token_version = 1
       description   = "Proxmox host, networking, ACME, and guests on p8z68"
     }
-    poweredge-permissions = {
-      folder        = "/opentofu/poweredge/permissions"
-      auth_mode     = "connect"
-      op_token_item = "op-token-poweredge-permissions"
-      token_version = 1
-      description   = "Proxmox ACME certificate role ACL for poweredge"
-    }
     seaweedfs-prod = {
       folder        = "/opentofu/seaweedfs/prod"
       auth_mode     = "connect"
@@ -135,6 +128,13 @@ locals {
       op_token_item = "op-token-vp6670"
       token_version = 1
       description   = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
+    }
+    xr11 = {
+      folder        = "/opentofu/xr11"
+      auth_mode     = "connect"
+      op_token_item = "op-token-xr11"
+      token_version = 1
+      description   = "Proxmox host, networking, ACME, and base setup on xr11"
     }
   }
 }
