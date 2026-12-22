@@ -1,0 +1,69 @@
+# This file wires shared contracts, host inventory, overlay modules, and mail modules for xr11.
+
+module "contracts" {
+  source = "../modules/contracts/global"
+}
+
+module "host_inventory" {
+  source = "../hosts/xr11/host"
+}
+
+module "vault_proxmox_xr11" {
+  source = "../modules/contracts/vaults/proxmox_xr11"
+}
+
+module "vault_smtp2go_shared" {
+  source = "../modules/contracts/vaults/smtp2go_shared"
+}
+
+module "overlay" {
+  source = "../modules/overlay"
+
+  providers = {
+    proxmox = proxmox.access
+  }
+
+  ssh_host        = local.host.management_fqdn
+  remote_host     = local.host.management_fqdn
+  ssh_private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
+  automation_user = module.contracts.shared_vars.proxmox_api_user
+  acme_account    = local.acme_account
+  acme_plugin     = local.acme_plugin
+}
+
+module "overlay_grub" {
+  source = "../modules/overlay/grub"
+
+  ssh_host              = local.host.management_fqdn
+  remote_host           = local.host.management_fqdn
+  ssh_private_key       = data.onepassword_item.deployment_ssh_key.private_key_openssh
+  cmdline_linux_default = local.grub_cmdline_linux_default
+}
+
+module "unattended_upgrades" {
+  source = "../modules/unattended-upgrades"
+
+  mail_to = local.unattended_upgrades_mail_to
+}
+
+module "mail" {
+  source = "../modules/mail"
+
+  release_tag     = local.send_email_release_tag
+  sha256          = local.send_email_sha256
+  local_recipient = local.mail_local_recipient
+
+  depends_on = [linux_file_line.hosts]
+}
+
+module "smtp2go" {
+  source = "../modules/smtp2go"
+
+  api_key = data.onepassword_item.smtp2go_api_key.password
+}
+
+locals {
+  host             = module.host_inventory
+  api_token        = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
+  access_api_token = "${module.contracts.proxmox_access_token_principal}=${ephemeral.onepassword_item.proxmox_access_api_token.password}"
+}

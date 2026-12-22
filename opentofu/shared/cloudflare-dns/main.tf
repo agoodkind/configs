@@ -39,22 +39,6 @@ resource "cloudflare_dns_record" "static_silver" {
 locals {
 
   cloudflare_static_dns_records = {
-    "goodkind.io/A/poweredge.home.goodkind.io/561deda2" = {
-      zone    = "goodkind.io"
-      name    = local.poweredge_hypervisor.hostname
-      type    = "A"
-      content = local.poweredge_hypervisor.ipv4
-      ttl     = 1
-      proxied = false
-    }
-    "goodkind.io/AAAA/poweredge.home.goodkind.io/6e3b4e4f" = {
-      zone    = "goodkind.io"
-      name    = local.poweredge_hypervisor.hostname
-      type    = "AAAA"
-      content = local.poweredge_hypervisor.ipv6
-      ttl     = 1
-      proxied = false
-    }
     "goodkind.io/AAAA/berylax.goodkind.io/71fc9381" = {
       zone    = "goodkind.io"
       name    = "berylax.goodkind.io"

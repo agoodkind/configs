@@ -34,13 +34,12 @@ module "vault_cloudflare_shared" {
   source = "../../modules/contracts/vaults/cloudflare_shared"
 }
 
-module "poweredge_hypervisor" {
-  source = "../../modules/poweredge/services/poweredge_hypervisor"
+module "xr11_host" {
+  source = "../../hosts/xr11/host"
 }
 
 locals {
-  poweredge_hypervisor = module.poweredge_hypervisor.value
-  cloudflare_zone_ids  = module.contracts.cloudflare_zone_ids
+  cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
   infra_collingwood_k3s_hostname = format(
     local.infra_collingwood_k3s_format,
     local.infra_collingwood_k3s_prefix,
