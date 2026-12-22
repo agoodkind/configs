@@ -21,4 +21,6 @@ module "seaweedfs" {
   guest             = local.seaweedfs
   identities        = local.s3_identities
   s3_config_version = local.s3_config_version
+
+  depends_on = [pveguest_file.state_directory]
 }

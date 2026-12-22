@@ -31,3 +31,12 @@ locals {
     },
   ]
 }
+
+resource "pveguest_file" "state_directory" {
+  node    = local.seaweedfs.node
+  vmid    = local.seaweedfs.vmid
+  kind    = local.seaweedfs.kind
+  path    = "/etc/systemd/system/seaweedfs.service.d/storage.conf"
+  mode    = "0644"
+  content = file("${path.module}/storage.conf")
+}
