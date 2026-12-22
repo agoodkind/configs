@@ -24,6 +24,13 @@ locals {
       token_version = 1
       description   = "Collingwood production Tack K3s cluster and namespace deployer credentials"
     }
+    kubernetes-tack-qa-suburban = {
+      folder        = "/opentofu/kubernetes/tack-qa/suburban"
+      auth_mode     = "connect"
+      op_token_item = "op-token-kubernetes-tack-qa-suburban"
+      token_version = 1
+      description   = "Suburban QA Tack K3s cluster and namespace deployer credentials"
+    }
     onepassword-connect = {
       folder        = "/opentofu/onepassword/connect"
       auth_mode     = "service_account"
@@ -51,6 +58,13 @@ locals {
       op_token_item = "op-token-seaweedfs-prod"
       token_version = 1
       description   = "SeaweedFS S3 storage service on vp6670"
+    }
+    seaweedfs-qa = {
+      folder        = "/opentofu/seaweedfs/qa"
+      auth_mode     = "connect"
+      op_token_item = "op-token-seaweedfs-qa"
+      token_version = 1
+      description   = "SeaweedFS S3 storage service on p8z68"
     }
     shared-cloudflare-dns = {
       folder        = "/opentofu/shared/cloudflare-dns"
@@ -93,6 +107,13 @@ locals {
       op_token_item = "op-token-tack-prod"
       token_version = 1
       description   = "Tack production K3s cluster and workloads on vp6670"
+    }
+    tack-qa = {
+      folder        = "/opentofu/tack/qa"
+      auth_mode     = "connect"
+      op_token_item = "op-token-tack-qa"
+      token_version = 1
+      description   = "Tack QA K3s workloads on p8z68"
     }
     terrakube-service = {
       folder        = "/opentofu/terrakube/service"
