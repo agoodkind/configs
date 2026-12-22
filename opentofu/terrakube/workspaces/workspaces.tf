@@ -3,7 +3,7 @@
 locals {
   repository_url            = "https://github.com/agoodkind/configs.git"
   repository_branch         = "main"
-  tofu_version              = "1.13.12"
+  tofu_version              = "1.13.13"
   service_account_auth_mode = "service_account"
   connect_auth_mode         = "connect"
   connect_host_url_format   = "https://%s"
