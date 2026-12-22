@@ -1,0 +1,65 @@
+{
+  "bypass_actors": [
+    {
+      "actor_id": 6070323,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    }
+  ],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/main"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "Require pull requests on main",
+  "rules": [
+    {
+      "parameters": {
+        "allowed_merge_methods": [
+          "squash"
+        ],
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_extra_approval_for_unattributed_changes": true,
+        "require_last_push_approval": false,
+        "required_approving_review_count": 0,
+        "required_review_thread_resolution": true,
+        "required_reviewers": []
+      },
+      "type": "pull_request"
+    },
+    {
+      "parameters": {
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "OpenTofu format",
+            "integration_id": 15368
+          },
+          {
+            "context": "TFLint",
+            "integration_id": 15368
+          },
+          {
+            "context": "OpenTofu validate",
+            "integration_id": 15368
+          },
+          {
+            "context": "plan",
+            "integration_id": 15368
+          }
+        ],
+        "strict_required_status_checks_policy": true
+      },
+      "type": "required_status_checks"
+    },
+    {
+      "type": "required_signatures"
+    }
+  ],
+  "target": "branch"
+}
