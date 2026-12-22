@@ -13,6 +13,7 @@ resource "kubernetes_secret_v1" "application" {
 }
 
 locals {
+  tack_helm_timeout = 900
   application_helm_values = {
     workloadsEnabled  = var.application.workloads_enabled
     migrationsEnabled = var.application.migrations_enabled
@@ -67,6 +68,7 @@ resource "helm_release" "tack" {
   version    = var.chart_version
   atomic     = true
   wait       = true
+  timeout    = local.tack_helm_timeout
 
   values = [
     yamlencode(local.tack_helm_values)
@@ -74,6 +76,9 @@ resource "helm_release" "tack" {
 
   depends_on = [
     kubernetes_secret_v1.application,
+    helm_release.tidb,
+    helm_release.kafka,
+    helm_release.foundationdb,
     helm_release.opensearch,
   ]
 }
