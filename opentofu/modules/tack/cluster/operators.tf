@@ -20,6 +20,7 @@ locals {
   opensearch_operator_chart_version    = "3.0.14"
   storage_class_name                   = "local-path-retain"
   storage_provisioner                  = "rancher.io/local-path"
+  operator_helm_timeout                = 900
 }
 
 resource "kubernetes_storage_class_v1" "local_path_retain" {
@@ -40,6 +41,7 @@ resource "helm_release" "strimzi_kafka_operator" {
   version    = local.strimzi_chart_version
   atomic     = true
   wait       = true
+  timeout    = local.operator_helm_timeout
 }
 
 resource "kubernetes_secret_v1" "foundationdb_operator_backup" {
@@ -71,6 +73,7 @@ resource "helm_release" "foundationdb_operator" {
   version    = local.fdb_operator_chart_version
   atomic     = true
   wait       = true
+  timeout    = local.operator_helm_timeout
 
   values = [
     yamlencode(local.fdb_operator_helm_values),
@@ -87,6 +90,7 @@ resource "helm_release" "tidb_operator" {
   version    = local.tidb_operator_chart_version
   atomic     = true
   wait       = true
+  timeout    = local.operator_helm_timeout
 }
 
 resource "helm_release" "opensearch_operator" {
@@ -97,6 +101,7 @@ resource "helm_release" "opensearch_operator" {
   version    = local.opensearch_operator_chart_version
   atomic     = true
   wait       = true
+  timeout    = local.operator_helm_timeout
 
   values = [
     yamlencode({
