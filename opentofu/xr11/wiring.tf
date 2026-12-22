@@ -63,7 +63,5 @@ module "smtp2go" {
 }
 
 locals {
-  host             = module.host_inventory
-  api_token        = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
-  access_api_token = "${module.contracts.proxmox_access_token_principal}=${ephemeral.onepassword_item.proxmox_access_api_token.password}"
+  host = module.host_inventory
 }

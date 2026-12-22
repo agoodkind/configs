@@ -29,3 +29,9 @@ data "onepassword_item" "smtp2go_api_key" {
   vault = module.vault_smtp2go_shared.id
   title = "api-key"
 }
+
+locals {
+  token_separator  = "="
+  api_token        = "${module.contracts.proxmox_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_api_token.password}"
+  access_api_token = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_access_api_token.password}"
+}
