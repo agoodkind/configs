@@ -48,6 +48,13 @@
           "shared_inputs": []
         },
         {
+          "name": "seaweedfs-qa",
+          "root": "opentofu/seaweedfs/qa",
+          "workspace_id": "89b5e168-6d78-42eb-abca-bd03916b2de4",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "shared-cloudflare-dns",
           "root": "opentofu/shared/cloudflare-dns",
           "workspace_id": "0650a31f-81c2-4e9d-a161-6cafe8dfd3d4",
@@ -100,6 +107,13 @@
           "name": "vp6670",
           "root": "opentofu/vp6670",
           "workspace_id": "3e2e49f8-3857-46fe-83f3-1b5fc6217327",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "xr11",
+          "root": "opentofu/xr11",
+          "workspace_id": "37637377-2ec4-4c63-9f6b-ac542274222b",
           "enabled": true,
           "shared_inputs": []
         }
