@@ -25,7 +25,7 @@ module "overlay" {
 
   ssh_host        = local.host.management_fqdn
   remote_host     = local.host.management_fqdn
-  ssh_private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh
+  ssh_private_key = data.onepassword_item.deployment_ssh_key.password
   automation_user = module.contracts.shared_vars.proxmox_api_user
   acme_account    = local.acme_account
   acme_plugin     = local.acme_plugin
@@ -36,7 +36,7 @@ module "overlay_grub" {
 
   ssh_host              = local.host.management_fqdn
   remote_host           = local.host.management_fqdn
-  ssh_private_key       = data.onepassword_item.deployment_ssh_key.private_key_openssh
+  ssh_private_key       = data.onepassword_item.deployment_ssh_key.password
   cmdline_linux_default = local.grub_cmdline_linux_default
 }
 

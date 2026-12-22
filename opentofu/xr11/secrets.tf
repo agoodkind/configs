@@ -15,14 +15,18 @@ ephemeral "onepassword_item" "acme_cloudflare_token" {
   title = "acme-cloudflare-token"
 }
 
+locals {
+  deployment_key_title = "deployment-ssh-p384"
+}
+
 ephemeral "onepassword_item" "deployment_ssh_key" {
   vault = module.vault_proxmox_xr11.id
-  title = "deployment-ssh-key"
+  title = local.deployment_key_title
 }
 
 data "onepassword_item" "deployment_ssh_key" {
   vault = module.vault_proxmox_xr11.id
-  title = "deployment-ssh-key"
+  title = local.deployment_key_title
 }
 
 data "onepassword_item" "smtp2go_api_key" {
