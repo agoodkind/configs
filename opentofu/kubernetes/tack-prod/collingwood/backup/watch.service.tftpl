@@ -1,0 +1,14 @@
+# This unit runs TiDB checkpoint checks on SeaweedFS so operators can distinguish storage failures from reporting errors.
+[Unit]
+Description=Check production TiDB log backups
+After=network-online.target seaweedfs.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=${directory}
+RuntimeDirectory=${name}
+StateDirectory=${name}
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=2min
+ExecStart=/bin/bash ${directory}/check.sh ${api} ${recipient}
