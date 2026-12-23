@@ -4,19 +4,13 @@ name: Terrakube deployment queue
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      commit:
-        description: Full commit SHA on main to evaluate (defaults to workflow head SHA)
-        required: false
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
   group: terrakube-queue
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   submit:
@@ -34,5 +28,4 @@ jobs:
           persist-credentials: false
       - uses: agoodkind/tofu-workflows/actions/terrakube-queue@main
         with:
-          commit: ${{ inputs.commit }}
           comment-pr: 'true'
