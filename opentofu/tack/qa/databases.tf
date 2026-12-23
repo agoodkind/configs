@@ -22,7 +22,7 @@ locals {
     backup_secret_name        = "tack-tidb-backup"
     backup_secret_revision    = 1
     backup = {
-      schedule  = "0 4 * * *"
+      schedule  = ""
       retention = "72h"
       endpoint  = module.seaweedfs_contract.endpoint
       bucket    = module.seaweedfs_contract.bucket
