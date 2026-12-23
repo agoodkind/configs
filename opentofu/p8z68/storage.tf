@@ -1,4 +1,16 @@
-# This file defines Proxmox local storage directory configuration that p8z68 uses for templates, snippets, and images.
+# This file defines Proxmox storage that p8z68 uses for installation files and guest disks.
+
+resource "proxmox_storage_zfspool" "hdd" {
+  provider = proxmox.suburban
+
+  id             = "hdd-zfs"
+  zfs_pool       = "hddpool"
+  nodes          = [module.inventory.host.proxmox_node]
+  content        = ["images", "rootdir"]
+  blocksize      = "16k"
+  thin_provision = true
+  disable        = false
+}
 
 resource "proxmox_storage_directory" "local" {
   provider = proxmox.suburban

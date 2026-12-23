@@ -73,6 +73,19 @@ resource "proxmox_virtual_environment_vm" "server" {
     discard      = "on"
     iothread     = true
   }
+  dynamic "disk" {
+    for_each = var.vm_capacity.data_disks
+    content {
+      interface    = disk.key
+      datastore_id = disk.value.datastore_id
+      size         = disk.value.size_gib
+      serial       = disk.value.serial
+      backup       = disk.value.backup
+      replicate    = disk.value.replicate
+      discard      = "on"
+      iothread     = true
+    }
+  }
   dynamic "network_device" {
     for_each = var.guest.bridge == null ? [] : [var.guest.bridge]
     content {
