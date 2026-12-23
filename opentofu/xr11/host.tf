@@ -1,4 +1,4 @@
-# This file defines operating system settings that XR11 uses for host identification and routing.
+# This file defines host identity, Ethernet and DNS settings that XR11 uses for management access.
 
 locals {
   grub_cmdline_linux_default = "systemd.show_status=1"
@@ -23,4 +23,23 @@ resource "linux_file_line" "hosts" {
 resource "linux_hostname" "host" {
   name       = local.host.name
   depends_on = [linux_file_line.hosts]
+}
+
+resource "pveguest_host_network_interface" "management" {
+  node      = local.host.name
+  name      = local.host.management_interface
+  autostart = true
+  cidr      = local.host.management_ipv4_cidr
+  cidr6     = local.host.management_ipv6_cidr
+  gateway   = local.host.management_ipv4_gateway
+
+  depends_on = [module.network_access]
+}
+
+resource "proxmox_virtual_environment_dns" "host" {
+  node_name = local.host.name
+  domain    = local.host.management_domain
+  servers   = local.host.dns_servers
+
+  depends_on = [module.network_access]
 }
