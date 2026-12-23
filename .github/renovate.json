@@ -174,7 +174,8 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^opentofu/modules/overlay/main\\.tf$/"
+        "/^opentofu/modules/overlay/main\\.tf$/",
+        "/^opentofu/modules/proxmox/network-access/main\\.tf$/"
       ],
       "matchStrings": [
         "(?m)overlay_version\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
