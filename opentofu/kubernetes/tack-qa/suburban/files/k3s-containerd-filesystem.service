@@ -1,0 +1,13 @@
+# This unit prepares a blank second disk for containerd on a new QA server.
+[Unit]
+Description=Prepare the containerd filesystem
+DefaultDependencies=no
+BindsTo=dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi1.device
+After=dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi1.device
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-makefs ext4 /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
