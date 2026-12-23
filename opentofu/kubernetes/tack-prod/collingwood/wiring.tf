@@ -35,6 +35,14 @@ module "cluster_contract" {
   vmnet_domain = module.site.networks.vmnet.domain
 }
 
+locals {
+  monitor_ca  = module.cluster_contract.cluster_ca_certificate
+  monitor_api = "${module.cluster_contract.api_endpoint}${local.monitor_endpoint}"
+  monitor_writes = {
+    for name, config in pveguest_file.monitor : name => config.write_id
+  }
+}
+
 module "k3s" {
   source = "../../../modules/platform/k3s"
 
