@@ -23,8 +23,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - uses: agoodkind/tofu-workflows/actions/terrakube-plan@main
+        with:
+          checkout: 'true'
