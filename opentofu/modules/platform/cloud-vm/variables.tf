@@ -41,11 +41,18 @@ variable "network_data_file_id" {
 }
 
 variable "vm_capacity" {
-  description = "Set the k3s VM CPU cores, memory in MiB, and root disk size in GiB."
+  description = "Set VM cores, memory in MiB, root disk size in GiB, and additional disks by interface."
   type = object({
     cores      = number
     memory_mib = number
     disk_gib   = number
+    data_disks = optional(map(object({
+      datastore_id = string
+      size_gib     = number
+      serial       = string
+      backup       = bool
+      replicate    = bool
+    })), {})
   })
 }
 

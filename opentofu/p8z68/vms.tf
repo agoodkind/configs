@@ -1,4 +1,16 @@
-# This file defines Debian cloud image download that p8z68 uses to provision Suburban QA virtual machines.
+# This file defines a Debian image and additional disks that p8z68 uses to provision virtual machines.
+
+locals {
+  vm_data_disks = [{
+    vmid         = 227
+    interface    = "scsi1"
+    datastore_id = "slow-zfs"
+    size_gib     = 48
+    serial       = "vm227-runtime"
+    backup       = false
+    replicate    = false
+  }]
+}
 
 resource "proxmox_download_file" "debian" {
   provider           = proxmox.suburban

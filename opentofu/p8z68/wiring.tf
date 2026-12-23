@@ -94,6 +94,9 @@ module "vm" {
     cores      = each.value.cores
     memory_mib = each.value.memory_mib
     disk_gib   = each.value.disk_gib
+    data_disks = {
+      for disk in local.vm_data_disks : disk.interface => disk if disk.vmid == each.value.vmid
+    }
   }
 
   initialization = {
