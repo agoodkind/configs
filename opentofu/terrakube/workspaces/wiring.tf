@@ -20,6 +20,11 @@ locals {
     name => workspace.id
   }
 
+  workspace_state_keys = {
+    for name, id in local.workspace_ids :
+    name => format(local.state_key_format, terrakube_organization.goodkind_io.id, id)
+  }
+
   workspace_token_values = {
     for name, item in ephemeral.onepassword_item.workspace_token :
     name => trimspace(item.password)
