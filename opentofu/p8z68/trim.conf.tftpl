@@ -1,0 +1,6 @@
+# This override keeps per-pool TRIM jobs on separate nights even after a reboot.
+[Timer]
+OnCalendar=
+OnCalendar=${schedule}
+RandomizedDelaySec=0
+Persistent=false
