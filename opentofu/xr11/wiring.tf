@@ -31,6 +31,24 @@ module "overlay" {
   acme_plugin     = local.acme_plugin
 }
 
+module "network_access" {
+  source = "../modules/proxmox/network-access"
+
+  providers = {
+    proxmox = proxmox.access
+  }
+
+  ssh_host        = local.host.management_fqdn
+  ssh_private_key = data.onepassword_item.deployment_ssh_key.password
+  automation_user = module.contracts.shared_vars.proxmox_api_user
+  ethernet_interfaces = {
+    (local.host.name) = [local.host.management_interface]
+  }
+  dns_node = local.host.name
+
+  depends_on = [module.overlay]
+}
+
 module "overlay_grub" {
   source = "../modules/overlay/grub"
 
