@@ -1,0 +1,12 @@
+# This mount gives containerd a separate disk for images and writable layers.
+[Unit]
+Description=Mount the containerd disk
+Requires=k3s-containerd-filesystem.service
+After=k3s-containerd-filesystem.service
+
+[Mount]
+What=/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+Where=/var/lib/rancher/k3s/agent/containerd
+Type=ext4
+Options=noatime
+DirectoryMode=0700

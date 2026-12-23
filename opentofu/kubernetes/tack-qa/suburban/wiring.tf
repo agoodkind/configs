@@ -34,6 +34,8 @@ module "cluster_contract" {
 module "k3s" {
   source = "../../../modules/platform/k3s"
 
+  depends_on = [pveguest_file.runtime_unit]
+
   servers           = local.k3s_servers
   initial_server    = local.k3s_initial_server
   ca_hash           = local.k3s_ca_hash
