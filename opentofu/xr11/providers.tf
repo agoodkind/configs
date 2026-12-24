@@ -7,7 +7,7 @@ terraform {
     linux       = { source = "labbs/linux", version = "1.3.0" }
     onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
     proxmox     = { source = "bpg/proxmox", version = "0.127.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.16" }
+    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.18" }
     remote      = { source = "tenstad/remote", version = ">= 0.2.1" }
   }
 }
@@ -34,9 +34,10 @@ provider "proxmox" {
 
 provider "pveguest" {
   nodes = { (local.host.name) = {
-    endpoint  = local.host.api_endpoint
-    api_token = local.api_token
-    insecure  = true
+    endpoint     = local.host.api_endpoint
+    api_token    = local.api_token
+    insecure     = true
+    ethernet_api = "scoped"
   } }
   smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
 }
