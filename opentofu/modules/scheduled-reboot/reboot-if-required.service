@@ -1,0 +1,8 @@
+# This unit reboots a Proxmox host for reboot-if-required.timer when installed updates require a reboot.
+[Unit]
+Description=Reboot when installed updates require it
+ConditionPathExists=/run/reboot-required
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl reboot
