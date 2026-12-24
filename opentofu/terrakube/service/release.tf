@@ -52,19 +52,20 @@ locals {
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
   chart_values = trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
-    api_hostname       = local.api_hostname
-    dashboard_hostname = local.dashboard_hostname
-    registry_hostname  = local.registry_hostname
-    issuer             = local.dex_issuer
-    dex_client_id      = local.dex_client_id
-    admin_group        = local.admin_group
-    database           = local.database
-    storage_endpoint   = local.storage_endpoint
-    storage_region     = local.storage_region
-    storage_bucket     = local.storage_bucket
-    java_tool_options  = local.java_tool_options
-    secret_revision    = local.secret_revision
-    valkey_tag         = local.valkey_tag
+    api_hostname          = local.api_hostname
+    dashboard_hostname    = local.dashboard_hostname
+    registry_hostname     = local.registry_hostname
+    issuer                = local.dex_issuer
+    dex_client_id         = local.dex_client_id
+    admin_group           = local.admin_group
+    database              = local.database
+    storage_endpoint      = local.storage_endpoint
+    storage_region        = local.storage_region
+    storage_bucket        = local.storage_bucket
+    java_tool_options     = local.java_tool_options
+    secret_revision       = local.secret_revision
+    valkey_tag            = local.valkey_tag
+    cloudflare_mesh_image = local.cloudflare_mesh_image
   }))
 
   api_origin              = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"

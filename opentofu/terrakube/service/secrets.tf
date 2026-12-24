@@ -5,11 +5,13 @@ locals {
   k8s_cluster_ca_title               = "k8s-cluster-ca"
   k8s_deployer_token_title           = "k8s-deployer-token"
   cloudflare_service_api_token_title = "cloudflare-service-api-token"
+  mesh_node_token_title              = "mesh-node-token"
   lookup_default                     = null
   secret_revision                    = "1"
   secret_revision_number             = 1
 
   secret_names = toset([
+    "cloudflare-mesh",
     "terrakube-api-secrets",
     "terrakube-executor-secrets",
     "terrakube-registry-secrets",
@@ -84,6 +86,11 @@ ephemeral "onepassword_item" "s3_secret_key" {
   title = "s3-secret-key"
 }
 
+ephemeral "onepassword_item" "mesh_node_token" {
+  vault = data.onepassword_vault.terrakube.uuid
+  title = local.mesh_node_token_title
+}
+
 resource "kubernetes_secret_v1" "terrakube" {
   for_each = local.secret_names
 
@@ -107,6 +114,7 @@ locals {
     login_password_hash     = trimspace(ephemeral.onepassword_item.login_password_hash.password)
     s3_access_key           = trimspace(ephemeral.onepassword_item.s3_access_key.password)
     s3_secret_key           = trimspace(ephemeral.onepassword_item.s3_secret_key.password)
+    mesh_node_token         = trimspace(ephemeral.onepassword_item.mesh_node_token.password)
   }
 
   signing_secret = base64encode(local.credentials.internal_secret)
@@ -142,6 +150,9 @@ locals {
   }
 
   base_terrakube_secrets = {
+    cloudflare-mesh = {
+      MESH_NODE_TOKEN = local.credentials.mesh_node_token
+    }
     terrakube-executor-secrets = {
       InternalSecret              = local.signing_secret
       TerrakubeRedisPassword      = local.credentials.valkey_password
