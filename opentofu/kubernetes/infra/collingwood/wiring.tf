@@ -21,7 +21,7 @@ module "k3s" {
   initial_server               = local.k3s_initial_server
   tls_sans                     = local.k3s_tls_sans
   k3s_artifact                 = local.k3s_artifact
-  cluster_network              = local.k3s_wired_cluster_network
+  cluster_network              = local.k3s_cluster_network
   snapshots_enabled            = local.k3s_snapshots_enabled
   server_token                 = local.k3s_server_token
   server_token_version         = local.k3s_server_token_version
@@ -89,15 +89,7 @@ locals {
     module.site.networks.vmnet.domain,
   )
 
-  k3s_api_endpoint = format(local.k3s_api_endpoint_format, local.k3s_api_hostname)
-  k3s_wired_cluster_network = {
-    pod_cidr     = local.k3s_cluster_network.pod_cidr
-    service_cidr = local.k3s_cluster_network.service_cidr
-    dns_address  = local.k3s_cluster_network.dns_address
-    ipv4 = merge(local.k3s_cluster_network.ipv4, {
-      node_cidr = module.site.networks.vmnet.ipv4
-    })
-  }
+  k3s_api_endpoint             = format(local.k3s_api_endpoint_format, local.k3s_api_hostname)
   k3s_tls_sans                 = [local.k3s_api_hostname]
   k3s_cluster_ca_certificate   = one(ephemeral.onepassword_item.cluster_ca_certificate.file).content
   k3s_admin_client_certificate = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
