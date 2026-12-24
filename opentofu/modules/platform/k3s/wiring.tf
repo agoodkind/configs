@@ -3,10 +3,9 @@ locals {
   initial_server     = var.servers[local.initial_server_key]
   initial_endpoint   = "https://[${local.initial_server.address}]:6443"
 
-  dual_stack      = var.cluster_network.ipv4 != null
-  ipv4_node_cidrs = compact([try(var.cluster_network.ipv4.node_cidr, null)])
-  cluster_cidr    = local.dual_stack ? "${var.cluster_network.pod_cidr},${var.cluster_network.ipv4.pod_cidr}" : var.cluster_network.pod_cidr
-  service_cidr    = local.dual_stack ? "${var.cluster_network.service_cidr},${var.cluster_network.ipv4.service_cidr}" : var.cluster_network.service_cidr
+  ipv4_node_cidrs = compact([try(var.cluster_network.ipv4.node_cidr, local.null_value)])
+  cluster_cidr    = join(local.cidr_separator, compact([var.cluster_network.pod_cidr, try(var.cluster_network.ipv4.pod_cidr, local.null_value)]))
+  service_cidr    = join(local.cidr_separator, compact([var.cluster_network.service_cidr, try(var.cluster_network.ipv4.service_cidr, local.null_value)]))
 
   all_guests = merge(var.servers, var.agents)
 
