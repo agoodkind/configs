@@ -26,6 +26,7 @@ locals {
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
       { for key, value in { "server" = local.initial_endpoint } : key => value if name != local.initial_server_key },
       { for key, value in { "node-ip" = guest.address } : key => value if !local.dual_stack },
+      { for ipv4_address in compact([guest.ipv4_address]) : local.node_ip_key => format(local.dual_stack_node_ip_format, guest.address, ipv4_address) if local.dual_stack },
       {
         "secrets-encryption"    = true
         "node-name"             = guest.hostname
@@ -61,6 +62,7 @@ locals {
   agent_configurations = {
     for name, guest in var.agents : name => merge(
       { for key, value in { (local.node_ip_key) = guest.address } : key => value if !local.dual_stack },
+      { for ipv4_address in compact([guest.ipv4_address]) : local.node_ip_key => format(local.dual_stack_node_ip_format, guest.address, ipv4_address) if local.dual_stack },
       {
         (local.server_key)     = local.initial_endpoint
         (local.node_name_key)  = guest.hostname

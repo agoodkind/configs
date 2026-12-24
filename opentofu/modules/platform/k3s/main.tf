@@ -6,13 +6,14 @@ terraform {
 }
 
 locals {
-  node_ip_key            = "node-ip"
-  server_key             = "server"
-  node_name_key          = "node-name"
-  token_file_key         = "token-file"
-  agent_token_path       = "/etc/rancher/k3s/agent-token"
-  ca_token_prefix_format = "K10%s::server:"
-  empty_token_prefix     = ""
+  node_ip_key               = "node-ip"
+  dual_stack_node_ip_format = "%s,%s"
+  server_key                = "server"
+  node_name_key             = "node-name"
+  token_file_key            = "token-file"
+  agent_token_path          = "/etc/rancher/k3s/agent-token"
+  ca_token_prefix_format    = "K10%s::server:"
+  empty_token_prefix        = ""
 }
 
 module "runtime" {

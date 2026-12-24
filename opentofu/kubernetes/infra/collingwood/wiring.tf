@@ -91,10 +91,11 @@ locals {
 
   k3s_agents = {
     (local.worker_guest.name) = {
-      node     = local.worker_guest.node
-      vmid     = local.worker_guest.vmid
-      hostname = local.worker_guest.hostname
-      address  = local.worker_guest.address
+      node         = local.worker_guest.node
+      vmid         = local.worker_guest.vmid
+      hostname     = local.worker_guest.hostname
+      address      = local.worker_guest.address
+      ipv4_address = cidrhost(module.site.networks.vmnet.ipv4, local.worker_guest.vmid)
     }
   }
 
