@@ -55,6 +55,35 @@ executor:
       value: ${jsonencode(storage_region)}
     - name: JAVA_TOOL_OPTIONS
       value: ${jsonencode(java_tool_options)}
+  initContainers:
+    - name: cloudflare-mesh
+      image: ${jsonencode(cloudflare_mesh_image)}
+      restartPolicy: Always
+      env:
+        - name: MESH_NODE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: cloudflare-mesh
+              key: MESH_NODE_TOKEN
+        - name: SRCNAT_ENABLED
+          value: "true"
+      securityContext:
+        capabilities:
+          add:
+            - NET_ADMIN
+            - NET_RAW
+      volumeMounts:
+        - name: tun
+          mountPath: /dev/net/tun
+        - name: mesh-data
+          mountPath: /var/lib/cloudflare-warp
+  volumes:
+    - name: tun
+      hostPath:
+        path: /dev/net/tun
+        type: CharDevice
+    - name: mesh-data
+      emptyDir: {}
 registry:
   existingSecret: true
   env:
