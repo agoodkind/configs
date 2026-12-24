@@ -53,6 +53,7 @@ variable "cluster_network" {
     service_cidr = string
     dns_address  = string
     ipv4 = optional(object({
+      node_cidr    = string
       pod_cidr     = string
       service_cidr = string
     }))
