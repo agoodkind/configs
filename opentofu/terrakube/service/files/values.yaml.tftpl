@@ -55,6 +55,7 @@ executor:
       value: ${jsonencode(storage_region)}
     - name: JAVA_TOOL_OPTIONS
       value: ${jsonencode(java_tool_options)}
+  # Remove this cloudflare-mesh sidecar after redesigning the network and replacing Beryl AX.
   initContainers:
     - name: cloudflare-mesh
       image: ${jsonencode(cloudflare_mesh_image)}
