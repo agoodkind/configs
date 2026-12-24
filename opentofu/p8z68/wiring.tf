@@ -140,6 +140,12 @@ module "base" {
   depends_on = [proxmox_virtual_environment_container.guest, module.vm]
 }
 
+module "scheduled_reboot" {
+  source = "../modules/scheduled-reboot"
+
+  schedule = local.reboot_schedule
+}
+
 locals {
   shared_vars                    = module.contracts.shared_vars
   proxmox_token_principal        = module.contracts.proxmox_token_principal

@@ -1,0 +1,10 @@
+# This timer starts reboot-if-required.service in a weekly window so Proxmox hosts reboot on separate nights.
+[Unit]
+Description=Weekly reboot window for installed updates
+
+[Timer]
+OnCalendar=${schedule}
+Persistent=false
+
+[Install]
+WantedBy=timers.target

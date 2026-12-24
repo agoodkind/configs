@@ -80,6 +80,12 @@ module "smtp2go" {
   api_key = data.onepassword_item.smtp2go_api_key.password
 }
 
+module "scheduled_reboot" {
+  source = "../modules/scheduled-reboot"
+
+  schedule = local.reboot_schedule
+}
+
 locals {
   host = module.host_inventory
 }

@@ -88,6 +88,12 @@ module "vf_mapping" {
   pci  = each.value.pci
 }
 
+module "scheduled_reboot" {
+  source = "../modules/scheduled-reboot"
+
+  schedule = local.reboot_schedule
+}
+
 locals {
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
