@@ -3,9 +3,27 @@ locals {
   initial_server     = var.servers[local.initial_server_key]
   initial_endpoint   = "https://[${local.initial_server.address}]:6443"
 
-  dual_stack   = var.cluster_network.ipv4 != null
-  cluster_cidr = local.dual_stack ? "${var.cluster_network.pod_cidr},${var.cluster_network.ipv4.pod_cidr}" : var.cluster_network.pod_cidr
-  service_cidr = local.dual_stack ? "${var.cluster_network.service_cidr},${var.cluster_network.ipv4.service_cidr}" : var.cluster_network.service_cidr
+  ipv4_node_cidrs = compact([try(var.cluster_network.ipv4.node_cidr, local.null_value)])
+
+  cluster_cidr = join(local.cidr_separator, compact([
+    var.cluster_network.pod_cidr,
+    try(var.cluster_network.ipv4.pod_cidr, local.null_value),
+  ]))
+
+  service_cidr = join(local.cidr_separator, compact([
+    var.cluster_network.service_cidr,
+    try(var.cluster_network.ipv4.service_cidr, local.null_value),
+  ]))
+
+  node_ips = {
+    for name, guest in merge(var.servers, var.agents) : name => join(
+      local.cidr_separator,
+      concat(
+        [guest.address],
+        [for cidr in local.ipv4_node_cidrs : cidrhost(cidr, guest.vmid)],
+      ),
+    )
+  }
 
   snapshot_configuration = {
     "etcd-snapshot-compress"      = true
@@ -25,8 +43,8 @@ locals {
     for name, guest in var.servers : name => merge(
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
       { for key, value in { "server" = local.initial_endpoint } : key => value if name != local.initial_server_key },
-      { for key, value in { "node-ip" = guest.address } : key => value if !local.dual_stack },
       {
+        (local.node_ip_key)     = lookup(local.node_ips, name, guest.address)
         "secrets-encryption"    = true
         "node-name"             = guest.hostname
         "advertise-address"     = guest.address
@@ -59,14 +77,12 @@ locals {
   agent_token_prefix = lookup(local.agent_ca_prefixes, local.server_key, local.empty_token_prefix)
 
   agent_configurations = {
-    for name, guest in var.agents : name => merge(
-      { for key, value in { (local.node_ip_key) = guest.address } : key => value if !local.dual_stack },
-      {
-        (local.server_key)     = local.initial_endpoint
-        (local.node_name_key)  = guest.hostname
-        (local.token_file_key) = local.agent_token_path
-      },
-    )
+    for name, guest in var.agents : name => {
+      (local.node_ip_key)    = lookup(local.node_ips, name, guest.address)
+      (local.server_key)     = local.initial_endpoint
+      (local.node_name_key)  = guest.hostname
+      (local.token_file_key) = local.agent_token_path
+    }
   }
 
   servers = {

@@ -16,6 +16,7 @@ locals {
     service_cidr = "fd42:696e:6672:200::/112"
     dns_address  = "fd42:696e:6672:200::a"
     ipv4 = {
+      node_cidr    = module.site.networks.vmnet.ipv4
       pod_cidr     = "10.42.0.0/16"
       service_cidr = "10.43.0.0/16"
     }
