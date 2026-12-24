@@ -11,20 +11,14 @@ resource "pveguest_host_network_interface" "guest_port" {
   node       = local.host.name
   name       = local.host.guest_port
   autostart  = true
-  depends_on = [linux_sysctl.host]
-}
-
-resource "proxmox_network_applier" "guest_port" {
-  node_name  = local.host.name
-  on_destroy = false
-  triggers   = { interface = pveguest_host_network_interface.guest_port.change_id }
+  depends_on = [linux_sysctl.host, module.network_access]
 }
 
 resource "pveguest_host_sriov" "guests" {
-  node       = local.host.name
-  ifname     = local.host.guest_port
+  node       = pveguest_host_network_interface.guest_port.node
+  ifname     = pveguest_host_network_interface.guest_port.name
   numvfs     = local.host.guest_port_vfs
-  depends_on = [proxmox_network_applier.guest_port, module.overlay, module.overlay_sriov]
+  depends_on = [module.overlay_sriov]
 }
 
 resource "pveguest_host_sriov_vf" "guest" {
