@@ -28,4 +28,6 @@ resource "proxmox_virtual_environment_dns" "host" {
   node_name = local.host.name
   domain    = local.host.management_domain
   servers   = local.host.dns_servers
+
+  depends_on = [module.network_access]
 }

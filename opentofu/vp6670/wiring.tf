@@ -48,6 +48,7 @@ module "network_access" {
   ethernet_interfaces = {
     (local.host.name) = [local.host.management_interface, local.host.guest_port]
   }
+  dns_node = local.host.name
 
   depends_on = [module.overlay]
 }
@@ -95,6 +96,8 @@ module "scheduled_reboot" {
 }
 
 locals {
+  node_roles = toset(concat(local.node_retained_roles, [proxmox_virtual_environment_role.access_network.role_id]))
+
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
     guest_name => vf.pci
