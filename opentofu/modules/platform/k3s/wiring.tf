@@ -4,19 +4,24 @@ locals {
   initial_endpoint   = "https://[${local.initial_server.address}]:6443"
 
   ipv4_node_cidrs = compact([try(var.cluster_network.ipv4.node_cidr, local.null_value)])
-  cluster_cidr    = join(local.cidr_separator, compact([var.cluster_network.pod_cidr, try(var.cluster_network.ipv4.pod_cidr, local.null_value)]))
-  service_cidr    = join(local.cidr_separator, compact([var.cluster_network.service_cidr, try(var.cluster_network.ipv4.service_cidr, local.null_value)]))
 
-  all_guests = merge(var.servers, var.agents)
+  cluster_cidr = join(local.cidr_separator, compact([
+    var.cluster_network.pod_cidr,
+    try(var.cluster_network.ipv4.pod_cidr, local.null_value),
+  ]))
+
+  service_cidr = join(local.cidr_separator, compact([
+    var.cluster_network.service_cidr,
+    try(var.cluster_network.ipv4.service_cidr, local.null_value),
+  ]))
 
   node_ips = {
-    for name, guest in local.all_guests : name => lookup(
-      {
-        for cidr in local.ipv4_node_cidrs :
-        local.node_ip_key => format(local.dual_stack_node_ip_format, guest.address, cidrhost(cidr, guest.vmid))
-      },
-      local.node_ip_key,
-      guest.address,
+    for name, guest in merge(var.servers, var.agents) : name => join(
+      local.cidr_separator,
+      concat(
+        [guest.address],
+        [for cidr in local.ipv4_node_cidrs : cidrhost(cidr, guest.vmid)],
+      ),
     )
   }
 
