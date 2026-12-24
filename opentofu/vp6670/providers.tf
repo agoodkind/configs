@@ -34,9 +34,10 @@ provider "proxmox" {
 
 provider "pveguest" {
   nodes = { (local.host.name) = {
-    endpoint  = local.host.api_endpoint
-    api_token = local.api_token
-    insecure  = true
+    endpoint     = local.host.api_endpoint
+    api_token    = local.api_token
+    insecure     = true
+    ethernet_api = "scoped"
   } }
   smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
 }

@@ -1,3 +1,5 @@
+# This file defines host identity and network settings that vp6670 uses for management access.
+
 resource "pveguest_host_network_interface" "management" {
   node      = local.host.name
   name      = local.host.management_interface
@@ -5,12 +7,8 @@ resource "pveguest_host_network_interface" "management" {
   cidr      = local.host.management_ipv4_cidr
   cidr6     = local.host.management_ipv6_cidr
   gateway   = local.host.management_ipv4_gateway
-}
 
-resource "proxmox_network_applier" "management" {
-  node_name  = local.host.name
-  on_destroy = false
-  triggers   = { interface = pveguest_host_network_interface.management.change_id }
+  depends_on = [module.network_access]
 }
 
 resource "linux_file_line" "hosts" {
