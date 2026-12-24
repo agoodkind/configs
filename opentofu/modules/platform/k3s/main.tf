@@ -7,6 +7,7 @@ terraform {
 
 locals {
   node_ip_key            = "node-ip"
+  node_ip_separator      = ","
   server_key             = "server"
   node_name_key          = "node-name"
   token_file_key         = "token-file"

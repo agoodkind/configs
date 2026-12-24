@@ -21,11 +21,18 @@ locals {
     "etcd-s3-region"              = try(var.snapshot.region, null)
   }
 
+  node_ip_settings = {
+    for name, guest in merge(var.servers, var.agents) : name => {
+      for key, value in { (local.node_ip_key) = join(local.node_ip_separator, compact([guest.address, guest.ipv4_address])) } :
+      key => value if !local.dual_stack || guest.ipv4_address != null
+    }
+  }
+
   cluster_configurations = {
     for name, guest in var.servers : name => merge(
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
       { for key, value in { "server" = local.initial_endpoint } : key => value if name != local.initial_server_key },
-      { for key, value in { "node-ip" = guest.address } : key => value if !local.dual_stack },
+      lookup(local.node_ip_settings, name, {}),
       {
         "secrets-encryption"    = true
         "node-name"             = guest.hostname
@@ -60,7 +67,7 @@ locals {
 
   agent_configurations = {
     for name, guest in var.agents : name => merge(
-      { for key, value in { (local.node_ip_key) = guest.address } : key => value if !local.dual_stack },
+      lookup(local.node_ip_settings, name, {}),
       {
         (local.server_key)     = local.initial_endpoint
         (local.node_name_key)  = guest.hostname
