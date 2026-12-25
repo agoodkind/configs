@@ -31,6 +31,15 @@ variable "ssh_private_key" {
   description = "OpenSSH private key for root SSH access to a hypervisor."
   type        = string
   sensitive   = true
+  ephemeral   = true
+}
+
+variable "remote_file_auth" {
+  description = "SSH credentials for remote_file resources, supplied directly or by environment variable name."
+  type = object({
+    private_key         = optional(string)
+    private_key_env_var = optional(string)
+  })
 }
 
 variable "automation_user" {
@@ -131,9 +140,10 @@ resource "remote_file" "templates" {
   for_each = local.template_sources
 
   conn {
-    host        = var.remote_host
-    user        = "root"
-    private_key = var.ssh_private_key
+    host                = var.remote_host
+    user                = "root"
+    private_key         = var.remote_file_auth.private_key
+    private_key_env_var = var.remote_file_auth.private_key_env_var
   }
 
   path        = "${local.template_directory}/${basename(each.key)}"
@@ -145,9 +155,10 @@ resource "remote_file" "templates" {
 
 resource "remote_file" "script" {
   conn {
-    host        = var.remote_host
-    user        = "root"
-    private_key = var.ssh_private_key
+    host                = var.remote_host
+    user                = "root"
+    private_key         = var.remote_file_auth.private_key
+    private_key_env_var = var.remote_file_auth.private_key_env_var
   }
 
   path        = local.script
@@ -161,9 +172,10 @@ resource "remote_file" "patches" {
   for_each = local.patch_sources
 
   conn {
-    host        = var.remote_host
-    user        = "root"
-    private_key = var.ssh_private_key
+    host                = var.remote_host
+    user                = "root"
+    private_key         = var.remote_file_auth.private_key
+    private_key_env_var = var.remote_file_auth.private_key_env_var
   }
 
   path        = "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"

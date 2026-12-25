@@ -23,12 +23,13 @@ module "overlay" {
     proxmox = proxmox.access
   }
 
-  ssh_host        = local.host.management_fqdn
-  remote_host     = local.host.management_fqdn
-  ssh_private_key = data.onepassword_item.deployment_ssh_key.password
-  automation_user = module.contracts.shared_vars.proxmox_api_user
-  acme_account    = local.acme_account
-  acme_plugin     = local.acme_plugin
+  ssh_host         = local.host.management_fqdn
+  remote_host      = local.host.management_fqdn
+  ssh_private_key  = ephemeral.onepassword_item.deployment_ssh_key.password
+  remote_file_auth = { private_key = data.onepassword_item.deployment_ssh_key.password }
+  automation_user  = module.contracts.shared_vars.proxmox_api_user
+  acme_account     = local.acme_account
+  acme_plugin      = local.acme_plugin
 }
 
 module "network_access" {
@@ -38,9 +39,10 @@ module "network_access" {
     proxmox = proxmox.access
   }
 
-  ssh_host        = local.host.management_fqdn
-  ssh_private_key = data.onepassword_item.deployment_ssh_key.password
-  automation_user = module.contracts.shared_vars.proxmox_api_user
+  ssh_host         = local.host.management_fqdn
+  ssh_private_key  = ephemeral.onepassword_item.deployment_ssh_key.password
+  remote_file_auth = { private_key = data.onepassword_item.deployment_ssh_key.password }
+  automation_user  = module.contracts.shared_vars.proxmox_api_user
   ethernet_interfaces = {
     (local.host.name) = [local.host.management_interface]
   }
