@@ -10,6 +10,12 @@ terraform {
 
 provider "onepassword" {}
 
+provider "onepassword" {
+  alias         = "vp6670"
+  connect_url   = local.connect_host_url
+  connect_token = local.workspace_token_values.vp6670
+}
+
 provider "terrakube" {
   endpoint = "https://${module.terrakube_contracts.api_hostname}"
   token    = trimspace(ephemeral.onepassword_item.terrakube_api_token.password)
