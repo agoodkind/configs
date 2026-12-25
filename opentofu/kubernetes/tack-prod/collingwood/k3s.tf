@@ -30,7 +30,7 @@ locals {
   k3s_registry_credentials_version = 1
   ghcr_registry_url                = "oci://ghcr.io"
   deployer_token_title             = "k8s-deployer-token-collingwood"
-  tidb_operator_chart_version      = "1.6.6-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
+  tidb_operator_chart_version      = "1.7.0-alpha.14-sha.de49a43dc464fd62f9f76f0a6e127fc601c90a07"
   fdb_backup = {
     host            = local.seaweedfs.hostname
     secret_name     = "tack-foundationdb-operator-backup"
