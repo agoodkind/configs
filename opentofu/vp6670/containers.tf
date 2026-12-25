@@ -73,9 +73,10 @@ resource "pveguest_network_interface" "eth0" {
   name        = local.host.lxc_interface
   mac         = each.value.mac
   phase       = "active"
-  dhcp4       = true
+  dhcp4       = false
   slaac       = true
-  addresses   = [each.value.cidr]
+  addresses   = [each.value.ipv4_cidr, each.value.cidr]
+  gateway4    = each.value.ipv4_gateway
   dns_servers = local.host.dns_servers
   depends_on  = [pveguest_apt_packages.network]
 }

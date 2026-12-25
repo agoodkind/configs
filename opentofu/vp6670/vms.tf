@@ -25,9 +25,10 @@ resource "proxmox_virtual_environment_file" "vm_network" {
         eth0 = {
           match       = { macaddress = each.value.mac }
           set-name    = "eth0"
-          dhcp4       = true
+          dhcp4       = false
           accept-ra   = true
-          addresses   = [each.value.cidr]
+          addresses   = [each.value.ipv4_cidr, each.value.cidr]
+          routes      = [{ to = "default", via = each.value.ipv4_gateway }]
           nameservers = { addresses = local.host.dns_servers }
         }
       }
