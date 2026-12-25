@@ -1,0 +1,21 @@
+# This file defines literal virtual machine and base configuration settings that vp6670-infra passes to guest modules.
+
+locals {
+  lookup_default        = ""
+  proxmox_token_format  = "%s=%s"
+  shared_cloud_image_id = "local:import/debian-13-generic-amd64-20261103-2651.qcow2"
+  vm_datastore_id       = "local-lvm"
+  vm_image_datastore    = "local"
+  vm_snippet_datastore  = "local"
+  vm_cloud_image        = null
+  vm_public_keys        = []
+  vm_packages           = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
+  base_public_keys      = []
+  base_authorized_keys  = []
+  base_restricted_keys  = []
+  base_wait_online      = null
+  base_timezone         = "America/Los_Angeles"
+  base_password_version = 1
+  base_updater_run      = true
+  base_updater_delay    = 300
+}
