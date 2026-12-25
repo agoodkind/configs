@@ -32,6 +32,7 @@ provider "proxmox" {
   insecure  = true
 }
 
+# LAB-234 verifies this workspace after vp6670 removed broad deployment permissions.
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint     = local.host.api_endpoint

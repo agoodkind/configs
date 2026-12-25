@@ -52,6 +52,7 @@ provider "cloudflare" {
   api_token = cloudflare_account_token.warp_connector.value
 }
 
+# LAB-234 verifies this workspace after vp6670 removed broad deployment permissions.
 provider "pveguest" {
   nodes = {
     for connector in values(local.tack_connectors) : connector.guest.node => {
