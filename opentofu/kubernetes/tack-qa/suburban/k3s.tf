@@ -1,4 +1,4 @@
-# This file defines K3s, registry, deployer token, and FoundationDB operator backup settings that kubernetes/tack-qa/suburban supplies to providers, module.k3s, and module.tack_cluster.
+# This file defines K3s, registry, deployer token, TiDB Operator version, and FoundationDB operator backup settings that kubernetes/tack-qa/suburban supplies to providers, module.k3s, and module.tack_cluster.
 
 locals {
   k3s_initial_server = "tack-qa-k3s-1"
@@ -30,6 +30,7 @@ locals {
   k3s_registry_credentials_version = 1
   ghcr_registry_url                = "oci://ghcr.io"
   deployer_token_title             = "k8s-deployer-token-suburban"
+  tidb_operator_chart_version      = "1.7.0-alpha.14-sha.de49a43dc464fd62f9f76f0a6e127fc601c90a07"
   fdb_backup = {
     host            = local.seaweedfs.hostname
     secret_name     = "tack-foundationdb-operator-backup"
