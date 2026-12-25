@@ -129,6 +129,13 @@ locals {
       token_version = 1
       description   = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
     }
+    vp6670-infra = {
+      folder        = "/opentofu/vp6670-infra"
+      auth_mode     = "connect"
+      op_token_item = "op-token-vp6670"
+      token_version = 1
+      description   = "Collingwood infrastructure K3s virtual machines on vp6670"
+    }
     xr11 = {
       folder        = "/opentofu/xr11"
       auth_mode     = "connect"
