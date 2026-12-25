@@ -27,6 +27,7 @@ data "onepassword_item" "smtp2go_api_key" {
   title = "api-key"
 }
 
+# LAB-227 checks p8z68 deployment authentication after retiring RSA.
 provider "proxmox" {
   alias     = "suburban"
   endpoint  = "${module.inventory.host.api_endpoint}/"
