@@ -8,6 +8,10 @@ module "vp6670" {
   source = "../../hosts/vp6670/guests"
 }
 
+module "vp6670_infra" {
+  source = "../../hosts/vp6670/infra-guests"
+}
+
 module "tack_contracts" {
   source = "../../modules/contracts/tack"
 }
@@ -21,6 +25,8 @@ module "vault_proxmox_vp6670" {
 }
 
 locals {
+  tack_static_routes = sort(concat(module.vp6670.guest_routes, module.vp6670_infra.guest_routes))
+
   tack_alias_ingress = [
     for hostname in keys(module.tack_contracts.domain_aliases) : {
       hostname       = hostname

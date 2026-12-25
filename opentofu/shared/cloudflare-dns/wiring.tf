@@ -8,6 +8,10 @@ module "vp6670" {
   source = "../../hosts/vp6670/guests"
 }
 
+module "vp6670_infra" {
+  source = "../../hosts/vp6670/infra-guests"
+}
+
 module "vp6670_host" {
   source = "../../hosts/vp6670/host"
 }
@@ -40,6 +44,7 @@ module "xr11_host" {
 
 locals {
   cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
+  vp6670_guests       = merge(module.vp6670.guests, module.vp6670_infra.guests)
   infra_collingwood_k3s_hostname = format(
     local.infra_collingwood_k3s_format,
     local.infra_collingwood_k3s_prefix,

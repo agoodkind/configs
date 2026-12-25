@@ -17,7 +17,7 @@ resource "cloudflare_dns_record" "vp6670_management" {
 
 resource "cloudflare_dns_record" "vp6670_guest" {
   provider = cloudflare.dns
-  for_each = module.vp6670.guests
+  for_each = local.vp6670_guests
 
   zone_id = module.contracts.cloudflare_zones.goodkind_io.id
   name    = each.value.hostname

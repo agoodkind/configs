@@ -118,6 +118,13 @@
           "shared_inputs": []
         },
         {
+          "name": "vp6670-infra",
+          "root": "opentofu/vp6670-infra",
+          "workspace_id": "a1dd558d-7a5f-45b6-9815-efed0b1fee91",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "xr11",
           "root": "opentofu/xr11",
           "workspace_id": "37637377-2ec4-4c63-9f6b-ac542274222b",

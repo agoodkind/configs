@@ -91,7 +91,7 @@ module "base" {
   scripts_updater_activation_run           = local.base_updater_run
   scripts_updater_randomized_delay_seconds = local.base_updater_delay
 
-  depends_on = [module.vm]
+  depends_on = [pveguest_network_interface.vm_eth0, module.vm]
 }
 
 locals {
