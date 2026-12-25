@@ -1,6 +1,6 @@
 {
-  "commit": "de49a43dc464fd62f9f76f0a6e127fc601c90a07",
-  "consumer_digest": "sha256:ec81b2716de1a8712137d5d8acb0927622e8404a55273444cdfc56b60c85b0fb",
-  "opensearch_digest": "sha256:fc2e3f96633dd3d957c92b7c0537b21aca5a75c57935b503ed8e50dc9cf32b20",
-  "server_digest": "sha256:f1f605cd9d330054f39611ee3a2fcac2acaf776a66fcc92b9e3fb8f16d95faaa"
+  "commit": "b740f60263ff05d62581aefe27e7c1b8b3e89342",
+  "consumer_digest": "sha256:8ff5b61dc19d22b7c7a1898686e6e0b978173eb926250c47158d6b1d3a6d1acf",
+  "opensearch_digest": "sha256:4a88fc1d6e6086db44a750f67bcb291bf1e2b98a6be25c874b9b7fba533fca50",
+  "server_digest": "sha256:c77697e2373878c096b3769db6366b4bafdd20e3954e3154e0a09735c093652a"
 }
