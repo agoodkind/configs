@@ -14,6 +14,10 @@ module "onepassword_connect_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "vault_proxmox_vp6670" {
+  source = "../../modules/contracts/vaults/proxmox_vp6670"
+}
+
 locals {
   workspace_ids = {
     for name, workspace in terrakube_workspace_vcs.workspace :
