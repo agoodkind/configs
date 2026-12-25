@@ -35,11 +35,13 @@ resource "pveguest_file" "s3_config" {
 }
 
 resource "pveguest_file" "unit" {
-  node    = var.guest.node
-  vmid    = var.guest.vmid
-  kind    = var.guest.kind
-  path    = "/etc/systemd/system/seaweedfs.service"
-  content = file("${path.module}/files/seaweedfs.service")
+  node = var.guest.node
+  vmid = var.guest.vmid
+  kind = var.guest.kind
+  path = "/etc/systemd/system/seaweedfs.service"
+  content = templatefile("${path.module}/files/seaweedfs.service.tftpl", {
+    address = var.guest.address
+  })
 }
 
 resource "pveguest_systemd_unit" "seaweedfs" {

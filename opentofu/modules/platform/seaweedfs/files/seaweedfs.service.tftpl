@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/weed server -dir=/var/lib/seaweedfs -s3 -s3.config=/etc/seaweedfs/s3.json -ip.bind=:: -master.volumeSizeLimitMB=1024 -volume.max=0
+ExecStart=/usr/local/bin/weed server -dir=/var/lib/seaweedfs -s3 -s3.config=/etc/seaweedfs/s3.json -ip=${address} -ip.bind=:: -master.volumeSizeLimitMB=1024 -volume.max=0
 WorkingDirectory=/var/lib/seaweedfs
 Restart=on-failure
 RestartSec=5
