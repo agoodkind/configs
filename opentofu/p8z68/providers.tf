@@ -19,12 +19,7 @@ ephemeral "onepassword_item" "proxmox_p8z68_v_lx_acme_cloudflare_token" {
 
 ephemeral "onepassword_item" "deployment_ssh_key" {
   vault = module.vault_proxmox_p8z68_v_lx.id
-  title = "deployment-ssh-key"
-}
-
-data "onepassword_item" "deployment_ssh_key" {
-  vault = module.vault_proxmox_p8z68_v_lx.id
-  title = "deployment-ssh-key"
+  title = "deployment-ssh-p384"
 }
 
 data "onepassword_item" "smtp2go_api_key" {
@@ -41,7 +36,7 @@ provider "proxmox" {
   ssh {
     agent       = false
     username    = "root"
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.private_key_openssh
+    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
     node {
       name    = module.inventory.host.proxmox_node
       address = module.inventory.host.management_ipv6
