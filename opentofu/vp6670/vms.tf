@@ -25,9 +25,10 @@ resource "proxmox_virtual_environment_file" "vm_network" {
         eth0 = {
           match       = { macaddress = each.value.mac }
           set-name    = "eth0"
-          dhcp4       = true
+          dhcp4       = false
           accept-ra   = true
-          addresses   = [each.value.cidr]
+          addresses   = [each.value.ipv4_cidr, each.value.cidr]
+          routes      = [{ to = "default", via = each.value.ipv4_gateway }]
           nameservers = { addresses = local.host.dns_servers }
         }
       }
@@ -66,6 +67,23 @@ module "vm" {
     packages        = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
     filename_prefix = each.value.name
   }
+}
+
+resource "pveguest_network_interface" "vm_eth0" {
+  for_each    = local.inventory.qemu
+  node        = local.host.name
+  vmid        = each.value.vmid
+  kind        = each.value.kind
+  backend     = "netplan"
+  name        = local.host.lxc_interface
+  mac         = each.value.mac
+  phase       = "staged"
+  dhcp4       = false
+  slaac       = true
+  addresses   = [each.value.ipv4_cidr, each.value.cidr]
+  gateway4    = each.value.ipv4_gateway
+  dns_servers = local.host.dns_servers
+  depends_on  = [module.vm]
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
