@@ -16,12 +16,10 @@ locals {
   }
 
   guests = {
-    seaweedfs           = { kind = "lxc", vmid = 118, vf = 5, cores = 1, memory_mib = 2304, disk_gib = 200 }
-    tack-k3s-1          = { kind = "qemu", vmid = 124, vf = 0, cores = 4, memory_mib = 14336, disk_gib = 120 }
-    tack-k3s-2          = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 14336, disk_gib = 120 }
-    tack-k3s-3          = { kind = "qemu", vmid = 128, vf = 1, cores = 4, memory_mib = 14336, disk_gib = 120 }
-    onepassword-connect = { kind = "qemu", vmid = 129, vf = 11, cores = 2, memory_mib = 2048, disk_gib = 20 }
-    infra-k3s-2         = { kind = "qemu", vmid = 130, vf = 12, cores = 2, memory_mib = 6144, disk_gib = 40 }
+    seaweedfs  = { kind = "lxc", vmid = 118, vf = 5, cores = 1, memory_mib = 2304, disk_gib = 200 }
+    tack-k3s-1 = { kind = "qemu", vmid = 124, vf = 0, cores = 4, memory_mib = 14336, disk_gib = 120 }
+    tack-k3s-2 = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 14336, disk_gib = 120 }
+    tack-k3s-3 = { kind = "qemu", vmid = 128, vf = 1, cores = 4, memory_mib = 14336, disk_gib = 120 }
   }
 
   mac_prefix       = "bc:24:11:00"

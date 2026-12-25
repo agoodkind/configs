@@ -2,7 +2,6 @@
 
 locals {
   tack_static_route_label = "tack-tmp-statics"
-  tack_static_routes      = module.vp6670.guest_routes
 
   warp_include = concat([
     { address = "3d06:bad:b01:200::/56", description = "Suburban IPv6" },
