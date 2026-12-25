@@ -136,4 +136,8 @@ resource "proxmox_virtual_environment_vm" "server" {
   }
   operating_system { type = "l26" }
   serial_device {}
+
+  lifecycle {
+    ignore_changes = [initialization]
+  }
 }
