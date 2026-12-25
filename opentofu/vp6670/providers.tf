@@ -42,6 +42,7 @@ provider "pveguest" {
   smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
 }
 
+# LAB-227 checks vp6670 deployment authentication after retiring RSA.
 provider "linux" {
   ssh = {
     host        = local.host.management_fqdn
