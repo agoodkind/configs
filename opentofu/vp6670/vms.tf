@@ -75,9 +75,9 @@ resource "pveguest_network_interface" "vm_eth0" {
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "netplan"
-  name        = local.host.lxc_interface
+  name        = "eth0"
   mac         = each.value.mac
-  phase       = "staged"
+  phase       = "active"
   dhcp4       = false
   slaac       = true
   addresses   = [each.value.ipv4_cidr, each.value.cidr]
