@@ -4,7 +4,7 @@ name: Terrakube pull request plan
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -15,7 +15,10 @@ concurrency:
 
 jobs:
   plan:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+       github.event.label.name == 'allow-destroy')
     permissions:
       contents: read
       id-token: write
