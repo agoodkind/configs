@@ -2,14 +2,17 @@
 
 locals {
   host = {
-    name                = "vp6670"
-    site                = "collingwood"
-    domain              = "goodkind.io"
-    guest_network       = "vmnet"
-    management_network  = "management"
-    dns_servers         = ["45.90.28.0", "2a07:a8c0::7d:698e"]
-    guest_prefix        = "3d06:bad:b01::"
-    guest_prefix_length = 64
+    name                     = "vp6670"
+    site                     = "collingwood"
+    domain                   = "goodkind.io"
+    guest_network            = "vmnet"
+    management_network       = "management"
+    dns_servers              = ["45.90.28.0", "2a07:a8c0::7d:698e"]
+    guest_ipv4_cidr          = "10.230.0.0/24"
+    guest_ipv4_prefix_length = 24
+    guest_ipv4_gateway       = "10.230.0.1"
+    guest_prefix             = "3d06:bad:b01::"
+    guest_prefix_length      = 64
   }
 
   guests = {

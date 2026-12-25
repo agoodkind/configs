@@ -15,6 +15,9 @@ locals {
       substr(digits, local.guest_formats.pair_next, local.guest_formats.pair_len),
     )
   }
+  ipv4_addresses = {
+    for name, guest in local.guests : name => cidrhost(local.host.guest_ipv4_cidr, guest.vmid)
+  }
   addresses = {
     for name, guest in local.guests : name => format(local.guest_formats.address, local.host.guest_prefix, guest.vmid)
   }
@@ -30,6 +33,9 @@ locals {
       name            = name
       node            = local.host.name
       import_id       = format(local.guest_formats.import_id, local.host.name, guest.vmid)
+      ipv4_address    = local.ipv4_addresses[name]
+      ipv4_cidr       = format(local.guest_formats.cidr, local.ipv4_addresses[name], local.host.guest_ipv4_prefix_length)
+      ipv4_gateway    = local.host.guest_ipv4_gateway
       address         = local.addresses[name]
       cidr            = format(local.guest_formats.cidr, local.addresses[name], local.host.guest_prefix_length)
       hostname        = local.hostnames[name]
