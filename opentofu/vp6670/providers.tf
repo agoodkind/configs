@@ -21,7 +21,7 @@ provider "proxmox" {
   ssh {
     agent       = false
     username    = "root"
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.private_key_openssh
+    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
   }
 }
 
@@ -47,6 +47,6 @@ provider "linux" {
     host        = local.host.management_fqdn
     host_key    = local.host.ssh_host_key
     agent       = false
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.private_key_openssh
+    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
   }
 }

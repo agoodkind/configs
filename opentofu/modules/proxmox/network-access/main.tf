@@ -15,6 +15,15 @@ variable "ssh_host" {
 variable "ssh_private_key" {
   type      = string
   sensitive = true
+  ephemeral = true
+}
+
+variable "remote_file_auth" {
+  description = "SSH credentials for remote_file resources, supplied directly or by environment variable name."
+  type = object({
+    private_key         = optional(string)
+    private_key_env_var = optional(string)
+  })
 }
 
 locals {
@@ -34,9 +43,10 @@ data "http" "patch" {
 # The installer reads this file after both base patches in alphabetical order.
 resource "remote_file" "network" {
   conn {
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
+    host                = var.ssh_host
+    user                = "root"
+    private_key         = var.remote_file_auth.private_key
+    private_key_env_var = var.remote_file_auth.private_key_env_var
   }
 
   path        = "/usr/local/share/pve-overlay-pve-network.patch"
