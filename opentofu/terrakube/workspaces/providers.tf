@@ -11,6 +11,12 @@ terraform {
 provider "onepassword" {}
 
 provider "onepassword" {
+  alias         = "p8z68"
+  connect_url   = local.connect_host_url
+  connect_token = local.workspace_token_values.p8z68
+}
+
+provider "onepassword" {
   alias         = "vp6670"
   connect_url   = local.connect_host_url
   connect_token = local.workspace_token_values.vp6670
