@@ -3,9 +3,10 @@
 variable "guest" {
   description = "Proxmox guest target for SeaweedFS."
   type = object({
-    node = string
-    vmid = number
-    kind = string
+    node    = string
+    vmid    = number
+    kind    = string
+    address = string
   })
 }
 
