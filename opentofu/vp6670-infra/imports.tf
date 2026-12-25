@@ -22,22 +22,22 @@ import {
 
 import {
   to = proxmox_virtual_environment_file.vm_network["onepassword-connect"]
-  id = "vp6670/local/snippets/onepassword-connect-network.yaml"
+  id = "vp6670/local:snippets/onepassword-connect-network.yaml"
 }
 
 import {
   to = proxmox_virtual_environment_file.vm_network["infra-k3s-2"]
-  id = "vp6670/local/snippets/infra-k3s-2-network.yaml"
+  id = "vp6670/local:snippets/infra-k3s-2-network.yaml"
 }
 
 import {
   to = module.vm["onepassword-connect"].proxmox_virtual_environment_file.cloud_init
-  id = "vp6670/local/snippets/onepassword-connect-129-cloud-init.yaml"
+  id = "vp6670/local:snippets/onepassword-connect-129-cloud-init.yaml"
 }
 
 import {
   to = module.vm["infra-k3s-2"].proxmox_virtual_environment_file.cloud_init
-  id = "vp6670/local/snippets/infra-k3s-2-130-cloud-init.yaml"
+  id = "vp6670/local:snippets/infra-k3s-2-130-cloud-init.yaml"
 }
 
 import {
