@@ -1,4 +1,4 @@
-# This file defines 1Password deployer token and FoundationDB operator backup inputs that Tack cluster workspaces supply to module.tack_cluster.
+# This file defines 1Password deployer token, TiDB Operator version, and FoundationDB operator backup inputs that Tack cluster workspaces supply to module.tack_cluster.
 
 variable "deployer_token_vault_id" {
   description = "1Password vault ID where tack-deployer token items are stored."
@@ -7,6 +7,11 @@ variable "deployer_token_vault_id" {
 
 variable "deployer_token_title" {
   description = "1Password item title for a cluster's tack-deployer token."
+  type        = string
+}
+
+variable "tidb_operator_chart_version" {
+  description = "Published tidb-operator chart version that this cluster installs."
   type        = string
 }
 

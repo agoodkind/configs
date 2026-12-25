@@ -14,7 +14,6 @@ locals {
     engineVersion = local.fdb_engine_version
   }
   tidb_operator_chart_name             = "tidb-operator"
-  tidb_operator_chart_version          = "1.6.6-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
   opensearch_operator_chart_repository = "https://opensearch-project.github.io/opensearch-k8s-operator"
   opensearch_operator_chart_name       = "opensearch-operator"
   opensearch_operator_chart_version    = "3.0.14"
@@ -87,7 +86,7 @@ resource "helm_release" "tidb_operator" {
   namespace  = one(kubernetes_namespace_v1.tack.metadata).name
   repository = local.tack_chart_repository
   chart      = local.tidb_operator_chart_name
-  version    = local.tidb_operator_chart_version
+  version    = var.tidb_operator_chart_version
   atomic     = true
   wait       = true
   timeout    = local.operator_helm_timeout

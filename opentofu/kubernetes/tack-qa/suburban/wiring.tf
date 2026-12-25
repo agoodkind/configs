@@ -61,9 +61,10 @@ module "k3s" {
 module "tack_cluster" {
   source = "../../../modules/tack/cluster"
 
-  deployer_token_vault_id = module.vault_kubernetes_tack_qa.id
-  deployer_token_title    = local.deployer_token_title
-  fdb_backup              = local.fdb_backup
+  deployer_token_vault_id     = module.vault_kubernetes_tack_qa.id
+  deployer_token_title        = local.deployer_token_title
+  tidb_operator_chart_version = local.tidb_operator_chart_version
+  fdb_backup                  = local.fdb_backup
   fdb_backup_credentials = {
     access_key = ephemeral.onepassword_item.s3_access_key.password
     secret_key = ephemeral.onepassword_item.s3_secret_key.password

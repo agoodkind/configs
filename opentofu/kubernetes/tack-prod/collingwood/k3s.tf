@@ -1,4 +1,4 @@
-# This file defines K3s, registry, deployer token, and FoundationDB operator backup settings that kubernetes/tack-prod/collingwood supplies to providers, module.k3s, and module.tack_cluster.
+# This file defines K3s, registry, deployer token, TiDB Operator version, and FoundationDB operator backup settings that kubernetes/tack-prod/collingwood supplies to providers, module.k3s, and module.tack_cluster.
 
 locals {
   k3s_initial_server = "tack-k3s-1"
@@ -30,6 +30,7 @@ locals {
   k3s_registry_credentials_version = 1
   ghcr_registry_url                = "oci://ghcr.io"
   deployer_token_title             = "k8s-deployer-token-collingwood"
+  tidb_operator_chart_version      = "1.6.6-sha.d27d5667446b04e2c94f7d6618fe2c58e39c1fd9"
   fdb_backup = {
     host            = local.seaweedfs.hostname
     secret_name     = "tack-foundationdb-operator-backup"
