@@ -1,12 +1,14 @@
 # This file defines node and container permissions that vp6670 uses for automation.
 
 locals {
+  sys_modify_role = "SysModify"
+
   # Explicit node grants replace roles that Proxmox would otherwise inherit from root.
   node_retained_roles = ["ScopedAcmeCertificate", "ScopedSRIOV"]
 
   hostnic_retained_roles = [
     "PVEAdmin",
-    "SysModify",
+    local.sys_modify_role,
     "PVEVMAdmin",
     "ScopedAcmeCertificate",
     "ScopedContainerFeatures",
