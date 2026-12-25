@@ -12,6 +12,6 @@ provider "linux" {
     host        = module.inventory.host.management_ipv6
     host_key    = module.inventory.host.ssh_host_key
     agent       = false
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.private_key_openssh
+    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
   }
 }

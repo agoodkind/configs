@@ -31,8 +31,8 @@ module "overlay" {
 
   ssh_host          = each.value.ssh_host
   remote_host       = each.value.remote_host
-  ssh_private_key   = ephemeral.onepassword_item.deployment_ssh_key.private_key_openssh
-  remote_file_auth  = { private_key = data.onepassword_item.deployment_ssh_key.private_key_openssh }
+  ssh_private_key   = ephemeral.onepassword_item.deployment_ssh_key.password
+  remote_file_auth  = local.remote_file_auth
   automation_user   = local.shared_vars.proxmox_api_user
   host_network_node = module.inventory.host.proxmox_node
   acme_account      = local.acme_account
