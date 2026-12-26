@@ -1,6 +1,5 @@
-/* This stylesheet defines compact monospace formatting that unattended-upgrades report emails use in light and dark themes. */
-body { background: #f6f7f9; color: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; margin: 0; padding: 12px 8px; }
-.apt-card { max-width: 640px; margin: 0 auto; background: #ffffff; border: 1px solid #d8dee4; border-radius: 6px; overflow: hidden; font-size: 13px; line-height: 1.45; }
+/* This stylesheet defines compact monospace formatting that unattended-upgrades report cards use in light and dark themes. */
+.apt-card { max-width: 640px; margin: 0; background: #ffffff; color: #1f2328; border: 1px solid #d8dee4; border-radius: 6px; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size: 13px; line-height: 1.45; }
 .apt-header { padding: 12px 16px; background: #f6f8fa; border-bottom: 1px solid #d8dee4; }
 .apt-subject { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
 .apt-muted { font-size: 11px; color: #57606a; margin: 0; }
@@ -22,9 +21,8 @@ body { background: #f6f7f9; color: #1f2328; font-family: ui-monospace, SFMono-Re
 .apt-attach { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eaeef2; font-size: 12px; }
 .apt-attach-name { margin: 0; }
 .apt-attach-desc { font-size: 11px; color: #57606a; margin: 2px 0 0; }
-.meta { max-width: 640px; margin: 12px auto 0 !important; padding: 10px 16px 0 !important; }
 @media (prefers-color-scheme: dark) {
-  body, .apt-card { background: #14181f !important; color: #e6edf3 !important; }
+  .apt-card { background: #14181f !important; color: #e6edf3 !important; }
   .apt-header { background: #1b212b !important; }
   .apt-muted, .apt-table th, .apt-attach-desc { color: #8b949e !important; }
   .apt-badge.success, .apt-callout.success { background: #163326 !important; color: #7ee787 !important; border-color: #2ea043 !important; }
