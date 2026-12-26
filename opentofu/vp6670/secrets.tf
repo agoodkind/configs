@@ -1,11 +1,5 @@
 # This file selects credentials that vp6670 uses for deployment and host services.
 
-locals {
-  remote_file_auth = {
-    private_key_env_var = "DEPLOYMENT_SSH_PRIVATE_KEY"
-  }
-}
-
 ephemeral "onepassword_item" "proxmox_api_token" {
   vault = module.vault_proxmox_vp6670.id
   title = "api-token"

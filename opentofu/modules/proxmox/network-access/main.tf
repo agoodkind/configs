@@ -3,8 +3,8 @@
 terraform {
   required_providers {
     http    = { source = "hashicorp/http", version = ">= 3.0" }
+    linux   = { source = "labbs/linux", version = "1.3.0" }
     proxmox = { source = "bpg/proxmox", version = ">= 0.116.0" }
-    remote  = { source = "tenstad/remote", version = ">= 0.2.1" }
   }
 }
 
@@ -16,14 +16,6 @@ variable "ssh_private_key" {
   type      = string
   sensitive = true
   ephemeral = true
-}
-
-variable "remote_file_auth" {
-  description = "SSH credentials for remote_file resources, supplied directly or by environment variable name."
-  type = object({
-    private_key         = optional(string)
-    private_key_env_var = optional(string)
-  })
 }
 
 locals {
@@ -41,21 +33,16 @@ data "http" "patch" {
 }
 
 # The installer reads this file after both base patches in alphabetical order.
-resource "remote_file" "network" {
-  conn {
-    host                = var.ssh_host
-    user                = "root"
-    private_key         = var.remote_file_auth.private_key
-    private_key_env_var = var.remote_file_auth.private_key_env_var
-  }
-
-  path        = "/usr/local/share/pve-overlay-pve-network.patch"
-  content     = local.patch_content
-  permissions = "0644"
+resource "linux_file" "network" {
+  path    = "/usr/local/share/pve-overlay-pve-network.patch"
+  content = local.patch_content
+  mode    = "0644"
+  owner   = "root"
+  group   = "root"
 }
 
 resource "terraform_data" "apply" {
-  triggers_replace = sha256(remote_file.network.content)
+  triggers_replace = sha256(linux_file.network.content)
 
   connection {
     type        = "ssh"

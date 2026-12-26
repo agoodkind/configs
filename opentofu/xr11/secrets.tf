@@ -24,11 +24,6 @@ ephemeral "onepassword_item" "deployment_ssh_key" {
   title = local.deployment_key_title
 }
 
-data "onepassword_item" "deployment_ssh_key" {
-  vault = module.vault_proxmox_xr11.id
-  title = local.deployment_key_title
-}
-
 data "onepassword_item" "smtp2go_api_key" {
   vault = module.vault_smtp2go_shared.id
   title = "api-key"

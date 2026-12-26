@@ -2,9 +2,9 @@
 
 terraform {
   required_providers {
-    remote = {
-      source  = "tenstad/remote"
-      version = ">= 0.2.1"
+    linux = {
+      source  = "labbs/linux"
+      version = "1.3.0"
     }
   }
 }
@@ -14,15 +14,11 @@ variable "ssh_host" {
   type        = string
 }
 
-variable "remote_host" {
-  description = "Host address formatted for remote_file SSH connections, with brackets around IPv6 literals."
-  type        = string
-}
-
 variable "ssh_private_key" {
   description = "OpenSSH private key for root SSH access to a hypervisor."
   type        = string
   sensitive   = true
+  ephemeral   = true
 }
 
 variable "cmdline_linux_default" {
@@ -30,21 +26,17 @@ variable "cmdline_linux_default" {
   type        = string
 }
 
-resource "remote_file" "grub_boot_messages" {
-  conn {
-    host        = var.remote_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  path        = "/etc/default/grub.d/boot-messages.cfg"
-  content     = "GRUB_CMDLINE_LINUX_DEFAULT=\"${var.cmdline_linux_default}\"\n"
-  permissions = "0644"
+resource "linux_file" "grub_boot_messages" {
+  path    = "/etc/default/grub.d/boot-messages.cfg"
+  content = "GRUB_CMDLINE_LINUX_DEFAULT=\"${var.cmdline_linux_default}\"\n"
+  mode    = "0644"
+  owner   = "root"
+  group   = "root"
 }
 
 resource "terraform_data" "grub_refresh" {
   triggers_replace = [
-    sha256(remote_file.grub_boot_messages.content),
+    sha256(linux_file.grub_boot_messages.content),
   ]
 
   connection {
