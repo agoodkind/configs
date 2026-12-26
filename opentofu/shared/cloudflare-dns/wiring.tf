@@ -42,6 +42,10 @@ module "xr11_host" {
   source = "../../hosts/xr11/host"
 }
 
+module "r640_host" {
+  source = "../../hosts/r640/host"
+}
+
 locals {
   cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
   vp6670_guests       = merge(module.vp6670.guests, module.vp6670_infra.guests)

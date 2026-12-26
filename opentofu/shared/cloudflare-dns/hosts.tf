@@ -68,3 +68,18 @@ resource "cloudflare_dns_record" "xr11_management" {
   ttl     = 1
   proxied = false
 }
+
+resource "cloudflare_dns_record" "r640_management" {
+  provider = cloudflare.dns
+  for_each = {
+    A    = module.r640_host.management_ipv4
+    AAAA = module.r640_host.management_ipv6
+  }
+
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
+  name    = module.r640_host.management_fqdn
+  type    = each.key
+  content = each.value
+  ttl     = 1
+  proxied = false
+}
