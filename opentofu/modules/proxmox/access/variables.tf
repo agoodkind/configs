@@ -25,6 +25,15 @@ variable "pools" {
   default = {}
 }
 
+variable "pool_memberships" {
+  description = "Guest VM and container pool assignments on this host."
+  type = map(object({
+    pool_id = string
+    vm_id   = number
+  }))
+  default = {}
+}
+
 variable "user_acls" {
   description = "ACLs granted directly to Proxmox automation user so privilege-separated tokens can inherit matching privileges."
   type = map(object({
