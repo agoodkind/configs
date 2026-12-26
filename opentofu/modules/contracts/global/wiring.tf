@@ -8,10 +8,6 @@ output "shared_vars" {
   value = local.shared_vars
 }
 
-output "proxmox_token_principal" {
-  value = local.proxmox_token_principal
-}
-
 output "proxmox_access_token_principal" {
   value = local.proxmox_access_token_principal
 }

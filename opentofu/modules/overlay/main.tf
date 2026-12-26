@@ -30,8 +30,9 @@ variable "ssh_private_key" {
 }
 
 variable "automation_user" {
-  description = "Proxmox user that receives scoped overlay roles."
+  description = "Optional Proxmox user that receives scoped overlay roles."
   type        = string
+  default     = null
 }
 
 variable "automation_tokens" {

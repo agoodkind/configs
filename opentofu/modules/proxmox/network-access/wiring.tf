@@ -10,6 +10,16 @@ locals {
     ]
   ]))
 
+  user_ethernet_acls = merge([
+    for user_id in compact([var.automation_user]) : {
+      for path in local.ethernet_paths :
+      path => {
+        user_id = user_id
+        path    = path
+      }
+    }
+  ]...)
+
   token_ethernet_acls = merge([
     for token_id in var.automation_tokens : {
       for path in local.ethernet_paths :
@@ -21,6 +31,16 @@ locals {
   ]...)
 
   dns_nodes = toset(compact([var.dns_node]))
+
+  user_dns_acls = merge([
+    for user_id in compact([var.automation_user]) : {
+      for node in local.dns_nodes :
+      node => {
+        user_id = user_id
+        path    = format(local.dns_path_format, node)
+      }
+    }
+  ]...)
 
   token_dns_acls = merge([
     for token_id in var.automation_tokens : {

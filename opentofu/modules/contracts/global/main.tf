@@ -2,8 +2,6 @@
 
 locals {
   shared_vars = {
-    proxmox_api_user         = "ansible@pam"
-    proxmox_token_id         = "ansible-token"
     github_ssh_keys_user     = "agoodkind"
     login_dir                = "/root"
     guest_prep_revision      = "1"
@@ -28,6 +26,5 @@ locals {
 
   cloudflare_account_id          = "ee7d7ca7d611ef8c2a07885e8362de0c"
   cloudflare_owner_email         = "alex@goodkind.io"
-  proxmox_token_principal        = "${local.shared_vars.proxmox_api_user}!${local.shared_vars.proxmox_token_id}"
   proxmox_access_token_principal = "root@pam!opentofu-access"
 }

@@ -1,7 +1,8 @@
 # This file defines scoped privileges that deployment accounts use to manage selected ports and node DNS settings.
 
 variable "automation_user" {
-  type = string
+  type    = string
+  default = null
 }
 
 variable "automation_tokens" {
@@ -36,10 +37,10 @@ resource "proxmox_virtual_environment_role" "ethernet" {
 }
 
 resource "proxmox_acl" "ethernet" {
-  for_each = local.ethernet_paths
+  for_each = local.user_ethernet_acls
 
-  user_id   = var.automation_user
-  path      = each.value
+  user_id   = each.value.user_id
+  path      = each.value.path
   role_id   = proxmox_virtual_environment_role.ethernet.role_id
   propagate = false
 }
@@ -61,10 +62,10 @@ resource "proxmox_virtual_environment_role" "dns" {
 }
 
 resource "proxmox_acl" "dns" {
-  for_each = toset(compact([var.dns_node]))
+  for_each = local.user_dns_acls
 
-  user_id   = var.automation_user
-  path      = "/nodes/${each.value}"
+  user_id   = each.value.user_id
+  path      = each.value.path
   role_id   = proxmox_virtual_environment_role.dns.role_id
   propagate = false
 }

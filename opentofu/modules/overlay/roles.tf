@@ -75,9 +75,9 @@ resource "proxmox_virtual_environment_role" "role" {
 }
 
 resource "proxmox_acl" "role" {
-  for_each = local.roles
+  for_each = local.user_role_acls
 
-  user_id   = var.automation_user
+  user_id   = each.value.user_id
   path      = each.value.path
   role_id   = proxmox_virtual_environment_role.role[each.key].role_id
   propagate = true
