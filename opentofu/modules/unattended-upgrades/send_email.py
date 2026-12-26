@@ -9,7 +9,6 @@ import string
 import subprocess
 import sys
 import traceback
-from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 from types import TracebackType
@@ -220,11 +219,8 @@ def build_report(
     if summary:
         summary_html = f'<p class="apt-summary">{html.escape(summary)}</p>'
 
-    timestamp = datetime.now().astimezone().strftime("%B %-d at %H:%M %Z")
     template = string.Template(REPORT_HTML_PATH.read_text(encoding="utf-8"))
     rendered_html = template.substitute(
-        subject=html.escape(subject),
-        timestamp=html.escape(timestamp),
         tone=tone,
         status=html.escape(status),
         summary_html=summary_html,
