@@ -113,4 +113,13 @@ locals {
       pci  = lookup(local.guest_vf_pci, guest_name, local.lookup_default)
     }
   }
+
+  vm_data_disks_by_vmid = {
+    for guest in values(local.inventory.qemu) :
+    guest.vmid => {
+      for disk in local.vm_data_disks :
+      disk.interface => disk
+      if disk.vmid == guest.vmid
+    }
+  }
 }

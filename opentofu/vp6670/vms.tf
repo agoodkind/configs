@@ -1,5 +1,38 @@
 # This file defines cloud images, network snippets, and virtual machines that vp6670 provisions for cluster guests.
 
+locals {
+  empty_data_disks = {}
+  vm_data_disks = [
+    {
+      vmid         = 124
+      interface    = "scsi1"
+      datastore_id = "local-lvm"
+      size_gib     = 100
+      serial       = "vm124-storage"
+      backup       = true
+      replicate    = false
+    },
+    {
+      vmid         = 127
+      interface    = "scsi1"
+      datastore_id = "local-lvm"
+      size_gib     = 100
+      serial       = "vm127-storage"
+      backup       = true
+      replicate    = false
+    },
+    {
+      vmid         = 128
+      interface    = "scsi1"
+      datastore_id = "local-lvm"
+      size_gib     = 100
+      serial       = "vm128-storage"
+      backup       = true
+      replicate    = false
+    },
+  ]
+}
+
 resource "proxmox_download_file" "debian" {
   node_name          = local.host.name
   datastore_id       = "local"
@@ -61,6 +94,7 @@ module "vm" {
     cores      = each.value.cores
     memory_mib = each.value.memory_mib
     disk_gib   = each.value.disk_gib
+    data_disks = lookup(local.vm_data_disks_by_vmid, each.value.vmid, local.empty_data_disks)
   }
   initialization = {
     public_keys     = []

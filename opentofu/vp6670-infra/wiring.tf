@@ -54,6 +54,7 @@ module "vm" {
     cores      = each.value.cores
     memory_mib = each.value.memory_mib
     disk_gib   = each.value.disk_gib
+    data_disks = lookup(local.vm_data_disks_by_vmid, each.value.vmid, local.empty_data_disks)
   }
   initialization = {
     public_keys     = local.vm_public_keys
@@ -121,5 +122,14 @@ locals {
   vf_mapping_names = {
     for guest_name, mapping in module.vf_mapping :
     guest_name => mapping.name
+  }
+
+  vm_data_disks_by_vmid = {
+    for guest in values(local.inventory.qemu) :
+    guest.vmid => {
+      for disk in local.vm_data_disks :
+      disk.interface => disk
+      if disk.vmid == guest.vmid
+    }
   }
 }

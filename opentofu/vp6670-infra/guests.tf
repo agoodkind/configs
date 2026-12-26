@@ -18,4 +18,16 @@ locals {
   base_password_version = 1
   base_updater_run      = true
   base_updater_delay    = 300
+  empty_data_disks      = {}
+  vm_data_disks = [
+    {
+      vmid         = 130
+      interface    = "scsi1"
+      datastore_id = "local-lvm"
+      size_gib     = 20
+      serial       = "vm130-storage"
+      backup       = true
+      replicate    = false
+    },
+  ]
 }
