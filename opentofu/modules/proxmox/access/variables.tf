@@ -1,0 +1,51 @@
+# This file defines input variables that per-host proxmox/access workspaces pass to create opentofu@pve, pools, ACLs, and scoped tokens.
+
+variable "vault_id" {
+  description = "1Password vault ID where minted Proxmox tokens are stored."
+  type        = string
+}
+
+variable "user_id" {
+  description = "Proxmox automation user ID."
+  type        = string
+  default     = "opentofu@pve"
+}
+
+variable "user_comment" {
+  description = "Comment applied to Proxmox automation user."
+  type        = string
+  default     = "OpenTofu automation user"
+}
+
+variable "pools" {
+  description = "Proxmox resource pools to create on this host."
+  type = map(object({
+    comment = string
+  }))
+  default = {}
+}
+
+variable "user_acls" {
+  description = "ACLs granted directly to Proxmox automation user so privilege-separated tokens can inherit matching privileges."
+  type = map(object({
+    path      = string
+    role_id   = string
+    propagate = bool
+  }))
+  default = {}
+}
+
+variable "tokens" {
+  description = "Privilege-separated Proxmox API tokens minted for this host and stored in 1Password."
+  type = map(object({
+    comment       = string
+    item_title    = string
+    token_version = number
+    acls = map(object({
+      path      = string
+      role_id   = string
+      propagate = bool
+    }))
+  }))
+  default = {}
+}
