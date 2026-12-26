@@ -19,6 +19,10 @@ resource "linux_package" "pydantic" {
   name = "python3-pydantic"
 }
 
+resource "linux_package" "jinja2" {
+  name = "python3-jinja2"
+}
+
 resource "linux_file" "report_css" {
   path    = "/etc/unattended-upgrades/plugins/report.css"
   content = file("${path.module}/report.css")
@@ -27,9 +31,9 @@ resource "linux_file" "report_css" {
   depends_on = [linux_package.unattended_upgrades]
 }
 
-resource "linux_file" "report_html" {
-  path    = "/etc/unattended-upgrades/plugins/report.html"
-  content = file("${path.module}/report.html")
+resource "linux_file" "report_template" {
+  path    = "/etc/unattended-upgrades/plugins/report.html.j2"
+  content = file("${path.module}/report.html.j2")
   mode    = "0644"
 
   depends_on = [linux_package.unattended_upgrades]
@@ -43,8 +47,9 @@ resource "linux_file" "report_plugin" {
   depends_on = [
     linux_package.unattended_upgrades,
     linux_package.pydantic,
+    linux_package.jinja2,
     linux_file.report_css,
-    linux_file.report_html,
+    linux_file.report_template,
   ]
 }
 

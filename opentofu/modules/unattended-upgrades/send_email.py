@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-# This plugin collects APT version changes and submits styled upgrade reports to send-email for unattended-upgrades.
+# This plugin collects APT version changes and submits Jinja2-rendered upgrade reports to send-email for unattended-upgrades.
 from __future__ import annotations
 
 import base64
-import html
 import socket
-import string
 import subprocess
 import sys
 import traceback
@@ -16,6 +14,7 @@ from typing import Literal
 
 import apt
 import apt_pkg
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from pydantic.alias_generators import to_pascal
 
@@ -26,7 +25,7 @@ REBOOT_REQUIRED = Path("/var/run/reboot-required")
 REPORT_STATE = Path("/var/lib/unattended-upgrades/send-email.json")
 PLUGIN_DIR = Path(__file__).resolve().parent
 REPORT_CSS_PATH = PLUGIN_DIR / "report.css"
-REPORT_HTML_PATH = PLUGIN_DIR / "report.html"
+REPORT_TEMPLATE_NAME = "report.html.j2"
 NOT_INSTALLED = "Not installed"
 REPORT_MEDIA_TYPE = "vnd.goodkind.io.send-email+json"
 LOG_FILENAME = "update-log.txt"
@@ -48,6 +47,19 @@ class PluginResult(BaseModel):
 
 class ReportState(BaseModel):
     kept_back: list[str] = Field(default_factory=list)
+
+
+class ReportView(BaseModel):
+    tone: Literal["success", "warning", "error"]
+    status: str
+    summary: str = ""
+    action: str = ""
+    instruction: str = ""
+    diagnostic: str = ""
+    headers: list[str]
+    rows: list[list[str]]
+    attachment_filename: str = LOG_FILENAME
+    attachment_description: str
 
 
 class MailFields(BaseModel):
@@ -76,7 +88,14 @@ class StructuredMessage(MailFields):
 
 # Native plugin loader does not register modules in sys.modules.
 # Resolve postponed annotations against this plugin namespace.
-for model in (PluginResult, ReportState, ContentBlock, Attachment, StructuredMessage):
+for model in (
+    PluginResult,
+    ReportState,
+    ReportView,
+    ContentBlock,
+    Attachment,
+    StructuredMessage,
+):
     model.model_rebuild(_types_namespace=globals())
 
 
@@ -101,64 +120,31 @@ def changed_versions(
     return rows
 
 
-def render_callout_html(
-    tone: Literal["success", "warning", "error"],
-    action: str,
-    instruction: str,
-    diagnostic: str,
-) -> str:
-    if not (action or instruction or diagnostic):
-        return ""
-    parts: list[str] = []
-    if action:
-        parts.append(f'<p class="apt-action">{html.escape(action)}</p>')
-    if instruction:
-        parts.append(f'<p class="apt-instruction">{html.escape(instruction)}</p>')
-    if diagnostic:
-        parts.append(f'<pre class="apt-diag">{html.escape(diagnostic)}</pre>')
-    inner = "".join(parts)
-    return f'<blockquote class="apt-callout {tone}">{inner}</blockquote>'
-
-
-def render_table_html(headers: list[str], rows: list[list[str]]) -> str:
-    if not rows:
-        return ""
-    header_cells = "".join(f'<th scope="col">{html.escape(cell)}</th>' for cell in headers)
-    body_rows: list[str] = []
-    for row in rows:
-        cells = "".join(f"<td>{html.escape(cell)}</td>" for cell in row)
-        body_rows.append(f"<tr>{cells}</tr>")
-    body_markup = "".join(body_rows)
-    return (
-        '<table class="apt-table">'
-        '<colgroup><col style="width:42%;"></colgroup>'
-        f"<thead><tr>{header_cells}</tr></thead>"
-        f"<tbody>{body_markup}</tbody>"
-        "</table>"
+def render_html(view: ReportView) -> str:
+    environment = Environment(
+        loader=FileSystemLoader(PLUGIN_DIR),
+        autoescape=True,
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
     )
+    template = environment.get_template(REPORT_TEMPLATE_NAME)
+    return template.render(**view.model_dump())
 
 
-def render_plain_text(
-    subject: str,
-    status: str,
-    summary: str,
-    action: str,
-    instruction: str,
-    diagnostic: str,
-    headers: list[str],
-    rows: list[list[str]],
-    log_description: str,
-) -> str:
-    parts = [subject, status]
-    for item in (summary, action, instruction, diagnostic):
+def render_plain_text(subject: str, view: ReportView) -> str:
+    parts = [subject, view.status]
+    for item in (view.summary, view.action, view.instruction, view.diagnostic):
         if item:
             parts.append(item)
-    if rows:
-        table_lines = ["\t".join(headers)]
-        for row in rows:
+    if view.rows:
+        table_lines = ["\t".join(view.headers)]
+        for row in view.rows:
             table_lines.append("\t".join(row))
         parts.append("\n".join(table_lines))
-    parts.append(f"Attachment: {LOG_FILENAME}\n{log_description}")
+    parts.append(
+        f"Attachment: {view.attachment_filename}\n{view.attachment_description}"
+    )
     return "\n\n".join(parts)
 
 
@@ -167,12 +153,13 @@ def build_report(
     rows: list[list[str]],
     log_description: str = "The attachment contains the complete update log.",
 ) -> EmailMessage:
-    status = "Update completed"
-    tone: Literal["success", "warning", "error"] = "success"
-    action = ""
-    instruction = ""
-    diagnostic = ""
-    headers = ["Package", "Previous", "Installed"]
+    view = ReportView(
+        tone="success",
+        status="Update completed",
+        headers=["Package", "Previous", "Installed"],
+        rows=rows,
+        attachment_description=log_description,
+    )
 
     count = len(rows)
     if count == 1:
@@ -182,10 +169,10 @@ def build_report(
     if not rows:
         subject = f"{result.hostname}: update run completed"
     if result.reboot_required:
-        status = "Reboot needed"
-        tone = "warning"
-        action = "Reboot needed to complete updates"
-        instruction = "Schedule a reboot to complete the pending system changes."
+        view.status = "Reboot needed"
+        view.tone = "warning"
+        view.action = "Reboot needed to complete updates"
+        view.instruction = "Schedule a reboot to complete the pending system changes."
         if count == 1:
             subject = f"{result.hostname}: reboot required to finish 1 package update"
         elif count:
@@ -196,15 +183,15 @@ def build_report(
             subject = f"{result.hostname}: reboot required to complete updates"
     if not result.success:
         subject = f"{result.hostname}: package updates failed"
-        status = "Update failed"
-        tone = "error"
-        action = "Resolve the package update error"
-        instruction = (
+        view.status = "Update failed"
+        view.tone = "error"
+        view.action = "Resolve the package update error"
+        view.instruction = (
             "Review the attached update log and correct the reported error "
             "before retrying."
         )
-        diagnostic = result.result
-        headers = ["Package", "Previous", "Current"]
+        view.diagnostic = result.result
+        view.headers = ["Package", "Previous", "Current"]
 
     notes: list[str] = []
     for label, packages in (
@@ -214,39 +201,20 @@ def build_report(
     ):
         if packages:
             notes.append(f"{label}: {', '.join(packages)}")
-    summary = "\n".join(notes)
-    summary_html = ""
-    if summary:
-        summary_html = f'<p class="apt-summary">{html.escape(summary)}</p>'
+    view.summary = "\n".join(notes)
 
-    template = string.Template(REPORT_HTML_PATH.read_text(encoding="utf-8"))
-    rendered_html = template.substitute(
-        tone=tone,
-        status=html.escape(status),
-        summary_html=summary_html,
-        callout_html=render_callout_html(tone, action, instruction, diagnostic),
-        table_html=render_table_html(headers, rows),
-        attachment_filename=html.escape(LOG_FILENAME),
-        attachment_description=html.escape(log_description),
-    )
-    plain_text = render_plain_text(
-        subject,
-        status,
-        summary,
-        action,
-        instruction,
-        diagnostic,
-        headers,
-        rows,
-        log_description,
-    )
     log = "\n\n".join(
         [result.result, result.log_dpkg, result.log_unattended_upgrades or ""]
     )
     payload = StructuredMessage(
-        preheader=status,
+        preheader=view.status,
         styles=REPORT_CSS_PATH.read_text(encoding="utf-8"),
-        content=[ContentBlock(text=plain_text, html=rendered_html)],
+        content=[
+            ContentBlock(
+                text=render_plain_text(subject, view),
+                html=render_html(view),
+            )
+        ],
         attachments=[
             Attachment(data=base64.b64encode(log.encode()).decode("ascii"))
         ],
