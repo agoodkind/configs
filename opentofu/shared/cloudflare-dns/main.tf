@@ -214,6 +214,17 @@ locals {
         flatten_cname = false
       }
     }
+    "goodkind.io/CNAME/pikvm.infra.suburban.goodkind.io/9bb7f4c3" = {
+      zone    = "goodkind.io"
+      name    = "pikvm.infra.suburban.goodkind.io"
+      type    = "CNAME"
+      content = "6e73b6d4-2e0a-4a0c-b72f-b8b70d20f909.cfargotunnel.com"
+      ttl     = 1
+      proxied = true
+      settings = {
+        flatten_cname = false
+      }
+    }
     "goodkind.io/CNAME/s805909._domainkey.goodkind.io/ad8cf231" = {
       zone    = "goodkind.io"
       name    = "s805909._domainkey.goodkind.io"
