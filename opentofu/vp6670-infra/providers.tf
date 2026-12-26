@@ -22,6 +22,13 @@ provider "proxmox" {
   }
 }
 
+provider "proxmox" {
+  alias     = "sriov"
+  endpoint  = local.host.api_endpoint
+  api_token = local.sriov_api_token
+  insecure  = true
+}
+
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint     = local.host.api_endpoint
@@ -30,4 +37,14 @@ provider "pveguest" {
     ethernet_api = "scoped"
   } }
   smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
+}
+
+provider "pveguest" {
+  alias = "sriov"
+  nodes = { (local.host.name) = {
+    endpoint     = local.host.api_endpoint
+    api_token    = local.sriov_api_token
+    insecure     = true
+    ethernet_api = "scoped"
+  } }
 }

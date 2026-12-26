@@ -1,8 +1,13 @@
 # This file reads ephemeral 1Password credentials that kubernetes/tack-prod/collingwood uses to configure K3s servers, etcd snapshots, container registry access, and cluster-admin Kubernetes API authentication.
 
+locals {
+  proxmox_pool_token_title     = "opentofu-pool-kubernetes-token"
+  proxmox_pool_token_principal = "opentofu@pve!pool-kubernetes"
+}
+
 ephemeral "onepassword_item" "proxmox_api_token" {
   vault = module.vault_proxmox_vp6670.id
-  title = "api-token"
+  title = local.proxmox_pool_token_title
 }
 
 ephemeral "onepassword_item" "s3_access_key" {

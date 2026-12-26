@@ -31,6 +31,13 @@ provider "proxmox" {
   insecure  = true
 }
 
+provider "proxmox" {
+  alias     = "acme"
+  endpoint  = local.host.api_endpoint
+  api_token = local.acme_api_token
+  insecure  = true
+}
+
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint     = local.host.api_endpoint

@@ -57,7 +57,7 @@ locals {
       endpoint = host.api_endpoint
       api_token = format(
         local.proxmox_token_format,
-        module.contracts.proxmox_token_principal,
+        local.proxmox_api_token_principal,
         lookup(local.proxmox_api_tokens, host_name, local.lookup_default),
       )
       insecure = local.proxmox_tls_insecure

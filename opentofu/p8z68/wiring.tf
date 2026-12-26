@@ -147,7 +147,6 @@ module "scheduled_reboot" {
 
 locals {
   shared_vars                    = module.contracts.shared_vars
-  proxmox_token_principal        = module.contracts.proxmox_token_principal
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
 
   node_dns_servers = [

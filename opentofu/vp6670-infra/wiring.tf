@@ -24,6 +24,10 @@ module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings
 
+  providers = {
+    proxmox = proxmox.sriov
+  }
+
   node = each.value.node
   name = each.value.name
   pci  = each.value.pci
@@ -96,9 +100,10 @@ module "base" {
 }
 
 locals {
-  inventory = module.inventory
-  host      = module.host_inventory
-  api_token = format(local.proxmox_token_format, module.contracts.proxmox_token_principal, ephemeral.onepassword_item.proxmox_api_token.password)
+  inventory       = module.inventory
+  host            = module.host_inventory
+  api_token       = format(local.proxmox_token_format, local.proxmox_host_token_principal, ephemeral.onepassword_item.proxmox_api_token.password)
+  sriov_api_token = format(local.proxmox_token_format, local.proxmox_sriov_token_principal, ephemeral.onepassword_item.proxmox_sriov_api_token.password)
 
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :

@@ -1,8 +1,20 @@
 # This file reads 1Password credentials that xr11 uses to authenticate with Proxmox, SSH, ACME, and SMTP2GO.
 
+locals {
+  proxmox_host_token_title     = "opentofu-host-token"
+  proxmox_acme_token_title     = "opentofu-acme-token"
+  proxmox_host_token_principal = "opentofu@pve!host"
+  proxmox_acme_token_principal = "opentofu@pve!acme"
+}
+
 ephemeral "onepassword_item" "proxmox_api_token" {
   vault = module.vault_proxmox_xr11.id
-  title = "api-token"
+  title = local.proxmox_host_token_title
+}
+
+ephemeral "onepassword_item" "proxmox_acme_api_token" {
+  vault = module.vault_proxmox_xr11.id
+  title = local.proxmox_acme_token_title
 }
 
 ephemeral "onepassword_item" "proxmox_access_api_token" {
@@ -31,6 +43,7 @@ data "onepassword_item" "smtp2go_api_key" {
 
 locals {
   token_separator  = "="
-  api_token        = "${module.contracts.proxmox_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_api_token.password}"
+  api_token        = "${local.proxmox_host_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_api_token.password}"
+  acme_api_token   = "${local.proxmox_acme_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_acme_api_token.password}"
   access_api_token = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_access_api_token.password}"
 }

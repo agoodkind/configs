@@ -15,6 +15,7 @@ resource "pveguest_host_network_interface" "guest_port" {
 }
 
 resource "pveguest_host_sriov" "guests" {
+  provider   = pveguest.sriov
   node       = pveguest_host_network_interface.guest_port.node
   ifname     = pveguest_host_network_interface.guest_port.name
   numvfs     = local.host.guest_port_vfs
@@ -22,6 +23,7 @@ resource "pveguest_host_sriov" "guests" {
 }
 
 resource "pveguest_host_sriov_vf" "guest" {
+  provider  = pveguest.sriov
   for_each  = local.inventory.guests
   node      = pveguest_host_sriov.guests.node
   ifname    = pveguest_host_sriov.guests.ifname

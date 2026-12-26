@@ -2,7 +2,8 @@
 
 locals {
   cluster_vault_name           = "kubernetes_infra_collingwood"
-  proxmox_api_token_title      = "api-token"
+  proxmox_api_token_title      = "opentofu-pool-control-plane-token"
+  proxmox_api_token_principal  = "opentofu@pve!pool-control-plane"
   k3s_server_token_title       = "k3s-server-token"
   ghcr_pull_token_title        = "ghcr-pull-token"
   cluster_ca_certificate_title = "cluster-ca-certificate"
