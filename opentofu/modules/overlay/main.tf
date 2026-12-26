@@ -6,13 +6,13 @@ terraform {
       source  = "hashicorp/http"
       version = ">= 3.0"
     }
+    linux = {
+      source  = "labbs/linux"
+      version = "1.3.0"
+    }
     proxmox = {
       source  = "bpg/proxmox"
       version = ">= 0.116.0"
-    }
-    remote = {
-      source  = "tenstad/remote"
-      version = ">= 0.2.1"
     }
   }
 }
@@ -22,24 +22,11 @@ variable "ssh_host" {
   type        = string
 }
 
-variable "remote_host" {
-  description = "Host address formatted for remote_file SSH connections, with brackets around IPv6 literals."
-  type        = string
-}
-
 variable "ssh_private_key" {
   description = "OpenSSH private key for root SSH access to a hypervisor."
   type        = string
   sensitive   = true
   ephemeral   = true
-}
-
-variable "remote_file_auth" {
-  description = "SSH credentials for remote_file resources, supplied directly or by environment variable name."
-  type = object({
-    private_key         = optional(string)
-    private_key_env_var = optional(string)
-  })
 }
 
 variable "automation_user" {
@@ -123,66 +110,37 @@ data "http" "files" {
   url = "${local.source}/${each.key}"
 }
 
-resource "terraform_data" "template_directory" {
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  provisioner "remote-exec" {
-    inline = ["install -d -m 0755 -o root -g root ${local.template_directory}"]
-  }
-}
-
-resource "remote_file" "templates" {
+resource "linux_file" "templates" {
   for_each = local.template_sources
 
-  conn {
-    host                = var.remote_host
-    user                = "root"
-    private_key         = var.remote_file_auth.private_key
-    private_key_env_var = var.remote_file_auth.private_key_env_var
-  }
-
-  path        = "${local.template_directory}/${basename(each.key)}"
-  content     = data.http.files[each.key].response_body
-  permissions = "0644"
-
-  depends_on = [terraform_data.template_directory]
+  path           = "${local.template_directory}/${basename(each.key)}"
+  content        = data.http.files[each.key].response_body
+  mode           = "0644"
+  owner          = "root"
+  group          = "root"
+  create_parents = true
 }
 
-resource "remote_file" "script" {
-  conn {
-    host                = var.remote_host
-    user                = "root"
-    private_key         = var.remote_file_auth.private_key
-    private_key_env_var = var.remote_file_auth.private_key_env_var
-  }
+resource "linux_file" "script" {
+  path    = local.script
+  content = data.http.files[local.script_source].response_body
+  mode    = "0755"
+  owner   = "root"
+  group   = "root"
 
-  path        = local.script
-  content     = data.http.files[local.script_source].response_body
-  permissions = "0755"
-
-  depends_on = [remote_file.templates]
+  depends_on = [linux_file.templates]
 }
 
-resource "remote_file" "patches" {
+resource "linux_file" "patches" {
   for_each = local.patch_sources
 
-  conn {
-    host                = var.remote_host
-    user                = "root"
-    private_key         = var.remote_file_auth.private_key
-    private_key_env_var = var.remote_file_auth.private_key_env_var
-  }
+  path    = "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"
+  content = local.patch_contents[each.key]
+  mode    = "0644"
+  owner   = "root"
+  group   = "root"
 
-  path        = "/usr/local/share/pve-overlay-${trimprefix(each.key, "patches/")}"
-  content     = local.patch_contents[each.key]
-  permissions = "0644"
-
-  depends_on = [remote_file.templates]
+  depends_on = [linux_file.templates]
 }
 
 resource "terraform_data" "apply" {

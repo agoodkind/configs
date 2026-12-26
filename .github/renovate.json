@@ -35,6 +35,7 @@
         "terraform-provider"
       ],
       "matchPackageNames": [
+        "goodkind/linux",
         "goodkind/pveguest"
       ],
       "enabled": false

@@ -22,8 +22,8 @@ locals {
     target => join(local.patch_separator, [for source in sources : data.http.files[source].response_body])
   }
   overlay_hashes = concat(
-    [for file in remote_file.patches : sha256(file.content)],
-    [sha256(remote_file.script.content)],
-    [for file in remote_file.templates : sha256(file.content)],
+    [for file in linux_file.patches : sha256(file.content)],
+    [sha256(linux_file.script.content)],
+    [for file in linux_file.templates : sha256(file.content)],
   )
 }
