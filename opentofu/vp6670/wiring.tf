@@ -70,6 +70,26 @@ module "overlay_hostnic" {
   depends_on = [module.overlay]
 }
 
+module "unattended_upgrades" {
+  source = "../modules/unattended-upgrades"
+
+  mail_to = local.unattended_upgrades_mail_to
+
+  depends_on = [module.mail, module.smtp2go]
+}
+
+module "mail" {
+  source = "../modules/mail"
+
+  local_recipient = local.mail_local_recipient
+}
+
+module "smtp2go" {
+  source = "../modules/smtp2go"
+
+  api_key = data.onepassword_item.smtp2go_api_key.password
+}
+
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings

@@ -58,13 +58,13 @@ module "unattended_upgrades" {
   source = "../modules/unattended-upgrades"
 
   mail_to = local.unattended_upgrades_mail_to
+
+  depends_on = [module.mail, module.smtp2go]
 }
 
 module "mail" {
   source = "../modules/mail"
 
-  release_tag     = local.send_email_release_tag
-  sha256          = local.send_email_sha256
   local_recipient = local.mail_local_recipient
 
   depends_on = [linux_file_line.hosts]

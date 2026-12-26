@@ -7,14 +7,6 @@ terraform {
   }
 }
 
-variable "release_tag" {
-  type = string
-}
-
-variable "sha256" {
-  type = string
-}
-
 variable "local_recipient" {
   type = string
 }
@@ -27,9 +19,8 @@ locals {
 }
 
 resource "linux_download" "send_email" {
-  url    = "https://github.com/agoodkind/send-email/releases/download/${var.release_tag}/${local.archive}"
-  sha256 = var.sha256
-  path   = "/var/cache/send-email/${local.archive}"
+  url  = "https://github.com/agoodkind/send-email/releases/latest/download/${local.archive}"
+  path = "/var/cache/send-email/${local.archive}"
 }
 
 resource "linux_archive_extract" "send_email" {
