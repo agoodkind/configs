@@ -122,12 +122,6 @@ module "vm" {
   }
 }
 
-module "scheduled_reboot" {
-  source = "../modules/scheduled-reboot"
-
-  schedule = local.reboot_schedule
-}
-
 locals {
   node_roles = toset(concat(local.node_retained_roles, [proxmox_virtual_environment_role.access_network.role_id]))
 
