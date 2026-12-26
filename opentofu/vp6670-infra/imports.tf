@@ -21,26 +21,6 @@ import {
 }
 
 import {
-  to = proxmox_virtual_environment_file.vm_network["onepassword-connect"]
-  id = "vp6670/local:snippets/onepassword-connect-network.yaml"
-}
-
-import {
-  to = proxmox_virtual_environment_file.vm_network["infra-k3s-2"]
-  id = "vp6670/local:snippets/infra-k3s-2-network.yaml"
-}
-
-import {
-  to = module.vm["onepassword-connect"].proxmox_virtual_environment_file.cloud_init
-  id = "vp6670/local:snippets/onepassword-connect-129-cloud-init.yaml"
-}
-
-import {
-  to = module.vm["infra-k3s-2"].proxmox_virtual_environment_file.cloud_init
-  id = "vp6670/local:snippets/infra-k3s-2-130-cloud-init.yaml"
-}
-
-import {
   to = module.vm["onepassword-connect"].proxmox_virtual_environment_vm.server
   id = "vp6670/129"
 }
@@ -52,10 +32,10 @@ import {
 
 import {
   to = pveguest_systemd_unit.networkd_wait_online["onepassword-connect"]
-  id = "vp6670/qemu/129/systemd-networkd-wait-online.service"
+  id = "vp6670/129/qemu/systemd-networkd-wait-online.service"
 }
 
 import {
   to = pveguest_systemd_unit.networkd_wait_online["infra-k3s-2"]
-  id = "vp6670/qemu/130/systemd-networkd-wait-online.service"
+  id = "vp6670/130/qemu/systemd-networkd-wait-online.service"
 }
