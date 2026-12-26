@@ -76,6 +76,13 @@
           "shared_inputs": []
         },
         {
+          "name": "r640",
+          "root": "opentofu/r640",
+          "workspace_id": "b3326332-d733-44ea-897b-a47cd810039c",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "seaweedfs-prod",
           "root": "opentofu/seaweedfs/prod",
           "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
