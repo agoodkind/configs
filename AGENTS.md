@@ -152,9 +152,9 @@ Keep secret values out of chat, logs, and committed files.
      # This file defines a private network that acme.inc clusters use to connect to their databases.
      ```
 
-6. Check providers and images for current stable releases, and consume internal tools from published release artifacts rather than unversioned source commits.
+6. Check third-party providers and images for current stable releases, and always consume internal packages, binaries, images, and tools from their `latest` published release without pinning a release tag, commit SHA, or static checksum in Configs.
 
-   - **Bad** Hardcode an internal tool commit SHA and copy a provider version from an old example without checking current releases.
+   - **Bad** Pin an internal tool to a hardcoded release tag and checksum or a commit archive, and copy an old third-party provider version without checking current releases.
 
      `opentofu/host-a/providers.tf`:
 
@@ -170,11 +170,14 @@ Keep secret values out of chat, logs, and committed files.
 
      ```hcl
      locals {
-       tool_url = "https://github.com/example-org/tool/archive/3f2a9c1e.tar.gz"
+       tool_release_tag = "202601150900-12-3f2a9c1"
+       tool_sha256      = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+       tool_url         = "https://github.com/example-org/tool/releases/download/${local.tool_release_tag}/tool_linux_amd64.tar.gz"
+       helper_url       = "https://github.com/example-org/helper/archive/3f2a9c1e.tar.gz"
      }
      ```
 
-   - **Good** Download an internal tool's published release binary and check for a current provider release before updating.
+   - **Good** Fetch internal tools from `releases/latest/download` or an internal package repository without hardcoded version pins, and check for a current stable third-party provider release before updating.
 
      `opentofu/host-a/providers.tf`:
 
@@ -190,7 +193,12 @@ Keep secret values out of chat, logs, and committed files.
 
      ```hcl
      locals {
-       tool_url = "https://github.com/example-org/tool/releases/latest/download/tool-linux-amd64"
+       tool_url = "https://github.com/example-org/tool/releases/latest/download/tool_linux_amd64.tar.gz"
+     }
+
+     resource "linux_download" "tool" {
+       url  = local.tool_url
+       path = "/var/cache/tool/tool_linux_amd64.tar.gz"
      }
      ```
 
