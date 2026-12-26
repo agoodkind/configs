@@ -55,6 +55,13 @@
           "shared_inputs": []
         },
         {
+          "name": "proxmox-access-r640",
+          "root": "opentofu/proxmox/access/r640",
+          "workspace_id": "1c4cb289-4fcd-4264-ac71-86a284ef9e6c",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "proxmox-access-vp6670",
           "root": "opentofu/proxmox/access/vp6670",
           "workspace_id": "4160227e-fde5-42d9-8509-07f13cc893b9",

@@ -73,6 +73,13 @@ locals {
       token_version = 1
       description   = "Proxmox automation user and scoped API tokens on xr11"
     }
+    r640 = {
+      folder        = "/opentofu/r640"
+      auth_mode     = "connect"
+      op_token_item = "op-token-r640"
+      token_version = 1
+      description   = "Proxmox host, networking, and base setup on r640"
+    }
     seaweedfs-prod = {
       folder        = "/opentofu/seaweedfs/prod"
       auth_mode     = "connect"

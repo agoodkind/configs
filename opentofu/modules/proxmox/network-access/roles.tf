@@ -4,6 +4,12 @@ variable "automation_user" {
   type = string
 }
 
+variable "automation_tokens" {
+  description = "Privilege-separated Proxmox API tokens that receive Ethernet and DNS roles."
+  type        = set(string)
+  default     = []
+}
+
 variable "ethernet_interfaces" {
   description = "Physical interface names grouped by Proxmox node."
   type        = map(set(string))
@@ -17,7 +23,9 @@ variable "dns_node" {
 }
 
 locals {
-  ethernet_path = "/nodes/%s/network/%s"
+  ethernet_path        = "/nodes/%s/network/%s"
+  dns_path_format      = "/nodes/%s"
+  token_acl_key_format = "%s/%s"
 }
 
 resource "proxmox_virtual_environment_role" "ethernet" {
@@ -36,6 +44,15 @@ resource "proxmox_acl" "ethernet" {
   propagate = false
 }
 
+resource "proxmox_acl" "token_ethernet" {
+  for_each = local.token_ethernet_acls
+
+  token_id  = each.value.token_id
+  path      = each.value.path
+  role_id   = proxmox_virtual_environment_role.ethernet.role_id
+  propagate = false
+}
+
 resource "proxmox_virtual_environment_role" "dns" {
   role_id    = "ScopedDNS"
   privileges = ["Sys.DNS.Audit", "Sys.DNS.Modify"]
@@ -48,6 +65,15 @@ resource "proxmox_acl" "dns" {
 
   user_id   = var.automation_user
   path      = "/nodes/${each.value}"
+  role_id   = proxmox_virtual_environment_role.dns.role_id
+  propagate = false
+}
+
+resource "proxmox_acl" "token_dns" {
+  for_each = local.token_dns_acls
+
+  token_id  = each.value.token_id
+  path      = each.value.path
   role_id   = proxmox_virtual_environment_role.dns.role_id
   propagate = false
 }
