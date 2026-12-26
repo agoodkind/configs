@@ -1,15 +1,15 @@
-/* This stylesheet defines compact monospace formatting that unattended-upgrades reports use in light and dark themes. */
-.apt-report { max-width: 640px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size: 13px; line-height: 1.45; }
-.apt-muted { font-size: 11px; color: #57606a; margin: 0; }
+/* This stylesheet defines compact formatting with monospace tables and diagnostics that unattended-upgrades reports use in light and dark themes. */
+.apt-report { max-width: 640px; margin: 0; font-size: 14px; line-height: 1.45; }
+.apt-muted { font-size: 12px; color: #57606a; margin: 0; }
 .apt-lead { margin: 0 0 8px; overflow-wrap: anywhere; }
 .apt-summary { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.apt-callout { padding: 8px 12px; margin: 8px 0 10px; border-left: 3px solid #1a7f37; background: #dafbe1; font-size: 12px; line-height: 1.45; }
+.apt-callout { padding: 8px 12px; margin: 8px 0 10px; border-left: 3px solid #1a7f37; background: #dafbe1; font-size: 13px; line-height: 1.45; }
 .apt-callout.warning { border-left-color: #bf8700; background: #fff8c5; }
 .apt-callout.error { border-left-color: #cf222e; background: #ffebe9; }
 .apt-action { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .apt-instruction { margin: 3px 0 0; }
-.apt-diag { margin: 6px 0 0; font-family: inherit; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.apt-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; margin-top: 8px; }
+.apt-diag { margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.apt-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size: 12px; margin-top: 8px; }
 .apt-table th { text-align: left; font-weight: 600; color: #57606a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 5px 8px 5px 0; border-bottom: 1px solid #d8dee4; }
 .apt-table td { padding: 5px 8px 5px 0; vertical-align: top; border-top: 1px solid #eaeef2; overflow-wrap: anywhere; }
 .apt-attach { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eaeef2; font-size: 12px; }
