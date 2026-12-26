@@ -41,10 +41,24 @@ locals {
   monitor_writes = {
     for name, config in pveguest_file.monitor : name => config.write_id
   }
+  storage_unit_files = merge([
+    for server_name, server in local.k3s_servers : {
+      for unit in local.storage_units :
+      format(local.storage_unit_key_format, server_name, unit) => {
+        node        = server.node
+        vmid        = server.vmid
+        kind        = server.kind
+        path        = format(local.storage_unit_path_format, unit)
+        source_file = format(local.storage_unit_file_format, path.module, unit)
+      }
+    }
+  ]...)
 }
 
 module "k3s" {
   source = "../../../modules/platform/k3s"
+
+  depends_on = [pveguest_file.storage_unit]
 
   servers           = local.k3s_servers
   initial_server    = local.k3s_initial_server
