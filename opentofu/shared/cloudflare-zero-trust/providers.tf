@@ -25,6 +25,8 @@ ephemeral "onepassword_item" "cloudflare_account_token_minter" {
 locals {
   proxmox_pool_token_title     = "opentofu-pool-kubernetes-token"
   proxmox_pool_token_principal = "opentofu@pve!pool-kubernetes"
+  proxmox_token_separator      = "="
+  proxmox_tls_insecure         = true
 }
 
 ephemeral "onepassword_item" "proxmox_vp6670_api_token" {
@@ -58,14 +60,7 @@ provider "cloudflare" {
 }
 
 provider "pveguest" {
-  nodes = {
-    for connector in values(local.tack_connectors) : connector.guest.node => {
-      endpoint  = connector.hypervisor.api_endpoint
-      node_name = connector.hypervisor.node_name
-      api_token = "${local.proxmox_pool_token_principal}=${ephemeral.onepassword_item.proxmox_vp6670_api_token.password}"
-      insecure  = true
-    }
-  }
+  nodes = local.pveguest_nodes
 }
 
 terraform {
