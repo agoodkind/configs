@@ -1,7 +1,13 @@
 # This file defines cloud images, network snippets, and virtual machines that vp6670 provisions for cluster guests.
 
 locals {
-  empty_data_disks = {}
+  empty_data_disks     = {}
+  vm_datastore_id      = "local-lvm"
+  vm_image_datastore   = "local"
+  vm_snippet_datastore = "local"
+  vm_cloud_image       = null
+  vm_public_keys       = []
+  vm_packages          = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
   vm_data_disks = [
     {
       vmid         = 124
@@ -69,40 +75,6 @@ resource "proxmox_virtual_environment_file" "vm_network" {
   }
 }
 
-module "vm" {
-  source   = "../modules/platform/cloud-vm"
-  for_each = local.inventory.qemu
-
-  guest = {
-    node              = local.host.name
-    node_name         = local.host.name
-    vmid              = each.value.vmid
-    hostname          = each.value.hostname
-    service_key       = each.value.name
-    mac_address       = each.value.mac
-    dns_servers       = local.host.dns_servers
-    datastore_id      = "local-lvm"
-    image_datastore   = "local"
-    snippet_datastore = "local"
-  }
-  cloud_image           = null
-  shared_cloud_image_id = proxmox_download_file.debian.id
-  network_data_file_id  = proxmox_virtual_environment_file.vm_network[each.key].id
-  pci_mapping           = module.vf_mapping[each.key].name
-  tags                  = [each.value.kind]
-  vm_capacity = {
-    cores      = each.value.cores
-    memory_mib = each.value.memory_mib
-    disk_gib   = each.value.disk_gib
-    data_disks = lookup(local.vm_data_disks_by_vmid, each.value.vmid, local.empty_data_disks)
-  }
-  initialization = {
-    public_keys     = []
-    packages        = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
-    filename_prefix = each.value.name
-  }
-}
-
 resource "pveguest_network_interface" "vm_eth0" {
   for_each    = local.inventory.qemu
   node        = local.host.name
@@ -121,12 +93,13 @@ resource "pveguest_network_interface" "vm_eth0" {
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each = local.inventory.qemu
-  node     = local.host.name
-  vmid     = module.vm[each.key].vmid
-  kind     = each.value.kind
-  name     = "systemd-networkd-wait-online.service"
-  enabled  = false
-  active   = false
-  masked   = true
+  for_each   = local.inventory.qemu
+  node       = local.host.name
+  vmid       = each.value.vmid
+  kind       = each.value.kind
+  name       = "systemd-networkd-wait-online.service"
+  enabled    = false
+  active     = false
+  masked     = true
+  depends_on = [module.vm]
 }

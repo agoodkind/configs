@@ -91,6 +91,40 @@ module "vf_mapping" {
   pci  = each.value.pci
 }
 
+module "vm" {
+  source   = "../modules/platform/cloud-vm"
+  for_each = local.inventory.qemu
+
+  guest = {
+    node              = local.host.name
+    node_name         = local.host.name
+    vmid              = each.value.vmid
+    hostname          = each.value.hostname
+    service_key       = each.value.name
+    mac_address       = each.value.mac
+    dns_servers       = local.host.dns_servers
+    datastore_id      = local.vm_datastore_id
+    image_datastore   = local.vm_image_datastore
+    snippet_datastore = local.vm_snippet_datastore
+  }
+  cloud_image           = local.vm_cloud_image
+  shared_cloud_image_id = proxmox_download_file.debian.id
+  network_data_file_id  = lookup(local.vm_network_file_ids, each.key, local.lookup_default)
+  pci_mapping           = lookup(local.vf_mapping_names, each.key, local.lookup_default)
+  tags                  = [each.value.kind]
+  vm_capacity = {
+    cores      = each.value.cores
+    memory_mib = each.value.memory_mib
+    disk_gib   = each.value.disk_gib
+    data_disks = lookup(local.vm_data_disks_by_vmid, each.value.vmid, local.empty_data_disks)
+  }
+  initialization = {
+    public_keys     = local.vm_public_keys
+    packages        = local.vm_packages
+    filename_prefix = each.value.name
+  }
+}
+
 module "scheduled_reboot" {
   source = "../modules/scheduled-reboot"
 
@@ -112,6 +146,16 @@ locals {
       name = guest.name
       pci  = lookup(local.guest_vf_pci, guest_name, local.lookup_default)
     }
+  }
+
+  vm_network_file_ids = {
+    for guest_name, file in proxmox_virtual_environment_file.vm_network :
+    guest_name => file.id
+  }
+
+  vf_mapping_names = {
+    for guest_name, mapping in module.vf_mapping :
+    guest_name => mapping.name
   }
 
   vm_data_disks_by_vmid = {
