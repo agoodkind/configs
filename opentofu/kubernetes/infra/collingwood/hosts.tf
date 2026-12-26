@@ -2,5 +2,4 @@
 
 locals {
   proxmox_tls_insecure = true
-  proxmox_token_format = "%s=%s"
 }

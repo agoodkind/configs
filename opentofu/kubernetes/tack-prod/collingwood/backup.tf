@@ -100,6 +100,7 @@ resource "kubernetes_secret_v1" "monitor" {
 }
 
 resource "pveguest_file" "monitor_header" {
+  provider           = pveguest.storage
   node               = local.seaweedfs.node
   vmid               = local.seaweedfs.vmid
   kind               = local.seaweedfs.kind
@@ -114,6 +115,7 @@ resource "pveguest_file" "monitor_header" {
 }
 
 resource "pveguest_file" "monitor" {
+  provider = pveguest.storage
   for_each = local.monitor_files
 
   node    = local.seaweedfs.node
@@ -125,9 +127,10 @@ resource "pveguest_file" "monitor" {
 }
 
 resource "pveguest_systemd_unit" "monitor" {
-  node = local.seaweedfs.node
-  vmid = local.seaweedfs.vmid
-  kind = local.seaweedfs.kind
+  provider = pveguest.storage
+  node     = local.seaweedfs.node
+  vmid     = local.seaweedfs.vmid
+  kind     = local.seaweedfs.kind
 
   name       = local.monitor_timer
   enabled    = true

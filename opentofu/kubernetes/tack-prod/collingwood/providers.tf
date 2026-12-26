@@ -15,7 +15,16 @@ provider "onepassword" {}
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint  = local.host.api_endpoint
-    api_token = "${module.contracts.proxmox_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
+    api_token = ephemeral.onepassword_item.proxmox_api_token.password
+    insecure  = true
+  } }
+}
+
+provider "pveguest" {
+  alias = "storage"
+  nodes = { (local.host.name) = {
+    endpoint  = local.host.api_endpoint
+    api_token = ephemeral.onepassword_item.proxmox_storage_api_token.password
     insecure  = true
   } }
 }

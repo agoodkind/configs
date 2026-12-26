@@ -1,8 +1,12 @@
 # This file defines ephemeral 1Password items that seaweedfs/qa reads to authenticate with Proxmox and configure S3 identities.
 
+locals {
+  proxmox_pool_token_title = "opentofu-pool-storage-token"
+}
+
 ephemeral "onepassword_item" "proxmox_api_token" {
   vault = module.vault_proxmox_p8z68_v_lx.id
-  title = "api-token"
+  title = local.proxmox_pool_token_title
 }
 
 ephemeral "onepassword_item" "s3_access_key" {

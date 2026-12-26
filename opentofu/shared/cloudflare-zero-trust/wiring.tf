@@ -34,4 +34,13 @@ locals {
       origin_request = { http_host_header = local.tack_home_hostname }
     }
   ]
+
+  pveguest_nodes = {
+    for connector in values(local.tack_connectors) : connector.guest.node => {
+      endpoint  = connector.hypervisor.api_endpoint
+      node_name = connector.hypervisor.node_name
+      api_token = ephemeral.onepassword_item.proxmox_vp6670_api_token.password
+      insecure  = local.proxmox_tls_insecure
+    }
+  }
 }

@@ -83,6 +83,10 @@ module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings
 
+  providers = {
+    proxmox = proxmox.sriov
+  }
+
   node = each.value.node
   name = each.value.name
   pci  = each.value.pci

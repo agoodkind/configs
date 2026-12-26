@@ -7,6 +7,7 @@ locals {
 }
 
 resource "proxmox_acme_account" "host" {
+  provider   = proxmox.acme
   name       = local.acme_account
   contact    = module.contracts.cloudflare_owner_email
   directory  = "https://acme-v02.api.letsencrypt.org/directory"
@@ -15,8 +16,9 @@ resource "proxmox_acme_account" "host" {
 }
 
 resource "proxmox_acme_dns_plugin" "host" {
-  plugin = local.acme_plugin
-  api    = "cf"
+  provider = proxmox.acme
+  plugin   = local.acme_plugin
+  api      = "cf"
 
   data_wo = {
     CF_Account_ID = module.contracts.cloudflare_account_id
@@ -29,6 +31,7 @@ resource "proxmox_acme_dns_plugin" "host" {
 }
 
 resource "proxmox_acme_certificate" "host" {
+  provider  = proxmox.acme
   node_name = local.host.name
   account   = proxmox_acme_account.host.name
 

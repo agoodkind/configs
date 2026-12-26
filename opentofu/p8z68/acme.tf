@@ -12,7 +12,7 @@ locals {
 # Each ACME account and DNS plugin depends on module.overlay. The automation
 # token of the provider needs the Sys.ACME roles that module.overlay grants.
 resource "proxmox_acme_account" "suburban" {
-  provider  = proxmox.suburban
+  provider  = proxmox.acme
   name      = local.acme_account
   contact   = module.contracts.cloudflare_owner_email
   directory = "https://acme-v02.api.letsencrypt.org/directory"
@@ -22,7 +22,7 @@ resource "proxmox_acme_account" "suburban" {
 }
 
 resource "proxmox_acme_certificate" "host" {
-  provider  = proxmox.suburban
+  provider  = proxmox.acme
   node_name = module.inventory.host.proxmox_node
   account   = proxmox_acme_account.suburban.name
 
@@ -36,7 +36,7 @@ resource "proxmox_acme_certificate" "host" {
 }
 
 resource "proxmox_acme_dns_plugin" "suburban" {
-  provider = proxmox.suburban
+  provider = proxmox.acme
   plugin   = local.acme_plugin
   api      = "cf"
 
