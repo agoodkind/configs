@@ -10,6 +10,17 @@ locals {
   }
   roles = merge(local.base_roles, local.network_roles)
 
+  token_role_acls = merge([
+    for token_id in var.automation_tokens : {
+      for role_id, role in local.roles :
+      format(local.token_acl_key_format, token_id, role_id) => {
+        token_id = token_id
+        role_id  = role_id
+        path     = role.path
+      }
+    }
+  ]...)
+
   patch_sources = {
     for target, sources in local.base_patch_sources : target => concat(sources, [
       for node in local.network_nodes : local.host_network_patches[target]

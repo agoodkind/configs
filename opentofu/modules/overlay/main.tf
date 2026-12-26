@@ -34,6 +34,12 @@ variable "automation_user" {
   type        = string
 }
 
+variable "automation_tokens" {
+  description = "Privilege-separated Proxmox API tokens that receive scoped overlay roles."
+  type        = set(string)
+  default     = []
+}
+
 variable "acme_account" {
   description = "Name of an ACME account that automation_user manages."
   type        = string

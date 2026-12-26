@@ -1,8 +1,9 @@
 # This file defines base scoped Proxmox roles and ACLs that host workspaces use to grant overlay privileges without root API access.
 
 locals {
-  host_network_role = "ScopedHostNetwork"
-  host_network_path = "/"
+  token_acl_key_format = "%s/%s"
+  host_network_role    = "ScopedHostNetwork"
+  host_network_path    = "/"
   host_network_privileges = [
     "Sys.HostNetwork.Audit",
     "Sys.HostNetwork.Modify",
@@ -79,5 +80,14 @@ resource "proxmox_acl" "role" {
   user_id   = var.automation_user
   path      = each.value.path
   role_id   = proxmox_virtual_environment_role.role[each.key].role_id
+  propagate = true
+}
+
+resource "proxmox_acl" "token_role" {
+  for_each = local.token_role_acls
+
+  token_id  = each.value.token_id
+  path      = each.value.path
+  role_id   = proxmox_virtual_environment_role.role[each.value.role_id].role_id
   propagate = true
 }
