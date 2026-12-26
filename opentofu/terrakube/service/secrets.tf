@@ -7,8 +7,8 @@ locals {
   cloudflare_service_api_token_title = "cloudflare-service-api-token"
   mesh_node_token_title              = "mesh-node-token"
   lookup_default                     = null
-  secret_revision                    = "1"
-  secret_revision_number             = 1
+  secret_revision                    = "2"
+  secret_revision_number             = 2
 
   secret_names = toset([
     "cloudflare-mesh",
@@ -121,13 +121,15 @@ locals {
   pat_secret     = base64encode(local.credentials.pat_secret)
 
   dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
-    issuer        = local.dex_issuer
-    client_id     = local.dex_client_id
-    dashboard_url = local.dashboard_url
-    login_ports   = local.login_ports
-    ldap_root     = local.ldap_root
-    ldap_admin    = local.ldap_admin
-    ldap_password = local.credentials.ldap_bind_password
+    issuer            = local.dex_issuer
+    client_id         = local.dex_client_id
+    secrets_client_id = local.secrets_dex_client_id
+    secrets_url       = local.secrets_url
+    dashboard_url     = local.dashboard_url
+    login_ports       = local.login_ports
+    ldap_root         = local.ldap_root
+    ldap_admin        = local.ldap_admin
+    ldap_password     = local.credentials.ldap_bind_password
   })
 
   api_storage_credentials = {

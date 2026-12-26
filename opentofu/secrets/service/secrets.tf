@@ -1,0 +1,45 @@
+# This file defines Kubernetes Secret and Helm release resources that secrets/service deploys inside namespace secrets.
+
+locals {
+  k8s_api_endpoint        = "https://k8s.infra.vmnet.collingwood.goodkind.io:6443"
+  namespace               = "secrets"
+  secrets_release_name    = "secrets"
+  secrets_fullname        = "secrets"
+  openbao_chart_repo      = "https://openbao.github.io/openbao-helm"
+  openbao_chart_name      = "openbao"
+  openbao_chart_version   = "0.30.9"
+  secrets_skip_crds       = true
+  unseal_secret_name      = "secrets-unseal-key"
+  unseal_secret_key       = "current-key"
+  unseal_secret_revision  = 1
+  unseal_key_id           = "2026-12-26-v1"
+  unseal_env_name         = "OPENBAO_STATIC_CURRENT_KEY"
+  unseal_revision_key     = "secrets.goodkind.io/unseal-version"
+  storage_size            = "5Gi"
+  local_storage_class     = "local-path"
+  raft_replicas           = 1
+  secrets_values_template = "files/values.yaml.tftpl"
+  template_path_format    = "%s/%s"
+}
+
+resource "kubernetes_secret_v1" "unseal_key" {
+  metadata {
+    name      = local.unseal_secret_name
+    namespace = local.namespace
+  }
+
+  data_wo          = local.unseal_secret_values
+  data_wo_revision = local.unseal_secret_revision
+}
+
+resource "helm_release" "secrets" {
+  name       = local.secrets_release_name
+  namespace  = local.namespace
+  repository = local.openbao_chart_repo
+  chart      = local.openbao_chart_name
+  version    = local.openbao_chart_version
+  skip_crds  = local.secrets_skip_crds
+  values     = local.secrets_helm_values
+
+  depends_on = [kubernetes_secret_v1.unseal_key]
+}

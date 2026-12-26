@@ -6,6 +6,7 @@ locals {
   tofu_version              = "1.13.13"
   service_account_auth_mode = "service_account"
   connect_auth_mode         = "connect"
+  bootstrap_auth_mode       = "bootstrap"
   connect_host_url_format   = "https://%s"
   env_variable_category     = "ENV"
 
@@ -37,6 +38,13 @@ locals {
       op_token_item = "op-token-onepassword-connect"
       token_version = 1
       description   = "1Password Connect service and Cloudflare Tunnel on Collingwood control-plane K3s"
+    }
+    secrets-service = {
+      folder        = "/opentofu/secrets/service"
+      auth_mode     = "bootstrap"
+      op_token_item = ""
+      token_version = 1
+      description   = "OpenBao secrets server, Raft storage, static auto-unseal, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
     p8z68 = {
       folder        = "/opentofu/p8z68"
