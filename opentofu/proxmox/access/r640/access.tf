@@ -1,0 +1,79 @@
+# This file defines Proxmox pools, user ACLs, and scoped tokens that proxmox/access/r640 manages on hypervisor r640.
+
+locals {
+  pools = {
+    kubernetes = {
+      comment = "Kubernetes cluster virtual machines"
+    }
+    storage = {
+      comment = "Object and block storage guests"
+    }
+    control-plane = {
+      comment = "Infrastructure control-plane guests"
+    }
+  }
+
+  user_acls = {
+    root_pve_admin = {
+      path      = "/"
+      role_id   = "PVEAdmin"
+      propagate = true
+    }
+    root_vm_admin = {
+      path      = "/"
+      role_id   = "PVEVMAdmin"
+      propagate = true
+    }
+  }
+
+  tokens = {
+    host = {
+      comment       = "Host administration token for r640"
+      item_title    = "opentofu-host-token"
+      token_version = 1
+      acls = {
+        root_pve_admin = {
+          path      = "/"
+          role_id   = "PVEAdmin"
+          propagate = true
+        }
+      }
+    }
+    pool-kubernetes = {
+      comment       = "Pool token for kubernetes guests on r640"
+      item_title    = "opentofu-pool-kubernetes-token"
+      token_version = 1
+      acls = {
+        pool_vm_admin = {
+          path      = "/pool/kubernetes"
+          role_id   = "PVEVMAdmin"
+          propagate = true
+        }
+      }
+    }
+    pool-storage = {
+      comment       = "Pool token for storage guests on r640"
+      item_title    = "opentofu-pool-storage-token"
+      token_version = 1
+      acls = {
+        pool_vm_admin = {
+          path      = "/pool/storage"
+          role_id   = "PVEVMAdmin"
+          propagate = true
+        }
+      }
+    }
+    pool-control-plane = {
+      comment       = "Pool token for control-plane guests on r640"
+      item_title    = "opentofu-pool-control-plane-token"
+      token_version = 1
+      acls = {
+        pool_vm_admin = {
+          path      = "/pool/control-plane"
+          role_id   = "PVEVMAdmin"
+          propagate = true
+        }
+      }
+    }
+  }
+}

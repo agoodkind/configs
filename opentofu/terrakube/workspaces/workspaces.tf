@@ -52,6 +52,13 @@ locals {
       token_version = 1
       description   = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
     }
+    proxmox-access-r640 = {
+      folder        = "/opentofu/proxmox/access/r640"
+      auth_mode     = "connect"
+      op_token_item = "op-token-proxmox-access-r640"
+      token_version = 1
+      description   = "Proxmox automation user, resource pools, and scoped API tokens on r640"
+    }
     proxmox-access-vp6670 = {
       folder        = "/opentofu/proxmox/access/vp6670"
       auth_mode     = "connect"
