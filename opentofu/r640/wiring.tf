@@ -89,6 +89,6 @@ module "scheduled_reboot" {
 locals {
   host              = module.host_inventory
   automation_tokens = toset([local.automation_token_principal])
-  api_token         = "${local.automation_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_api_token.password}"
+  api_token         = ephemeral.onepassword_item.proxmox_api_token.password
   access_api_token  = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_access_api_token.password}"
 }

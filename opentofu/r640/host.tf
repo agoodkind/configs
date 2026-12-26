@@ -29,17 +29,6 @@ resource "linux_hostname" "host" {
   depends_on = [linux_file_line.hosts]
 }
 
-resource "pveguest_host_network_interface" "management" {
-  node      = local.host.name
-  name      = local.host.management_interface
-  autostart = true
-  cidr      = local.host.management_ipv4_cidr
-  cidr6     = local.host.management_ipv6_cidr
-  gateway   = local.host.management_ipv4_gateway
-
-  depends_on = [module.network_access]
-}
-
 resource "proxmox_virtual_environment_dns" "host" {
   node_name = local.host.name
   domain    = local.host.management_domain
