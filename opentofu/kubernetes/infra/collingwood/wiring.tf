@@ -16,6 +16,8 @@ module "vp6670" {
 module "k3s" {
   source = "../../../modules/platform/k3s"
 
+  depends_on = [pveguest_file.storage_unit]
+
   servers                      = local.k3s_servers
   agents                       = local.k3s_agents
   initial_server               = local.k3s_initial_server

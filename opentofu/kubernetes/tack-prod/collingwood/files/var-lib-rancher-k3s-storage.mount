@@ -1,0 +1,12 @@
+# This mount gives K3s local-path storage a separate disk for persistent volumes.
+[Unit]
+Description=Mount the K3s local-path storage disk
+Requires=k3s-storage-filesystem.service
+After=k3s-storage-filesystem.service
+
+[Mount]
+What=/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+Where=/var/lib/rancher/k3s/storage
+Type=ext4
+Options=noatime
+DirectoryMode=0700
