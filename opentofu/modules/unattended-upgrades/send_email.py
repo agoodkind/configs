@@ -52,6 +52,7 @@ class ReportState(BaseModel):
 class ReportView(BaseModel):
     tone: Literal["success", "warning", "error"]
     status: str
+    description: str
     summary: str = ""
     action: str = ""
     instruction: str = ""
@@ -133,7 +134,7 @@ def render_html(view: ReportView) -> str:
 
 
 def render_plain_text(subject: str, view: ReportView) -> str:
-    parts = [subject, view.status]
+    parts = [subject, view.status, view.description]
     for item in (view.summary, view.action, view.instruction, view.diagnostic):
         if item:
             parts.append(item)
@@ -153,21 +154,31 @@ def build_report(
     rows: list[list[str]],
     log_description: str = "The attachment contains the complete update log.",
 ) -> EmailMessage:
+    count = len(rows)
+    if count == 1:
+        subject = f"{result.hostname}: 1 package updated"
+        description = f"Automatic updates installed 1 package on {result.hostname}."
+    elif count:
+        subject = f"{result.hostname}: {count} packages updated"
+        description = (
+            f"Automatic updates installed {count} packages on {result.hostname}."
+        )
+    else:
+        subject = f"{result.hostname}: update run completed"
+        description = (
+            f"Automatic updates ran on {result.hostname} without changing installed "
+            "packages."
+        )
+
     view = ReportView(
         tone="success",
         status="Update completed",
+        description=description,
         headers=["Package", "Previous", "Installed"],
         rows=rows,
         attachment_description=log_description,
     )
 
-    count = len(rows)
-    if count == 1:
-        subject = f"{result.hostname}: 1 package updated"
-    else:
-        subject = f"{result.hostname}: {count} packages updated"
-    if not rows:
-        subject = f"{result.hostname}: update run completed"
     if result.reboot_required:
         view.status = "Reboot needed"
         view.tone = "warning"
@@ -175,16 +186,31 @@ def build_report(
         view.instruction = "Schedule a reboot to complete the pending system changes."
         if count == 1:
             subject = f"{result.hostname}: reboot required to finish 1 package update"
+            view.description = (
+                f"Automatic updates installed 1 package on {result.hostname}, "
+                "and a reboot is required to finish applying changes."
+            )
         elif count:
             subject = (
                 f"{result.hostname}: reboot required to finish {count} package updates"
             )
+            view.description = (
+                f"Automatic updates installed {count} packages on {result.hostname}, "
+                "and a reboot is required to finish applying changes."
+            )
         else:
             subject = f"{result.hostname}: reboot required to complete updates"
+            view.description = (
+                f"Automatic updates finished on {result.hostname}, "
+                "and a reboot is required to complete pending changes."
+            )
     if not result.success:
         subject = f"{result.hostname}: package updates failed"
         view.status = "Update failed"
         view.tone = "error"
+        view.description = (
+            f"Automatic updates failed on {result.hostname} and need manual review."
+        )
         view.action = "Resolve the package update error"
         view.instruction = (
             "Review the attached update log and correct the reported error "
@@ -207,7 +233,7 @@ def build_report(
         [result.result, result.log_dpkg, result.log_unattended_upgrades or ""]
     )
     payload = StructuredMessage(
-        preheader=view.status,
+        preheader=view.description,
         styles=REPORT_CSS_PATH.read_text(encoding="utf-8"),
         content=[
             ContentBlock(

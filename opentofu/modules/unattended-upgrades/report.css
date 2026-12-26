@@ -6,6 +6,7 @@
 .apt-badge.success { background: #dafbe1; color: #116329; }
 .apt-badge.warning { background: #fff8c5; color: #6a4b00; }
 .apt-badge.error { background: #ffebe9; color: #a40e26; }
+.apt-lead { margin: 0 0 8px; overflow-wrap: anywhere; }
 .apt-summary { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .apt-callout { padding: 8px 12px; margin: 8px 0 10px; border-left: 3px solid #1a7f37; background: #dafbe1; font-size: 12px; line-height: 1.45; }
 .apt-callout.warning { border-left-color: #bf8700; background: #fff8c5; }
