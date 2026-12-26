@@ -182,21 +182,16 @@ def build_report(
         view.action = "Reboot needed to complete updates"
         view.instruction = "Schedule a reboot to complete the pending system changes."
         if count == 1:
-            subject = f"{result.hostname}: reboot required to finish 1 package update"
             view.description = (
                 f"Automatic updates installed 1 package on {result.hostname}, "
                 "and a reboot is required to finish applying changes."
             )
         elif count:
-            subject = (
-                f"{result.hostname}: reboot required to finish {count} package updates"
-            )
             view.description = (
                 f"Automatic updates installed {count} packages on {result.hostname}, "
                 "and a reboot is required to finish applying changes."
             )
         else:
-            subject = f"{result.hostname}: reboot required to complete updates"
             view.description = (
                 f"Automatic updates finished on {result.hostname}, "
                 "and a reboot is required to complete pending changes."
@@ -214,6 +209,9 @@ def build_report(
         )
         view.diagnostic = result.result
         view.headers = ["Package", "Previous", "Current"]
+
+    if result.reboot_required:
+        subject = f"[reboot required] {subject}"
 
     notes: list[str] = []
     for label, packages in (
