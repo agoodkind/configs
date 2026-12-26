@@ -54,13 +54,9 @@ locals {
   proxmox_nodes = {
     for host_name, host in local.hosts :
     host_name => {
-      endpoint = host.api_endpoint
-      api_token = format(
-        local.proxmox_token_format,
-        local.proxmox_api_token_principal,
-        lookup(local.proxmox_api_tokens, host_name, local.lookup_default),
-      )
-      insecure = local.proxmox_tls_insecure
+      endpoint  = host.api_endpoint
+      api_token = lookup(local.proxmox_api_tokens, host_name, local.lookup_default)
+      insecure  = local.proxmox_tls_insecure
     }
   }
 

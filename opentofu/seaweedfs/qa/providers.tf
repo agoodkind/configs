@@ -14,7 +14,7 @@ provider "pveguest" {
   nodes = {
     (local.host.pveguest_node_key) = {
       endpoint  = local.host.api_endpoint
-      api_token = "${local.proxmox_pool_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
+      api_token = ephemeral.onepassword_item.proxmox_api_token.password
       insecure  = true
       node_name = local.host.proxmox_node
     }

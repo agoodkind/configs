@@ -39,7 +39,7 @@ locals {
     for connector in values(local.tack_connectors) : connector.guest.node => {
       endpoint  = connector.hypervisor.api_endpoint
       node_name = connector.hypervisor.node_name
-      api_token = "${local.proxmox_pool_token_principal}${local.proxmox_token_separator}${ephemeral.onepassword_item.proxmox_vp6670_api_token.password}"
+      api_token = ephemeral.onepassword_item.proxmox_vp6670_api_token.password
       insecure  = local.proxmox_tls_insecure
     }
   }

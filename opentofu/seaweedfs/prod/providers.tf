@@ -13,7 +13,7 @@ provider "onepassword" {}
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint  = local.host.api_endpoint
-    api_token = "${local.proxmox_pool_token_principal}=${ephemeral.onepassword_item.proxmox_api_token.password}"
+    api_token = ephemeral.onepassword_item.proxmox_api_token.password
     insecure  = true
   } }
 }

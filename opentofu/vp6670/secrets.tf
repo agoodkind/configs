@@ -1,13 +1,9 @@
 # This file selects credentials that vp6670 uses for deployment and host services.
 
 locals {
-  proxmox_host_token_title      = "opentofu-host-token"
-  proxmox_acme_token_title      = "opentofu-acme-token"
-  proxmox_sriov_token_title     = "opentofu-sriov-token"
-  proxmox_host_token_principal  = "opentofu@pve!host"
-  proxmox_acme_token_principal  = "opentofu@pve!acme"
-  proxmox_sriov_token_principal = "opentofu@pve!sriov"
-  token_separator               = "="
+  proxmox_host_token_title  = "opentofu-host-token"
+  proxmox_acme_token_title  = "opentofu-acme-token"
+  proxmox_sriov_token_title = "opentofu-sriov-token"
 }
 
 ephemeral "onepassword_item" "proxmox_api_token" {

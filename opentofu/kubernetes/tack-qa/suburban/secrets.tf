@@ -1,8 +1,7 @@
 # This file reads ephemeral 1Password credentials that kubernetes/tack-qa/suburban uses to configure K3s servers, etcd snapshots, container registry access, and cluster-admin Kubernetes API authentication.
 
 locals {
-  proxmox_pool_token_title     = "opentofu-pool-kubernetes-token"
-  proxmox_pool_token_principal = "opentofu@pve!pool-kubernetes"
+  proxmox_pool_token_title = "opentofu-pool-kubernetes-token"
 }
 
 ephemeral "onepassword_item" "proxmox_api_token" {
@@ -41,6 +40,5 @@ ephemeral "onepassword_item" "cluster_admin_client_key" {
 }
 
 locals {
-  token_separator = "="
-  api_token       = "${local.proxmox_pool_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_api_token.password}"
+  api_token = ephemeral.onepassword_item.proxmox_api_token.password
 }

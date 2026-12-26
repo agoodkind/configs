@@ -2,7 +2,6 @@
 
 locals {
   lookup_default        = ""
-  proxmox_token_format  = "%s=%s"
   shared_cloud_image_id = "local:import/debian-13-generic-amd64-20261103-2651.qcow2"
   vm_datastore_id       = "local-lvm"
   vm_image_datastore    = "local"

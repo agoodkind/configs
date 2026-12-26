@@ -3,10 +3,8 @@
 provider "onepassword" {}
 
 locals {
-  proxmox_host_token_title     = "opentofu-host-token"
-  proxmox_acme_token_title     = "opentofu-acme-token"
-  proxmox_host_token_principal = "opentofu@pve!host"
-  proxmox_acme_token_principal = "opentofu@pve!acme"
+  proxmox_host_token_title = "opentofu-host-token"
+  proxmox_acme_token_title = "opentofu-acme-token"
 }
 
 ephemeral "onepassword_item" "proxmox_p8z68_v_lx_api_token" {
@@ -42,7 +40,7 @@ data "onepassword_item" "smtp2go_api_key" {
 provider "proxmox" {
   alias     = "suburban"
   endpoint  = "${module.inventory.host.api_endpoint}/"
-  api_token = "${local.proxmox_host_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password}"
+  api_token = ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password
   insecure  = true
 
   ssh {
@@ -59,7 +57,7 @@ provider "proxmox" {
 provider "proxmox" {
   alias     = "acme"
   endpoint  = "${module.inventory.host.api_endpoint}/"
-  api_token = "${local.proxmox_acme_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_acme_api_token.password}"
+  api_token = ephemeral.onepassword_item.proxmox_p8z68_v_lx_acme_api_token.password
   insecure  = true
 }
 
@@ -67,7 +65,7 @@ provider "pveguest" {
   nodes = {
     (module.inventory.host.pveguest_node_key) = {
       endpoint  = module.inventory.host.api_endpoint
-      api_token = "${local.proxmox_host_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password}"
+      api_token = ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password
       insecure  = true
       node_name = module.inventory.host.proxmox_node
     }

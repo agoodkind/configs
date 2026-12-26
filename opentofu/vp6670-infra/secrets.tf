@@ -1,10 +1,8 @@
 # This file selects credentials that vp6670-infra uses for Proxmox API access and guest mail relay configuration.
 
 locals {
-  proxmox_host_token_title      = "opentofu-host-token"
-  proxmox_sriov_token_title     = "opentofu-sriov-token"
-  proxmox_host_token_principal  = "opentofu@pve!host"
-  proxmox_sriov_token_principal = "opentofu@pve!sriov"
+  proxmox_host_token_title  = "opentofu-host-token"
+  proxmox_sriov_token_title = "opentofu-sriov-token"
 }
 
 ephemeral "onepassword_item" "proxmox_api_token" {

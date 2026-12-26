@@ -23,10 +23,8 @@ ephemeral "onepassword_item" "cloudflare_account_token_minter" {
 }
 
 locals {
-  proxmox_pool_token_title     = "opentofu-pool-kubernetes-token"
-  proxmox_pool_token_principal = "opentofu@pve!pool-kubernetes"
-  proxmox_token_separator      = "="
-  proxmox_tls_insecure         = true
+  proxmox_pool_token_title = "opentofu-pool-kubernetes-token"
+  proxmox_tls_insecure     = true
 }
 
 ephemeral "onepassword_item" "proxmox_vp6670_api_token" {

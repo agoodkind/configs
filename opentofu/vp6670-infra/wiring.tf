@@ -102,8 +102,8 @@ module "base" {
 locals {
   inventory       = module.inventory
   host            = module.host_inventory
-  api_token       = format(local.proxmox_token_format, local.proxmox_host_token_principal, ephemeral.onepassword_item.proxmox_api_token.password)
-  sriov_api_token = format(local.proxmox_token_format, local.proxmox_sriov_token_principal, ephemeral.onepassword_item.proxmox_sriov_api_token.password)
+  api_token       = ephemeral.onepassword_item.proxmox_api_token.password
+  sriov_api_token = ephemeral.onepassword_item.proxmox_sriov_api_token.password
 
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
