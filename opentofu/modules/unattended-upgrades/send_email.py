@@ -51,7 +51,6 @@ class ReportState(BaseModel):
 
 class ReportView(BaseModel):
     tone: Literal["success", "warning", "error"]
-    status: str
     description: str
     summary: str = ""
     action: str = ""
@@ -134,7 +133,7 @@ def render_html(view: ReportView) -> str:
 
 
 def render_plain_text(subject: str, view: ReportView) -> str:
-    parts = [subject, view.status, view.description]
+    parts = [subject, view.description]
     for item in (view.summary, view.action, view.instruction, view.diagnostic):
         if item:
             parts.append(item)
@@ -172,7 +171,6 @@ def build_report(
 
     view = ReportView(
         tone="success",
-        status="Update completed",
         description=description,
         headers=["Package", "Previous", "Installed"],
         rows=rows,
@@ -180,7 +178,6 @@ def build_report(
     )
 
     if result.reboot_required:
-        view.status = "Reboot needed"
         view.tone = "warning"
         view.action = "Reboot needed to complete updates"
         view.instruction = "Schedule a reboot to complete the pending system changes."
@@ -206,7 +203,6 @@ def build_report(
             )
     if not result.success:
         subject = f"{result.hostname}: package updates failed"
-        view.status = "Update failed"
         view.tone = "error"
         view.description = (
             f"Automatic updates failed on {result.hostname} and need manual review."

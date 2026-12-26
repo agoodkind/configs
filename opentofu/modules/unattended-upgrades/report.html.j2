@@ -1,26 +1,23 @@
 {# This template defines compact monospace HTML markup that unattended-upgrades renders with Jinja2 for upgrade reports. #}
-<div class="apt-card">
-  <div class="apt-body">
-    <span class="apt-badge {{ tone }}">{{ status }}</span>
-    <p class="apt-lead">{{ description }}</p>
-    {% if summary %}<p class="apt-summary">{{ summary }}</p>{% endif %}
-    {% if action or instruction or diagnostic %}
-    <blockquote class="apt-callout {{ tone }}">
-      {% if action %}<p class="apt-action">{{ action }}</p>{% endif %}
-      {% if instruction %}<p class="apt-instruction">{{ instruction }}</p>{% endif %}
-      {% if diagnostic %}<pre class="apt-diag">{{ diagnostic }}</pre>{% endif %}
-    </blockquote>
-    {% endif %}
-    {% if rows %}
-    <table class="apt-table">
-      <colgroup><col style="width:42%;"></colgroup>
-      <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
-      <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-    </table>
-    {% endif %}
-    <div class="apt-attach">
-      <p class="apt-attach-name"><span class="apt-muted">Attachment:</span> {{ attachment_filename }}</p>
-      <p class="apt-attach-desc">{{ attachment_description }}</p>
-    </div>
+<div class="apt-report">
+  <p class="apt-lead">{{ description }}</p>
+  {% if summary %}<p class="apt-summary">{{ summary }}</p>{% endif %}
+  {% if action or instruction or diagnostic %}
+  <blockquote class="apt-callout {{ tone }}">
+    {% if action %}<p class="apt-action">{{ action }}</p>{% endif %}
+    {% if instruction %}<p class="apt-instruction">{{ instruction }}</p>{% endif %}
+    {% if diagnostic %}<pre class="apt-diag">{{ diagnostic }}</pre>{% endif %}
+  </blockquote>
+  {% endif %}
+  {% if rows %}
+  <table class="apt-table">
+    <colgroup><col style="width:42%;"></colgroup>
+    <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <div class="apt-attach">
+    <p class="apt-attach-name"><span class="apt-muted">Attachment:</span> {{ attachment_filename }}</p>
+    <p class="apt-attach-desc">{{ attachment_description }}</p>
   </div>
 </div>
