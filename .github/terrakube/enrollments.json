@@ -48,6 +48,27 @@
           "shared_inputs": []
         },
         {
+          "name": "proxmox-access-p8z68",
+          "root": "opentofu/proxmox/access/p8z68",
+          "workspace_id": "5eaeabc3-e3d4-4342-87d3-69d0e49c5498",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "proxmox-access-vp6670",
+          "root": "opentofu/proxmox/access/vp6670",
+          "workspace_id": "4160227e-fde5-42d9-8509-07f13cc893b9",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "proxmox-access-xr11",
+          "root": "opentofu/proxmox/access/xr11",
+          "workspace_id": "c29410b8-3a2a-4380-9b89-175ab1b85e46",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "seaweedfs-prod",
           "root": "opentofu/seaweedfs/prod",
           "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
