@@ -1,19 +1,6 @@
-module "unattended_upgrades" {
-  source = "../modules/unattended-upgrades"
+# This file defines unattended upgrade and mail relay settings that vp6670 passes to shared host modules.
 
-  mail_to = "root"
-
-  depends_on = [module.mail, module.smtp2go]
-}
-
-module "mail" {
-  source = "../modules/mail"
-
-  local_recipient = "alex@goodkind.io"
-}
-
-module "smtp2go" {
-  source = "../modules/smtp2go"
-
-  api_key = data.onepassword_item.smtp2go_api_key.password
+locals {
+  unattended_upgrades_mail_to = "root"
+  mail_local_recipient        = "alex@goodkind.io"
 }
