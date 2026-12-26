@@ -29,7 +29,6 @@ module "overlay" {
 
   ssh_host        = local.host.management_fqdn
   ssh_private_key = ephemeral.onepassword_item.deployment_ssh_key.password
-  automation_user = module.contracts.shared_vars.proxmox_api_user
   acme_account    = local.acme_account
   acme_plugin     = local.acme_plugin
 }
@@ -43,7 +42,6 @@ module "network_access" {
 
   ssh_host        = local.host.management_fqdn
   ssh_private_key = ephemeral.onepassword_item.deployment_ssh_key.password
-  automation_user = module.contracts.shared_vars.proxmox_api_user
   ethernet_interfaces = {
     (local.host.name) = [local.host.management_interface, local.host.guest_port]
   }
@@ -59,8 +57,6 @@ module "overlay_sriov" {
     proxmox = proxmox.access
   }
 
-  automation_user = module.contracts.shared_vars.proxmox_api_user
-
   depends_on = [module.overlay]
 }
 
@@ -70,11 +66,6 @@ module "overlay_hostnic" {
   providers = {
     proxmox = proxmox.access
   }
-
-  automation_user = module.contracts.shared_vars.proxmox_api_user
-  vmids           = local.inventory.lxc_links.vmids
-  links           = local.inventory.lxc_links.links
-  retained_roles  = local.hostnic_retained_roles
 
   depends_on = [module.overlay]
 }
@@ -127,8 +118,6 @@ module "vm" {
 }
 
 locals {
-  node_roles = toset(concat(local.node_retained_roles, [proxmox_virtual_environment_role.access_network.role_id]))
-
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
     guest_name => vf.pci

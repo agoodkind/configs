@@ -10,6 +10,16 @@ locals {
   }
   roles = merge(local.base_roles, local.network_roles)
 
+  user_role_acls = merge([
+    for user_id in compact([var.automation_user]) : {
+      for role_id, role in local.roles :
+      role_id => {
+        user_id = user_id
+        path    = role.path
+      }
+    }
+  ]...)
+
   token_role_acls = merge([
     for token_id in var.automation_tokens : {
       for role_id, role in local.roles :
