@@ -268,6 +268,11 @@ locals {
       item_title    = "opentofu-sriov-token"
       token_version = 1
       acls = {
+        root_auditor = {
+          path      = "/"
+          role_id   = "PVEAuditor"
+          propagate = true
+        }
         node_sriov = {
           path      = "/nodes/vp6670"
           role_id   = "ScopedSRIOV"
