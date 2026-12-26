@@ -45,6 +45,27 @@ locals {
       token_version = 1
       description   = "Proxmox host, networking, ACME, and guests on p8z68"
     }
+    proxmox-access-p8z68 = {
+      folder        = "/opentofu/proxmox/access/p8z68"
+      auth_mode     = "connect"
+      op_token_item = "op-token-proxmox-access-p8z68"
+      token_version = 1
+      description   = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
+    }
+    proxmox-access-vp6670 = {
+      folder        = "/opentofu/proxmox/access/vp6670"
+      auth_mode     = "connect"
+      op_token_item = "op-token-proxmox-access-vp6670"
+      token_version = 1
+      description   = "Proxmox automation user, resource pools, and scoped API tokens on vp6670"
+    }
+    proxmox-access-xr11 = {
+      folder        = "/opentofu/proxmox/access/xr11"
+      auth_mode     = "connect"
+      op_token_item = "op-token-proxmox-access-xr11"
+      token_version = 1
+      description   = "Proxmox automation user and scoped API tokens on xr11"
+    }
     seaweedfs-prod = {
       folder        = "/opentofu/seaweedfs/prod"
       auth_mode     = "connect"
