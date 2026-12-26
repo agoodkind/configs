@@ -13,6 +13,33 @@ locals {
     }
   }
 
+  pool_memberships = {
+    seaweedfs = {
+      pool_id = "storage"
+      vm_id   = 118
+    }
+    tack_k3s_1 = {
+      pool_id = "kubernetes"
+      vm_id   = 124
+    }
+    tack_k3s_2 = {
+      pool_id = "kubernetes"
+      vm_id   = 127
+    }
+    tack_k3s_3 = {
+      pool_id = "kubernetes"
+      vm_id   = 128
+    }
+    infra_k3s_1 = {
+      pool_id = "control-plane"
+      vm_id   = 129
+    }
+    infra_k3s_2 = {
+      pool_id = "control-plane"
+      vm_id   = 130
+    }
+  }
+
   user_acls = {
     root_pve_admin = {
       path      = "/"

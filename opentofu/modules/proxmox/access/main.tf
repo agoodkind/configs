@@ -19,6 +19,15 @@ resource "proxmox_virtual_environment_pool" "pool" {
   comment = each.value.comment
 }
 
+resource "proxmox_pool_membership" "vm" {
+  for_each = var.pool_memberships
+
+  pool_id = each.value.pool_id
+  vm_id   = each.value.vm_id
+
+  depends_on = [proxmox_virtual_environment_pool.pool]
+}
+
 resource "proxmox_user_token" "token" {
   for_each = var.tokens
 
