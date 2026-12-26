@@ -22,6 +22,12 @@ provider "onepassword" {
   connect_token = local.workspace_token_values.vp6670
 }
 
+provider "onepassword" {
+  alias         = "xr11"
+  connect_url   = local.connect_host_url
+  connect_token = local.workspace_token_values.xr11
+}
+
 provider "terrakube" {
   endpoint = "https://${module.terrakube_contracts.api_hostname}"
   token    = trimspace(ephemeral.onepassword_item.terrakube_api_token.password)

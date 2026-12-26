@@ -40,3 +40,21 @@ resource "terrakube_workspace_variable" "vp6670_deployment_key" {
   sensitive        = true
   hcl              = false
 }
+
+ephemeral "onepassword_item" "xr11_deployment_key" {
+  provider = onepassword.xr11
+  vault    = module.vault_proxmox_xr11.id
+  title    = local.deployment_key_title
+}
+
+resource "terrakube_workspace_variable" "xr11_deployment_key" {
+  organization_id  = terrakube_organization.goodkind_io.id
+  workspace_id     = local.workspace_ids.xr11
+  key              = local.deployment_key_env
+  value_wo         = ephemeral.onepassword_item.xr11_deployment_key.password
+  value_wo_version = 1
+  description      = "P-384 SSH key for xr11 deployments"
+  category         = local.env_variable_category
+  sensitive        = true
+  hcl              = false
+}

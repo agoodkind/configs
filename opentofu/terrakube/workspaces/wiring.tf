@@ -22,6 +22,10 @@ module "vault_proxmox_vp6670" {
   source = "../../modules/contracts/vaults/proxmox_vp6670"
 }
 
+module "vault_proxmox_xr11" {
+  source = "../../modules/contracts/vaults/proxmox_xr11"
+}
+
 locals {
   workspace_ids = {
     for name, workspace in terrakube_workspace_vcs.workspace :
