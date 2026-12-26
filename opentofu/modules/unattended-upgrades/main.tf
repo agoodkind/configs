@@ -19,12 +19,33 @@ resource "linux_package" "pydantic" {
   name = "python3-pydantic"
 }
 
+resource "linux_file" "report_css" {
+  path    = "/etc/unattended-upgrades/plugins/report.css"
+  content = file("${path.module}/report.css")
+  mode    = "0644"
+
+  depends_on = [linux_package.unattended_upgrades]
+}
+
+resource "linux_file" "report_html" {
+  path    = "/etc/unattended-upgrades/plugins/report.html"
+  content = file("${path.module}/report.html")
+  mode    = "0644"
+
+  depends_on = [linux_package.unattended_upgrades]
+}
+
 resource "linux_file" "report_plugin" {
   path    = "/etc/unattended-upgrades/plugins/send_email.py"
   content = file("${path.module}/send_email.py")
   mode    = "0644"
 
-  depends_on = [linux_package.unattended_upgrades, linux_package.pydantic]
+  depends_on = [
+    linux_package.unattended_upgrades,
+    linux_package.pydantic,
+    linux_file.report_css,
+    linux_file.report_html,
+  ]
 }
 
 resource "linux_file" "auto_upgrades" {

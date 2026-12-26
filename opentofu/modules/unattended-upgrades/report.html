@@ -1,0 +1,17 @@
+<!-- This template defines compact monospace HTML markup that unattended-upgrades uses for structured upgrade reports. -->
+<div class="apt-card">
+  <div class="apt-header">
+    <p class="apt-subject">${subject}</p>
+    <p class="apt-muted">System updates &middot; ${timestamp}</p>
+  </div>
+  <div class="apt-body">
+    <span class="apt-badge ${tone}">${status}</span>
+    ${summary_html}
+    ${callout_html}
+    ${table_html}
+    <div class="apt-attach">
+      <p class="apt-attach-name"><span class="apt-muted">Attachment:</span> ${attachment_filename}</p>
+      <p class="apt-attach-desc">${attachment_description}</p>
+    </div>
+  </div>
+</div>

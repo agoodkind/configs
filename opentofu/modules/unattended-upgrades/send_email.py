@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-# This plugin collects APT version changes and submits structured upgrade reports to send-email for unattended-upgrades.
+# This plugin collects APT version changes and submits styled upgrade reports to send-email for unattended-upgrades.
 from __future__ import annotations
 
 import base64
+import html
 import socket
+import string
 import subprocess
 import sys
 import traceback
+from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 from types import TracebackType
@@ -22,8 +25,12 @@ SENDMAIL = "/usr/sbin/sendmail"
 SEND_TIMEOUT = 30
 REBOOT_REQUIRED = Path("/var/run/reboot-required")
 REPORT_STATE = Path("/var/lib/unattended-upgrades/send-email.json")
+PLUGIN_DIR = Path(__file__).resolve().parent
+REPORT_CSS_PATH = PLUGIN_DIR / "report.css"
+REPORT_HTML_PATH = PLUGIN_DIR / "report.html"
 NOT_INSTALLED = "Not installed"
-REPORT_MEDIA_TYPE = "vnd.send-email+json"
+REPORT_MEDIA_TYPE = "vnd.goodkind.io.send-email+json"
+LOG_FILENAME = "update-log.txt"
 
 
 class PluginResult(BaseModel):
@@ -48,38 +55,29 @@ class MailFields(BaseModel):
     model_config = ConfigDict(alias_generator=to_pascal, populate_by_name=True)
 
 
-class ReportTable(MailFields):
-    headers: list[str]
-    rows: list[list[str]]
-
-
-class Report(MailFields):
-    category: str = "System updates"
-    status: str
-    tone: Literal["success", "warning", "error"]
-    summary: str = ""
-    action: str = ""
-    instruction: str = ""
-    diagnostic: str = ""
-    table: ReportTable
+class ContentBlock(MailFields):
+    kind: Literal["html"] = "html"
+    text: str
+    html: str = Field(alias="HTML")
 
 
 class Attachment(MailFields):
-    filename: str = "update-log.txt"
+    filename: str = LOG_FILENAME
     mime_type: str = Field(default="text/plain", alias="MIMEType")
     data: str
-    description: str = "The attachment contains the complete update log."
 
 
-class ReportMessage(MailFields):
+class StructuredMessage(MailFields):
     caller: str = "unattended-upgrade"
-    report: Report
+    preheader: str
+    styles: str
+    content: list[ContentBlock]
     attachments: list[Attachment]
 
 
 # Native plugin loader does not register modules in sys.modules.
 # Resolve postponed annotations against this plugin namespace.
-for model in (PluginResult, ReportState, ReportTable, Report, Attachment, ReportMessage):
+for model in (PluginResult, ReportState, ContentBlock, Attachment, StructuredMessage):
     model.model_rebuild(_types_namespace=globals())
 
 
@@ -104,16 +102,79 @@ def changed_versions(
     return rows
 
 
+def render_callout_html(
+    tone: Literal["success", "warning", "error"],
+    action: str,
+    instruction: str,
+    diagnostic: str,
+) -> str:
+    if not (action or instruction or diagnostic):
+        return ""
+    parts: list[str] = []
+    if action:
+        parts.append(f'<p class="apt-action">{html.escape(action)}</p>')
+    if instruction:
+        parts.append(f'<p class="apt-instruction">{html.escape(instruction)}</p>')
+    if diagnostic:
+        parts.append(f'<pre class="apt-diag">{html.escape(diagnostic)}</pre>')
+    inner = "".join(parts)
+    return f'<blockquote class="apt-callout {tone}">{inner}</blockquote>'
+
+
+def render_table_html(headers: list[str], rows: list[list[str]]) -> str:
+    if not rows:
+        return ""
+    header_cells = "".join(f'<th scope="col">{html.escape(cell)}</th>' for cell in headers)
+    body_rows: list[str] = []
+    for row in rows:
+        cells = "".join(f"<td>{html.escape(cell)}</td>" for cell in row)
+        body_rows.append(f"<tr>{cells}</tr>")
+    body_markup = "".join(body_rows)
+    return (
+        '<table class="apt-table">'
+        '<colgroup><col style="width:42%;"></colgroup>'
+        f"<thead><tr>{header_cells}</tr></thead>"
+        f"<tbody>{body_markup}</tbody>"
+        "</table>"
+    )
+
+
+def render_plain_text(
+    subject: str,
+    status: str,
+    summary: str,
+    action: str,
+    instruction: str,
+    diagnostic: str,
+    headers: list[str],
+    rows: list[list[str]],
+    log_description: str,
+) -> str:
+    parts = [subject, status]
+    for item in (summary, action, instruction, diagnostic):
+        if item:
+            parts.append(item)
+    if rows:
+        table_lines = ["\t".join(headers)]
+        for row in rows:
+            table_lines.append("\t".join(row))
+        parts.append("\n".join(table_lines))
+    parts.append(f"Attachment: {LOG_FILENAME}\n{log_description}")
+    return "\n\n".join(parts)
+
+
 def build_report(
     result: PluginResult,
     rows: list[list[str]],
     log_description: str = "The attachment contains the complete update log.",
 ) -> EmailMessage:
-    report = Report(
-        status="Update completed",
-        tone="success",
-        table=ReportTable(headers=["Package", "Previous", "Installed"], rows=rows),
-    )
+    status = "Update completed"
+    tone: Literal["success", "warning", "error"] = "success"
+    action = ""
+    instruction = ""
+    diagnostic = ""
+    headers = ["Package", "Previous", "Installed"]
+
     count = len(rows)
     if count == 1:
         subject = f"{result.hostname}: 1 package updated"
@@ -122,10 +183,10 @@ def build_report(
     if not rows:
         subject = f"{result.hostname}: update run completed"
     if result.reboot_required:
-        report.status = "Reboot needed"
-        report.tone = "warning"
-        report.action = "Reboot needed to complete updates"
-        report.instruction = "Schedule a reboot to complete the pending system changes."
+        status = "Reboot needed"
+        tone = "warning"
+        action = "Reboot needed to complete updates"
+        instruction = "Schedule a reboot to complete the pending system changes."
         if count == 1:
             subject = f"{result.hostname}: reboot required to finish 1 package update"
         elif count:
@@ -136,15 +197,15 @@ def build_report(
             subject = f"{result.hostname}: reboot required to complete updates"
     if not result.success:
         subject = f"{result.hostname}: package updates failed"
-        report.status = "Update failed"
-        report.tone = "error"
-        report.action = "Resolve the package update error"
-        report.instruction = (
+        status = "Update failed"
+        tone = "error"
+        action = "Resolve the package update error"
+        instruction = (
             "Review the attached update log and correct the reported error "
             "before retrying."
         )
-        report.diagnostic = result.result
-        report.table.headers = ["Package", "Previous", "Current"]
+        diagnostic = result.result
+        headers = ["Package", "Previous", "Current"]
 
     notes: list[str] = []
     for label, packages in (
@@ -154,17 +215,44 @@ def build_report(
     ):
         if packages:
             notes.append(f"{label}: {', '.join(packages)}")
-    report.summary = "\n".join(notes)
+    summary = "\n".join(notes)
+    summary_html = ""
+    if summary:
+        summary_html = f'<p class="apt-summary">{html.escape(summary)}</p>'
+
+    timestamp = datetime.now().astimezone().strftime("%B %-d at %H:%M %Z")
+    template = string.Template(REPORT_HTML_PATH.read_text(encoding="utf-8"))
+    rendered_html = template.substitute(
+        subject=html.escape(subject),
+        timestamp=html.escape(timestamp),
+        tone=tone,
+        status=html.escape(status),
+        summary_html=summary_html,
+        callout_html=render_callout_html(tone, action, instruction, diagnostic),
+        table_html=render_table_html(headers, rows),
+        attachment_filename=html.escape(LOG_FILENAME),
+        attachment_description=html.escape(log_description),
+    )
+    plain_text = render_plain_text(
+        subject,
+        status,
+        summary,
+        action,
+        instruction,
+        diagnostic,
+        headers,
+        rows,
+        log_description,
+    )
     log = "\n\n".join(
         [result.result, result.log_dpkg, result.log_unattended_upgrades or ""]
     )
-    payload = ReportMessage(
-        report=report,
+    payload = StructuredMessage(
+        preheader=status,
+        styles=REPORT_CSS_PATH.read_text(encoding="utf-8"),
+        content=[ContentBlock(text=plain_text, html=rendered_html)],
         attachments=[
-            Attachment(
-                data=base64.b64encode(log.encode()).decode("ascii"),
-                description=log_description,
-            )
+            Attachment(data=base64.b64encode(log.encode()).decode("ascii"))
         ],
     )
     recipient = apt_pkg.config.find(RECIPIENT_OPTION)

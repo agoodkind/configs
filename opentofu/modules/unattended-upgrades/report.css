@@ -1,0 +1,37 @@
+/* This stylesheet defines compact monospace formatting that unattended-upgrades report emails use in light and dark themes. */
+body { background: #f6f7f9; color: #1f2328; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; margin: 0; padding: 12px 8px; }
+.apt-card { max-width: 640px; margin: 0 auto; background: #ffffff; border: 1px solid #d8dee4; border-radius: 6px; overflow: hidden; font-size: 13px; line-height: 1.45; }
+.apt-header { padding: 12px 16px; background: #f6f8fa; border-bottom: 1px solid #d8dee4; }
+.apt-subject { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.apt-muted { font-size: 11px; color: #57606a; margin: 0; }
+.apt-body { padding: 14px 16px; }
+.apt-badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; border-radius: 4px; padding: 2px 7px; margin-bottom: 8px; }
+.apt-badge.success { background: #dafbe1; color: #116329; }
+.apt-badge.warning { background: #fff8c5; color: #6a4b00; }
+.apt-badge.error { background: #ffebe9; color: #a40e26; }
+.apt-summary { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.apt-callout { padding: 8px 12px; margin: 8px 0 10px; border-left: 3px solid #1a7f37; background: #dafbe1; font-size: 12px; line-height: 1.45; }
+.apt-callout.warning { border-left-color: #bf8700; background: #fff8c5; }
+.apt-callout.error { border-left-color: #cf222e; background: #ffebe9; }
+.apt-action { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.apt-instruction { margin: 3px 0 0; }
+.apt-diag { margin: 6px 0 0; font-family: inherit; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.apt-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; margin-top: 8px; }
+.apt-table th { text-align: left; font-weight: 600; color: #57606a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 5px 8px 5px 0; border-bottom: 1px solid #d8dee4; }
+.apt-table td { padding: 5px 8px 5px 0; vertical-align: top; border-top: 1px solid #eaeef2; overflow-wrap: anywhere; }
+.apt-attach { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eaeef2; font-size: 12px; }
+.apt-attach-name { margin: 0; }
+.apt-attach-desc { font-size: 11px; color: #57606a; margin: 2px 0 0; }
+.meta { max-width: 640px; margin: 12px auto 0 !important; padding: 10px 16px 0 !important; }
+@media (prefers-color-scheme: dark) {
+  body, .apt-card { background: #14181f !important; color: #e6edf3 !important; }
+  .apt-header { background: #1b212b !important; }
+  .apt-muted, .apt-table th, .apt-attach-desc { color: #8b949e !important; }
+  .apt-badge.success, .apt-callout.success { background: #163326 !important; color: #7ee787 !important; border-color: #2ea043 !important; }
+  .apt-badge.warning, .apt-callout.warning { background: #33290e !important; color: #f2cc60 !important; border-color: #d29922 !important; }
+  .apt-badge.error, .apt-callout.error { background: #36191e !important; color: #ffa198 !important; border-color: #f85149 !important; }
+  .apt-card, .apt-header, .apt-table th, .apt-table td, .apt-attach { border-color: #30363d !important; }
+}
+@media (max-width: 430px) {
+  .apt-header, .apt-body { padding: 12px !important; }
+}
