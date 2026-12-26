@@ -7,7 +7,7 @@ locals {
   infra_collingwood_k3s_ttl    = 1
   infra_collingwood_k3s_proxy  = false
   infra_collingwood_k3s_servers = {
-    onepassword-connect = module.vp6670_infra.guests.onepassword-connect
+    infra-k3s-1 = module.vp6670_infra.guests.infra-k3s-1
   }
 }
 

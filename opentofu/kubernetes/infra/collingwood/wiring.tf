@@ -62,7 +62,7 @@ locals {
     }
   }
 
-  initial_guest = module.vp6670.guests.onepassword-connect
+  initial_guest = module.vp6670.guests.infra-k3s-1
   worker_guest  = module.vp6670.guests.infra-k3s-2
 
   k3s_servers = {

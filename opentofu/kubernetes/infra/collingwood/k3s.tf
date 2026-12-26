@@ -1,7 +1,7 @@
 # This file defines K3s version, dual-stack network CIDRs, API endpoint formatting, and registry settings that kubernetes/infra/collingwood passes to providers and module.k3s.
 
 locals {
-  k3s_initial_server       = "onepassword-connect"
+  k3s_initial_server       = "infra-k3s-1"
   k3s_api_subdomain_prefix = "k8s.infra"
   k3s_api_hostname_format  = "%s.%s"
   k3s_api_endpoint_format  = "https://%s:6443"
