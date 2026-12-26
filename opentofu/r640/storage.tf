@@ -4,19 +4,16 @@ locals {
   local_storage_id = "local"
   zfs_pools = {
     nvme_hot = {
-      id         = "nvme-hot"
-      zfs_pool   = "nvme-hot"
-      mountpoint = "/nvme-hot"
+      id       = "nvme-hot"
+      zfs_pool = "nvme-hot"
     }
     ssd_warm = {
-      id         = "ssd-warm"
-      zfs_pool   = "ssd-warm"
-      mountpoint = "/ssd-warm"
+      id       = "ssd-warm"
+      zfs_pool = "ssd-warm"
     }
     hdd_cold = {
-      id         = "hdd-cold"
-      zfs_pool   = "hdd-cold"
-      mountpoint = "/mnt/cold_storage"
+      id       = "hdd-cold"
+      zfs_pool = "hdd-cold"
     }
   }
 }
@@ -35,7 +32,6 @@ resource "proxmox_storage_zfspool" "tier" {
 
   id             = each.value.id
   zfs_pool       = each.value.zfs_pool
-  mountpoint     = each.value.mountpoint
   nodes          = [local.host.name]
   content        = ["images", "rootdir"]
   thin_provision = true
