@@ -1,20 +1,36 @@
-# This file configures Cloudflare and 1Password providers that shared/cloudflare-waf uses to manage firewall rulesets.
+# This file configures Cloudflare and Vault providers that shared/cloudflare-waf uses to manage firewall rulesets.
 
-provider "onepassword" {}
+locals {
+  approle_login_path        = "auth/approle/login"
+  waf_api_token_secret_path = "cloudflare_shared/goodkind-io-waf-api-token"
+}
 
-ephemeral "onepassword_item" "cloudflare_goodkind_io_waf_api_token" {
-  vault = module.vault_cloudflare_shared.id
-  title = "goodkind-io-waf-api-token"
+provider "vault" {
+  skip_child_token = true
+
+  auth_login {
+    path = local.approle_login_path
+
+    parameters = {
+      role_id   = local.vault_role_id
+      secret_id = local.vault_secret_id
+    }
+  }
+}
+
+ephemeral "vault_kv_secret_v2" "cloudflare_goodkind_io_waf_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.waf_api_token_secret_path
 }
 
 provider "cloudflare" {
-  api_token = ephemeral.onepassword_item.cloudflare_goodkind_io_waf_api_token.password
+  api_token = local.cloudflare_waf_api_token
 }
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    cloudflare  = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
+    cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
+    vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
