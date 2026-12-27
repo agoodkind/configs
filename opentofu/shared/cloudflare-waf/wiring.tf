@@ -14,12 +14,17 @@ module "onepassword_connect_contracts" {
   root_domain = module.contracts.root_domain
 }
 
-module "vault_cloudflare_shared" {
-  source = "../../modules/contracts/vaults/cloudflare_shared"
+module "secrets_contracts" {
+  source      = "../../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
 }
 
 locals {
-  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
+  zone_id                  = module.contracts.cloudflare_zones.goodkind_io.id
+  secrets_kv_mount         = module.secrets_contracts.kv_mount
+  vault_role_id            = trimspace(var.vault_role_id)
+  vault_secret_id          = trimspace(var.vault_secret_id)
+  cloudflare_waf_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_goodkind_io_waf_api_token.data.value))
 
   connect_exact_conditions = [
     for path in local.connect_exact_paths :
