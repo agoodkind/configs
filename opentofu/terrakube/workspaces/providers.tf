@@ -17,7 +17,8 @@ provider "terrakube" {
 }
 
 provider "vault" {
-  address = local.secrets_internal_url
+  address          = local.secrets_internal_url
+  skip_child_token = true
 
   auth_login {
     path = local.approle_login_path
