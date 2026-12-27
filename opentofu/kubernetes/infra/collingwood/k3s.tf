@@ -27,4 +27,27 @@ locals {
   k3s_server_token_version         = 1
   k3s_registry_username            = "agoodkind"
   k3s_registry_credentials_version = 1
+
+  control_plane_taint_key    = "node-role.kubernetes.io/control-plane"
+  control_plane_taint_value  = "true"
+  control_plane_taint_effect = "NoSchedule"
+  control_plane_taint_force  = true
+}
+
+resource "kubernetes_node_taint" "control_plane" {
+  for_each = local.k3s_servers
+
+  metadata {
+    name = each.value.hostname
+  }
+
+  taint {
+    key    = local.control_plane_taint_key
+    value  = local.control_plane_taint_value
+    effect = local.control_plane_taint_effect
+  }
+
+  force = local.control_plane_taint_force
+
+  depends_on = [module.k3s]
 }

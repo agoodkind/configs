@@ -66,6 +66,10 @@ locals {
         for key, value in { "etcd-disable-snapshots" = true } : key => value
         if !var.snapshots_enabled
       },
+      {
+        for key, value in { (local.node_taint_key) = local.control_plane_taints } : key => value
+        if length(var.agents) > local.zero_agents
+      },
     )
   }
 

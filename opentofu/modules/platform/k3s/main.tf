@@ -15,6 +15,9 @@ locals {
   agent_token_path       = "/etc/rancher/k3s/agent-token"
   ca_token_prefix_format = "K10%s::server:"
   empty_token_prefix     = ""
+  node_taint_key         = "node-taint"
+  control_plane_taints   = ["node-role.kubernetes.io/control-plane=true:NoSchedule"]
+  zero_agents            = 0
 }
 
 module "runtime" {
