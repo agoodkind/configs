@@ -68,7 +68,7 @@ locals {
       },
       {
         for key, value in { (local.node_taint_key) = local.control_plane_taints } : key => value
-        if length(var.agents) > local.zero_agents
+        if var.taint_control_plane && length(var.agents) > local.zero_agents
       },
     )
   }

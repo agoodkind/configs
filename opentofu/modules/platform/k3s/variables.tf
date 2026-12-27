@@ -19,6 +19,12 @@ variable "agents" {
   default = {}
 }
 
+variable "taint_control_plane" {
+  description = "Apply the control-plane NoSchedule taint to K3s server nodes when worker agents are present."
+  type        = bool
+  default     = true
+}
+
 variable "initial_server" {
   description = "Key in var.servers that initializes embedded etcd; defaults to the first key alphabetically."
   type        = string
