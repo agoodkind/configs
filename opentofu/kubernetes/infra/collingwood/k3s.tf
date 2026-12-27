@@ -3,7 +3,7 @@
 locals {
   k3s_initial_server            = "infra-k3s-1"
   k3s_api_subdomain_prefix      = "k8s.infra"
-  k3s_api_flat_subdomain_prefix = "infra-k8s"
+  k3s_api_flat_subdomain_prefix = "control-k8s"
   k3s_api_hostname_format       = "%s.%s"
   k3s_api_endpoint_format       = "https://%s:6443"
   k3s_version                   = "v1.37.4+k3s1"

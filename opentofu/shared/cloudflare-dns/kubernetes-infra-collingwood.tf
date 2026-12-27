@@ -2,7 +2,7 @@
 
 locals {
   infra_collingwood_k3s_prefix      = "k8s.infra"
-  infra_collingwood_k3s_flat_prefix = "infra-k8s"
+  infra_collingwood_k3s_flat_prefix = "control-k8s"
   infra_collingwood_k3s_format      = "%s.%s"
   infra_collingwood_k3s_type        = "AAAA"
   infra_collingwood_k3s_ttl         = 1
