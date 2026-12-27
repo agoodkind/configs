@@ -27,7 +27,8 @@ locals {
     local.oidc_cli_callback,
   ]
 
-  admin_policy_hcl = file(format(local.path_join_format, path.module, local.admin_policy_file))
+  admin_policy_hcl    = file(format(local.path_join_format, path.module, local.admin_policy_file))
+  snapshot_policy_hcl = file(format(local.path_join_format, path.module, local.snapshot_policy_file))
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
   access_files = fileset(local.access_root, local.access_glob)

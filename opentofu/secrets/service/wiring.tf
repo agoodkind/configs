@@ -41,17 +41,25 @@ locals {
 
   secrets_helm_values = [
     trimspace(templatefile(format(local.template_path_format, path.module, local.secrets_values_template), {
-      fullname_override      = local.secrets_fullname
-      unseal_env_name        = local.unseal_env_name
-      unseal_secret_name     = local.unseal_secret_name
-      unseal_secret_key      = local.unseal_secret_key
-      unseal_key_id          = local.unseal_key_id
-      unseal_revision_key    = local.unseal_revision_key
-      unseal_secret_revision = tostring(local.unseal_secret_revision)
-      storage_size           = local.storage_size
-      local_storage_class    = local.local_storage_class
-      raft_replicas          = local.raft_replicas
-      secrets_hostname       = local.secrets_hostname
+      fullname_override       = local.secrets_fullname
+      unseal_env_name         = local.unseal_env_name
+      unseal_secret_name      = local.unseal_secret_name
+      unseal_secret_key       = local.unseal_secret_key
+      unseal_key_id           = local.unseal_key_id
+      unseal_revision_key     = local.unseal_revision_key
+      unseal_secret_revision  = tostring(local.unseal_secret_revision)
+      storage_size            = local.storage_size
+      local_storage_class     = local.local_storage_class
+      raft_replicas           = local.raft_replicas
+      secrets_hostname        = local.secrets_hostname
+      snapshot_schedule       = local.snapshot_schedule
+      snapshot_s3_host        = local.snapshot_s3_host
+      snapshot_s3_bucket      = local.snapshot_s3_bucket
+      snapshot_s3_uri         = local.snapshot_s3_uri
+      snapshot_s3_expire_days = local.snapshot_s3_expire_days
+      snapshot_bao_auth_path  = local.snapshot_bao_auth_path
+      snapshot_bao_role       = local.snapshot_bao_role
+      snapshot_s3_secret_path = local.snapshot_s3_secret_path
     })),
   ]
 }

@@ -16,6 +16,13 @@ locals {
   admin_group                    = "TERRAKUBE_ADMIN"
   admin_policy_name              = "admin"
   admin_policy_file              = "files/admin-policy.hcl"
+  snapshot_policy_name           = "raft-snapshot"
+  snapshot_policy_file           = "files/snapshot-policy.hcl"
+  kubernetes_auth_type           = "kubernetes"
+  kubernetes_in_cluster_host     = "https://kubernetes.default.svc"
+  snapshot_role_name             = "snapshot"
+  snapshot_service_accounts      = ["secrets-snapshot"]
+  snapshot_namespaces            = ["secrets"]
   workspace_policy_template      = "files/workspace-policy.hcl.tftpl"
   dex_issuer_format              = "https://%s/dex"
   oidc_ui_callback_format        = "https://%s/ui/vault/auth/oidc/oidc/callback"
@@ -50,6 +57,28 @@ resource "vault_policy" "admin" {
 ephemeral "vault_kv_secret_v2" "dex_oidc_client_secret" {
   mount = vault_mount.secret.path
   name  = local.oidc_client_secret_path
+}
+
+resource "vault_policy" "snapshot" {
+  name   = local.snapshot_policy_name
+  policy = local.snapshot_policy_hcl
+}
+
+resource "vault_auth_backend" "kubernetes" {
+  type = local.kubernetes_auth_type
+}
+
+resource "vault_kubernetes_auth_backend_config" "collingwood" {
+  backend         = vault_auth_backend.kubernetes.path
+  kubernetes_host = local.kubernetes_in_cluster_host
+}
+
+resource "vault_kubernetes_auth_backend_role" "snapshot" {
+  backend                          = vault_auth_backend.kubernetes.path
+  role_name                        = local.snapshot_role_name
+  bound_service_account_names      = local.snapshot_service_accounts
+  bound_service_account_namespaces = local.snapshot_namespaces
+  token_policies                   = [vault_policy.snapshot.name]
 }
 
 resource "vault_jwt_auth_backend" "oidc" {
