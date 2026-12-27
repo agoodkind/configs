@@ -97,6 +97,13 @@
           "shared_inputs": []
         },
         {
+          "name": "seaweedfs-r640",
+          "root": "opentofu/seaweedfs/r640",
+          "workspace_id": "fc7e78c1-96eb-41bd-9ddf-5d7b3ebecdec",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "secrets-config",
           "root": "opentofu/secrets/config",
           "workspace_id": "8ce9ceeb-65f2-4a20-8c6c-4d0846d6137e",
