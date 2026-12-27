@@ -1,47 +1,41 @@
-# This file reads 1Password credentials that xr11 uses to authenticate with Proxmox, SSH, ACME, and SMTP2GO.
+# This file reads OpenBao credentials that xr11 uses to authenticate with Proxmox, SSH, ACME, and SMTP2GO.
 
 locals {
-  proxmox_host_token_title = "opentofu-host-token"
-  proxmox_acme_token_title = "opentofu-acme-token"
+  proxmox_host_token_path    = "proxmox_xr11/opentofu-host-token"
+  proxmox_acme_token_path    = "proxmox_xr11/opentofu-acme-token"
+  proxmox_access_token_path  = "proxmox_xr11/access-api-token"
+  acme_cloudflare_token_path = "proxmox_xr11/acme-cloudflare-token"
+  deployment_key_path        = "proxmox_xr11/deployment-ssh-p384"
+  smtp2go_api_key_path       = "smtp2go_shared/api-key"
+  token_separator            = "="
 }
 
-ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.vault_proxmox_xr11.id
-  title = local.proxmox_host_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_host_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_acme_api_token" {
-  vault = module.vault_proxmox_xr11.id
-  title = local.proxmox_acme_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_acme_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_acme_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_access_api_token" {
-  vault = module.vault_proxmox_xr11.id
-  title = "access-api-token"
+ephemeral "vault_kv_secret_v2" "proxmox_access_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_access_token_path
 }
 
-ephemeral "onepassword_item" "acme_cloudflare_token" {
-  vault = module.vault_proxmox_xr11.id
-  title = "acme-cloudflare-token"
+ephemeral "vault_kv_secret_v2" "acme_cloudflare_token" {
+  mount = local.secrets_kv_mount
+  name  = local.acme_cloudflare_token_path
 }
 
-locals {
-  deployment_key_title = "deployment-ssh-p384"
+ephemeral "vault_kv_secret_v2" "deployment_ssh_key" {
+  mount = local.secrets_kv_mount
+  name  = local.deployment_key_path
 }
 
-ephemeral "onepassword_item" "deployment_ssh_key" {
-  vault = module.vault_proxmox_xr11.id
-  title = local.deployment_key_title
-}
-
-data "onepassword_item" "smtp2go_api_key" {
-  vault = module.vault_smtp2go_shared.id
-  title = "api-key"
-}
-
-locals {
-  token_separator  = "="
-  api_token        = ephemeral.onepassword_item.proxmox_api_token.password
-  acme_api_token   = ephemeral.onepassword_item.proxmox_acme_api_token.password
-  access_api_token = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_access_api_token.password}"
+data "vault_kv_secret_v2" "smtp2go_api_key" {
+  mount = local.secrets_kv_mount
+  name  = local.smtp2go_api_key_path
 }

@@ -13,12 +13,9 @@ module "site" {
   root_domain = module.contracts.root_domain
 }
 
-module "vault_proxmox_p8z68_v_lx" {
-  source = "../modules/contracts/vaults/proxmox_p8z68_v_lx"
-}
-
-module "vault_smtp2go_shared" {
-  source = "../modules/contracts/vaults/smtp2go_shared"
+module "secrets_contracts" {
+  source      = "../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
 }
 
 module "overlay" {
@@ -30,7 +27,7 @@ module "overlay" {
   }
 
   ssh_host          = each.value.ssh_host
-  ssh_private_key   = ephemeral.onepassword_item.deployment_ssh_key.password
+  ssh_private_key   = local.deployment_ssh_key
   host_network_node = module.inventory.host.proxmox_node
   acme_account      = local.acme_account
   acme_plugin       = local.acme_plugin
@@ -53,7 +50,7 @@ module "mail" {
 module "smtp2go" {
   source = "../modules/smtp2go"
 
-  api_key = data.onepassword_item.smtp2go_api_key.password
+  api_key = local.smtp2go_api_key
 }
 
 module "vm" {
@@ -147,6 +144,15 @@ module "scheduled_reboot" {
 locals {
   shared_vars                    = module.contracts.shared_vars
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
+  secrets_kv_mount               = module.secrets_contracts.kv_mount
+  vault_role_id                  = trimspace(var.vault_role_id)
+  vault_secret_id                = trimspace(var.vault_secret_id)
+  proxmox_api_token              = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_api_token.data.value))
+  proxmox_acme_api_token         = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_acme_api_token.data.value))
+  proxmox_access_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_access_api_token.data.value))
+  proxmox_acme_cloudflare_token  = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_acme_cloudflare_token.data.value))
+  deployment_ssh_key             = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
+  smtp2go_api_key                = trimspace(tostring(data.vault_kv_secret_v2.smtp2go_api_key.data.value))
 
   node_dns_servers = [
     for index, server in module.inventory.host.dns_servers : server

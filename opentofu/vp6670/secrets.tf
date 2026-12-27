@@ -1,42 +1,46 @@
 # This file selects credentials that vp6670 uses for deployment and host services.
 
 locals {
-  proxmox_host_token_title  = "opentofu-host-token"
-  proxmox_acme_token_title  = "opentofu-acme-token"
-  proxmox_sriov_token_title = "opentofu-sriov-token"
+  proxmox_host_token_path    = "proxmox_vp6670/opentofu-host-token"
+  proxmox_acme_token_path    = "proxmox_vp6670/opentofu-acme-token"
+  proxmox_sriov_token_path   = "proxmox_vp6670/opentofu-sriov-token"
+  proxmox_access_token_path  = "proxmox_vp6670/access-api-token"
+  acme_cloudflare_token_path = "proxmox_vp6670/acme-cloudflare-token"
+  deployment_ssh_key_path    = "proxmox_vp6670/deployment-ssh-p384"
+  smtp2go_api_key_path       = "smtp2go_shared/api-key"
 }
 
-ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = local.proxmox_host_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_host_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_acme_api_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = local.proxmox_acme_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_acme_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_acme_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_sriov_api_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = local.proxmox_sriov_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_sriov_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_sriov_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_access_api_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = "access-api-token"
+ephemeral "vault_kv_secret_v2" "proxmox_access_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_access_token_path
 }
 
-ephemeral "onepassword_item" "acme_cloudflare_token" {
-  vault = module.vault_proxmox_vp6670.id
-  title = "acme-cloudflare-token"
+ephemeral "vault_kv_secret_v2" "acme_cloudflare_token" {
+  mount = local.secrets_kv_mount
+  name  = local.acme_cloudflare_token_path
 }
 
-ephemeral "onepassword_item" "deployment_ssh_key" {
-  vault = module.vault_proxmox_vp6670.id
-  title = "deployment-ssh-p384"
+ephemeral "vault_kv_secret_v2" "deployment_ssh_key" {
+  mount = local.secrets_kv_mount
+  name  = local.deployment_ssh_key_path
 }
 
-data "onepassword_item" "smtp2go_api_key" {
-  vault = module.vault_smtp2go_shared.id
-  title = "api-key"
+data "vault_kv_secret_v2" "smtp2go_api_key" {
+  mount = local.secrets_kv_mount
+  name  = local.smtp2go_api_key_path
 }
