@@ -1,7 +1,7 @@
 # This file defines an edge certificate that Cloudflare uses to serve suburban PiKVM web console over HTTPS.
 
 locals {
-  pikvm_hostname = "pikvm.infra.suburban.${module.contracts.cloudflare_zones.goodkind_io.domain}"
+  pikvm_hostname = "pikvm.management.suburban.${module.contracts.cloudflare_zones.goodkind_io.domain}"
 }
 
 resource "cloudflare_certificate_pack" "pikvm" {

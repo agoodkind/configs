@@ -1,7 +1,7 @@
 # This file defines Cloudflare Tunnel, private route, and Access application that operators use to open suburban PiKVM web console and SSH.
 
 locals {
-  pikvm_hostname        = "pikvm.infra.suburban.${module.contracts.root_domain}"
+  pikvm_hostname        = "pikvm.management.suburban.${module.contracts.root_domain}"
   pikvm_legacy_hostname = "suburban-pikvm.${module.contracts.root_domain}"
   pikvm_origin          = "https://localhost:443"
 

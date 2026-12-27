@@ -87,8 +87,14 @@ locals {
     module.site.networks.vmnet.domain,
   )
 
+  k3s_api_flat_hostname = format(
+    local.k3s_api_hostname_format,
+    local.k3s_api_flat_subdomain_prefix,
+    module.site.networks.vmnet.domain,
+  )
+
   k3s_api_endpoint             = format(local.k3s_api_endpoint_format, local.k3s_api_hostname)
-  k3s_tls_sans                 = [local.k3s_api_hostname]
+  k3s_tls_sans                 = [local.k3s_api_hostname, local.k3s_api_flat_hostname]
   k3s_cluster_ca_certificate   = one(ephemeral.onepassword_item.cluster_ca_certificate.file).content
   k3s_admin_client_certificate = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
   k3s_admin_client_key         = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
