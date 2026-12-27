@@ -3,12 +3,9 @@
 locals {
   k3s_initial_server = "tack-qa-k3s-1"
   k3s_ca_hash        = "c0fee1cb1505467e2c1d61e97b311f88e62f8b4554b659a9283683e36d69c901"
-  k3s_tls_sans = [
-    "k8s.qa.tack.${module.site.networks.vmnet.domain}",
-    "tack-qa-k8s.${module.site.networks.vmnet.domain}",
-  ]
-  k3s_version = "v1.37.4+k3s1"
-  k3s_sha256  = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
+  k3s_tls_sans       = ["tack-qa-k8s.${module.site.networks.vmnet.domain}"]
+  k3s_version        = "v1.37.4+k3s1"
+  k3s_sha256         = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
   k3s_artifact = {
     version = local.k3s_version
     url     = "https://github.com/k3s-io/k3s/releases/download/${replace(local.k3s_version, "+", "%2B")}/k3s"

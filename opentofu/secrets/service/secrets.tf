@@ -1,7 +1,7 @@
 # This file defines Kubernetes Secret and Helm release resources that secrets/service deploys inside namespace secrets.
 
 locals {
-  k8s_api_endpoint        = "https://k8s.infra.vmnet.collingwood.goodkind.io:6443"
+  k8s_api_endpoint        = "https://control-k8s.vmnet.collingwood.goodkind.io:6443"
   namespace               = "secrets"
   secrets_release_name    = "secrets"
   secrets_fullname        = "secrets"
