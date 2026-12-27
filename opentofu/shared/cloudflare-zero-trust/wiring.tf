@@ -16,6 +16,11 @@ module "tack_contracts" {
   source = "../../modules/contracts/tack"
 }
 
+module "secrets_contracts" {
+  source      = "../../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
+}
+
 module "vault_cloudflare_shared" {
   source = "../../modules/contracts/vaults/cloudflare_shared"
 }
@@ -25,6 +30,7 @@ module "vault_proxmox_vp6670" {
 }
 
 locals {
+  secrets_hostname   = module.secrets_contracts.hostname
   tack_static_routes = sort(concat(module.vp6670.guest_routes, module.vp6670_infra.guest_routes))
 
   tack_alias_ingress = [

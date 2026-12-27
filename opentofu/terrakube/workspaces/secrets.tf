@@ -15,7 +15,7 @@ ephemeral "onepassword_item" "terrakube_api_token" {
 }
 
 ephemeral "onepassword_item" "workspace_token" {
-  for_each = local.workspaces
+  for_each = local.onepassword_token_workspaces
   vault    = data.onepassword_vault.terrakube_workspaces.uuid
   title    = each.value.op_token_item
 }

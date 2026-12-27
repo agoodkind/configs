@@ -19,6 +19,8 @@ locals {
   tenant_cluster_ca_title           = "k8s-cluster-ca"
   default_tenant_token_version      = 1
   tenant_token_version_overrides    = {}
+  tenant_vault_key                  = "vault"
+  empty_string                      = ""
 
   deployer_api_groups = [
     "",
@@ -107,7 +109,7 @@ resource "kubernetes_secret_v1" "deployer_token" {
 }
 
 resource "onepassword_item" "tenant_deployer_token" {
-  for_each = local.tenants
+  for_each = local.onepassword_tenants
 
   vault               = lookup(local.tenant_vault_ids, each.key, local.lookup_default)
   title               = local.tenant_deployer_token_title
@@ -117,7 +119,7 @@ resource "onepassword_item" "tenant_deployer_token" {
 }
 
 resource "onepassword_item" "tenant_cluster_ca" {
-  for_each = local.tenants
+  for_each = local.onepassword_tenants
 
   vault               = lookup(local.tenant_vault_ids, each.key, local.lookup_default)
   title               = local.tenant_cluster_ca_title

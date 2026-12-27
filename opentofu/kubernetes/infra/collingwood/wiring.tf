@@ -117,20 +117,32 @@ locals {
     rel_path => jsondecode(file(format(local.tenant_path_format, local.tenant_root, rel_path)))
   }
 
-  tenant_vault_names = {
+  cluster_tenant_configs = {
     for config in values(local.tenant_configs) :
-    config.namespace => config.vault
+    config.namespace => config
     if config.cluster == local.cluster_name
   }
 
+  tenant_vault_names = {
+    for namespace, config in local.cluster_tenant_configs :
+    namespace => lookup(config, local.tenant_vault_key, local.empty_string)
+    if lookup(config, local.tenant_vault_key, local.empty_string) != local.empty_string
+  }
+
   tenants = {
-    for namespace, vault_name in local.tenant_vault_names :
+    for namespace, config in local.cluster_tenant_configs :
     namespace => {
-      vault_name        = vault_name
+      vault_name        = lookup(config, local.tenant_vault_key, local.empty_string)
       deployer_name     = format(local.deployer_name_format, namespace)
       token_secret_name = format(local.deployer_token_secret_format, namespace)
       token_version     = lookup(local.tenant_token_version_overrides, namespace, local.default_tenant_token_version)
     }
+  }
+
+  onepassword_tenants = {
+    for namespace, tenant in local.tenants :
+    namespace => tenant
+    if tenant.vault_name != local.empty_string
   }
 
   tenant_vault_ids = {

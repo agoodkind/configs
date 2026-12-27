@@ -30,6 +30,12 @@ locals {
     name => trimspace(item.password)
   }
 
+  onepassword_token_workspaces = {
+    for name, workspace in local.workspaces :
+    name => workspace
+    if workspace.auth_mode != local.bootstrap_auth_mode
+  }
+
   service_account_workspaces = {
     for name, workspace in local.workspaces :
     name => workspace
