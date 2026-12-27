@@ -1,15 +1,16 @@
 # This file defines K3s version, dual-stack network CIDRs, API endpoint formatting, and registry settings that kubernetes/infra/collingwood passes to providers and module.k3s.
 
 locals {
-  k3s_initial_server       = "infra-k3s-1"
-  k3s_api_subdomain_prefix = "k8s.infra"
-  k3s_api_hostname_format  = "%s.%s"
-  k3s_api_endpoint_format  = "https://%s:6443"
-  k3s_version              = "v1.37.4+k3s1"
-  k3s_sha256               = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
-  k3s_download_url_format  = "https://github.com/k3s-io/k3s/releases/download/%s/k3s"
-  k3s_url_plus_search      = "+"
-  k3s_url_plus_replacement = "%2B"
+  k3s_initial_server            = "infra-k3s-1"
+  k3s_api_subdomain_prefix      = "k8s.infra"
+  k3s_api_flat_subdomain_prefix = "control-k8s"
+  k3s_api_hostname_format       = "%s.%s"
+  k3s_api_endpoint_format       = "https://%s:6443"
+  k3s_version                   = "v1.37.4+k3s1"
+  k3s_sha256                    = "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107"
+  k3s_download_url_format       = "https://github.com/k3s-io/k3s/releases/download/%s/k3s"
+  k3s_url_plus_search           = "+"
+  k3s_url_plus_replacement      = "%2B"
 
   k3s_cluster_network = {
     pod_cidr     = "fd42:696e:6672:100::/56"

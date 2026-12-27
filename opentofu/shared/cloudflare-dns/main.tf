@@ -214,9 +214,9 @@ locals {
         flatten_cname = false
       }
     }
-    "goodkind.io/CNAME/pikvm.infra.suburban.goodkind.io/9bb7f4c3" = {
+    "goodkind.io/CNAME/pikvm.management.suburban.goodkind.io" = {
       zone    = "goodkind.io"
-      name    = "pikvm.infra.suburban.goodkind.io"
+      name    = "pikvm.management.suburban.goodkind.io"
       type    = "CNAME"
       content = "6e73b6d4-2e0a-4a0c-b72f-b8b70d20f909.cfargotunnel.com"
       ttl     = 1

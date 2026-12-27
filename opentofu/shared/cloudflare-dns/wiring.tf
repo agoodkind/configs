@@ -54,4 +54,9 @@ locals {
     local.infra_collingwood_k3s_prefix,
     module.collingwood.networks.vmnet.domain,
   )
+  infra_collingwood_k3s_flat_hostname = format(
+    local.infra_collingwood_k3s_format,
+    local.infra_collingwood_k3s_flat_prefix,
+    module.collingwood.networks.vmnet.domain,
+  )
 }

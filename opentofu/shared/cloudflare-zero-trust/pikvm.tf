@@ -1,12 +1,13 @@
 # This file defines Cloudflare Tunnel, private route, and Access application that operators use to open suburban PiKVM web console and SSH.
 
 locals {
-  pikvm_hostname        = "pikvm.infra.suburban.${module.contracts.root_domain}"
+  pikvm_hostname        = "pikvm.management.suburban.${module.contracts.root_domain}"
   pikvm_legacy_hostname = "suburban-pikvm.${module.contracts.root_domain}"
   pikvm_origin          = "https://localhost:443"
 
-  # PiKVM must assign this address to its loopback interface through systemd-networkd. OpenTofu does not manage PiKVM itself.
-  pikvm_route = "10.240.0.2/32"
+  # PiKVM must assign these addresses to its loopback interface through systemd-networkd. OpenTofu does not manage PiKVM itself.
+  pikvm_route      = "10.240.0.2/32"
+  pikvm_ipv6_route = "3d06:bad:b01:200::2/128"
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "pikvm" {
@@ -49,6 +50,16 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_route" "pikvm" {
 
   account_id         = module.contracts.cloudflare_account_id
   network            = local.pikvm_route
+  tunnel_id          = cloudflare_zero_trust_tunnel_cloudflared.pikvm.id
+  virtual_network_id = "8a034fb6-d06e-4c08-a567-7860e351635e"
+  comment            = "pikvm"
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared_route" "pikvm_ipv6" {
+  provider = cloudflare.tunnel_routes
+
+  account_id         = module.contracts.cloudflare_account_id
+  network            = local.pikvm_ipv6_route
   tunnel_id          = cloudflare_zero_trust_tunnel_cloudflared.pikvm.id
   virtual_network_id = "8a034fb6-d06e-4c08-a567-7860e351635e"
   comment            = "pikvm"
