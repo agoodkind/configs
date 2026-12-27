@@ -1,7 +1,7 @@
 # This file defines PostgreSQL, OpenLDAP, Dex, nginx proxy, and Helm release resources that terrakube/service deploys inside namespace terrakube.
 
 locals {
-  k8s_api_endpoint      = "https://k8s.infra.vmnet.collingwood.goodkind.io:6443"
+  k8s_api_endpoint      = "https://control-k8s.vmnet.collingwood.goodkind.io:6443"
   cluster_dns_address   = "fd42:696e:6672:200::a"
   namespace             = "terrakube"
   release_name          = "terrakube"

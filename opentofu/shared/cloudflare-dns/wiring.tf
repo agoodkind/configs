@@ -49,11 +49,6 @@ module "r640_host" {
 locals {
   cloudflare_zone_ids = module.contracts.cloudflare_zone_ids
   vp6670_guests       = merge(module.vp6670.guests, module.vp6670_infra.guests)
-  infra_collingwood_k3s_hostname = format(
-    local.infra_collingwood_k3s_format,
-    local.infra_collingwood_k3s_prefix,
-    module.collingwood.networks.vmnet.domain,
-  )
   infra_collingwood_k3s_flat_hostname = format(
     local.infra_collingwood_k3s_format,
     local.infra_collingwood_k3s_flat_prefix,

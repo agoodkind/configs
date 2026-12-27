@@ -1,7 +1,7 @@
 # This file defines Kubernetes Secret and Helm release resources that onepassword/connect deploys inside namespace onepassword-connect.
 
 locals {
-  k8s_api_endpoint        = "https://k8s.infra.vmnet.collingwood.goodkind.io:6443"
+  k8s_api_endpoint        = "https://control-k8s.vmnet.collingwood.goodkind.io:6443"
   namespace               = "onepassword-connect"
   connect_release_name    = "onepassword-connect"
   connect_chart_repo      = "https://1password.github.io/connect-helm-charts/"
