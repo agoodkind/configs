@@ -1,0 +1,13 @@
+# This unit prepares a blank third disk for K3s NVMe local-path storage on a tiered-storage worker.
+[Unit]
+Description=Prepare the K3s NVMe local-path storage filesystem
+DefaultDependencies=no
+BindsTo=dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi2.device
+After=dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi2.device
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-makefs ext4 /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2
