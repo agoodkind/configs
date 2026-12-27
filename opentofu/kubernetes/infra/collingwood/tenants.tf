@@ -9,7 +9,11 @@ locals {
   deployer_token_secret_format      = "%s-deployer-token"
   rbac_api_group                    = "rbac.authorization.k8s.io"
   rbac_role_kind                    = "Role"
+  rbac_cluster_role_kind            = "ClusterRole"
   rbac_service_account_kind         = "ServiceAccount"
+  auth_delegator_sa_key             = "auth_delegator_service_account"
+  auth_delegator_binding_format     = "%s-auth-delegator"
+  auth_delegator_cluster_role       = "system:auth-delegator"
   service_account_annotation_key    = "kubernetes.io/service-account.name"
   service_account_token_secret_type = "kubernetes.io/service-account-token"
   wait_for_service_account_token    = true
@@ -89,6 +93,26 @@ resource "kubernetes_role_binding_v1" "deployer" {
   subject {
     kind      = local.rbac_service_account_kind
     name      = lookup(local.tenant_service_account_names, each.key, local.lookup_default)
+    namespace = lookup(local.tenant_namespace_names, each.key, local.lookup_default)
+  }
+}
+
+resource "kubernetes_cluster_role_binding_v1" "auth_delegator" {
+  for_each = local.auth_delegator_tenants
+
+  metadata {
+    name = each.value.binding_name
+  }
+
+  role_ref {
+    api_group = local.rbac_api_group
+    kind      = local.rbac_cluster_role_kind
+    name      = local.auth_delegator_cluster_role
+  }
+
+  subject {
+    kind      = local.rbac_service_account_kind
+    name      = each.value.service_account
     namespace = lookup(local.tenant_namespace_names, each.key, local.lookup_default)
   }
 }
