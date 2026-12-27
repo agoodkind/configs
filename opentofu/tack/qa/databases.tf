@@ -32,8 +32,8 @@ locals {
   }
 
   tack_tidb_backup_credentials = {
-    access_key = ephemeral.onepassword_item.tack_tidb_qa_s3_access_key.password
-    secret_key = ephemeral.onepassword_item.tack_tidb_qa_s3_secret_key.password
+    access_key = trimspace(tostring(ephemeral.vault_kv_secret_v2.tack_tidb_qa_s3_access_key.data.value))
+    secret_key = trimspace(tostring(ephemeral.vault_kv_secret_v2.tack_tidb_qa_s3_secret_key.data.value))
   }
 
   tack_kafka = {
@@ -63,5 +63,5 @@ locals {
     runtime_secret_revision = 1
   }
 
-  tack_opensearch_runtime_password = ephemeral.onepassword_item.search_password.password
+  tack_opensearch_runtime_password = trimspace(tostring(ephemeral.vault_kv_secret_v2.search_password.data.value))
 }

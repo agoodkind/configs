@@ -97,14 +97,14 @@ locals {
   }
 
   tack_app_secret_data = {
-    DATABASE_URL          = ephemeral.onepassword_item.tidb_app_dsn.password
-    OPENSEARCH_PASSWORD   = ephemeral.onepassword_item.search_password.password
-    OPENSEARCH_CURSOR_KEY = ephemeral.onepassword_item.search_cursor_key.password
+    DATABASE_URL          = trimspace(tostring(ephemeral.vault_kv_secret_v2.tidb_app_dsn.data.value))
+    OPENSEARCH_PASSWORD   = trimspace(tostring(ephemeral.vault_kv_secret_v2.search_password.data.value))
+    OPENSEARCH_CURSOR_KEY = trimspace(tostring(ephemeral.vault_kv_secret_v2.search_cursor_key.data.value))
   }
 
   tack_consumer_secret_data = {
-    AUDIT_CONSUMER_TIDB_WRITER_DSN    = ephemeral.onepassword_item.tidb_audit_writer_dsn.password
-    AUDIT_CONSUMER_TIDB_PUBLISHER_DSN = ephemeral.onepassword_item.tidb_audit_publisher_dsn.password
-    "audit-signing.pem"               = one(ephemeral.onepassword_item.audit_signing_key.file).content
+    AUDIT_CONSUMER_TIDB_WRITER_DSN    = trimspace(tostring(ephemeral.vault_kv_secret_v2.tidb_audit_writer_dsn.data.value))
+    AUDIT_CONSUMER_TIDB_PUBLISHER_DSN = trimspace(tostring(ephemeral.vault_kv_secret_v2.tidb_audit_publisher_dsn.data.value))
+    "audit-signing.pem"               = tostring(ephemeral.vault_kv_secret_v2.audit_signing_key.data.value)
   }
 }

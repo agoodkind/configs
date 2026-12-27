@@ -4,6 +4,11 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "secrets_contracts" {
+  source      = "../../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
+}
+
 module "seaweedfs_contract" {
   source = "../../modules/contracts/seaweedfs/qa"
 
@@ -13,18 +18,6 @@ module "seaweedfs_contract" {
 module "site" {
   source      = "../../sites/suburban"
   root_domain = module.contracts.root_domain
-}
-
-module "vault_kubernetes_tack_qa" {
-  source = "../../modules/contracts/vaults/kubernetes_tack_qa"
-}
-
-module "vault_tack_qa" {
-  source = "../../modules/contracts/vaults/tack_qa"
-}
-
-module "vault_seaweedfs_qa" {
-  source = "../../modules/contracts/vaults/seaweedfs_qa"
 }
 
 module "cluster_contract" {
@@ -53,4 +46,12 @@ module "workloads" {
   application                 = local.tack_application
   app_secret_data             = local.tack_app_secret_data
   consumer_secret_data        = local.tack_consumer_secret_data
+}
+
+locals {
+  secrets_kv_mount   = module.secrets_contracts.kv_mount
+  vault_role_id      = trimspace(var.vault_role_id)
+  vault_secret_id    = trimspace(var.vault_secret_id)
+  k8s_deployer_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
+  ghcr_pull_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
 }
