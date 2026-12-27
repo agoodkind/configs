@@ -7,6 +7,8 @@ locals {
   service_account_auth_mode = "service_account"
   connect_auth_mode         = "connect"
   bootstrap_auth_mode       = "bootstrap"
+  secrets_access_key        = "secrets_access"
+  secrets_access_default    = false
   connect_host_url_format   = "https://%s"
   env_variable_category     = "ENV"
 
@@ -252,6 +254,47 @@ resource "terrakube_workspace_variable" "op_connect_token" {
   value_wo         = lookup(local.workspace_token_values, each.key, null)
   value_wo_version = each.value.token_version
   description      = "Scoped 1Password Connect token for ${each.key}"
+  category         = local.env_variable_category
+  sensitive        = true
+  hcl              = false
+}
+
+resource "terrakube_workspace_variable" "vault_addr" {
+  for_each = local.secrets_enabled_workspaces
+
+  organization_id = terrakube_organization.goodkind_io.id
+  workspace_id    = lookup(local.workspace_ids, each.key, local.lookup_default)
+  key             = "VAULT_ADDR"
+  value           = local.secrets_internal_url
+  description     = "Internal OpenBao endpoint for ${each.key}"
+  category        = local.env_variable_category
+  sensitive       = false
+  hcl             = false
+}
+
+resource "terrakube_workspace_variable" "vault_role_id" {
+  for_each = local.secrets_enabled_workspaces
+
+  organization_id  = terrakube_organization.goodkind_io.id
+  workspace_id     = lookup(local.workspace_ids, each.key, local.lookup_default)
+  key              = "TF_VAR_vault_role_id"
+  value_wo         = lookup(local.workspace_approle_role_ids, each.key, local.lookup_default)
+  value_wo_version = each.value.token_version
+  description      = "Scoped OpenBao AppRole role_id for ${each.key}"
+  category         = local.env_variable_category
+  sensitive        = true
+  hcl              = false
+}
+
+resource "terrakube_workspace_variable" "vault_secret_id" {
+  for_each = local.secrets_enabled_workspaces
+
+  organization_id  = terrakube_organization.goodkind_io.id
+  workspace_id     = lookup(local.workspace_ids, each.key, local.lookup_default)
+  key              = "TF_VAR_vault_secret_id"
+  value_wo         = lookup(local.workspace_approle_secret_ids, each.key, local.lookup_default)
+  value_wo_version = each.value.token_version
+  description      = "Scoped OpenBao AppRole secret_id for ${each.key}"
   category         = local.env_variable_category
   sensitive        = true
   hcl              = false
