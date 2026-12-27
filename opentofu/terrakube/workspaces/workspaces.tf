@@ -133,11 +133,12 @@ locals {
       description   = "Scoped Cloudflare service API tokens minted into service vaults"
     }
     shared-cloudflare-waf = {
-      folder        = "/opentofu/shared/cloudflare-waf"
-      auth_mode     = "connect"
-      op_token_item = "op-token-shared-cloudflare-waf"
-      token_version = 1
-      description   = "Cloudflare WAF rulesets for goodkind.io"
+      folder         = "/opentofu/shared/cloudflare-waf"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-shared-cloudflare-waf"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare WAF rulesets for goodkind.io"
     }
     shared-cloudflare-zero-trust = {
       folder        = "/opentofu/shared/cloudflare-zero-trust"
