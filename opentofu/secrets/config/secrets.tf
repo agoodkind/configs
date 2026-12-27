@@ -8,6 +8,8 @@ locals {
   oidc_backend_path              = "oidc"
   oidc_backend_type              = "oidc"
   oidc_client_id                 = "secrets"
+  oidc_client_secret_path        = "terrakube/secrets-oidc-client-secret"
+  oidc_client_secret_version     = 1
   oidc_admin_role_name           = "admin"
   oidc_user_claim                = "email"
   oidc_groups_claim              = "groups"
@@ -45,12 +47,19 @@ resource "vault_policy" "admin" {
   policy = local.admin_policy_hcl
 }
 
+ephemeral "vault_kv_secret_v2" "dex_oidc_client_secret" {
+  mount = vault_mount.secret.path
+  name  = local.oidc_client_secret_path
+}
+
 resource "vault_jwt_auth_backend" "oidc" {
-  path               = local.oidc_backend_path
-  type               = local.oidc_backend_type
-  oidc_discovery_url = local.dex_issuer
-  oidc_client_id     = local.oidc_client_id
-  default_role       = local.oidc_admin_role_name
+  path                          = local.oidc_backend_path
+  type                          = local.oidc_backend_type
+  oidc_discovery_url            = local.dex_issuer
+  oidc_client_id                = local.oidc_client_id
+  oidc_client_secret_wo         = local.oidc_client_secret
+  oidc_client_secret_wo_version = local.oidc_client_secret_version
+  default_role                  = local.oidc_admin_role_name
 }
 
 resource "vault_jwt_auth_backend_role" "admin" {
