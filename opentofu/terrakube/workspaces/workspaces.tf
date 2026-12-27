@@ -24,7 +24,7 @@ locals {
       folder        = "/opentofu/kubernetes/tack-prod/collingwood"
       auth_mode     = "connect"
       op_token_item = "op-token-kubernetes-tack-prod-collingwood"
-      token_version = 1
+      token_version = 2
       description   = "Collingwood production Tack K3s cluster and namespace deployer credentials"
     }
     kubernetes-tack-qa-suburban = {
