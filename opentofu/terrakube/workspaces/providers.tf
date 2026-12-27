@@ -1,15 +1,12 @@
-# This file configures Terrakube, 1Password, and Vault providers that terrakube/workspaces uses to manage Terrakube workspaces during dual-run cutover.
+# This file configures Terrakube and Vault providers that terrakube/workspaces uses to manage Terrakube workspaces and OpenBao AppRole variables.
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    terrakube   = { source = "azbuilder/terrakube", version = ">= 0.35.1" }
-    vault       = { source = "hashicorp/vault", version = ">= 5.14.0" }
+    terrakube = { source = "azbuilder/terrakube", version = ">= 0.35.1" }
+    vault     = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
-
-provider "onepassword" {}
 
 provider "terrakube" {
   endpoint = local.terrakube_api_endpoint

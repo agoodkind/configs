@@ -34,13 +34,6 @@
           "shared_inputs": []
         },
         {
-          "name": "onepassword-connect",
-          "root": "opentofu/onepassword/connect",
-          "workspace_id": "5b3daf3b-27e7-48f7-9d13-8d324dcac944",
-          "enabled": true,
-          "shared_inputs": []
-        },
-        {
           "name": "p8z68",
           "root": "opentofu/p8z68",
           "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",

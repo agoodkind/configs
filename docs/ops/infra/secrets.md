@@ -1,0 +1,71 @@
+# Manage OpenBao secrets
+
+Terrakube workspaces read and write runtime secrets through OpenBao running in namespace `secrets` on the [kubernetes/infra/collingwood](../../../opentofu/kubernetes/infra/collingwood) cluster. Workspaces connect over the cluster internal address `http://secrets.secrets.svc.cluster.local:8200`, and operators sign in over HTTPS at `https://secrets.infra.goodkind.io`.
+
+Routine workspaces authenticate with scoped AppRole credentials. Foundational workspaces that provision the cluster, deploy OpenBao, or distribute workspace variables read bootstrap credentials directly from sensitive Terrakube environment variables to avoid a circular dependency during disaster recovery.
+
+The table below compares the two workspace authentication modes in [workspaces.tf](../../../opentofu/terrakube/workspaces/workspaces.tf).
+
+Workspace authentication modes:
+
+| Mode | Workspaces | Terrakube variables |
+| --- | --- | --- |
+| AppRole (`secrets_access = true`) | All routine host, cluster, shared, and service workspaces | `VAULT_ADDR`, `TF_VAR_vault_role_id`, `TF_VAR_vault_secret_id` |
+| Bootstrap (`secrets_access` omitted) | `vp6670-infra`, `kubernetes-infra-collingwood`, `secrets-service`, `secrets-config`, `terrakube-workspaces` | Workspace-specific `TF_VAR_*` inputs |
+
+## Grant a workspace OpenBao access
+
+Onboard a routine workspace in three ordered pull requests so each apply reads outputs that the previous apply created.
+
+1. Add a `secrets-access.json` manifest in the workspace directory listing the workspace name, read-only KV prefixes, and write KV prefixes:
+
+   ```json
+   {
+     "workspace": "example-service",
+     "read": ["example_service"],
+     "write": []
+   }
+   ```
+
+2. Open and merge the pull request. Applying [secrets/config](../../../opentofu/secrets/config) creates the HCL policy, AppRole role, and AppRole credentials under `secret/terrakube_workspaces/<workspace>`.
+3. Set `secrets_access = true` and `token_version = 1` for that workspace in `workspaces.tf`, then open and merge the second pull request. Applying `terrakube-workspaces` writes `VAULT_ADDR`, `TF_VAR_vault_role_id`, and `TF_VAR_vault_secret_id` to the Terrakube workspace.
+4. Configure the `hashicorp/vault` provider with `skip_child_token = true`, declare ephemeral `vault_role_id` and `vault_secret_id` variables, and read secrets with `ephemeral "vault_kv_secret_v2"` in the third pull request. Setting `skip_child_token = true` prevents the provider from calling `POST /v1/auth/token/create`, which least-privilege AppRole policies deny.
+
+## Sign in as an operator
+
+OpenBao authenticates human operators through Dex OIDC behind Cloudflare Zero Trust Access.
+
+1. Open `https://secrets.infra.goodkind.io` in a browser and select the `OIDC` login method.
+2. Complete Cloudflare Zero Trust and Dex authentication to receive an `admin`-policy token.
+3. For CLI access from a local workstation, export `BAO_ADDR="https://secrets.infra.goodkind.io"` and run:
+
+   ```bash
+   bao login -method=oidc role=admin
+   ```
+
+## Verify and restore Raft snapshots
+
+A Kubernetes CronJob in [secrets/service](../../../opentofu/secrets/service) uploads encrypted OpenBao Raft snapshots to `s3://tofu-state/openbao-snapshots/` on Cloudflare R2.
+
+1. Inspect recent snapshot job runs in namespace `secrets`:
+
+   ```bash
+   kubectl -n secrets get cronjob,jobs,pods
+   ```
+
+2. Trigger an on-demand snapshot verification job:
+
+   ```bash
+   kubectl -n secrets create job --from=cronjob/secrets-snapshot secrets-snapshot-manual
+   kubectl -n secrets logs job/secrets-snapshot-manual
+   ```
+
+3. To restore a snapshot into a running unsealed cluster, copy the target `.snapshot` archive into pod `secrets-0` and run:
+
+   ```bash
+   kubectl -n secrets exec secrets-0 -- bao operator raft snapshot restore -force /tmp/backup.snapshot
+   ```
+
+## Recover foundational bootstrap credentials
+
+The offline disaster recovery record `OpenBao Secrets Server (Disaster Recovery & Bootstrap)` in the `Infra` vault of `Goodkind Family` stores the OpenBao recovery keys, static unseal key, and `secrets-config` bootstrap AppRole credentials. Use those credentials only when rebuilding the Collingwood control-plane cluster or rotating foundational Terrakube `TF_VAR_*` variables while OpenBao is unavailable.

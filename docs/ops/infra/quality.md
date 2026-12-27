@@ -1,6 +1,6 @@
 # Validate configuration
 
-Install OpenTofu, TFLint, and Go before running these checks from the repository root. These checks validate configuration without accessing 1Password vaults, R2 state, or host infrastructure.
+Install OpenTofu, TFLint, and Go before running these checks from the repository root. These checks validate configuration without accessing OpenBao, R2 state, or host infrastructure.
 
 1. Check OpenTofu formatting:
 
