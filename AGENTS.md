@@ -476,6 +476,25 @@ Keep secret values out of chat, logs, and committed files.
       }
       ```
 
+16. Use [gh-stack](https://github.com/github/gh-stack) to open linked stacked pull requests for dependent changes or a series of related changes so each pull request presents one reviewable layer. When a later pull request depends on an earlier apply, merge one pull request at a time from the bottom of the stack and verify its apply before merging the next pull request.
+
+    - **Bad** Combine an import cutover and its cleanup, or several dependent rollout steps, into one large pull request or unrelated standalone pull requests that hide their order.
+
+      ```sh
+      git checkout -b host-a-everything
+      gh pr create --title "Import storage, configure workloads, and clean up"
+      ```
+
+    - **Good** Place each dependent stage in its own branch from bottom to top and submit the series as a linked stack.
+
+      ```sh
+      gh stack init host-a-storage-import
+      # commit stage 1
+      gh stack add host-a-storage-cleanup
+      # commit stage 2
+      gh stack submit --auto
+      ```
+
 ## Workspace scope
 
 - Align each runnable workspace with one independent deployment and failure boundary, backed by its own remote state and lock. Keep non-runnable shared modules separate from runnable workspaces, and do not combine environments in one state or deploy routine changes with `-target`.
