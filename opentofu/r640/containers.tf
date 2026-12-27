@@ -9,7 +9,11 @@ resource "proxmox_download_file" "debian_lxc" {
   checksum           = local.debian_lxc_template_sha512
   checksum_algorithm = "sha512"
 
-  depends_on = [proxmox_storage_directory.local]
+  depends_on = [
+    proxmox_storage_directory.local,
+    proxmox_acl.node_access_network_user,
+    proxmox_acl.node_access_network_token,
+  ]
 }
 
 resource "proxmox_virtual_environment_container" "guest" {

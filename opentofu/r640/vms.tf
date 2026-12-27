@@ -9,7 +9,11 @@ resource "proxmox_download_file" "debian" {
   checksum           = local.debian_cloud_image_sha512
   checksum_algorithm = "sha512"
 
-  depends_on = [proxmox_storage_directory.local]
+  depends_on = [
+    proxmox_storage_directory.local,
+    proxmox_acl.node_access_network_user,
+    proxmox_acl.node_access_network_token,
+  ]
 }
 
 resource "proxmox_virtual_environment_file" "vm_network" {
@@ -37,7 +41,11 @@ resource "proxmox_virtual_environment_file" "vm_network" {
     })
   }
 
-  depends_on = [proxmox_storage_directory.local]
+  depends_on = [
+    proxmox_storage_directory.local,
+    proxmox_acl.node_access_network_user,
+    proxmox_acl.node_access_network_token,
+  ]
 }
 
 resource "pveguest_network_interface" "vm_eth0" {
