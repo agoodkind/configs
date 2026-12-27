@@ -1,7 +1,12 @@
 # This file defines input variables that per-host proxmox/access workspaces pass to create opentofu@pve, pools, ACLs, and scoped tokens.
 
-variable "vault_id" {
-  description = "1Password vault ID where minted Proxmox tokens are stored."
+variable "secrets_kv_mount" {
+  description = "OpenBao KV v2 mount path where minted Proxmox tokens are stored."
+  type        = string
+}
+
+variable "secret_prefix" {
+  description = "OpenBao secret path prefix where minted Proxmox tokens are stored."
   type        = string
 }
 
@@ -45,7 +50,7 @@ variable "user_acls" {
 }
 
 variable "tokens" {
-  description = "Privilege-separated Proxmox API tokens minted for this host and stored in 1Password."
+  description = "Privilege-separated Proxmox API tokens minted for this host and stored in OpenBao."
   type = map(object({
     comment       = string
     item_title    = string

@@ -1,12 +1,17 @@
-# This file defines 1Password deployer token, TiDB Operator version, and FoundationDB operator backup inputs that Tack cluster workspaces supply to module.tack_cluster.
+# This file defines OpenBao deployer token, TiDB Operator version, and FoundationDB operator backup inputs that Tack cluster workspaces supply to module.tack_cluster.
 
-variable "deployer_token_vault_id" {
-  description = "1Password vault ID where tack-deployer token items are stored."
+variable "secrets_kv_mount" {
+  description = "OpenBao KV v2 mount path where tack-deployer token secrets are stored."
+  type        = string
+}
+
+variable "secret_prefix" {
+  description = "OpenBao secret path prefix where tack-deployer token secrets are stored."
   type        = string
 }
 
 variable "deployer_token_title" {
-  description = "1Password item title for a cluster's tack-deployer token."
+  description = "OpenBao secret name for a cluster's tack-deployer token."
   type        = string
 }
 

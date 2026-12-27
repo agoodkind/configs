@@ -17,24 +17,9 @@ module "site" {
   root_domain = module.contracts.root_domain
 }
 
-module "vault_proxmox_vp6670" {
-  source = "../../../modules/contracts/vaults/proxmox_vp6670"
-}
-
-module "vault_proxmox_r640" {
-  source = "../../../modules/contracts/vaults/proxmox_r640"
-}
-
-module "vault_seaweedfs_prod" {
-  source = "../../../modules/contracts/vaults/seaweedfs_prod"
-}
-
-module "vault_kubernetes_tack_prod_collingwood" {
-  source = "../../../modules/contracts/vaults/kubernetes_tack_prod_collingwood"
-}
-
-module "vault_kubernetes_tack_prod" {
-  source = "../../../modules/contracts/vaults/kubernetes_tack_prod"
+module "secrets_contracts" {
+  source      = "../../../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
 }
 
 module "cluster_contract" {
@@ -44,8 +29,20 @@ module "cluster_contract" {
 }
 
 locals {
-  monitor_ca  = module.cluster_contract.cluster_ca_certificate
-  monitor_api = "${module.cluster_contract.api_endpoint}${local.monitor_endpoint}"
+  secrets_kv_mount                 = module.secrets_contracts.kv_mount
+  vault_role_id                    = trimspace(var.vault_role_id)
+  vault_secret_id                  = trimspace(var.vault_secret_id)
+  proxmox_api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  proxmox_r640_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
+  proxmox_storage_api_token        = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_storage_api_token.data.value))
+  s3_access_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
+  s3_secret_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
+  k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
+  ghcr_pull_token                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
+  cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
+  cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
+  monitor_ca                       = module.cluster_contract.cluster_ca_certificate
+  monitor_api                      = "${module.cluster_contract.api_endpoint}${local.monitor_endpoint}"
   monitor_writes = {
     for name, config in pveguest_file.monitor : name => config.write_id
   }
@@ -107,15 +104,15 @@ module "k3s" {
   snapshots_enabled   = local.k3s_snapshots_enabled
   snapshot            = local.k3s_snapshot
   snapshot_credentials = {
-    access_key = ephemeral.onepassword_item.s3_access_key.password
-    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+    access_key = local.s3_access_key
+    secret_key = local.s3_secret_key
   }
   snapshot_credentials_version = local.k3s_snapshot_credentials_version
-  server_token                 = ephemeral.onepassword_item.k3s_server_token.password
+  server_token                 = local.k3s_server_token
   server_token_version         = local.k3s_server_token_version
   registry_credentials = {
     username = local.k3s_registry_username
-    token    = ephemeral.onepassword_item.ghcr_pull_token.password
+    token    = local.ghcr_pull_token
   }
   registry_credentials_version = local.k3s_registry_credentials_version
 }
@@ -123,13 +120,14 @@ module "k3s" {
 module "tack_cluster" {
   source = "../../../modules/tack/cluster"
 
-  deployer_token_vault_id     = module.vault_kubernetes_tack_prod.id
+  secrets_kv_mount            = local.secrets_kv_mount
+  secret_prefix               = local.deployer_token_secret_prefix
   deployer_token_title        = local.deployer_token_title
   tidb_operator_chart_version = local.tidb_operator_chart_version
   fdb_backup                  = local.fdb_backup
   fdb_backup_credentials = {
-    access_key = ephemeral.onepassword_item.s3_access_key.password
-    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+    access_key = local.s3_access_key
+    secret_key = local.s3_secret_key
   }
 
   depends_on = [module.k3s]

@@ -1,16 +1,31 @@
-# This file configures 1Password, Proxmox guest, Kubernetes, and Helm providers that kubernetes/tack-qa/suburban uses to manage Suburban QA Tack K3s nodes, namespaces, and operators.
+# This file configures OpenBao, Proxmox guest, Kubernetes, and Helm providers that kubernetes/tack-qa/suburban uses to manage Suburban QA Tack K3s nodes, namespaces, and operators.
+
+locals {
+  approle_login_path = "auth/approle/login"
+}
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    helm        = { source = "hashicorp/helm", version = ">= 3.3.0" }
-    kubernetes  = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
+    helm       = { source = "hashicorp/helm", version = ">= 3.3.0" }
+    kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
+    pveguest   = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
+    vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
 
-provider "onepassword" {}
+provider "vault" {
+  skip_child_token = true
+
+  auth_login {
+    path = local.approle_login_path
+
+    parameters = {
+      role_id   = local.vault_role_id
+      secret_id = local.vault_secret_id
+    }
+  }
+}
 
 provider "pveguest" {
   nodes = {
@@ -26,20 +41,20 @@ provider "pveguest" {
 provider "kubernetes" {
   host                   = module.cluster_contract.api_endpoint
   cluster_ca_certificate = module.cluster_contract.cluster_ca_certificate
-  client_certificate     = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
-  client_key             = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
+  client_certificate     = local.cluster_admin_client_certificate
+  client_key             = local.cluster_admin_client_key
 }
 
 provider "helm" {
   kubernetes = {
     host                   = module.cluster_contract.api_endpoint
     cluster_ca_certificate = module.cluster_contract.cluster_ca_certificate
-    client_certificate     = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
-    client_key             = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
+    client_certificate     = local.cluster_admin_client_certificate
+    client_key             = local.cluster_admin_client_key
   }
   registries = [{
     url      = local.ghcr_registry_url
     username = local.k3s_registry_username
-    password = ephemeral.onepassword_item.ghcr_pull_token.password
+    password = local.ghcr_pull_token
   }]
 }

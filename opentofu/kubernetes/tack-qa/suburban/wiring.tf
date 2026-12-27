@@ -13,22 +13,28 @@ module "site" {
   root_domain = module.contracts.root_domain
 }
 
-module "vault_proxmox_p8z68_v_lx" {
-  source = "../../../modules/contracts/vaults/proxmox_p8z68_v_lx"
-}
-
-module "vault_seaweedfs_qa" {
-  source = "../../../modules/contracts/vaults/seaweedfs_qa"
-}
-
-module "vault_kubernetes_tack_qa" {
-  source = "../../../modules/contracts/vaults/kubernetes_tack_qa"
+module "secrets_contracts" {
+  source      = "../../../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
 }
 
 module "cluster_contract" {
   source = "../../../modules/contracts/kubernetes/tack-qa/suburban"
 
   vmnet_domain = module.site.networks.vmnet.domain
+}
+
+locals {
+  secrets_kv_mount                 = module.secrets_contracts.kv_mount
+  vault_role_id                    = trimspace(var.vault_role_id)
+  vault_secret_id                  = trimspace(var.vault_secret_id)
+  api_token                        = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  s3_access_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
+  s3_secret_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
+  k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
+  ghcr_pull_token                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
+  cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
+  cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
 }
 
 module "k3s" {
@@ -45,15 +51,15 @@ module "k3s" {
   snapshots_enabled = local.k3s_snapshots_enabled
   snapshot          = local.k3s_snapshot
   snapshot_credentials = {
-    access_key = ephemeral.onepassword_item.s3_access_key.password
-    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+    access_key = local.s3_access_key
+    secret_key = local.s3_secret_key
   }
   snapshot_credentials_version = local.k3s_snapshot_credentials_version
-  server_token                 = ephemeral.onepassword_item.k3s_server_token.password
+  server_token                 = local.k3s_server_token
   server_token_version         = local.k3s_server_token_version
   registry_credentials = {
     username = local.k3s_registry_username
-    token    = ephemeral.onepassword_item.ghcr_pull_token.password
+    token    = local.ghcr_pull_token
   }
   registry_credentials_version = local.k3s_registry_credentials_version
 }
@@ -61,13 +67,14 @@ module "k3s" {
 module "tack_cluster" {
   source = "../../../modules/tack/cluster"
 
-  deployer_token_vault_id     = module.vault_kubernetes_tack_qa.id
+  secrets_kv_mount            = local.secrets_kv_mount
+  secret_prefix               = local.deployer_token_secret_prefix
   deployer_token_title        = local.deployer_token_title
   tidb_operator_chart_version = local.tidb_operator_chart_version
   fdb_backup                  = local.fdb_backup
   fdb_backup_credentials = {
-    access_key = ephemeral.onepassword_item.s3_access_key.password
-    secret_key = ephemeral.onepassword_item.s3_secret_key.password
+    access_key = local.s3_access_key
+    secret_key = local.s3_secret_key
   }
 
   depends_on = [module.k3s]
