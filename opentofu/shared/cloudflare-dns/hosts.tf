@@ -83,3 +83,15 @@ resource "cloudflare_dns_record" "r640_management" {
   ttl     = 1
   proxied = false
 }
+
+resource "cloudflare_dns_record" "r640_guest" {
+  provider = cloudflare.dns
+  for_each = module.r640.guests
+
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
+  name    = each.value.hostname
+  type    = "AAAA"
+  content = each.value.address
+  ttl     = 1
+  proxied = false
+}
