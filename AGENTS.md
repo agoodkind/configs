@@ -468,11 +468,12 @@ Keep secret values out of chat, logs, and committed files.
 
       ```hcl
       locals {
-        vault_name = "shop_qa"
+        secret_path = "shop_qa/api-token"
       }
 
-      data "onepassword_vault" "service" {
-        name = local.vault_name
+      ephemeral "vault_kv_secret_v2" "service" {
+        mount = local.secrets_kv_mount
+        name  = local.secret_path
       }
       ```
 
