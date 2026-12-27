@@ -143,17 +143,5 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       }
       logging = { enabled = true }
     },
-    {
-      ref         = "onepassword_connect_api"
-      enabled     = true
-      description = "1Password Connect API and health checks"
-      expression  = local.connect_expression
-      action      = "skip"
-      action_parameters = {
-        phases   = local.bot_fight_mode
-        products = local.browser_integrity_check
-      }
-      logging = { enabled = true }
-    },
   ]
 }
