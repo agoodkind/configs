@@ -1,31 +1,48 @@
-# This file configures Cloudflare and 1Password providers that shared/send-email-apt uses to manage DNS and Pages resources.
+# This file configures Cloudflare and Vault providers that shared/send-email-apt uses to manage DNS and Pages resources.
 
-provider "onepassword" {}
-
-ephemeral "onepassword_item" "cloudflare_api_token" {
-  vault = module.vault_cloudflare_shared.id
-  title = "api-token"
+locals {
+  approle_login_path          = "auth/approle/login"
+  cloudflare_api_token_path   = "cloudflare_shared/api-token"
+  cloudflare_pages_token_path = "cloudflare_shared/pages-api-token"
 }
 
-ephemeral "onepassword_item" "cloudflare_pages_api_token" {
-  vault = module.vault_cloudflare_shared.id
-  title = "pages-api-token"
+provider "vault" {
+  skip_child_token = true
+
+  auth_login {
+    path = local.approle_login_path
+
+    parameters = {
+      role_id   = local.vault_role_id
+      secret_id = local.vault_secret_id
+    }
+  }
+}
+
+ephemeral "vault_kv_secret_v2" "cloudflare_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.cloudflare_api_token_path
+}
+
+ephemeral "vault_kv_secret_v2" "cloudflare_pages_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.cloudflare_pages_token_path
 }
 
 provider "cloudflare" {
   alias     = "dns"
-  api_token = ephemeral.onepassword_item.cloudflare_api_token.password
+  api_token = local.cloudflare_api_token
 }
 
 provider "cloudflare" {
   alias     = "pages"
-  api_token = ephemeral.onepassword_item.cloudflare_pages_api_token.password
+  api_token = local.cloudflare_pages_api_token
 }
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    cloudflare  = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
+    cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.0.0" }
+    vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
