@@ -12,14 +12,6 @@ module "inventory" {
   source = "../hosts/vp6670/infra-guests"
 }
 
-module "vault_proxmox_vp6670" {
-  source = "../modules/contracts/vaults/proxmox_vp6670"
-}
-
-module "vault_smtp2go_shared" {
-  source = "../modules/contracts/vaults/smtp2go_shared"
-}
-
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings
@@ -100,10 +92,12 @@ module "base" {
 }
 
 locals {
-  inventory       = module.inventory
-  host            = module.host_inventory
-  api_token       = ephemeral.onepassword_item.proxmox_api_token.password
-  sriov_api_token = ephemeral.onepassword_item.proxmox_sriov_api_token.password
+  inventory          = module.inventory
+  host               = module.host_inventory
+  api_token          = trimspace(var.proxmox_api_token)
+  sriov_api_token    = trimspace(var.proxmox_sriov_api_token)
+  deployment_ssh_key = var.deployment_ssh_key
+  smtp2go_api_key    = trimspace(var.smtp2go_api_key)
 
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
