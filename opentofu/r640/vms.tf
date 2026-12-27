@@ -62,7 +62,7 @@ resource "pveguest_network_interface" "vm_eth0" {
   addresses   = [each.value.ipv4_cidr, each.value.cidr]
   gateway4    = each.value.ipv4_gateway
   dns_servers = local.guest_host.dns_servers
-  depends_on  = [module.vm]
+  depends_on  = [module.vm, module.base]
 }
 
 resource "pveguest_systemd_unit" "networkd_wait_online" {
