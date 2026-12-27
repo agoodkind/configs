@@ -27,7 +27,7 @@ locals {
   snapshot_s3_expire_days = "14"
   snapshot_bao_auth_path  = "kubernetes"
   snapshot_bao_role       = "snapshot"
-  snapshot_s3_secret_path = "secret/data/secrets_service/s3_snapshot_credentials"
+  snapshot_s3_secret_path = "secret/secrets_service/s3_snapshot_credentials"
 }
 
 resource "kubernetes_secret_v1" "unseal_key" {
