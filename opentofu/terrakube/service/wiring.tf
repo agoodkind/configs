@@ -36,10 +36,13 @@ module "cloudflared_connector" {
 }
 
 locals {
+  secrets_kv_mount             = module.secrets_contracts.kv_mount
+  vault_role_id                = trimspace(var.vault_role_id)
+  vault_secret_id              = trimspace(var.vault_secret_id)
   cloudflare_mesh_image        = module.artifacts.cloudflare_mesh_image
-  k8s_cluster_ca_certificate   = trimspace(ephemeral.onepassword_item.k8s_cluster_ca.password)
-  k8s_deployer_token           = trimspace(ephemeral.onepassword_item.k8s_deployer_token.password)
-  cloudflare_service_api_token = trimspace(ephemeral.onepassword_item.cloudflare_service_api_token.password)
+  k8s_cluster_ca_certificate   = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_cluster_ca.data.value))
+  k8s_deployer_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
+  cloudflare_service_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_service_api_token.data.value))
   terrakube_wildcard_hostname  = format(local.wildcard_domain_format, module.terrakube_contracts.domain)
   terrakube_cert_hosts         = [module.contracts.cloudflare_zones.goodkind_io.domain, local.terrakube_wildcard_hostname]
   terrakube_tunnel_target      = "${cloudflare_zero_trust_tunnel_cloudflared.terrakube.id}${local.tunnel_domain_suffix}"

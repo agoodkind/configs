@@ -1,15 +1,23 @@
-# This file looks up 1Password vault terrakube by name, reads ephemeral credentials, and creates Kubernetes Secrets for terrakube/service.
+# This file reads ephemeral OpenBao credentials and creates Kubernetes Secrets for terrakube/service.
 
 locals {
-  terrakube_vault_name               = "terrakube"
-  k8s_cluster_ca_title               = "k8s-cluster-ca"
-  k8s_deployer_token_title           = "k8s-deployer-token"
-  cloudflare_service_api_token_title = "cloudflare-service-api-token"
-  mesh_node_token_title              = "mesh-node-token"
-  secrets_oidc_client_secret_title   = "secrets-oidc-client-secret"
-  lookup_default                     = null
-  secret_revision                    = "3"
-  secret_revision_number             = 3
+  k8s_cluster_ca_path               = "terrakube/k8s-cluster-ca"
+  k8s_deployer_token_path           = "terrakube/k8s-deployer-token"
+  cloudflare_service_api_token_path = "terrakube/cloudflare-service-api-token"
+  internal_secret_path              = "terrakube/internal-secret"
+  pat_secret_path                   = "terrakube/pat-secret"
+  postgres_admin_password_path      = "terrakube/postgres-admin-password"
+  postgres_password_path            = "terrakube/postgres-password"
+  valkey_password_path              = "terrakube/valkey-password"
+  ldap_bind_password_path           = "terrakube/ldap-bind-password"
+  login_password_hash_path          = "terrakube/login-password-hash"
+  s3_access_key_path                = "terrakube/s3-access-key"
+  s3_secret_key_path                = "terrakube/s3-secret-key"
+  mesh_node_token_path              = "terrakube/mesh-node-token"
+  secrets_oidc_client_secret_path   = "terrakube/secrets-oidc-client-secret"
+  lookup_default                    = null
+  secret_revision                   = "3"
+  secret_revision_number            = 3
 
   secret_names = toset([
     "cloudflare-mesh",
@@ -23,78 +31,74 @@ locals {
   ])
 }
 
-data "onepassword_vault" "terrakube" {
-  name = local.terrakube_vault_name
+ephemeral "vault_kv_secret_v2" "k8s_cluster_ca" {
+  mount = local.secrets_kv_mount
+  name  = local.k8s_cluster_ca_path
 }
 
-ephemeral "onepassword_item" "k8s_cluster_ca" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = local.k8s_cluster_ca_title
+ephemeral "vault_kv_secret_v2" "k8s_deployer_token" {
+  mount = local.secrets_kv_mount
+  name  = local.k8s_deployer_token_path
 }
 
-ephemeral "onepassword_item" "k8s_deployer_token" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = local.k8s_deployer_token_title
+ephemeral "vault_kv_secret_v2" "cloudflare_service_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.cloudflare_service_api_token_path
 }
 
-ephemeral "onepassword_item" "cloudflare_service_api_token" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = local.cloudflare_service_api_token_title
+ephemeral "vault_kv_secret_v2" "internal_secret" {
+  mount = local.secrets_kv_mount
+  name  = local.internal_secret_path
 }
 
-ephemeral "onepassword_item" "internal_secret" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "internal-secret"
+ephemeral "vault_kv_secret_v2" "pat_secret" {
+  mount = local.secrets_kv_mount
+  name  = local.pat_secret_path
 }
 
-ephemeral "onepassword_item" "pat_secret" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "pat-secret"
+ephemeral "vault_kv_secret_v2" "postgres_admin_password" {
+  mount = local.secrets_kv_mount
+  name  = local.postgres_admin_password_path
 }
 
-ephemeral "onepassword_item" "postgres_admin_password" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "postgres-admin-password"
+ephemeral "vault_kv_secret_v2" "postgres_password" {
+  mount = local.secrets_kv_mount
+  name  = local.postgres_password_path
 }
 
-ephemeral "onepassword_item" "postgres_password" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "postgres-password"
+ephemeral "vault_kv_secret_v2" "valkey_password" {
+  mount = local.secrets_kv_mount
+  name  = local.valkey_password_path
 }
 
-ephemeral "onepassword_item" "valkey_password" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "valkey-password"
+ephemeral "vault_kv_secret_v2" "ldap_bind_password" {
+  mount = local.secrets_kv_mount
+  name  = local.ldap_bind_password_path
 }
 
-ephemeral "onepassword_item" "ldap_bind_password" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "ldap-bind-password"
+ephemeral "vault_kv_secret_v2" "login_password_hash" {
+  mount = local.secrets_kv_mount
+  name  = local.login_password_hash_path
 }
 
-ephemeral "onepassword_item" "login_password_hash" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "login-password-hash"
+ephemeral "vault_kv_secret_v2" "s3_access_key" {
+  mount = local.secrets_kv_mount
+  name  = local.s3_access_key_path
 }
 
-ephemeral "onepassword_item" "s3_access_key" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "s3-access-key"
+ephemeral "vault_kv_secret_v2" "s3_secret_key" {
+  mount = local.secrets_kv_mount
+  name  = local.s3_secret_key_path
 }
 
-ephemeral "onepassword_item" "s3_secret_key" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = "s3-secret-key"
+ephemeral "vault_kv_secret_v2" "mesh_node_token" {
+  mount = local.secrets_kv_mount
+  name  = local.mesh_node_token_path
 }
 
-ephemeral "onepassword_item" "mesh_node_token" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = local.mesh_node_token_title
-}
-
-ephemeral "onepassword_item" "secrets_oidc_client_secret" {
-  vault = data.onepassword_vault.terrakube.uuid
-  title = local.secrets_oidc_client_secret_title
+ephemeral "vault_kv_secret_v2" "secrets_oidc_client_secret" {
+  mount = local.secrets_kv_mount
+  name  = local.secrets_oidc_client_secret_path
 }
 
 resource "kubernetes_secret_v1" "terrakube" {
@@ -111,17 +115,17 @@ resource "kubernetes_secret_v1" "terrakube" {
 
 locals {
   credentials = {
-    internal_secret            = trimspace(ephemeral.onepassword_item.internal_secret.password)
-    pat_secret                 = trimspace(ephemeral.onepassword_item.pat_secret.password)
-    postgres_admin_password    = trimspace(ephemeral.onepassword_item.postgres_admin_password.password)
-    postgres_password          = trimspace(ephemeral.onepassword_item.postgres_password.password)
-    valkey_password            = trimspace(ephemeral.onepassword_item.valkey_password.password)
-    ldap_bind_password         = trimspace(ephemeral.onepassword_item.ldap_bind_password.password)
-    login_password_hash        = trimspace(ephemeral.onepassword_item.login_password_hash.password)
-    s3_access_key              = trimspace(ephemeral.onepassword_item.s3_access_key.password)
-    s3_secret_key              = trimspace(ephemeral.onepassword_item.s3_secret_key.password)
-    mesh_node_token            = trimspace(ephemeral.onepassword_item.mesh_node_token.password)
-    secrets_oidc_client_secret = trimspace(ephemeral.onepassword_item.secrets_oidc_client_secret.password)
+    internal_secret            = trimspace(tostring(ephemeral.vault_kv_secret_v2.internal_secret.data.value))
+    pat_secret                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.pat_secret.data.value))
+    postgres_admin_password    = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_admin_password.data.value))
+    postgres_password          = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_password.data.value))
+    valkey_password            = trimspace(tostring(ephemeral.vault_kv_secret_v2.valkey_password.data.value))
+    ldap_bind_password         = trimspace(tostring(ephemeral.vault_kv_secret_v2.ldap_bind_password.data.value))
+    login_password_hash        = trimspace(tostring(ephemeral.vault_kv_secret_v2.login_password_hash.data.value))
+    s3_access_key              = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
+    s3_secret_key              = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
+    mesh_node_token            = trimspace(tostring(ephemeral.vault_kv_secret_v2.mesh_node_token.data.value))
+    secrets_oidc_client_secret = trimspace(tostring(ephemeral.vault_kv_secret_v2.secrets_oidc_client_secret.data.value))
   }
 
   signing_secret = base64encode(local.credentials.internal_secret)

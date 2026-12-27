@@ -1,19 +1,34 @@
-# This file defines OpenTofu version requirements and provider configurations that seaweedfs/prod uses to authenticate with 1Password and Proxmox.
+# This file defines OpenTofu version requirements and provider configurations that seaweedfs/prod uses to authenticate with OpenBao and Proxmox.
+
+locals {
+  approle_login_path = "auth/approle/login"
+}
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
+    pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
+    vault    = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
 
-provider "onepassword" {}
+provider "vault" {
+  skip_child_token = true
+
+  auth_login {
+    path = local.approle_login_path
+
+    parameters = {
+      role_id   = local.vault_role_id
+      secret_id = local.vault_secret_id
+    }
+  }
+}
 
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint  = local.host.api_endpoint
-    api_token = ephemeral.onepassword_item.proxmox_api_token.password
+    api_token = local.proxmox_api_token
     insecure  = true
   } }
 }
