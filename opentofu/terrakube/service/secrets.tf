@@ -6,9 +6,10 @@ locals {
   k8s_deployer_token_title           = "k8s-deployer-token"
   cloudflare_service_api_token_title = "cloudflare-service-api-token"
   mesh_node_token_title              = "mesh-node-token"
+  secrets_oidc_client_secret_title   = "secrets-oidc-client-secret"
   lookup_default                     = null
-  secret_revision                    = "2"
-  secret_revision_number             = 2
+  secret_revision                    = "3"
+  secret_revision_number             = 3
 
   secret_names = toset([
     "cloudflare-mesh",
@@ -91,6 +92,11 @@ ephemeral "onepassword_item" "mesh_node_token" {
   title = local.mesh_node_token_title
 }
 
+ephemeral "onepassword_item" "secrets_oidc_client_secret" {
+  vault = data.onepassword_vault.terrakube.uuid
+  title = local.secrets_oidc_client_secret_title
+}
+
 resource "kubernetes_secret_v1" "terrakube" {
   for_each = local.secret_names
 
@@ -105,31 +111,33 @@ resource "kubernetes_secret_v1" "terrakube" {
 
 locals {
   credentials = {
-    internal_secret         = trimspace(ephemeral.onepassword_item.internal_secret.password)
-    pat_secret              = trimspace(ephemeral.onepassword_item.pat_secret.password)
-    postgres_admin_password = trimspace(ephemeral.onepassword_item.postgres_admin_password.password)
-    postgres_password       = trimspace(ephemeral.onepassword_item.postgres_password.password)
-    valkey_password         = trimspace(ephemeral.onepassword_item.valkey_password.password)
-    ldap_bind_password      = trimspace(ephemeral.onepassword_item.ldap_bind_password.password)
-    login_password_hash     = trimspace(ephemeral.onepassword_item.login_password_hash.password)
-    s3_access_key           = trimspace(ephemeral.onepassword_item.s3_access_key.password)
-    s3_secret_key           = trimspace(ephemeral.onepassword_item.s3_secret_key.password)
-    mesh_node_token         = trimspace(ephemeral.onepassword_item.mesh_node_token.password)
+    internal_secret            = trimspace(ephemeral.onepassword_item.internal_secret.password)
+    pat_secret                 = trimspace(ephemeral.onepassword_item.pat_secret.password)
+    postgres_admin_password    = trimspace(ephemeral.onepassword_item.postgres_admin_password.password)
+    postgres_password          = trimspace(ephemeral.onepassword_item.postgres_password.password)
+    valkey_password            = trimspace(ephemeral.onepassword_item.valkey_password.password)
+    ldap_bind_password         = trimspace(ephemeral.onepassword_item.ldap_bind_password.password)
+    login_password_hash        = trimspace(ephemeral.onepassword_item.login_password_hash.password)
+    s3_access_key              = trimspace(ephemeral.onepassword_item.s3_access_key.password)
+    s3_secret_key              = trimspace(ephemeral.onepassword_item.s3_secret_key.password)
+    mesh_node_token            = trimspace(ephemeral.onepassword_item.mesh_node_token.password)
+    secrets_oidc_client_secret = trimspace(ephemeral.onepassword_item.secrets_oidc_client_secret.password)
   }
 
   signing_secret = base64encode(local.credentials.internal_secret)
   pat_secret     = base64encode(local.credentials.pat_secret)
 
   dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
-    issuer            = local.dex_issuer
-    client_id         = local.dex_client_id
-    secrets_client_id = local.secrets_dex_client_id
-    secrets_url       = local.secrets_url
-    dashboard_url     = local.dashboard_url
-    login_ports       = local.login_ports
-    ldap_root         = local.ldap_root
-    ldap_admin        = local.ldap_admin
-    ldap_password     = local.credentials.ldap_bind_password
+    issuer                = local.dex_issuer
+    client_id             = local.dex_client_id
+    secrets_client_id     = local.secrets_dex_client_id
+    secrets_client_secret = local.credentials.secrets_oidc_client_secret
+    secrets_url           = local.secrets_url
+    dashboard_url         = local.dashboard_url
+    login_ports           = local.login_ports
+    ldap_root             = local.ldap_root
+    ldap_admin            = local.ldap_admin
+    ldap_password         = local.credentials.ldap_bind_password
   })
 
   api_storage_credentials = {
