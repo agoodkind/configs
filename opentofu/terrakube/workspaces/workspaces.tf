@@ -39,6 +39,13 @@ locals {
       token_version = 1
       description   = "1Password Connect service and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
+    secrets-config = {
+      folder        = "/opentofu/secrets/config"
+      auth_mode     = "bootstrap"
+      op_token_item = ""
+      token_version = 1
+      description   = "OpenBao KV v2 mount, Dex OIDC login, AppRole auth, and per-workspace RBAC policies"
+    }
     secrets-service = {
       folder        = "/opentofu/secrets/service"
       auth_mode     = "bootstrap"
