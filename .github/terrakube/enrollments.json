@@ -97,6 +97,13 @@
           "shared_inputs": []
         },
         {
+          "name": "secrets-config",
+          "root": "opentofu/secrets/config",
+          "workspace_id": "8ce9ceeb-65f2-4a20-8c6c-4d0846d6137e",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "secrets-service",
           "root": "opentofu/secrets/service",
           "workspace_id": "bdcc1e1e-ff00-4b3f-ab3c-56bd99241ed8",
