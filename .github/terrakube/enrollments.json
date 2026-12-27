@@ -97,6 +97,13 @@
           "shared_inputs": []
         },
         {
+          "name": "secrets-service",
+          "root": "opentofu/secrets/service",
+          "workspace_id": "bdcc1e1e-ff00-4b3f-ab3c-56bd99241ed8",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "shared-cloudflare-dns",
           "root": "opentofu/shared/cloudflare-dns",
           "workspace_id": "0650a31f-81c2-4e9d-a161-6cafe8dfd3d4",
