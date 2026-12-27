@@ -111,6 +111,13 @@ locals {
       token_version = 1
       description   = "SeaweedFS S3 storage service on p8z68"
     }
+    seaweedfs-r640 = {
+      folder        = "/opentofu/seaweedfs/r640"
+      auth_mode     = "connect"
+      op_token_item = "op-token-seaweedfs-r640"
+      token_version = 1
+      description   = "SeaweedFS S3 cold storage service on r640"
+    }
     shared-cloudflare-dns = {
       folder        = "/opentofu/shared/cloudflare-dns"
       auth_mode     = "connect"
