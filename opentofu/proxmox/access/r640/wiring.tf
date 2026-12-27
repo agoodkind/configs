@@ -23,8 +23,9 @@ locals {
 module "access" {
   source = "../../../modules/proxmox/access"
 
-  vault_id  = module.vault.id
-  pools     = local.pools
-  user_acls = local.user_acls
-  tokens    = local.tokens
+  vault_id         = module.vault.id
+  pools            = local.pools
+  pool_memberships = local.pool_memberships
+  user_acls        = local.user_acls
+  tokens           = local.tokens
 }

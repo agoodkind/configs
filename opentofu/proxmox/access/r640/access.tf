@@ -13,6 +13,25 @@ locals {
     }
   }
 
+  pool_memberships = {
+    seaweedfs_r640 = {
+      pool_id = "storage"
+      vm_id   = 140
+    }
+    tack_k3s_4 = {
+      pool_id = "kubernetes"
+      vm_id   = 141
+    }
+    tack_k3s_5 = {
+      pool_id = "kubernetes"
+      vm_id   = 142
+    }
+    tack_k3s_6 = {
+      pool_id = "kubernetes"
+      vm_id   = 143
+    }
+  }
+
   user_acls = {
     root_pve_admin = {
       path      = "/"
@@ -39,6 +58,28 @@ locals {
         }
       }
     }
+    acme = {
+      comment       = "ACME certificate management token for r640"
+      item_title    = "opentofu-acme-token"
+      token_version = 1
+      acls = {
+        node_acme_cert = {
+          path      = "/nodes/r640"
+          role_id   = "ScopedAcmeCertificate"
+          propagate = false
+        }
+        acme_account = {
+          path      = "/acme/accounts/default"
+          role_id   = "ScopedAcmeAccount"
+          propagate = true
+        }
+        acme_plugin = {
+          path      = "/acme/plugins/cf"
+          role_id   = "ScopedAcmePlugin"
+          propagate = true
+        }
+      }
+    }
     pool-kubernetes = {
       comment       = "Pool token for kubernetes guests on r640"
       item_title    = "opentofu-pool-kubernetes-token"
@@ -47,6 +88,11 @@ locals {
         pool_vm_admin = {
           path      = "/pool/kubernetes"
           role_id   = "PVEVMAdmin"
+          propagate = true
+        }
+        pool_guest_exec = {
+          path      = "/pool/kubernetes"
+          role_id   = "ScopedGuestExec"
           propagate = true
         }
       }
@@ -61,6 +107,16 @@ locals {
           role_id   = "PVEVMAdmin"
           propagate = true
         }
+        pool_guest_exec = {
+          path      = "/pool/storage"
+          role_id   = "ScopedGuestExec"
+          propagate = true
+        }
+        pool_container_features = {
+          path      = "/pool/storage"
+          role_id   = "ScopedContainerFeatures"
+          propagate = true
+        }
       }
     }
     pool-control-plane = {
@@ -71,6 +127,11 @@ locals {
         pool_vm_admin = {
           path      = "/pool/control-plane"
           role_id   = "PVEVMAdmin"
+          propagate = true
+        }
+        pool_guest_exec = {
+          path      = "/pool/control-plane"
+          role_id   = "ScopedGuestExec"
           propagate = true
         }
       }
