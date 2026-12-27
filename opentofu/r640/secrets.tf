@@ -1,29 +1,29 @@
-# This file reads 1Password credentials that r640 uses to authenticate with Proxmox, SSH, and SMTP2GO.
+# This file reads OpenBao credentials that r640 uses to authenticate with Proxmox, SSH, and SMTP2GO.
 
 locals {
-  proxmox_host_token_title   = "opentofu-host-token"
-  proxmox_access_token_title = "access-api-token"
-  deployment_key_title       = "deployment-ssh-p384"
-  smtp2go_api_key_title      = "api-key"
-  token_separator            = "="
+  proxmox_host_token_path   = "proxmox_r640/opentofu-host-token"
+  proxmox_access_token_path = "proxmox_r640/access-api-token"
+  deployment_key_path       = "proxmox_r640/deployment-ssh-p384"
+  smtp2go_api_key_path      = "smtp2go_shared/api-key"
+  token_separator           = "="
 }
 
-ephemeral "onepassword_item" "proxmox_api_token" {
-  vault = module.vault_proxmox_r640.id
-  title = local.proxmox_host_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_host_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_access_api_token" {
-  vault = module.vault_proxmox_r640.id
-  title = local.proxmox_access_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_access_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_access_token_path
 }
 
-ephemeral "onepassword_item" "deployment_ssh_key" {
-  vault = module.vault_proxmox_r640.id
-  title = local.deployment_key_title
+ephemeral "vault_kv_secret_v2" "deployment_ssh_key" {
+  mount = local.secrets_kv_mount
+  name  = local.deployment_key_path
 }
 
-data "onepassword_item" "smtp2go_api_key" {
-  vault = module.vault_smtp2go_shared.id
-  title = local.smtp2go_api_key_title
+data "vault_kv_secret_v2" "smtp2go_api_key" {
+  mount = local.secrets_kv_mount
+  name  = local.smtp2go_api_key_path
 }

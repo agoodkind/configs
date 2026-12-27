@@ -12,12 +12,9 @@ module "inventory" {
   source = "../hosts/r640/guests"
 }
 
-module "vault_proxmox_r640" {
-  source = "../modules/contracts/vaults/proxmox_r640"
-}
-
-module "vault_smtp2go_shared" {
-  source = "../modules/contracts/vaults/smtp2go_shared"
+module "secrets_contracts" {
+  source      = "../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
 }
 
 module "overlay" {
@@ -28,7 +25,7 @@ module "overlay" {
   }
 
   ssh_host          = local.host.management_fqdn
-  ssh_private_key   = ephemeral.onepassword_item.deployment_ssh_key.password
+  ssh_private_key   = local.deployment_ssh_key
   automation_user   = local.automation_user
   automation_tokens = local.automation_tokens
   acme_account      = local.acme_account
@@ -43,7 +40,7 @@ module "network_access" {
   }
 
   ssh_host          = local.host.management_fqdn
-  ssh_private_key   = ephemeral.onepassword_item.deployment_ssh_key.password
+  ssh_private_key   = local.deployment_ssh_key
   automation_user   = local.automation_user
   automation_tokens = local.automation_tokens
   ethernet_interfaces = {
@@ -58,7 +55,7 @@ module "overlay_grub" {
   source = "../modules/overlay/grub"
 
   ssh_host              = local.host.management_fqdn
-  ssh_private_key       = ephemeral.onepassword_item.deployment_ssh_key.password
+  ssh_private_key       = local.deployment_ssh_key
   cmdline_linux_default = local.grub_cmdline_linux_default
 }
 
@@ -81,7 +78,7 @@ module "mail" {
 module "smtp2go" {
   source = "../modules/smtp2go"
 
-  api_key = data.onepassword_item.smtp2go_api_key.password
+  api_key = local.smtp2go_api_key
 }
 
 module "scheduled_reboot" {
@@ -160,13 +157,18 @@ module "base" {
 }
 
 locals {
-  host              = module.host_inventory
-  inventory         = module.inventory
-  guest_host        = module.inventory.host
-  shared_vars       = module.contracts.shared_vars
-  automation_tokens = toset([local.automation_token_principal])
-  api_token         = ephemeral.onepassword_item.proxmox_api_token.password
-  access_api_token  = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${ephemeral.onepassword_item.proxmox_access_api_token.password}"
+  host               = module.host_inventory
+  inventory          = module.inventory
+  guest_host         = module.inventory.host
+  shared_vars        = module.contracts.shared_vars
+  automation_tokens  = toset([local.automation_token_principal])
+  secrets_kv_mount   = module.secrets_contracts.kv_mount
+  vault_role_id      = trimspace(var.vault_role_id)
+  vault_secret_id    = trimspace(var.vault_secret_id)
+  api_token          = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  access_api_token   = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))}"
+  deployment_ssh_key = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
+  smtp2go_api_key    = trimspace(tostring(data.vault_kv_secret_v2.smtp2go_api_key.data.value))
 
   vm_network_file_ids = {
     for guest_name, file in proxmox_virtual_environment_file.vm_network :

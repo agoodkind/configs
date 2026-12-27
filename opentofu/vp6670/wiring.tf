@@ -12,12 +12,9 @@ module "inventory" {
   source = "../hosts/vp6670/guests"
 }
 
-module "vault_proxmox_vp6670" {
-  source = "../modules/contracts/vaults/proxmox_vp6670"
-}
-
-module "vault_smtp2go_shared" {
-  source = "../modules/contracts/vaults/smtp2go_shared"
+module "secrets_contracts" {
+  source      = "../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
 }
 
 module "overlay" {
@@ -28,7 +25,7 @@ module "overlay" {
   }
 
   ssh_host        = local.host.management_fqdn
-  ssh_private_key = ephemeral.onepassword_item.deployment_ssh_key.password
+  ssh_private_key = local.deployment_ssh_key
   acme_account    = local.acme_account
   acme_plugin     = local.acme_plugin
 }
@@ -41,7 +38,7 @@ module "network_access" {
   }
 
   ssh_host        = local.host.management_fqdn
-  ssh_private_key = ephemeral.onepassword_item.deployment_ssh_key.password
+  ssh_private_key = local.deployment_ssh_key
   ethernet_interfaces = {
     (local.host.name) = [local.host.management_interface, local.host.guest_port]
   }
@@ -87,7 +84,7 @@ module "mail" {
 module "smtp2go" {
   source = "../modules/smtp2go"
 
-  api_key = data.onepassword_item.smtp2go_api_key.password
+  api_key = local.smtp2go_api_key
 }
 
 module "vf_mapping" {
@@ -138,6 +135,17 @@ module "vm" {
 }
 
 locals {
+  secrets_kv_mount         = module.secrets_contracts.kv_mount
+  vault_role_id            = trimspace(var.vault_role_id)
+  vault_secret_id          = trimspace(var.vault_secret_id)
+  api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  acme_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_acme_api_token.data.value))
+  sriov_api_token          = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_sriov_api_token.data.value))
+  proxmox_access_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))
+  acme_cloudflare_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.acme_cloudflare_token.data.value))
+  deployment_ssh_key       = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
+  smtp2go_api_key          = trimspace(tostring(data.vault_kv_secret_v2.smtp2go_api_key.data.value))
+
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
     guest_name => vf.pci

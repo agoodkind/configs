@@ -1,17 +1,32 @@
 # This file configures OpenTofu providers that r640 uses to manage hypervisor hardware and operating system settings.
 
+locals {
+  approle_login_path = "auth/approle/login"
+}
+
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    http        = { source = "hashicorp/http", version = ">= 3.0" }
-    linux       = { source = "labbs/linux", version = "1.3.0" }
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    proxmox     = { source = "bpg/proxmox", version = "0.127.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.19" }
+    http     = { source = "hashicorp/http", version = ">= 3.0" }
+    linux    = { source = "labbs/linux", version = "1.3.0" }
+    proxmox  = { source = "bpg/proxmox", version = "0.127.0" }
+    pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.19" }
+    vault    = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
 
-provider "onepassword" {}
+provider "vault" {
+  skip_child_token = true
+
+  auth_login {
+    path = local.approle_login_path
+
+    parameters = {
+      role_id   = local.vault_role_id
+      secret_id = local.vault_secret_id
+    }
+  }
+}
 
 provider "proxmox" {
   endpoint  = local.host.api_endpoint
@@ -20,7 +35,7 @@ provider "proxmox" {
   ssh {
     agent       = false
     username    = "root"
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
+    private_key = local.deployment_ssh_key
   }
 }
 
@@ -38,7 +53,7 @@ provider "pveguest" {
     insecure     = true
     ethernet_api = "scoped"
   } }
-  smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
+  smtp2go_api_key = local.smtp2go_api_key
 }
 
 provider "linux" {
@@ -46,6 +61,6 @@ provider "linux" {
     host        = local.host.management_fqdn
     host_key    = local.host.ssh_host_key
     agent       = false
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
+    private_key = local.deployment_ssh_key
   }
 }

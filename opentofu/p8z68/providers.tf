@@ -1,52 +1,68 @@
-# This file configures Proxmox, pveguest, and 1Password providers that p8z68 uses to manage Suburban hypervisor and QA guests.
-
-provider "onepassword" {}
+# This file configures Proxmox, pveguest, and Vault providers that p8z68 uses to manage Suburban hypervisor and QA guests.
 
 locals {
-  proxmox_host_token_title = "opentofu-host-token"
-  proxmox_acme_token_title = "opentofu-acme-token"
+  approle_login_path                 = "auth/approle/login"
+  proxmox_host_token_path            = "proxmox_p8z68_v_lx/opentofu-host-token"
+  proxmox_acme_token_path            = "proxmox_p8z68_v_lx/opentofu-acme-token"
+  proxmox_access_token_path          = "proxmox_p8z68_v_lx/access-api-token"
+  proxmox_acme_cloudflare_token_path = "proxmox_p8z68_v_lx/acme-cloudflare-token"
+  deployment_ssh_key_path            = "proxmox_p8z68_v_lx/deployment-ssh-p384"
+  smtp2go_api_key_path               = "smtp2go_shared/api-key"
 }
 
-ephemeral "onepassword_item" "proxmox_p8z68_v_lx_api_token" {
-  vault = module.vault_proxmox_p8z68_v_lx.id
-  title = local.proxmox_host_token_title
+provider "vault" {
+  skip_child_token = true
+
+  auth_login {
+    path = local.approle_login_path
+
+    parameters = {
+      role_id   = local.vault_role_id
+      secret_id = local.vault_secret_id
+    }
+  }
 }
 
-ephemeral "onepassword_item" "proxmox_p8z68_v_lx_acme_api_token" {
-  vault = module.vault_proxmox_p8z68_v_lx.id
-  title = local.proxmox_acme_token_title
+ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_host_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_p8z68_v_lx_access_api_token" {
-  vault = module.vault_proxmox_p8z68_v_lx.id
-  title = "access-api-token"
+ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_acme_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_acme_token_path
 }
 
-ephemeral "onepassword_item" "proxmox_p8z68_v_lx_acme_cloudflare_token" {
-  vault = module.vault_proxmox_p8z68_v_lx.id
-  title = "acme-cloudflare-token"
+ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_access_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_access_token_path
 }
 
-ephemeral "onepassword_item" "deployment_ssh_key" {
-  vault = module.vault_proxmox_p8z68_v_lx.id
-  title = "deployment-ssh-p384"
+ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_acme_cloudflare_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_acme_cloudflare_token_path
 }
 
-data "onepassword_item" "smtp2go_api_key" {
-  vault = module.vault_smtp2go_shared.id
-  title = "api-key"
+ephemeral "vault_kv_secret_v2" "deployment_ssh_key" {
+  mount = local.secrets_kv_mount
+  name  = local.deployment_ssh_key_path
+}
+
+data "vault_kv_secret_v2" "smtp2go_api_key" {
+  mount = local.secrets_kv_mount
+  name  = local.smtp2go_api_key_path
 }
 
 provider "proxmox" {
   alias     = "suburban"
   endpoint  = "${module.inventory.host.api_endpoint}/"
-  api_token = ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password
+  api_token = local.proxmox_api_token
   insecure  = true
 
   ssh {
     agent       = false
     username    = "root"
-    private_key = ephemeral.onepassword_item.deployment_ssh_key.password
+    private_key = local.deployment_ssh_key
     node {
       name    = module.inventory.host.proxmox_node
       address = module.inventory.host.management_ipv6
@@ -57,7 +73,7 @@ provider "proxmox" {
 provider "proxmox" {
   alias     = "acme"
   endpoint  = "${module.inventory.host.api_endpoint}/"
-  api_token = ephemeral.onepassword_item.proxmox_p8z68_v_lx_acme_api_token.password
+  api_token = local.proxmox_acme_api_token
   insecure  = true
 }
 
@@ -65,28 +81,28 @@ provider "pveguest" {
   nodes = {
     (module.inventory.host.pveguest_node_key) = {
       endpoint  = module.inventory.host.api_endpoint
-      api_token = ephemeral.onepassword_item.proxmox_p8z68_v_lx_api_token.password
+      api_token = local.proxmox_api_token
       insecure  = true
       node_name = module.inventory.host.proxmox_node
     }
   }
 
-  smtp2go_api_key = data.onepassword_item.smtp2go_api_key.password
+  smtp2go_api_key = local.smtp2go_api_key
 }
 
 provider "proxmox" {
   alias     = "access"
   endpoint  = "${module.inventory.host.api_endpoint}/"
-  api_token = "${local.proxmox_access_token_principal}=${ephemeral.onepassword_item.proxmox_p8z68_v_lx_access_api_token.password}"
+  api_token = "${local.proxmox_access_token_principal}=${local.proxmox_access_api_token}"
   insecure  = true
 }
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    proxmox     = { source = "bpg/proxmox", version = "0.127.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.15" }
-    linux       = { source = "labbs/linux", version = "1.3.0" }
+    vault    = { source = "hashicorp/vault", version = ">= 5.14.0" }
+    proxmox  = { source = "bpg/proxmox", version = "0.127.0" }
+    pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.15" }
+    linux    = { source = "labbs/linux", version = "1.3.0" }
   }
 }
