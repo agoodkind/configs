@@ -9,6 +9,7 @@ locals {
   chart_name            = "terrakube"
   chart_version         = "4.7.20"
   chart_skip_crds       = true
+  chart_wait            = false
   api_hostname          = module.terrakube_contracts.api_hostname
   dashboard_hostname    = module.terrakube_contracts.dashboard_hostname
   hooks_hostname        = module.terrakube_contracts.hooks_hostname
@@ -634,6 +635,7 @@ resource "helm_release" "terrakube" {
   chart      = local.chart_name
   version    = local.chart_version
   skip_crds  = local.chart_skip_crds
+  wait       = local.chart_wait
   values     = [local.chart_values]
 
   depends_on = [
