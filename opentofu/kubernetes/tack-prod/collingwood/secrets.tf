@@ -10,6 +10,11 @@ ephemeral "onepassword_item" "proxmox_api_token" {
   title = local.proxmox_pool_token_title
 }
 
+ephemeral "onepassword_item" "proxmox_r640_api_token" {
+  vault = module.vault_proxmox_r640.id
+  title = local.proxmox_pool_token_title
+}
+
 ephemeral "onepassword_item" "proxmox_storage_api_token" {
   vault = module.vault_proxmox_vp6670.id
   title = local.proxmox_storage_pool_token_title

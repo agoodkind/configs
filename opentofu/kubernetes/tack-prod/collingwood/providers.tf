@@ -13,11 +13,18 @@ terraform {
 provider "onepassword" {}
 
 provider "pveguest" {
-  nodes = { (local.host.name) = {
-    endpoint  = local.host.api_endpoint
-    api_token = ephemeral.onepassword_item.proxmox_api_token.password
-    insecure  = true
-  } }
+  nodes = {
+    (local.host.name) = {
+      endpoint  = local.host.api_endpoint
+      api_token = ephemeral.onepassword_item.proxmox_api_token.password
+      insecure  = true
+    }
+    (local.r640_host.name) = {
+      endpoint  = local.r640_host.api_endpoint
+      api_token = ephemeral.onepassword_item.proxmox_r640_api_token.password
+      insecure  = true
+    }
+  }
 }
 
 provider "pveguest" {

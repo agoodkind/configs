@@ -8,6 +8,10 @@ module "inventory" {
   source = "../../../hosts/vp6670/guests"
 }
 
+module "r640_inventory" {
+  source = "../../../hosts/r640/guests"
+}
+
 module "site" {
   source      = "../../../sites/collingwood"
   root_domain = module.contracts.root_domain
@@ -15,6 +19,10 @@ module "site" {
 
 module "vault_proxmox_vp6670" {
   source = "../../../modules/contracts/vaults/proxmox_vp6670"
+}
+
+module "vault_proxmox_r640" {
+  source = "../../../modules/contracts/vaults/proxmox_r640"
 }
 
 module "vault_seaweedfs_prod" {
@@ -41,18 +49,46 @@ locals {
   monitor_writes = {
     for name, config in pveguest_file.monitor : name => config.write_id
   }
-  storage_unit_files = merge([
-    for server_name, server in local.k3s_servers : {
-      for unit in local.storage_units :
-      format(local.storage_unit_key_format, server_name, unit) => {
-        node        = server.node
-        vmid        = server.vmid
-        kind        = server.kind
-        path        = format(local.storage_unit_path_format, unit)
-        source_file = format(local.storage_unit_file_format, path.module, unit)
+  node_labels = merge(
+    {
+      for name, server in local.k3s_servers : name => {
+        hostname = server.hostname
+        labels   = local.vp6670_node_labels
       }
-    }
-  ]...)
+    },
+    {
+      for name, agent in local.k3s_agents : name => {
+        hostname = agent.hostname
+        labels   = local.r640_node_labels
+      }
+    },
+  )
+  storage_unit_files = merge(
+    merge([
+      for server_name, server in local.k3s_servers : {
+        for unit in local.storage_units :
+        format(local.storage_unit_key_format, server_name, unit) => {
+          node        = server.node
+          vmid        = server.vmid
+          kind        = server.kind
+          path        = format(local.storage_unit_path_format, unit)
+          source_file = format(local.storage_unit_file_format, path.module, unit)
+        }
+      }
+    ]...),
+    merge([
+      for agent_name, agent in local.k3s_agents : {
+        for unit in local.agent_storage_units :
+        format(local.storage_unit_key_format, agent_name, unit) => {
+          node        = agent.node
+          vmid        = agent.vmid
+          kind        = agent.kind
+          path        = format(local.storage_unit_path_format, unit)
+          source_file = format(local.storage_unit_file_format, path.module, unit)
+        }
+      }
+    ]...),
+  )
 }
 
 module "k3s" {
@@ -60,14 +96,16 @@ module "k3s" {
 
   depends_on = [pveguest_file.storage_unit]
 
-  servers           = local.k3s_servers
-  initial_server    = local.k3s_initial_server
-  ca_hash           = local.k3s_ca_hash
-  tls_sans          = local.k3s_tls_sans
-  k3s_artifact      = local.k3s_artifact
-  cluster_network   = local.k3s_cluster_network
-  snapshots_enabled = local.k3s_snapshots_enabled
-  snapshot          = local.k3s_snapshot
+  servers             = local.k3s_servers
+  agents              = local.k3s_agents
+  initial_server      = local.k3s_initial_server
+  taint_control_plane = local.k3s_taint_control_plane
+  ca_hash             = local.k3s_ca_hash
+  tls_sans            = local.k3s_tls_sans
+  k3s_artifact        = local.k3s_artifact
+  cluster_network     = local.k3s_cluster_network
+  snapshots_enabled   = local.k3s_snapshots_enabled
+  snapshot            = local.k3s_snapshot
   snapshot_credentials = {
     access_key = ephemeral.onepassword_item.s3_access_key.password
     secret_key = ephemeral.onepassword_item.s3_secret_key.password
