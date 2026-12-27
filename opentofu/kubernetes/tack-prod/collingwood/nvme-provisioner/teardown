@@ -1,0 +1,4 @@
+#!/bin/sh
+# This script removes a persistent volume directory under the NVMe mount on an r640 worker.
+set -eu
+rm -rf "${VOL_DIR}"
