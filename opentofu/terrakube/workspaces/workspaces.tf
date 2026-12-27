@@ -21,18 +21,20 @@ locals {
       description   = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
     }
     kubernetes-tack-prod-collingwood = {
-      folder        = "/opentofu/kubernetes/tack-prod/collingwood"
-      auth_mode     = "connect"
-      op_token_item = "op-token-kubernetes-tack-prod-collingwood"
-      token_version = 2
-      description   = "Collingwood production Tack K3s cluster and namespace deployer credentials"
+      folder         = "/opentofu/kubernetes/tack-prod/collingwood"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-kubernetes-tack-prod-collingwood"
+      token_version  = 2
+      secrets_access = true
+      description    = "Collingwood production Tack K3s cluster and namespace deployer credentials"
     }
     kubernetes-tack-qa-suburban = {
-      folder        = "/opentofu/kubernetes/tack-qa/suburban"
-      auth_mode     = "connect"
-      op_token_item = "op-token-kubernetes-tack-qa-suburban"
-      token_version = 1
-      description   = "Suburban QA Tack K3s cluster and namespace deployer credentials"
+      folder         = "/opentofu/kubernetes/tack-qa/suburban"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-kubernetes-tack-qa-suburban"
+      token_version  = 1
+      secrets_access = true
+      description    = "Suburban QA Tack K3s cluster and namespace deployer credentials"
     }
     onepassword-connect = {
       folder        = "/opentofu/onepassword/connect"
@@ -56,81 +58,92 @@ locals {
       description   = "OpenBao secrets server, Raft storage, static auto-unseal, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
     p8z68 = {
-      folder        = "/opentofu/p8z68"
-      auth_mode     = "connect"
-      op_token_item = "op-token-suburban-host"
-      token_version = 1
-      description   = "Proxmox host, networking, ACME, and guests on p8z68"
+      folder         = "/opentofu/p8z68"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-suburban-host"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox host, networking, ACME, and guests on p8z68"
     }
     proxmox-access-p8z68 = {
-      folder        = "/opentofu/proxmox/access/p8z68"
-      auth_mode     = "connect"
-      op_token_item = "op-token-proxmox-access-p8z68"
-      token_version = 1
-      description   = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
+      folder         = "/opentofu/proxmox/access/p8z68"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-proxmox-access-p8z68"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
     }
     proxmox-access-r640 = {
-      folder        = "/opentofu/proxmox/access/r640"
-      auth_mode     = "connect"
-      op_token_item = "op-token-proxmox-access-r640"
-      token_version = 1
-      description   = "Proxmox automation user, resource pools, and scoped API tokens on r640"
+      folder         = "/opentofu/proxmox/access/r640"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-proxmox-access-r640"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox automation user, resource pools, and scoped API tokens on r640"
     }
     proxmox-access-vp6670 = {
-      folder        = "/opentofu/proxmox/access/vp6670"
-      auth_mode     = "connect"
-      op_token_item = "op-token-proxmox-access-vp6670"
-      token_version = 1
-      description   = "Proxmox automation user, resource pools, and scoped API tokens on vp6670"
+      folder         = "/opentofu/proxmox/access/vp6670"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-proxmox-access-vp6670"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox automation user, resource pools, and scoped API tokens on vp6670"
     }
     proxmox-access-xr11 = {
-      folder        = "/opentofu/proxmox/access/xr11"
-      auth_mode     = "connect"
-      op_token_item = "op-token-proxmox-access-xr11"
-      token_version = 1
-      description   = "Proxmox automation user and scoped API tokens on xr11"
+      folder         = "/opentofu/proxmox/access/xr11"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-proxmox-access-xr11"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox automation user and scoped API tokens on xr11"
     }
     r640 = {
-      folder        = "/opentofu/r640"
-      auth_mode     = "connect"
-      op_token_item = "op-token-r640"
-      token_version = 1
-      description   = "Proxmox host, networking, and base setup on r640"
+      folder         = "/opentofu/r640"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-r640"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox host, networking, and base setup on r640"
     }
     seaweedfs-prod = {
-      folder        = "/opentofu/seaweedfs/prod"
-      auth_mode     = "connect"
-      op_token_item = "op-token-seaweedfs-prod"
-      token_version = 1
-      description   = "SeaweedFS S3 storage service on vp6670"
+      folder         = "/opentofu/seaweedfs/prod"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-seaweedfs-prod"
+      token_version  = 1
+      secrets_access = true
+      description    = "SeaweedFS S3 storage service on vp6670"
     }
     seaweedfs-qa = {
-      folder        = "/opentofu/seaweedfs/qa"
-      auth_mode     = "connect"
-      op_token_item = "op-token-seaweedfs-qa"
-      token_version = 1
-      description   = "SeaweedFS S3 storage service on p8z68"
+      folder         = "/opentofu/seaweedfs/qa"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-seaweedfs-qa"
+      token_version  = 1
+      secrets_access = true
+      description    = "SeaweedFS S3 storage service on p8z68"
     }
     seaweedfs-r640 = {
-      folder        = "/opentofu/seaweedfs/r640"
-      auth_mode     = "connect"
-      op_token_item = "op-token-seaweedfs-r640"
-      token_version = 1
-      description   = "SeaweedFS S3 cold storage service on r640"
+      folder         = "/opentofu/seaweedfs/r640"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-seaweedfs-r640"
+      token_version  = 1
+      secrets_access = true
+      description    = "SeaweedFS S3 cold storage service on r640"
     }
     shared-cloudflare-dns = {
-      folder        = "/opentofu/shared/cloudflare-dns"
-      auth_mode     = "connect"
-      op_token_item = "op-token-shared-cloudflare-dns"
-      token_version = 1
-      description   = "Cloudflare DNS zones, records, and certificate packs"
+      folder         = "/opentofu/shared/cloudflare-dns"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-shared-cloudflare-dns"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare DNS zones, records, and certificate packs"
     }
     shared-cloudflare-tokens = {
-      folder        = "/opentofu/shared/cloudflare-tokens"
-      auth_mode     = "connect"
-      op_token_item = "op-token-shared-cloudflare-tokens"
-      token_version = 1
-      description   = "Scoped Cloudflare service API tokens minted into service vaults"
+      folder         = "/opentofu/shared/cloudflare-tokens"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-shared-cloudflare-tokens"
+      token_version  = 1
+      secrets_access = true
+      description    = "Scoped Cloudflare service API tokens minted into service vaults"
     }
     shared-cloudflare-waf = {
       folder         = "/opentofu/shared/cloudflare-waf"
@@ -141,39 +154,44 @@ locals {
       description    = "Cloudflare WAF rulesets for goodkind.io"
     }
     shared-cloudflare-zero-trust = {
-      folder        = "/opentofu/shared/cloudflare-zero-trust"
-      auth_mode     = "connect"
-      op_token_item = "op-token-shared-cloudflare-zero-trust"
-      token_version = 1
-      description   = "Cloudflare Tunnels, routes, and Zero Trust Access applications"
+      folder         = "/opentofu/shared/cloudflare-zero-trust"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-shared-cloudflare-zero-trust"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare Tunnels, routes, and Zero Trust Access applications"
     }
     shared-send-email-apt = {
-      folder        = "/opentofu/shared/send-email-apt"
-      auth_mode     = "connect"
-      op_token_item = "op-token-shared-send-email-apt"
-      token_version = 1
-      description   = "Cloudflare Pages project and DNS records for send-email APT repository"
+      folder         = "/opentofu/shared/send-email-apt"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-shared-send-email-apt"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare Pages project and DNS records for send-email APT repository"
     }
     tack-prod = {
-      folder        = "/opentofu/tack/prod"
-      auth_mode     = "connect"
-      op_token_item = "op-token-tack-prod"
-      token_version = 1
-      description   = "Tack production K3s cluster and workloads on vp6670"
+      folder         = "/opentofu/tack/prod"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-tack-prod"
+      token_version  = 1
+      secrets_access = true
+      description    = "Tack production K3s cluster and workloads on vp6670"
     }
     tack-qa = {
-      folder        = "/opentofu/tack/qa"
-      auth_mode     = "connect"
-      op_token_item = "op-token-tack-qa"
-      token_version = 1
-      description   = "Tack QA K3s workloads on p8z68"
+      folder         = "/opentofu/tack/qa"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-tack-qa"
+      token_version  = 1
+      secrets_access = true
+      description    = "Tack QA K3s workloads on p8z68"
     }
     terrakube-service = {
-      folder        = "/opentofu/terrakube/service"
-      auth_mode     = "connect"
-      op_token_item = "op-token-terrakube-service"
-      token_version = 1
-      description   = "Terrakube service, PostgreSQL, Dex, OpenLDAP, nginx proxy, and Cloudflare Tunnel on Collingwood control-plane K3s"
+      folder         = "/opentofu/terrakube/service"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-terrakube-service"
+      token_version  = 1
+      secrets_access = true
+      description    = "Terrakube service, PostgreSQL, Dex, OpenLDAP, nginx proxy, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
     terrakube-workspaces = {
       folder        = "/opentofu/terrakube/workspaces"
@@ -183,11 +201,12 @@ locals {
       description   = "Terrakube organization, templates, workspaces, and 1Password environment variables"
     }
     vp6670 = {
-      folder        = "/opentofu/vp6670"
-      auth_mode     = "connect"
-      op_token_item = "op-token-vp6670"
-      token_version = 1
-      description   = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
+      folder         = "/opentofu/vp6670"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-vp6670"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
     }
     vp6670-infra = {
       folder        = "/opentofu/vp6670-infra"
@@ -197,11 +216,12 @@ locals {
       description   = "Collingwood infrastructure K3s virtual machines on vp6670"
     }
     xr11 = {
-      folder        = "/opentofu/xr11"
-      auth_mode     = "connect"
-      op_token_item = "op-token-xr11"
-      token_version = 1
-      description   = "Proxmox host, networking, ACME, and base setup on xr11"
+      folder         = "/opentofu/xr11"
+      auth_mode      = "connect"
+      op_token_item  = "op-token-xr11"
+      token_version  = 1
+      secrets_access = true
+      description    = "Proxmox host, networking, ACME, and base setup on xr11"
     }
   }
 }
