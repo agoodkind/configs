@@ -145,6 +145,15 @@ locals {
     if tenant.vault_name != local.empty_string
   }
 
+  auth_delegator_tenants = {
+    for namespace, config in local.cluster_tenant_configs :
+    namespace => {
+      binding_name    = format(local.auth_delegator_binding_format, namespace)
+      service_account = lookup(config, local.auth_delegator_sa_key, local.empty_string)
+    }
+    if lookup(config, local.auth_delegator_sa_key, local.empty_string) != local.empty_string
+  }
+
   tenant_vault_ids = {
     for namespace, vault in data.onepassword_vault.tenant :
     namespace => vault.uuid
