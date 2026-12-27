@@ -1,7 +1,7 @@
-# This file declares scoped Cloudflare service API tokens and 1Password items minted by shared/cloudflare-tokens for service workspaces.
+# This file declares scoped Cloudflare service API tokens and OpenBao KV secrets minted by shared/cloudflare-tokens for service workspaces.
 
 # Only shared/cloudflare-tokens reads master key account-token-minter.
-# Narrow exception: this workspace's Connect token receives write access to all service vaults solely to save minted Cloudflare keys so adding Cloudflare resources to existing services never requires Touch ID.
+# Narrow exception: this workspace's OpenBao AppRole receives write access to target service prefixes solely to save minted Cloudflare keys so adding Cloudflare resources to existing services requires zero manual secret handling.
 # Services opt in by adding cloudflare-token.json inside their own workspace directory. Bump a service version in service_token_version_overrides here only when rotating its token.
 locals {
   service_token_root_relative     = "../.."
@@ -20,14 +20,10 @@ locals {
   service_token_name_format       = "configs-%s-cloudflare"
   service_key_separator           = "_"
   token_name_separator            = "-"
-  onepassword_item_title          = "cloudflare-service-api-token"
+  service_token_item_title        = "cloudflare-service-api-token"
   default_token_version           = 1
   service_token_version_overrides = {}
-}
-
-data "onepassword_vault" "target" {
-  for_each = local.service_token_vault_names
-  name     = each.value
+  lookup_default                  = null
 }
 
 data "cloudflare_account_api_token_permission_groups_list" "tunnel_write" {
@@ -80,12 +76,11 @@ resource "cloudflare_account_token" "service" {
   ]
 }
 
-resource "onepassword_item" "service_token" {
+resource "vault_kv_secret_v2" "service_token" {
   for_each = local.service_tokens
 
-  vault               = lookup(local.service_token_vault_ids, each.key, null)
-  title               = local.onepassword_item_title
-  category            = "password"
-  password_wo         = lookup(local.service_token_values, each.key, null)
-  password_wo_version = each.value.token_version
+  mount                = local.secrets_kv_mount
+  name                 = each.value.secret_path
+  data_json_wo         = lookup(local.service_token_payloads, each.key, local.lookup_default)
+  data_json_wo_version = each.value.token_version
 }

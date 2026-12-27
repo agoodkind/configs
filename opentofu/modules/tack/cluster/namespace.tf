@@ -1,4 +1,9 @@
-# This file defines Namespace/tack, scoped tack-deployer RBAC credentials, and a 1Password token item that Tack clusters provide for application deployment authentication.
+# This file defines Namespace/tack, scoped tack-deployer RBAC credentials, and an OpenBao token secret that Tack clusters provide for application deployment authentication.
+
+locals {
+  secret_path_format            = "%s/%s"
+  deployer_token_secret_version = 1
+}
 
 resource "kubernetes_namespace_v1" "tack" {
   metadata {
@@ -69,11 +74,11 @@ resource "kubernetes_secret_v1" "tack_deployer_token" {
   wait_for_service_account_token = true
 }
 
-resource "onepassword_item" "tack_deployer_token" {
-  vault    = var.deployer_token_vault_id
-  title    = var.deployer_token_title
-  category = "password"
-  password = kubernetes_secret_v1.tack_deployer_token.data["token"]
+resource "vault_kv_secret_v2" "tack_deployer_token" {
+  mount                = var.secrets_kv_mount
+  name                 = local.deployer_token_secret_path
+  data_json_wo         = local.deployer_token_payload
+  data_json_wo_version = local.deployer_token_secret_version
 }
 
 resource "kubernetes_cluster_role_v1" "tack_deployer_crd_reader" {

@@ -1,4 +1,4 @@
-# This file derives token ID, token value, and flattened token ACL maps that proxmox/access resources consume.
+# This file derives token ID, secret path, secret payload, and flattened token ACL maps that proxmox/access resources consume.
 
 locals {
   token_ids = {
@@ -6,9 +6,14 @@ locals {
     token_key => token.id
   }
 
-  token_values = {
+  token_secret_paths = {
+    for token_key, token_cfg in var.tokens :
+    token_key => format(local.secret_path_format, var.secret_prefix, token_cfg.item_title)
+  }
+
+  token_secret_payloads = {
     for token_key, token in proxmox_user_token.token :
-    token_key => token.value
+    token_key => jsonencode({ value = token.value })
   }
 
   token_acls = merge([

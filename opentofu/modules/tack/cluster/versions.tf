@@ -3,8 +3,8 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    helm        = { source = "hashicorp/helm", version = ">= 3.3.0" }
-    kubernetes  = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
+    helm       = { source = "hashicorp/helm", version = ">= 3.3.0" }
+    kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
+    vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }

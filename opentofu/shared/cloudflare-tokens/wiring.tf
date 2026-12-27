@@ -4,6 +4,11 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "secrets_contracts" {
+  source      = "../../modules/contracts/secrets"
+  root_domain = module.contracts.root_domain
+}
+
 locals {
   service_token_root  = format(local.service_token_path_format, path.module, local.service_token_root_relative)
   service_token_files = fileset(local.service_token_root, local.service_token_glob)
@@ -22,17 +27,15 @@ locals {
     for service, vault_name in local.service_token_vault_names :
     service => {
       name          = format(local.service_token_name_format, replace(service, local.service_key_separator, local.token_name_separator))
-      vault_name    = vault_name
+      secret_path   = format(local.service_token_path_format, vault_name, local.service_token_item_title)
       token_version = lookup(local.service_token_version_overrides, service, local.default_token_version)
     }
   }
 
-  service_token_vault_ids = {
-    for service, vault in data.onepassword_vault.target :
-    service => vault.uuid
-  }
-
-  cloudflare_account_token_minter      = trimspace(ephemeral.onepassword_item.cloudflare_account_token_minter.password)
+  secrets_kv_mount                     = module.secrets_contracts.kv_mount
+  vault_role_id                        = trimspace(var.vault_role_id)
+  vault_secret_id                      = trimspace(var.vault_secret_id)
+  cloudflare_account_token_minter      = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_account_token_minter.data.value))
   tunnel_write_permission_name_encoded = urlencode(local.tunnel_write_permission_name)
   tunnel_read_permission_name_encoded  = urlencode(local.tunnel_read_permission_name)
   dns_write_permission_name_encoded    = urlencode(local.dns_write_permission_name)
@@ -60,8 +63,8 @@ locals {
     (format(local.zone_resource_scope_format, module.contracts.cloudflare_zones.goodkind_io.id)) = local.resource_scope_wildcard
   })
 
-  service_token_values = {
+  service_token_payloads = {
     for service, token in cloudflare_account_token.service :
-    service => token.value
+    service => jsonencode({ value = token.value })
   }
 }

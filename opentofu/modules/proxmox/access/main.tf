@@ -1,8 +1,8 @@
-# This file declares Proxmox user, pool, token, ACL, and 1Password item resources that proxmox/access module manages for one hypervisor.
+# This file declares Proxmox user, pool, token, ACL, and OpenBao KV secret resources that proxmox/access module manages for one hypervisor.
 
 locals {
   token_acl_key_format = "%s/%s"
-  item_category        = "password"
+  secret_path_format   = "%s/%s"
   lookup_default       = null
 }
 
@@ -59,12 +59,11 @@ resource "proxmox_acl" "token" {
   depends_on = [proxmox_virtual_environment_pool.pool]
 }
 
-resource "onepassword_item" "token" {
+resource "vault_kv_secret_v2" "token" {
   for_each = var.tokens
 
-  vault               = var.vault_id
-  title               = each.value.item_title
-  category            = local.item_category
-  password_wo         = lookup(local.token_values, each.key, local.lookup_default)
-  password_wo_version = each.value.token_version
+  mount                = var.secrets_kv_mount
+  name                 = lookup(local.token_secret_paths, each.key, local.lookup_default)
+  data_json_wo         = lookup(local.token_secret_payloads, each.key, local.lookup_default)
+  data_json_wo_version = each.value.token_version
 }
