@@ -1,80 +1,47 @@
+# This file defines literal constants that platform/cloudflared uses to assemble cloudflared Deployment manifests.
+
 locals {
-  image      = var.image
-  connectors = { for key, port in { a = 2000, b = 2001 } : key => port if key == "a" || var.connector_count == 2 }
-  pod_templates = {
-    for connector, port in local.connectors : connector => {
-      metadata = { labels = { app = "${var.connector_prefix}-${connector}" } }
-      spec = {
-        hostNetwork                  = true
-        dnsPolicy                    = "ClusterFirstWithHostNet"
-        dnsConfig                    = { nameservers = var.guest.dns_servers }
-        automountServiceAccountToken = false
-        securityContext = {
-          runAsUser    = 65532
-          runAsGroup   = 65532
-          fsGroup      = 65532
-          runAsNonRoot = true
-        }
-        containers = [{
-          name  = "cloudflared"
-          image = local.image
-          args = [
-            "tunnel", "--no-autoupdate", "--edge-ip-version", "auto",
-            "--protocol", "auto", "--metrics", "[::1]:${port}",
-            "run", "--token-file", "/etc/cloudflared/token",
-          ]
-          securityContext = {
-            allowPrivilegeEscalation = false
-            readOnlyRootFilesystem   = true
-            capabilities             = { drop = ["ALL"] }
-          }
-          startupProbe = {
-            httpGet          = { host = "::1", path = "/ready", port = port }
-            periodSeconds    = 5
-            timeoutSeconds   = 2
-            failureThreshold = 30
-          }
-          readinessProbe = {
-            httpGet          = { host = "::1", path = "/ready", port = port }
-            periodSeconds    = 5
-            timeoutSeconds   = 2
-            failureThreshold = 3
-          }
-          livenessProbe = {
-            httpGet          = { host = "::1", path = "/ready", port = port }
-            periodSeconds    = 10
-            timeoutSeconds   = 2
-            failureThreshold = 6
-          }
-          volumeMounts = [{ name = "token", mountPath = "/etc/cloudflared", readOnly = true }]
-        }]
-        volumes = [{
-          name   = "token"
-          secret = { secretName = local.token_secret_name, defaultMode = 288 }
-        }]
-      }
-    }
-  }
-  revisions = {
-    for connector, template in local.pod_templates : connector => substr(sha256(jsonencode({
-      template      = template
-      tunnel_id     = var.tunnel_id
-      token_version = var.token_version
-    })), 0, 40)
-  }
-  deployments = {
-    for connector, template in local.pod_templates : connector => {
-      apiVersion = "apps/v1"
-      kind       = "Deployment"
-      metadata   = { name = "${var.connector_prefix}-${connector}", namespace = var.namespace }
-      spec = {
-        replicas = 1
-        selector = { matchLabels = template.metadata.labels }
-        strategy = { type = "RollingUpdate", rollingUpdate = { maxSurge = 0, maxUnavailable = 1 } }
-        template = merge(template, {
-          metadata = { labels = merge(template.metadata.labels, { (var.revision_label) = local.revisions[connector] }) }
-        })
-      }
-    }
-  }
+  image                       = var.image
+  primary_connector_key       = "a"
+  dual_connector_count        = 2
+  connector_ports             = { a = 2000, b = 2001 }
+  connector_name_format       = "%s-%s"
+  metrics_address_format      = "[::1]:%d"
+  part_of_label_key           = "app.kubernetes.io/part-of"
+  zone_topology_key           = "topology.kubernetes.io/zone"
+  host_topology_key           = "kubernetes.io/hostname"
+  zone_anti_affinity_weight   = 100
+  host_anti_affinity_weight   = 50
+  host_network_enabled        = true
+  dns_policy                  = "ClusterFirstWithHostNet"
+  automount_token_enabled     = false
+  pod_uid_gid                 = 65532
+  run_as_non_root             = true
+  container_name              = "cloudflared"
+  args_before_metrics         = ["tunnel", "--no-autoupdate", "--edge-ip-version", "auto", "--protocol", "auto", "--metrics"]
+  args_after_metrics          = ["run", "--token-file", "/etc/cloudflared/token"]
+  allow_privilege_escalation  = false
+  read_only_root_filesystem   = true
+  dropped_capabilities        = ["ALL"]
+  probe_host                  = "::1"
+  probe_path                  = "/ready"
+  probe_timeout_seconds       = 2
+  startup_period_seconds      = 5
+  startup_failure_threshold   = 30
+  readiness_period_seconds    = 5
+  readiness_failure_threshold = 3
+  liveness_period_seconds     = 10
+  liveness_failure_threshold  = 6
+  token_volume_name           = "token"
+  token_mount_path            = "/etc/cloudflared"
+  token_mount_read_only       = true
+  token_secret_mode           = 288
+  revision_prefix_start       = 0
+  revision_prefix_length      = 40
+  deployment_api_version      = "apps/v1"
+  deployment_kind             = "Deployment"
+  deployment_replicas         = 1
+  deployment_strategy_type    = "RollingUpdate"
+  deployment_max_surge        = 0
+  deployment_max_unavailable  = 1
 }
