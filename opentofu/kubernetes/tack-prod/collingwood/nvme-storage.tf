@@ -4,7 +4,7 @@ locals {
   nvme_provisioner_namespace = "kube-system"
   nvme_provisioner_name      = "local-path-provisioner-nvme"
   nvme_provisioner_id        = "rancher.io/local-path-nvme"
-  nvme_provisioner_image     = "docker.io/rancher/local-path-provisioner:v0.0.38"
+  nvme_provisioner_image     = "docker.io/rancher/local-path-provisioner:v0.0.39"
   nvme_config_map_name       = "local-path-nvme-config"
   nvme_storage_class_name    = "local-path-nvme-retain"
   nvme_provisioner_labels = {
