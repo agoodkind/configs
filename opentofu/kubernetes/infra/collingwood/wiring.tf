@@ -36,26 +36,13 @@ locals {
     (module.vp6670.host.name) = module.vp6670.host
   }
 
-  host_vault_names = {
-    for host_name, host in local.hosts :
-    host_name => host.vault
-  }
-
-  proxmox_vault_ids = {
-    for host_name, vault in data.onepassword_vault.proxmox :
-    host_name => vault.uuid
-  }
-
-  proxmox_api_tokens = {
-    for host_name, item in ephemeral.onepassword_item.proxmox_api_token :
-    host_name => item.password
-  }
+  proxmox_api_token = trimspace(var.proxmox_api_token)
 
   proxmox_nodes = {
     for host_name, host in local.hosts :
     host_name => {
       endpoint  = host.api_endpoint
-      api_token = lookup(local.proxmox_api_tokens, host_name, local.lookup_default)
+      api_token = local.proxmox_api_token
       insecure  = local.proxmox_tls_insecure
     }
   }
@@ -89,9 +76,9 @@ locals {
 
   k3s_api_endpoint             = format(local.k3s_api_endpoint_format, local.k3s_api_hostname)
   k3s_tls_sans                 = [local.k3s_api_hostname]
-  k3s_cluster_ca_certificate   = one(ephemeral.onepassword_item.cluster_ca_certificate.file).content
-  k3s_admin_client_certificate = one(ephemeral.onepassword_item.cluster_admin_client_certificate.file).content
-  k3s_admin_client_key         = one(ephemeral.onepassword_item.cluster_admin_client_key.file).content
+  k3s_cluster_ca_certificate   = var.cluster_ca_certificate
+  k3s_admin_client_certificate = var.cluster_admin_client_certificate
+  k3s_admin_client_key         = var.cluster_admin_client_key
 
   k3s_artifact = {
     version = local.k3s_version
@@ -102,11 +89,11 @@ locals {
     sha256 = local.k3s_sha256
   }
 
-  k3s_server_token = trimspace(ephemeral.onepassword_item.k3s_server_token.password)
+  k3s_server_token = trimspace(var.k3s_server_token)
 
   k3s_registry_credentials = {
     username = local.k3s_registry_username
-    token    = ephemeral.onepassword_item.ghcr_pull_token.password
+    token    = trimspace(var.ghcr_pull_token)
   }
 
   tenant_root  = format(local.tenant_path_format, path.module, local.tenant_root_relative)
@@ -123,26 +110,12 @@ locals {
     if config.cluster == local.cluster_name
   }
 
-  tenant_vault_names = {
-    for namespace, config in local.cluster_tenant_configs :
-    namespace => lookup(config, local.tenant_vault_key, local.empty_string)
-    if lookup(config, local.tenant_vault_key, local.empty_string) != local.empty_string
-  }
-
   tenants = {
     for namespace, config in local.cluster_tenant_configs :
     namespace => {
-      vault_name        = lookup(config, local.tenant_vault_key, local.empty_string)
       deployer_name     = format(local.deployer_name_format, namespace)
       token_secret_name = format(local.deployer_token_secret_format, namespace)
-      token_version     = lookup(local.tenant_token_version_overrides, namespace, local.default_tenant_token_version)
     }
-  }
-
-  onepassword_tenants = {
-    for namespace, tenant in local.tenants :
-    namespace => tenant
-    if tenant.vault_name != local.empty_string
   }
 
   auth_delegator_tenants = {
@@ -152,11 +125,6 @@ locals {
       service_account = lookup(config, local.auth_delegator_sa_key, local.empty_string)
     }
     if lookup(config, local.auth_delegator_sa_key, local.empty_string) != local.empty_string
-  }
-
-  tenant_vault_ids = {
-    for namespace, vault in data.onepassword_vault.tenant :
-    namespace => vault.uuid
   }
 
   tenant_namespace_names = {
@@ -172,15 +140,5 @@ locals {
   tenant_role_names = {
     for namespace, role in kubernetes_role_v1.deployer :
     namespace => one(role.metadata).name
-  }
-
-  tenant_deployer_tokens = {
-    for namespace, secret in kubernetes_secret_v1.deployer_token :
-    namespace => lookup(secret.data, local.secret_token_data_key, local.lookup_default)
-  }
-
-  tenant_cluster_cas = {
-    for namespace, secret in kubernetes_secret_v1.deployer_token :
-    namespace => lookup(secret.data, local.secret_ca_data_key, local.lookup_default)
   }
 }

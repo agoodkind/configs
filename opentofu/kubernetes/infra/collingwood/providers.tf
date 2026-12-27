@@ -1,15 +1,12 @@
-# This file configures 1Password, Proxmox guest, and Kubernetes providers that kubernetes/infra/collingwood uses to manage Collingwood control-plane K3s nodes and tenant namespaces.
+# This file configures Proxmox guest and Kubernetes providers that kubernetes/infra/collingwood uses to manage Collingwood control-plane K3s nodes and tenant namespaces.
 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    kubernetes  = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
-    onepassword = { source = "1Password/onepassword", version = ">= 3.5.0" }
-    pveguest    = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
+    kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
+    pveguest   = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
   }
 }
-
-provider "onepassword" {}
 
 provider "pveguest" {
   nodes = local.proxmox_nodes

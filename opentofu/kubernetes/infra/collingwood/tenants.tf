@@ -1,4 +1,4 @@
-# This file discovers k8s-tenant.json manifests, provisions isolated tenant namespaces and RBAC roles, and saves scoped deployer tokens and cluster CA certificates into each tenant vault.
+# This file discovers k8s-tenant.json manifests and provisions isolated tenant namespaces, RBAC roles, and service account deployer token secrets.
 
 locals {
   cluster_name                      = "infra"
@@ -17,14 +17,8 @@ locals {
   service_account_annotation_key    = "kubernetes.io/service-account.name"
   service_account_token_secret_type = "kubernetes.io/service-account-token"
   wait_for_service_account_token    = true
-  secret_token_data_key             = "token"
-  secret_ca_data_key                = "ca.crt"
-  tenant_deployer_token_title       = "k8s-deployer-token"
-  tenant_cluster_ca_title           = "k8s-cluster-ca"
-  default_tenant_token_version      = 1
-  tenant_token_version_overrides    = {}
-  tenant_vault_key                  = "vault"
   empty_string                      = ""
+  lookup_default                    = null
 
   deployer_api_groups = [
     "",
@@ -37,11 +31,6 @@ locals {
 
   deployer_resources = ["*"]
   deployer_verbs     = ["*"]
-}
-
-data "onepassword_vault" "tenant" {
-  for_each = local.tenant_vault_names
-  name     = each.value
 }
 
 resource "kubernetes_namespace_v1" "tenant" {
@@ -130,24 +119,4 @@ resource "kubernetes_secret_v1" "deployer_token" {
 
   type                           = local.service_account_token_secret_type
   wait_for_service_account_token = local.wait_for_service_account_token
-}
-
-resource "onepassword_item" "tenant_deployer_token" {
-  for_each = local.onepassword_tenants
-
-  vault               = lookup(local.tenant_vault_ids, each.key, local.lookup_default)
-  title               = local.tenant_deployer_token_title
-  category            = "password"
-  password_wo         = lookup(local.tenant_deployer_tokens, each.key, local.lookup_default)
-  password_wo_version = each.value.token_version
-}
-
-resource "onepassword_item" "tenant_cluster_ca" {
-  for_each = local.onepassword_tenants
-
-  vault               = lookup(local.tenant_vault_ids, each.key, local.lookup_default)
-  title               = local.tenant_cluster_ca_title
-  category            = "password"
-  password_wo         = lookup(local.tenant_cluster_cas, each.key, local.lookup_default)
-  password_wo_version = each.value.token_version
 }
