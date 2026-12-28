@@ -7,7 +7,7 @@ locals {
   vm_snippet_datastore = "local"
   vm_cloud_image       = null
   vm_public_keys       = []
-  vm_packages          = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
+  vm_packages          = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
   vm_data_disks = [
     {
       vmid         = 124

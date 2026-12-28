@@ -8,7 +8,7 @@ locals {
   vm_cloud_image                           = null
   vm_network_data_file_id                  = null
   vm_pci_mapping                           = null
-  vm_packages                              = ["qemu-guest-agent", "curl", "iptables", "conntrack"]
+  vm_packages                              = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
   guest_public_keys                        = []
   guest_authorized_key_lines               = []
   guest_restricted_key_lines               = []
