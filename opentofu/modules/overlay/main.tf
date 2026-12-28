@@ -22,6 +22,12 @@ variable "ssh_host" {
   type        = string
 }
 
+variable "ssh_port" {
+  description = "TCP port for root SSH access to a hypervisor."
+  type        = number
+  default     = 22
+}
+
 variable "ssh_private_key" {
   description = "OpenSSH private key for root SSH access to a hypervisor."
   type        = string
@@ -156,6 +162,7 @@ resource "terraform_data" "apply" {
   connection {
     type        = "ssh"
     host        = var.ssh_host
+    port        = var.ssh_port
     user        = "root"
     private_key = var.ssh_private_key
   }

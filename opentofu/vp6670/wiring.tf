@@ -166,6 +166,19 @@ module "base" {
   depends_on = [pveguest_network_interface.eth0, module.vm]
 }
 
+module "sso_ssh" {
+  source = "../modules/contracts/sso-ssh"
+}
+
+module "sso_host" {
+  source = "../modules/proxmox/sso-host"
+
+  tunnel_token      = local.cloudflared_tunnel_token
+  ssh_ca_public_key = module.sso_ssh.gateway_ssh_ca_public_key
+
+  depends_on = [linux_file_line.hosts]
+}
+
 locals {
   secrets_kv_mount         = module.secrets_contracts.kv_mount
   vault_role_id            = trimspace(var.vault_role_id)
@@ -177,6 +190,7 @@ locals {
   acme_cloudflare_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.acme_cloudflare_token.data.value))
   deployment_ssh_key       = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
   smtp2go_api_key          = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
+  cloudflared_tunnel_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflared_tunnel_token.data.value))
 
   guest_vf_pci = {
     for guest_name, vf in pveguest_host_sriov_vf.guest :
