@@ -11,6 +11,7 @@ locals {
   oidc_client_secret_path        = "terrakube/secrets-oidc-client-secret"
   oidc_client_secret_version     = 1
   oidc_admin_role_name           = "admin"
+  oidc_admin_scopes              = ["email", "profile", "groups"]
   oidc_user_claim                = "email"
   oidc_groups_claim              = "groups"
   admin_group                    = "TERRAKUBE_ADMIN"
@@ -97,6 +98,7 @@ resource "vault_jwt_auth_backend_role" "admin" {
   role_type             = local.oidc_backend_type
   user_claim            = local.oidc_user_claim
   groups_claim          = local.oidc_groups_claim
+  oidc_scopes           = local.oidc_admin_scopes
   allowed_redirect_uris = local.oidc_redirect_uris
   token_policies        = [vault_policy.admin.name]
 
