@@ -1,0 +1,5 @@
+{
+  "cluster": "infra",
+  "namespace": "idrac-proxy",
+  "vault": "idrac_proxy"
+}

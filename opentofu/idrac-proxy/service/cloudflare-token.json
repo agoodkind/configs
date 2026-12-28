@@ -1,0 +1,4 @@
+{
+  "service": "idrac_proxy",
+  "vault": "idrac_proxy"
+}

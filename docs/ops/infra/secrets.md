@@ -17,14 +17,17 @@ Workspace authentication modes:
 
 Onboard a routine workspace in three ordered pull requests so each apply reads outputs that the previous apply created.
 
-1. Add a `secrets-access.json` manifest in the workspace directory listing the workspace name, read-only KV prefixes, and write KV prefixes:
+1. Add a `secrets-access.yaml` manifest in the workspace directory listing the workspace name, read-only KV prefixes, write KV prefixes, and any shared workspaces permitted to write into prefixes this workspace accesses:
 
-   ```json
-   {
-     "workspace": "example-service",
-     "read": ["example_service"],
-     "write": []
-   }
+   ```yaml
+   # This file defines OpenBao KV access rules that secrets/config applies to example-service.
+   workspace: example-service
+   read:
+     - example_service
+   write: []
+   writers:
+     example_service:
+       - shared-cloudflare-tokens # Writes Cloudflare service API token minted for example-service.
    ```
 
 2. Open and merge the pull request. Applying [secrets/config](../../../opentofu/secrets/config) creates the HCL policy, AppRole role, and AppRole credentials under `secret/terrakube_workspaces/<workspace>`.
