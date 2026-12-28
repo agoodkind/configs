@@ -32,10 +32,9 @@ locals {
   postgres_storage_gib   = "10Gi"
   local_storage_class    = "local-path"
 
-  ldap_root   = "dc=terrakube,dc=internal"
-  ldap_user   = "cn=operator,ou=users,${local.ldap_root}"
-  ldap_admin  = "cn=admin,${local.ldap_root}"
-  admin_group = "TERRAKUBE_ADMIN"
+  ldap_root  = "dc=terrakube,dc=internal"
+  ldap_user  = "cn=operator,ou=users,${local.ldap_root}"
+  ldap_admin = "cn=admin,${local.ldap_root}"
 
   database = {
     service  = "terrakube-postgres"

@@ -14,6 +14,10 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "sso_contracts" {
+  source = "../../modules/contracts/sso"
+}
+
 locals {
   workspace_ids = {
     for name, workspace in terrakube_workspace_vcs.workspace :

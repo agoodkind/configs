@@ -15,9 +15,10 @@ locals {
   s3_secret_key_path                = "terrakube/s3-secret-key"
   mesh_node_token_path              = "terrakube/mesh-node-token"
   secrets_oidc_client_secret_path   = "terrakube/secrets-oidc-client-secret"
+  cloudflare_oidc_client_path       = "terrakube/cloudflare-oidc-client"
   lookup_default                    = null
-  secret_revision                   = "3"
-  secret_revision_number            = 3
+  secret_revision                   = "4"
+  secret_revision_number            = 4
 
   secret_names = toset([
     "cloudflare-mesh",
@@ -101,6 +102,11 @@ ephemeral "vault_kv_secret_v2" "secrets_oidc_client_secret" {
   name  = local.secrets_oidc_client_secret_path
 }
 
+ephemeral "vault_kv_secret_v2" "cloudflare_oidc_client" {
+  mount = local.secrets_kv_mount
+  name  = local.cloudflare_oidc_client_path
+}
+
 resource "kubernetes_secret_v1" "terrakube" {
   for_each = local.secret_names
 
@@ -115,33 +121,39 @@ resource "kubernetes_secret_v1" "terrakube" {
 
 locals {
   credentials = {
-    internal_secret            = trimspace(tostring(ephemeral.vault_kv_secret_v2.internal_secret.data.value))
-    pat_secret                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.pat_secret.data.value))
-    postgres_admin_password    = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_admin_password.data.value))
-    postgres_password          = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_password.data.value))
-    valkey_password            = trimspace(tostring(ephemeral.vault_kv_secret_v2.valkey_password.data.value))
-    ldap_bind_password         = trimspace(tostring(ephemeral.vault_kv_secret_v2.ldap_bind_password.data.value))
-    login_password_hash        = trimspace(tostring(ephemeral.vault_kv_secret_v2.login_password_hash.data.value))
-    s3_access_key              = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
-    s3_secret_key              = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
-    mesh_node_token            = trimspace(tostring(ephemeral.vault_kv_secret_v2.mesh_node_token.data.value))
-    secrets_oidc_client_secret = trimspace(tostring(ephemeral.vault_kv_secret_v2.secrets_oidc_client_secret.data.value))
+    internal_secret               = trimspace(tostring(ephemeral.vault_kv_secret_v2.internal_secret.data.value))
+    pat_secret                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.pat_secret.data.value))
+    postgres_admin_password       = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_admin_password.data.value))
+    postgres_password             = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_password.data.value))
+    valkey_password               = trimspace(tostring(ephemeral.vault_kv_secret_v2.valkey_password.data.value))
+    ldap_bind_password            = trimspace(tostring(ephemeral.vault_kv_secret_v2.ldap_bind_password.data.value))
+    login_password_hash           = trimspace(tostring(ephemeral.vault_kv_secret_v2.login_password_hash.data.value))
+    s3_access_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
+    s3_secret_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
+    mesh_node_token               = trimspace(tostring(ephemeral.vault_kv_secret_v2.mesh_node_token.data.value))
+    secrets_oidc_client_secret    = trimspace(tostring(ephemeral.vault_kv_secret_v2.secrets_oidc_client_secret.data.value))
+    cloudflare_oidc_issuer        = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.issuer_url))
+    cloudflare_oidc_client_id     = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.client_id))
+    cloudflare_oidc_client_secret = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.client_secret))
   }
 
   signing_secret = base64encode(local.credentials.internal_secret)
   pat_secret     = base64encode(local.credentials.pat_secret)
 
   dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
-    issuer                = local.dex_issuer
-    client_id             = local.dex_client_id
-    secrets_client_id     = local.secrets_dex_client_id
-    secrets_client_secret = local.credentials.secrets_oidc_client_secret
-    secrets_url           = local.secrets_url
-    dashboard_url         = local.dashboard_url
-    login_ports           = local.login_ports
-    ldap_root             = local.ldap_root
-    ldap_admin            = local.ldap_admin
-    ldap_password         = local.credentials.ldap_bind_password
+    issuer                        = local.dex_issuer
+    client_id                     = local.dex_client_id
+    secrets_client_id             = local.secrets_dex_client_id
+    secrets_client_secret         = local.credentials.secrets_oidc_client_secret
+    secrets_url                   = local.secrets_url
+    dashboard_url                 = local.dashboard_url
+    login_ports                   = local.login_ports
+    cloudflare_oidc_issuer        = local.credentials.cloudflare_oidc_issuer
+    cloudflare_oidc_client_id     = local.credentials.cloudflare_oidc_client_id
+    cloudflare_oidc_client_secret = local.credentials.cloudflare_oidc_client_secret
+    ldap_root                     = local.ldap_root
+    ldap_admin                    = local.ldap_admin
+    ldap_password                 = local.credentials.ldap_bind_password
   })
 
   api_storage_credentials = {

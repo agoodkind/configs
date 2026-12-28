@@ -35,6 +35,12 @@ resource "terrakube_team" "admin" {
   role            = "admin"
 }
 
+resource "terrakube_team" "infra_admins" {
+  organization_id = terrakube_organization.goodkind_io.id
+  name            = module.sso_contracts.admin_group
+  role            = "admin"
+}
+
 resource "terrakube_team" "github_configs_deploy" {
   organization_id = terrakube_organization.goodkind_io.id
   name            = local.github_deploy_team_name
