@@ -63,14 +63,6 @@ locals {
       ttl     = 1
       proxied = false
     }
-    "goodkind.io/AAAA/nas.home.goodkind.io/238d3f5c" = {
-      zone    = "goodkind.io"
-      name    = "nas.home.goodkind.io"
-      type    = "AAAA"
-      content = "3d06:bad:b01:1::3"
-      ttl     = 1
-      proxied = false
-    }
     "goodkind.io/CNAME/66868087.goodkind.io/b29cef2e" = {
       zone    = "goodkind.io"
       name    = "66868087.goodkind.io"
