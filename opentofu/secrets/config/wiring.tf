@@ -31,18 +31,35 @@ locals {
   snapshot_policy_hcl = file(format(local.path_join_format, path.module, local.snapshot_policy_file))
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
-  access_files = fileset(local.access_root, local.access_glob)
+  access_files = setunion(fileset(local.access_root, local.access_yaml_glob), fileset(local.access_root, local.access_json_glob))
 
   access_configs = {
     for rel_path in local.access_files :
-    rel_path => jsondecode(file(format(local.path_join_format, local.access_root, rel_path)))
+    rel_path => yamldecode(file(format(local.path_join_format, local.access_root, rel_path)))
+  }
+
+  delegated_writes = flatten([
+    for config in values(local.access_configs) : [
+      for prefix, writer_workspaces in lookup(config, local.writers_key, local.empty_map) : [
+        for writer_workspace in writer_workspaces : {
+          workspace = writer_workspace
+          prefix    = prefix
+        }
+      ]
+      if contains(concat(config.read, config.write), prefix)
+    ]
+  ])
+
+  delegated_writes_by_workspace = {
+    for entry in local.delegated_writes :
+    entry.workspace => entry.prefix...
   }
 
   workspace_access = {
     for config in values(local.access_configs) :
     config.workspace => {
-      read              = config.read
-      write             = config.write
+      read              = sort(distinct(config.read))
+      write             = sort(distinct(concat(config.write, lookup(local.delegated_writes_by_workspace, config.workspace, local.empty_list))))
       policy_name       = format(local.workspace_policy_prefix_format, config.workspace)
       secret_id_version = lookup(local.secret_id_version_overrides, config.workspace, local.default_secret_id_version)
     }

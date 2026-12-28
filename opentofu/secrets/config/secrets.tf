@@ -29,7 +29,11 @@ locals {
   oidc_ui_callback_format        = "https://%s/ui/vault/auth/oidc/oidc/callback"
   oidc_cli_callback              = "http://localhost:8250/oidc/callback"
   access_root_relative           = "../.."
-  access_glob                    = "*/**/secrets-access.json"
+  access_yaml_glob               = "*/**/secrets-access.yaml"
+  access_json_glob               = "*/**/secrets-access.json"
+  writers_key                    = "writers"
+  empty_map                      = {}
+  empty_list                     = []
   path_join_format               = "%s/%s"
   approle_secret_path_format     = "terrakube_workspaces/%s"
   workspace_policy_prefix_format = "workspace-%s"
