@@ -27,6 +27,7 @@ module "overlay" {
   }
 
   ssh_host          = each.value.ssh_host
+  ssh_port          = local.automation_ssh_port
   ssh_private_key   = local.deployment_ssh_key
   host_network_node = module.inventory.host.proxmox_node
   acme_account      = local.acme_account
@@ -141,6 +142,20 @@ module "scheduled_reboot" {
   schedule = local.reboot_schedule
 }
 
+module "sso_ssh" {
+  source = "../modules/contracts/sso-ssh"
+}
+
+module "sso_host" {
+  source = "../modules/proxmox/sso-host"
+
+  tunnel_token      = local.cloudflared_tunnel_token
+  ssh_ca_public_key = module.sso_ssh.gateway_ssh_ca_public_key
+  extra_ssh_port    = local.automation_ssh_port
+
+  depends_on = [linux_file_line.hosts]
+}
+
 locals {
   shared_vars                    = module.contracts.shared_vars
   proxmox_access_token_principal = module.contracts.proxmox_access_token_principal
@@ -153,6 +168,7 @@ locals {
   proxmox_acme_cloudflare_token  = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_acme_cloudflare_token.data.value))
   deployment_ssh_key             = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
   smtp2go_api_key                = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
+  cloudflared_tunnel_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflared_tunnel_token.data.value))
 
   node_dns_servers = [
     for index, server in module.inventory.host.dns_servers : server

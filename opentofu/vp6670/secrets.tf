@@ -7,6 +7,7 @@ locals {
   proxmox_access_token_path  = "proxmox_vp6670/access-api-token"
   acme_cloudflare_token_path = "proxmox_vp6670/acme-cloudflare-token"
   deployment_ssh_key_path    = "proxmox_vp6670/deployment-ssh-p384"
+  cloudflared_token_path     = "proxmox_vp6670/cloudflared-tunnel-token"
   smtp2go_api_key_path       = "smtp2go_shared/api-key"
 }
 
@@ -43,4 +44,9 @@ ephemeral "vault_kv_secret_v2" "deployment_ssh_key" {
 ephemeral "vault_kv_secret_v2" "smtp2go_api_key" {
   mount = local.secrets_kv_mount
   name  = local.smtp2go_api_key_path
+}
+
+ephemeral "vault_kv_secret_v2" "cloudflared_tunnel_token" {
+  mount = local.secrets_kv_mount
+  name  = local.cloudflared_token_path
 }

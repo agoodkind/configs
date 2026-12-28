@@ -7,6 +7,7 @@ locals {
   proxmox_access_token_path          = "proxmox_p8z68_v_lx/access-api-token"
   proxmox_acme_cloudflare_token_path = "proxmox_p8z68_v_lx/acme-cloudflare-token"
   deployment_ssh_key_path            = "proxmox_p8z68_v_lx/deployment-ssh-p384"
+  cloudflared_token_path             = "proxmox_p8z68_v_lx/cloudflared-tunnel-token"
   smtp2go_api_key_path               = "smtp2go_shared/api-key"
 }
 
@@ -53,6 +54,11 @@ ephemeral "vault_kv_secret_v2" "smtp2go_api_key" {
   name  = local.smtp2go_api_key_path
 }
 
+ephemeral "vault_kv_secret_v2" "cloudflared_tunnel_token" {
+  mount = local.secrets_kv_mount
+  name  = local.cloudflared_token_path
+}
+
 provider "proxmox" {
   alias     = "suburban"
   endpoint  = "${module.inventory.host.api_endpoint}/"
@@ -66,6 +72,7 @@ provider "proxmox" {
     node {
       name    = module.inventory.host.proxmox_node
       address = module.inventory.host.management_ipv6
+      port    = local.automation_ssh_port
     }
   }
 }

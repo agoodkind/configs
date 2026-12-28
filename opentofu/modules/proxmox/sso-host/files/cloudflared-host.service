@@ -1,0 +1,14 @@
+# This unit runs a host-level cloudflared connector that proxies Proxmox web and SSH access over Cloudflare Tunnel.
+[Unit]
+Description=Cloudflare Tunnel host connector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file /etc/cloudflared/token
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

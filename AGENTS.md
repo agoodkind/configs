@@ -107,7 +107,7 @@ Keep secret values out of chat, logs, and committed files.
      }
      ```
 
-4. Keep each configuration format in its own file and use OpenTofu resources to install those files when possible.
+4. Keep each configuration format in its own file under a `files/` subdirectory inside the owning workspace or module, and use OpenTofu resources to install those files when possible.
 
    - **Bad** Embed a full YAML document in a `.tf` file and add a shell script to install it.
 
@@ -126,7 +126,7 @@ Keep secret values out of chat, logs, and committed files.
      }
      ```
 
-   - **Good** Store service settings in `service.yaml.tftpl` and pass its rendered contents to a provider resource.
+   - **Good** Store service settings in `files/service.yaml.tftpl` and pass its rendered contents to a provider resource.
 
      ```hcl
      resource "pveguest_file" "service" {
@@ -134,7 +134,7 @@ Keep secret values out of chat, logs, and committed files.
        vmid    = 140
        kind    = "vm"
        path    = "/etc/shop/service.yaml"
-       content = templatefile("${path.module}/service.yaml.tftpl", { port = 8080, workers = 4 })
+       content = templatefile("${path.module}/files/service.yaml.tftpl", { port = 8080, workers = 4 })
      }
      ```
 

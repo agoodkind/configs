@@ -1,0 +1,6 @@
+# This file defines an APT repository source that Proxmox hosts use to install cloudflared from pkg.cloudflare.com.
+Types: deb
+URIs: https://pkg.cloudflare.com/cloudflared
+Suites: any
+Components: main
+Signed-By: /usr/share/keyrings/cloudflare-archive-keyring.asc

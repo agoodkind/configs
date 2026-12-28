@@ -19,7 +19,7 @@ resource "linux_file" "service" {
   mode    = "0644"
   owner   = "root"
   group   = "root"
-  content = file("${path.module}/reboot-if-required.service")
+  content = file("${path.module}/files/reboot-if-required.service")
 }
 
 resource "linux_file" "timer" {
@@ -27,7 +27,7 @@ resource "linux_file" "timer" {
   mode  = "0644"
   owner = "root"
   group = "root"
-  content = templatefile("${path.module}/reboot-if-required.timer.tftpl", {
+  content = templatefile("${path.module}/files/reboot-if-required.timer.tftpl", {
     schedule = var.schedule
   })
 }

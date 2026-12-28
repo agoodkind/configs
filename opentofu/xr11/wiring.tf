@@ -78,15 +78,29 @@ module "scheduled_reboot" {
   schedule = local.reboot_schedule
 }
 
+module "sso_ssh" {
+  source = "../modules/contracts/sso-ssh"
+}
+
+module "sso_host" {
+  source = "../modules/proxmox/sso-host"
+
+  tunnel_token      = local.cloudflared_tunnel_token
+  ssh_ca_public_key = module.sso_ssh.gateway_ssh_ca_public_key
+
+  depends_on = [linux_file_line.hosts]
+}
+
 locals {
-  host                  = module.host_inventory
-  secrets_kv_mount      = module.secrets_contracts.kv_mount
-  vault_role_id         = trimspace(var.vault_role_id)
-  vault_secret_id       = trimspace(var.vault_secret_id)
-  api_token             = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
-  acme_api_token        = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_acme_api_token.data.value))
-  access_api_token      = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))}"
-  acme_cloudflare_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.acme_cloudflare_token.data.value))
-  deployment_ssh_key    = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
-  smtp2go_api_key       = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
+  host                     = module.host_inventory
+  secrets_kv_mount         = module.secrets_contracts.kv_mount
+  vault_role_id            = trimspace(var.vault_role_id)
+  vault_secret_id          = trimspace(var.vault_secret_id)
+  api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  acme_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_acme_api_token.data.value))
+  access_api_token         = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))}"
+  acme_cloudflare_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.acme_cloudflare_token.data.value))
+  deployment_ssh_key       = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
+  smtp2go_api_key          = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
+  cloudflared_tunnel_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflared_tunnel_token.data.value))
 }
