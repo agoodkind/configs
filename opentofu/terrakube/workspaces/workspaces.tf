@@ -75,6 +75,12 @@ locals {
       secrets_access = true
       description    = "Proxmox host, networking, and base setup on r640"
     }
+    seaweedfs-collingwood = {
+      folder         = "/opentofu/seaweedfs/collingwood"
+      token_version  = 1
+      secrets_access = true
+      description    = "SeaweedFS S3 storage services in Collingwood (vp6670 and r640)"
+    }
     seaweedfs-prod = {
       folder         = "/opentofu/seaweedfs/prod"
       token_version  = 1
@@ -92,6 +98,12 @@ locals {
       token_version  = 1
       secrets_access = true
       description    = "SeaweedFS S3 cold storage service on r640"
+    }
+    seaweedfs-suburban = {
+      folder         = "/opentofu/seaweedfs/suburban"
+      token_version  = 1
+      secrets_access = true
+      description    = "SeaweedFS S3 storage service in Suburban (p8z68)"
     }
     shared-apt = {
       folder         = "/opentofu/shared/apt"
