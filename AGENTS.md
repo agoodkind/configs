@@ -515,6 +515,12 @@ Keep secret values out of chat, logs, and committed files.
     | Hypervisor node | `hostabc` | `host-a` |
     | Shared host workspace | `hostabc/host` | `host-a` |
 
+- Name every Terrakube workspace by replacing slashes with hyphens in its relative path under `opentofu/`. Use site-first paths for physical machines (`opentofu/<site>/<model>-<index>/{host,access,bootstrap}`) and appliance-first paths for site-local platforms (`opentofu/<platform>/<role>/<site>` for multi-cluster platforms such as `kubernetes`, or `opentofu/<platform>/<site>` for single-appliance platforms such as `seaweedfs`). Keep non-runnable inventory data in `opentofu/hosts/<site>/<model>` and `opentofu/sites/<site>` separate from runnable workspaces.
+
+  - **Bad** Put physical hosts at the root of `opentofu/` without a site or index, embed the hypervisor implementation name (`proxmox/`) in machine paths, or name a storage workspace after a hardware model (`seaweedfs/r640`).
+
+  - **Good** Place physical machine layers at `opentofu/collingwood/r640-1/host`, `opentofu/collingwood/r640-1/access`, and `opentofu/collingwood/vp6670-1/bootstrap`, and place site-local platforms at `opentofu/kubernetes/infra/collingwood` and `opentofu/seaweedfs/collingwood`.
+
 - Separate physical host capacity from the workloads that run on it. Manage hypervisors, host networking, storage pools, and generic compute guests in host workspaces without referencing application names or application secret stores.
 
   - **Bad** Create an application VM and shared network bridge inside `shop/qa`.
