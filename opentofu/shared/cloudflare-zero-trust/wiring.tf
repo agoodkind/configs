@@ -23,6 +23,7 @@ module "secrets_contracts" {
 
 locals {
   secrets_hostname                   = module.secrets_contracts.hostname
+  secrets_api_domain                 = format(local.secrets_api_domain_format, local.secrets_hostname, local.secrets_api_path)
   secrets_kv_mount                   = module.secrets_contracts.kv_mount
   vault_role_id                      = trimspace(var.vault_role_id)
   vault_secret_id                    = trimspace(var.vault_secret_id)
