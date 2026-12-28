@@ -13,6 +13,10 @@ module "site" {
   root_domain = module.contracts.root_domain
 }
 
+module "executor_placement" {
+  source = "../../../modules/contracts/kubernetes/infra-executors"
+}
+
 module "vp6670" {
   source = "../../../hosts/collingwood/vp6670/infra-guests"
 }
@@ -51,8 +55,11 @@ locals {
     }
   }
 
-  initial_guest = module.vp6670.guests.infra-k3s-1
-  worker_guest  = module.vp6670.guests.infra-k3s-2
+  initial_guest   = module.vp6670.guests.infra-k3s-1
+  worker_guest    = module.vp6670.guests.infra-k3s-2
+  executor_guest  = module.vp6670.guests.infra-k3s-3
+  executor_worker = module.executor_placement.worker
+  executor_label  = format(local.worker_label_format, local.executor_worker.key, local.executor_worker.value)
 
   k3s_servers = {
     (local.initial_guest.name) = {
@@ -69,6 +76,14 @@ locals {
       vmid     = local.worker_guest.vmid
       hostname = local.worker_guest.hostname
       address  = local.worker_guest.address
+    }
+    (local.executor_guest.name) = {
+      node        = local.executor_guest.node
+      vmid        = local.executor_guest.vmid
+      hostname    = local.executor_guest.hostname
+      address     = local.executor_guest.address
+      node_labels = [local.executor_label]
+      node_taints = [format(local.worker_taint_format, local.executor_label, local.executor_worker.effect)]
     }
   }
 

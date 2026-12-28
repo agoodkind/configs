@@ -78,7 +78,7 @@ locals {
       },
       {
         for key, value in { (local.node_taint_key) = local.control_plane_taints } : key => value
-        if var.taint_control_plane && length(var.agents) > local.zero_agents
+        if var.taint_control_plane && length(var.agents) > local.zero_count
       },
       local.oidc_apiserver_args,
     )
@@ -92,12 +92,20 @@ locals {
   agent_token_prefix = lookup(local.agent_ca_prefixes, local.server_key, local.empty_token_prefix)
 
   agent_configurations = {
-    for name, guest in var.agents : name => {
-      (local.node_ip_key)    = lookup(local.node_ips, name, guest.address)
-      (local.server_key)     = local.initial_endpoint
-      (local.node_name_key)  = guest.hostname
-      (local.token_file_key) = local.agent_token_path
-    }
+    for name, guest in var.agents : name => merge(
+      {
+        (local.node_ip_key)    = lookup(local.node_ips, name, guest.address)
+        (local.server_key)     = local.initial_endpoint
+        (local.node_name_key)  = guest.hostname
+        (local.token_file_key) = local.agent_token_path
+      },
+      {
+        for key, values in {
+          (local.node_label_key) = guest.node_labels
+          (local.node_taint_key) = guest.node_taints
+        } : key => values if length(values) > local.zero_count
+      },
+    )
   }
 
   servers = {
