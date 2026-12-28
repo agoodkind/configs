@@ -6,8 +6,10 @@ locals {
     "http_request_sbfm",
     "http_request_firewall_managed",
   ]
-  browser_integrity_check = ["bic"]
-  update_feed_products    = ["securityLevel", "bic", "waf", "rateLimit"]
+  browser_integrity_check       = ["bic"]
+  update_feed_products          = ["securityLevel", "bic", "waf", "rateLimit"]
+  openbao_api_expression_format = "(http.host eq \"%s\" and starts_with(http.request.uri.path, \"%s\"))"
+  openbao_api_path_prefix       = "/v1/"
 }
 
 resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
@@ -136,6 +138,18 @@ resource "cloudflare_ruleset" "goodkind_io_custom_firewall" {
       enabled     = true
       description = "Terrakube provider and module registry"
       expression  = local.terrakube_registry_expression
+      action      = "skip"
+      action_parameters = {
+        phases   = local.bot_fight_mode
+        products = local.browser_integrity_check
+      }
+      logging = { enabled = true }
+    },
+    {
+      ref         = "openbao_api"
+      enabled     = true
+      description = "OpenBao API and CLI clients"
+      expression  = local.openbao_api_expression
       action      = "skip"
       action_parameters = {
         phases   = local.bot_fight_mode
