@@ -45,6 +45,11 @@ module "mail" {
   source = "../modules/mail"
 
   local_recipient = local.mail_local_recipient
+  host_name       = module.inventory.host.name
+  host_fqdn       = module.inventory.host.management_fqdn
+  mail_domain     = module.inventory.host.domain
+  smtp_host       = local.shared_vars.smtp_host
+  smtp_port       = tonumber(local.shared_vars.smtp_port)
 }
 
 module "smtp2go" {

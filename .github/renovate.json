@@ -36,7 +36,8 @@
       ],
       "matchPackageNames": [
         "goodkind/linux",
-        "goodkind/pveguest"
+        "goodkind/pveguest",
+        "goodkind/smtp2go"
       ],
       "enabled": false
     },
