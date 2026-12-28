@@ -12,6 +12,10 @@ module "inventory" {
   source = "../hosts/collingwood/vp6670/infra-guests"
 }
 
+module "sso_ssh" {
+  source = "../modules/contracts/sso-ssh"
+}
+
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings
@@ -71,6 +75,7 @@ module "base" {
   public_keys                  = local.base_public_keys
   authorized_key_lines         = local.base_authorized_keys
   restricted_key_lines         = local.base_restricted_keys
+  ssh_ca_public_key            = module.sso_ssh.gateway_ssh_ca_public_key
   networkd_wait_online_enabled = local.base_wait_online
   timezone                     = local.base_timezone
   login_dir                    = module.contracts.shared_vars.login_dir

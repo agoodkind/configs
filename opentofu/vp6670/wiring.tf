@@ -145,6 +145,7 @@ module "base" {
   public_keys                  = local.guest_public_keys
   authorized_key_lines         = local.guest_authorized_keys
   restricted_key_lines         = local.guest_restricted_keys
+  ssh_ca_public_key            = module.sso_ssh.gateway_ssh_ca_public_key
   networkd_wait_online_enabled = lookup(local.guest_wait_online_by_kind, each.value.kind, local.guest_wait_online_default)
   timezone                     = local.guest_timezone
   login_dir                    = module.contracts.shared_vars.login_dir

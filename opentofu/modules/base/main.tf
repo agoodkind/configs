@@ -57,6 +57,12 @@ variable "extra_authorized_keys_files" {
   default     = []
 }
 
+variable "ssh_ca_public_key" {
+  description = "Cloudflare Zero Trust Gateway SSH certificate authority public key trusted by sshd on this guest."
+  type        = string
+  default     = null
+}
+
 variable "packages" {
   description = "Names of the apt packages that every guest has installed."
   type        = set(string)
@@ -152,8 +158,23 @@ variable "revision_file" {
 }
 
 locals {
-  authorized_keys_path = "/etc/ssh/authorized_keys.d/authorized_keys"
-  sshd_dropin_dir      = "/etc/ssh/sshd_config.d"
+  authorized_keys_path        = "/etc/ssh/authorized_keys.d/authorized_keys"
+  ssh_ca_pub_path             = "/etc/ssh/ca.pub"
+  ssh_ca_key_name             = "cloudflare"
+  sshd_dropin_dir             = "/etc/ssh/sshd_config.d"
+  sshd_no_pw_key              = "password_auth"
+  sshd_no_pw_target           = "99-configs-disable-password-auth.conf"
+  sshd_no_pw_file             = "files/sshd-disable-password-auth.conf"
+  sshd_authorized_keys_key    = "global_authorized_keys"
+  sshd_authorized_keys_target = "99-global-authorized-keys.conf"
+  sshd_authorized_keys_file   = "files/sshd-global-authorized-keys.conf.tftpl"
+  sshd_cloudflare_ca_key      = "cloudflare_ca"
+  sshd_cloudflare_ca_target   = "90-cloudflare-ca.conf"
+  sshd_cloudflare_ca_file     = "files/sshd-cloudflare-ca.conf"
+  ssh_authorized_keys_trigger = "authorized_keys"
+  ssh_ca_trigger_format       = "ssh_ca_%s"
+  path_join_format            = "%s/%s"
+  line_format                 = "%s\n"
 
   common_dir = "${path.module}/../../../common"
 
@@ -230,22 +251,6 @@ locals {
       mode    = "0644"
     }
   }
-
-  sshd_dropins = {
-    password_auth = {
-      path    = "${local.sshd_dropin_dir}/99-configs-disable-password-auth.conf"
-      content = file("${path.module}/files/sshd-disable-password-auth.conf")
-    }
-    global_authorized_keys = {
-      path = "${local.sshd_dropin_dir}/99-global-authorized-keys.conf"
-      content = templatefile(
-        "${path.module}/files/sshd-global-authorized-keys.conf.tftpl",
-        {
-          authorized_keys_paths = concat([local.authorized_keys_path], var.extra_authorized_keys_files)
-        },
-      )
-    }
-  }
 }
 
 resource "pveguest_file" "authorized_keys" {
@@ -259,6 +264,18 @@ resource "pveguest_file" "authorized_keys" {
     ? sort(distinct(concat(var.public_keys, var.restricted_key_lines)))
     : var.authorized_key_lines
   ))}\n"
+}
+
+resource "pveguest_file" "ssh_ca_pub" {
+  for_each = local.ssh_ca_keys
+
+  node = var.node
+  vmid = var.vmid
+  kind = var.kind
+
+  path    = local.ssh_ca_pub_path
+  content = each.value
+  mode    = "0644"
 }
 
 resource "pveguest_file" "sshd_dropin" {
@@ -288,6 +305,7 @@ resource "pveguest_file" "sshd_dropin" {
 
   depends_on = [
     pveguest_file.authorized_keys,
+    pveguest_file.ssh_ca_pub,
     pveguest_apt_packages.base,
   ]
 }
@@ -314,10 +332,7 @@ resource "pveguest_systemd_unit" "ssh" {
 
   # The sha256 of a file is equal before a hand edit and after the rewrite that
   # repairs it. The write_id changes on every write.
-  restart_on = merge(
-    { authorized_keys = pveguest_file.authorized_keys.write_id },
-    { for key, dropin in pveguest_file.sshd_dropin : key => dropin.write_id },
-  )
+  restart_on = local.ssh_restart_on
 
   depends_on = [pveguest_apt_packages.base]
 }
@@ -650,6 +665,7 @@ resource "pveguest_file" "revision" {
 
   depends_on = [
     pveguest_file.authorized_keys,
+    pveguest_file.ssh_ca_pub,
     pveguest_file.sshd_dropin,
     pveguest_file.sshd_tmpfiles,
     pveguest_systemd_unit.ssh,
