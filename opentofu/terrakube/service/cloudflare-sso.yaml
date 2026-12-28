@@ -3,6 +3,10 @@ self_hosted:
   terrakube_dashboard:
     name: Terrakube
     domain: dashboard.tf.infra.goodkind.io
+self_hosted_bypass:
+  terrakube_dex:
+    name: Terrakube Dex OIDC bypass
+    domain: dashboard.tf.infra.goodkind.io/dex/*
 oidc:
   terrakube:
     name: Terrakube Dex OIDC

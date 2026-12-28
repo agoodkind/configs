@@ -9,15 +9,13 @@ locals {
   postgres_admin_password_path      = "terrakube/postgres-admin-password"
   postgres_password_path            = "terrakube/postgres-password"
   valkey_password_path              = "terrakube/valkey-password"
-  ldap_bind_password_path           = "terrakube/ldap-bind-password"
-  login_password_hash_path          = "terrakube/login-password-hash"
   s3_access_key_path                = "terrakube/s3-access-key"
   s3_secret_key_path                = "terrakube/s3-secret-key"
   mesh_node_token_path              = "terrakube/mesh-node-token"
   cloudflare_oidc_client_path       = "terrakube/cloudflare-oidc-client"
   lookup_default                    = null
-  secret_revision                   = "6"
-  secret_revision_number            = 6
+  secret_revision                   = "7"
+  secret_revision_number            = 7
 
   secret_names = toset([
     "cloudflare-mesh",
@@ -27,7 +25,6 @@ locals {
     "terrakube-postgres",
     "terrakube-valkey",
     "terrakube-dex",
-    "terrakube-ldap",
   ])
 }
 
@@ -71,16 +68,6 @@ ephemeral "vault_kv_secret_v2" "valkey_password" {
   name  = local.valkey_password_path
 }
 
-ephemeral "vault_kv_secret_v2" "ldap_bind_password" {
-  mount = local.secrets_kv_mount
-  name  = local.ldap_bind_password_path
-}
-
-ephemeral "vault_kv_secret_v2" "login_password_hash" {
-  mount = local.secrets_kv_mount
-  name  = local.login_password_hash_path
-}
-
 ephemeral "vault_kv_secret_v2" "s3_access_key" {
   mount = local.secrets_kv_mount
   name  = local.s3_access_key_path
@@ -120,8 +107,6 @@ locals {
     postgres_admin_password       = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_admin_password.data.value))
     postgres_password             = trimspace(tostring(ephemeral.vault_kv_secret_v2.postgres_password.data.value))
     valkey_password               = trimspace(tostring(ephemeral.vault_kv_secret_v2.valkey_password.data.value))
-    ldap_bind_password            = trimspace(tostring(ephemeral.vault_kv_secret_v2.ldap_bind_password.data.value))
-    login_password_hash           = trimspace(tostring(ephemeral.vault_kv_secret_v2.login_password_hash.data.value))
     s3_access_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
     s3_secret_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
     mesh_node_token               = trimspace(tostring(ephemeral.vault_kv_secret_v2.mesh_node_token.data.value))
@@ -141,9 +126,6 @@ locals {
     cloudflare_oidc_issuer        = local.credentials.cloudflare_oidc_issuer
     cloudflare_oidc_client_id     = local.credentials.cloudflare_oidc_client_id
     cloudflare_oidc_client_secret = local.credentials.cloudflare_oidc_client_secret
-    ldap_root                     = local.ldap_root
-    ldap_admin                    = local.ldap_admin
-    ldap_password                 = local.credentials.ldap_bind_password
   })
 
   api_storage_credentials = {
@@ -183,15 +165,5 @@ locals {
     }
     terrakube-valkey = { default = local.credentials.valkey_password }
     terrakube-dex    = { "config.yaml" = local.dex_configuration }
-    terrakube-ldap = {
-      password = local.credentials.ldap_bind_password
-      "local.ldif" = templatefile("${path.module}/files/local.ldif.tftpl", {
-        root          = local.ldap_root
-        user          = local.ldap_user
-        group         = local.admin_group
-        email         = base64encode(module.contracts.cloudflare_owner_email)
-        password_hash = base64encode(local.credentials.login_password_hash)
-      })
-    }
   }
 }
