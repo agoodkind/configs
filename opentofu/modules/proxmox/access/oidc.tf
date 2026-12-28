@@ -8,7 +8,7 @@ locals {
   oidc_username_claim  = "email"
   oidc_scopes          = "openid email profile"
   oidc_autocreate      = true
-  oidc_default_realm   = false
+  oidc_default_realm   = true
   oidc_admin_path      = "/"
   oidc_admin_role_id   = "Administrator"
   oidc_admin_propagate = true
