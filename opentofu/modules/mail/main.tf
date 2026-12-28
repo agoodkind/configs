@@ -61,13 +61,13 @@ variable "password_version" {
 
 resource "linux_file" "goodkind_apt_keyring" {
   path    = "/usr/share/keyrings/goodkind-archive-keyring.asc"
-  content = file("${path.module}/goodkind-archive-keyring.asc")
+  content = file("${path.module}/files/goodkind-archive-keyring.asc")
   mode    = "0644"
 }
 
 resource "linux_file" "goodkind_apt_source" {
   path    = "/etc/apt/sources.list.d/goodkind.sources"
-  content = file("${path.module}/goodkind.sources")
+  content = file("${path.module}/files/goodkind.sources")
   mode    = "0644"
 }
 
@@ -82,7 +82,7 @@ resource "linux_package" "send_email" {
 
 resource "linux_file" "mail_env" {
   path = "/etc/send-email/mail.env"
-  content = templatefile("${path.module}/mail.env.tftpl", {
+  content = templatefile("${path.module}/files/mail.env.tftpl", {
     local_recipient = var.local_recipient
   })
 }
@@ -103,7 +103,7 @@ resource "linux_file" "msmtprc" {
 
   path = "/etc/msmtprc"
   mode = "0600"
-  content_wo = templatefile("${path.module}/msmtprc.tftpl", {
+  content_wo = templatefile("${path.module}/files/msmtprc.tftpl", {
     host     = var.smtp_host
     port     = var.smtp_port
     from     = local.smtp_from
