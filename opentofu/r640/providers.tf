@@ -56,7 +56,6 @@ provider "pveguest" {
     insecure     = true
     ethernet_api = "scoped"
   } }
-  smtp2go_api_key = local.smtp2go_api_key
 }
 
 provider "linux" {
