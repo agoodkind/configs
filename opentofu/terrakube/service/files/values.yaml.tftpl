@@ -56,13 +56,6 @@ executor:
       value: ${jsonencode(storage_region)}
     - name: JAVA_TOOL_OPTIONS
       value: ${jsonencode(java_tool_options)}
-    - name: TF_PLUGIN_CACHE_DIR
-      value: ${jsonencode(tofu_plugin_cache_dir)}
-    - name: TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE
-      value: ${jsonencode(tofu_plugin_cache_flag)}
-  volumeMounts:
-    - name: tofu-plugin-cache
-      mountPath: ${jsonencode(tofu_plugin_cache_dir)}
   # Remove this cloudflare-mesh sidecar after redesigning the network and replacing Beryl AX.
   initContainers:
     - name: cloudflare-mesh
@@ -92,8 +85,6 @@ executor:
         path: /dev/net/tun
         type: CharDevice
     - name: mesh-data
-      emptyDir: {}
-    - name: tofu-plugin-cache
       emptyDir: {}
 registry:
   existingSecret: true

@@ -17,8 +17,8 @@ locals {
   secrets_oidc_client_secret_path   = "terrakube/secrets-oidc-client-secret"
   cloudflare_oidc_client_path       = "terrakube/cloudflare-oidc-client"
   lookup_default                    = null
-  secret_revision                   = "4"
-  secret_revision_number            = 4
+  secret_revision                   = "5"
+  secret_revision_number            = 5
 
   secret_names = toset([
     "cloudflare-mesh",
