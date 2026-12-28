@@ -496,6 +496,28 @@ Keep secret values out of chat, logs, and committed files.
       gh stack submit --auto
       ```
 
+17. Whenever adding or exposing a new proxied hostname, API, webhook, health check, or OIDC endpoint behind Cloudflare, inspect `opentofu/shared/cloudflare-waf` and verify whether Cloudflare WAF rules need an update in the same pull request. Zone security runs on full security (Super Bot Fight Mode, Browser Integrity Check, and managed rules), which blocks non-browser and automated clients unless a scoped skip rule allows those paths.
+
+    - **Bad** Publish a new proxied webhook or OIDC discovery endpoint without checking `opentofu/shared/cloudflare-waf`, leaving automated callers blocked by Super Bot Fight Mode or Browser Integrity Check.
+
+      ```hcl
+      resource "cloudflare_dns_record" "api" {
+        zone_id = var.zone_id
+        name    = "api.example.com"
+        type    = "CNAME"
+        content = var.tunnel_target
+        proxied = true
+      }
+      ```
+
+    - **Good** Check `opentofu/shared/cloudflare-waf` for the new hostname and add a scoped path skip rule when automated clients, webhooks, or service-to-service OIDC requests call it.
+
+      ```hcl
+      locals {
+        service_api_expression = "(http.host eq \"api.example.com\" and starts_with(http.request.uri.path, \"/v1/\"))"
+      }
+      ```
+
 ## Workspace scope
 
 - Align each runnable workspace with one independent deployment and failure boundary, backed by its own remote state and lock. Keep non-runnable shared modules separate from runnable workspaces, and do not combine environments in one state or deploy routine changes with `-target`.
