@@ -1,4 +1,4 @@
-# This file defines input variables that per-host proxmox/access workspaces pass to create opentofu@pve, pools, ACLs, and scoped tokens.
+# This file defines input variables that per-host proxmox/access workspaces pass to create opentofu@pve, pools, ACLs, scoped tokens, and OIDC realms.
 
 variable "secrets_kv_mount" {
   description = "OpenBao KV v2 mount path where minted Proxmox tokens are stored."
@@ -62,4 +62,10 @@ variable "tokens" {
     }))
   }))
   default = {}
+}
+
+variable "oidc_admin_email" {
+  description = "Google Workspace email address granted Administrator access on Cloudflare Access OIDC realm. Null disables OIDC realm provisioning."
+  type        = string
+  default     = null
 }

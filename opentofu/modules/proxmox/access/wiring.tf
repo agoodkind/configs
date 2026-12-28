@@ -27,6 +27,25 @@ locals {
       }
     }
   ]...)
+
+  oidc_enabled_set   = toset(compact([var.oidc_admin_email]))
+  oidc_secret_path   = format(local.secret_path_format, var.secret_prefix, local.oidc_secret_name)
+  oidc_admin_user_id = format(local.oidc_user_id_format, coalesce(var.oidc_admin_email, local.oidc_realm_name), local.oidc_realm_name)
+
+  oidc_issuer_url = one([
+    for secret in values(data.vault_kv_secret_v2.oidc_client) :
+    trimspace(tostring(secret.data.issuer_url))
+  ])
+
+  oidc_client_id = one([
+    for secret in values(data.vault_kv_secret_v2.oidc_client) :
+    trimspace(tostring(secret.data.client_id))
+  ])
+
+  oidc_client_secret = one([
+    for secret in values(ephemeral.vault_kv_secret_v2.oidc_client) :
+    trimspace(tostring(secret.data.client_secret))
+  ])
 }
 
 output "user_id" {

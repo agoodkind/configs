@@ -31,4 +31,5 @@ module "access" {
   secret_prefix    = local.secret_prefix
   user_acls        = local.user_acls
   tokens           = local.tokens
+  oidc_admin_email = module.contracts.cloudflare_owner_email
 }

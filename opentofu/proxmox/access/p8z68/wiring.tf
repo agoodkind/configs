@@ -34,4 +34,5 @@ module "access" {
   pool_memberships = local.pool_memberships
   user_acls        = local.user_acls
   tokens           = local.tokens
+  oidc_admin_email = module.contracts.cloudflare_owner_email
 }
