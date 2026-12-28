@@ -47,22 +47,6 @@ locals {
       ttl     = 1
       proxied = false
     }
-    "goodkind.io/AAAA/consul.home.goodkind.io/7872dc91" = {
-      zone    = "goodkind.io"
-      name    = "consul.home.goodkind.io"
-      type    = "AAAA"
-      content = "3d06:bad:b01::106"
-      ttl     = 1
-      proxied = false
-    }
-    "goodkind.io/AAAA/mini.home.goodkind.io/f55c5de8" = {
-      zone    = "goodkind.io"
-      name    = "mini.home.goodkind.io"
-      type    = "AAAA"
-      content = "3d06:bad:b01:1::2"
-      ttl     = 1
-      proxied = false
-    }
     "goodkind.io/CNAME/66868087.goodkind.io/b29cef2e" = {
       zone    = "goodkind.io"
       name    = "66868087.goodkind.io"
