@@ -10,7 +10,7 @@ module "secrets_contracts" {
 }
 
 module "sso_contracts" {
-  source = "../../modules/contracts/sso"
+  source = "../../modules/contracts/sso-oidc"
 }
 
 locals {
