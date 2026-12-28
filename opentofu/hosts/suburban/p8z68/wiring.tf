@@ -1,10 +1,12 @@
 # This file defines derived p8z68 host metadata, guest attributes, and module outputs that OpenTofu workspaces use to configure networking, storage, and services.
 
 locals {
+  global_id         = format(local.global_id_format, local.host.site, local.host.name, local.host.instance_index)
   site_domain       = "${local.host.site}${local.dot_separator}${local.host.domain}"
   guest_domain      = "${local.host.guest_network}${local.dot_separator}${local.site_domain}"
   management_domain = "${local.host.management_network}${local.dot_separator}${local.site_domain}"
   management_fqdn   = "${local.management_fqdn_prefix}${local.dot_separator}${local.host.name}${local.dot_separator}${local.management_domain}"
+  public_pve_fqdn   = format(local.public_pve_fqdn_format, local.global_id, local.public_pve_subdomain, local.host.domain)
   hosts_names       = "${local.management_fqdn}${local.space_separator}${local.host.proxmox_node}"
   vmid_format       = "${local.vmid_format_prefix}${local.vmid_digit_count}${local.vmid_format_suffix}"
 
@@ -65,9 +67,11 @@ locals {
 
 output "host" {
   value = merge(local.host, {
+    global_id            = local.global_id
     guest_domain         = local.guest_domain
     management_domain    = local.management_domain
     management_fqdn      = local.management_fqdn
+    public_pve_fqdn      = local.public_pve_fqdn
     api_endpoint         = "${local.https_prefix}${local.ipv6_open_bracket}${local.host.management_ipv6}${local.ipv6_close_bracket}${local.colon_separator}${local.proxmox_api_port}"
     lxc_interface        = local.lxc_interface
     management_ipv4_cidr = "${local.host.management_ipv4}${local.slash_separator}${local.host.management_ipv4_prefix}"

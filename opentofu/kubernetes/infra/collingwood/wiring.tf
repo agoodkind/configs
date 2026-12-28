@@ -10,7 +10,7 @@ module "site" {
 }
 
 module "vp6670" {
-  source = "../../../hosts/vp6670/infra-guests"
+  source = "../../../hosts/collingwood/vp6670/infra-guests"
 }
 
 module "k3s" {

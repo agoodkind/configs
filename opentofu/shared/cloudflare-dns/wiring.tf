@@ -5,19 +5,19 @@ module "contracts" {
 }
 
 module "vp6670" {
-  source = "../../hosts/vp6670/guests"
+  source = "../../hosts/collingwood/vp6670/guests"
 }
 
 module "vp6670_infra" {
-  source = "../../hosts/vp6670/infra-guests"
+  source = "../../hosts/collingwood/vp6670/infra-guests"
 }
 
 module "vp6670_host" {
-  source = "../../hosts/vp6670/host"
+  source = "../../hosts/collingwood/vp6670/host"
 }
 
 module "p8z68" {
-  source = "../../hosts/p8z68"
+  source = "../../hosts/suburban/p8z68"
 }
 
 module "collingwood" {
@@ -40,15 +40,15 @@ module "secrets_contracts" {
 }
 
 module "xr11_host" {
-  source = "../../hosts/xr11/host"
+  source = "../../hosts/collingwood/xr11/host"
 }
 
 module "r640_host" {
-  source = "../../hosts/r640/host"
+  source = "../../hosts/collingwood/r640/host"
 }
 
 module "r640" {
-  source = "../../hosts/r640/guests"
+  source = "../../hosts/collingwood/r640/guests"
 }
 
 locals {

@@ -6,6 +6,9 @@ locals {
   lxc_interface            = "eth0"
   proxmox_api_port         = 8006
   management_fqdn_prefix   = "pve"
+  public_pve_subdomain     = "infra"
+  global_id_format         = "%s-%s-%d"
+  public_pve_fqdn_format   = "%s-pve.%s.%s"
   network_snippet_suffix   = "-network.yaml"
   mail_username_prefix     = "host-"
   mail_from_suffix         = "-mailer"
@@ -82,8 +85,9 @@ locals {
   }
 
   host = {
-    name         = "p8z68"
-    proxmox_node = "p8z68"
+    name           = "p8z68"
+    proxmox_node   = "p8z68"
+    instance_index = 1
     # Changing this provider key would replace existing guest resources.
     pveguest_node_key        = "hypervisor"
     vault                    = "proxmox_p8z68_v_lx"

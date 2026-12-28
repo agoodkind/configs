@@ -1,13 +1,19 @@
-# This file derives hypervisor endpoint, network CIDR, hosts entry, and sysctl outputs that vp6670 and DNS workspaces read.
+# This file derives hypervisor endpoint, network CIDR, hosts entry, and sysctl outputs that xr11 and DNS workspaces read.
 
 locals {
+  global_id         = format(local.host_formats.global_id, local.host.site, local.host.name, local.host.instance_index)
   guest_domain      = format(local.host_formats.domain, local.host.guest_network, local.host.site, local.host.domain)
   management_domain = format(local.host_formats.domain, local.host.management_network, local.host.site, local.host.domain)
   management_fqdn   = format(local.host_formats.fqdn, local.host.name, local.management_domain)
+  public_pve_fqdn   = format(local.host_formats.public_pve_fqdn, local.global_id, local.host.domain)
 }
 
 output "name" {
   value = local.host.name
+}
+
+output "global_id" {
+  value = local.global_id
 }
 
 output "site" {
@@ -32,6 +38,10 @@ output "management_domain" {
 
 output "management_fqdn" {
   value = local.management_fqdn
+}
+
+output "public_pve_fqdn" {
+  value = local.public_pve_fqdn
 }
 
 output "api_endpoint" {
@@ -78,18 +88,6 @@ output "dns_servers" {
   value = local.host.dns_servers
 }
 
-output "guest_port" {
-  value = local.host.guest_port
-}
-
-output "guest_port_vfs" {
-  value = local.host.guest_port_vfs
-}
-
-output "guest_port_id" {
-  value = format(local.host_formats.resource_id, local.host.name, local.host.guest_port)
-}
-
 output "hosts_entries" {
   value = {
     ipv4 = {
@@ -105,11 +103,6 @@ output "hosts_entries" {
 
 output "sysctls" {
   value = {
-    guest_port_ipv6 = {
-      name  = format(local.host_formats.guest_port_sys, local.host.guest_port)
-      value = local.host_sysctl_defaults.enabled
-      file  = format(local.host_formats.guest_port_cfg, local.host.name)
-    }
     ipv4_forwarding = {
       name  = local.host_sysctl_defaults.ipv4_forwarding
       value = local.host_sysctl_defaults.disabled

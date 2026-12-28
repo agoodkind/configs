@@ -5,11 +5,11 @@ module "contracts" {
 }
 
 module "host_inventory" {
-  source = "../hosts/vp6670/host"
+  source = "../hosts/collingwood/vp6670/host"
 }
 
 module "inventory" {
-  source = "../hosts/vp6670/infra-guests"
+  source = "../hosts/collingwood/vp6670/infra-guests"
 }
 
 module "vf_mapping" {

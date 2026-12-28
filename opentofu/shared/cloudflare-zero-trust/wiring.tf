@@ -5,11 +5,11 @@ module "contracts" {
 }
 
 module "vp6670" {
-  source = "../../hosts/vp6670/guests"
+  source = "../../hosts/collingwood/vp6670/guests"
 }
 
 module "vp6670_infra" {
-  source = "../../hosts/vp6670/infra-guests"
+  source = "../../hosts/collingwood/vp6670/infra-guests"
 }
 
 module "tack_contracts" {
