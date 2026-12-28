@@ -2,7 +2,7 @@
 
 locals {
   oidc_realm_name      = "cloudflare"
-  oidc_realm_comment   = "Cloudflare Access (Google Workspace)"
+  oidc_realm_comment   = "Login via goodkind.io SSO"
   oidc_secret_name     = "oidc-client"
   oidc_secret_version  = 1
   oidc_username_claim  = "email"

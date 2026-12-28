@@ -19,6 +19,7 @@ locals {
   saas_policy_precedence     = 1
   saas_scopes                = ["openid", "email", "profile", "groups"]
   saas_app_launcher_visible  = false
+  saas_auto_redirect         = true
   saas_oidc_issuer_format    = "https://%s/cdn-cgi/access/sso/oidc/%s"
   saas_secret_version        = 2
   saas_lookup_default        = null
@@ -39,12 +40,13 @@ resource "cloudflare_zero_trust_access_application" "oidc_saas" {
   provider = cloudflare.zero_trust
   for_each = local.oidc_saas_apps
 
-  account_id           = module.contracts.cloudflare_account_id
-  name                 = each.value.name
-  type                 = local.saas_app_type
-  session_duration     = local.saas_session_duration
-  app_launcher_visible = local.saas_app_launcher_visible
-  allowed_idps         = [cloudflare_zero_trust_access_identity_provider.google_workspace.id]
+  account_id                = module.contracts.cloudflare_account_id
+  name                      = each.value.name
+  type                      = local.saas_app_type
+  session_duration          = local.saas_session_duration
+  app_launcher_visible      = local.saas_app_launcher_visible
+  auto_redirect_to_identity = local.saas_auto_redirect
+  allowed_idps              = [cloudflare_zero_trust_access_identity_provider.google_workspace.id]
 
   saas_app = {
     auth_type                        = local.saas_auth_type
