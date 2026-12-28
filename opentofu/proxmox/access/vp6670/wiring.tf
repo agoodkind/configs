@@ -5,7 +5,7 @@ module "contracts" {
 }
 
 module "host_inventory" {
-  source = "../../../hosts/vp6670/host"
+  source = "../../../hosts/collingwood/vp6670/host"
 }
 
 module "secrets_contracts" {

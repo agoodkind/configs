@@ -10,7 +10,7 @@ module "secrets_contracts" {
 }
 
 module "inventory" {
-  source = "../../hosts/r640/guests"
+  source = "../../hosts/collingwood/r640/guests"
 }
 
 module "seaweedfs" {
