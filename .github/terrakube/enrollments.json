@@ -111,6 +111,13 @@
           "shared_inputs": []
         },
         {
+          "name": "shared-apt",
+          "root": "opentofu/shared/apt",
+          "workspace_id": "ea55dbbf-c94b-4c6b-ae01-10c5dfe8fa45",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "shared-cloudflare-dns",
           "root": "opentofu/shared/cloudflare-dns",
           "workspace_id": "0650a31f-81c2-4e9d-a161-6cafe8dfd3d4",
