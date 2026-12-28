@@ -66,3 +66,4 @@ jobs:
           provider-mirrors: |
             registry.tf.infra.goodkind.io/goodkind/linux=agoodkind/terraform-provider-linux
             registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest
+            registry.tf.infra.goodkind.io/goodkind/smtp2go=agoodkind/terraform-provider-smtp2go

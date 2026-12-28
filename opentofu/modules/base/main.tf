@@ -4,6 +4,14 @@ terraform {
       source  = "registry.tf.infra.goodkind.io/goodkind/pveguest"
       version = ">= 0.1.1"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = ">= 3.9.1"
+    }
+    smtp2go = {
+      source  = "registry.tf.infra.goodkind.io/goodkind/smtp2go"
+      version = ">= 0.1.0"
+    }
   }
 }
 
@@ -583,20 +591,41 @@ resource "pveguest_systemd_unit" "package_updater_timer" {
   depends_on = [pveguest_file.package_updater]
 }
 
-resource "pveguest_mail_relay" "smtp" {
+ephemeral "random_password" "smtp" {
+  length  = 32
+  special = false
+}
+
+resource "smtp2go_user" "smtp" {
+  for_each = local.mail_relays
+
+  username            = each.value.username
+  password_wo         = ephemeral.random_password.smtp.result
+  password_wo_version = each.value.password_version
+}
+
+resource "pveguest_file" "msmtprc" {
   for_each = local.mail_relays
 
   node = var.node
   vmid = var.vmid
   kind = var.kind
 
-  username         = each.value.username
-  host             = each.value.host
-  port             = each.value.port
-  from             = each.value.from
-  password_version = each.value.password_version
+  path = "/etc/msmtprc"
+  mode = "0600"
+  content_wo = templatefile("${path.module}/files/msmtprc.tftpl", {
+    host     = each.value.host
+    port     = each.value.port
+    from     = each.value.from
+    username = each.value.username
+    password = ephemeral.random_password.smtp.result
+  })
+  content_wo_version = each.value.password_version
 
-  depends_on = [pveguest_apt_packages.base]
+  depends_on = [
+    pveguest_apt_packages.base,
+    smtp2go_user.smtp,
+  ]
 }
 
 resource "pveguest_file" "mail_env" {
@@ -645,7 +674,8 @@ resource "pveguest_file" "revision" {
     pveguest_link.localtime,
     pveguest_file.package_updater,
     pveguest_systemd_unit.package_updater_timer,
-    pveguest_mail_relay.smtp,
+    smtp2go_user.smtp,
+    pveguest_file.msmtprc,
     pveguest_file.mail_env,
   ]
 }

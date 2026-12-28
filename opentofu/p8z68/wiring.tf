@@ -38,19 +38,18 @@ module "unattended_upgrades" {
 
   mail_to = local.unattended_upgrades_mail_to
 
-  depends_on = [module.mail, module.smtp2go]
+  depends_on = [module.mail]
 }
 
 module "mail" {
   source = "../modules/mail"
 
   local_recipient = local.mail_local_recipient
-}
-
-module "smtp2go" {
-  source = "../modules/smtp2go"
-
-  api_key = local.smtp2go_api_key
+  host_name       = module.inventory.host.name
+  host_fqdn       = module.inventory.host.management_fqdn
+  mail_domain     = module.inventory.host.domain
+  smtp_host       = local.shared_vars.smtp_host
+  smtp_port       = tonumber(local.shared_vars.smtp_port)
 }
 
 module "vm" {
@@ -153,7 +152,7 @@ locals {
   proxmox_access_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_access_api_token.data.value))
   proxmox_acme_cloudflare_token  = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_p8z68_v_lx_acme_cloudflare_token.data.value))
   deployment_ssh_key             = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
-  smtp2go_api_key                = trimspace(tostring(data.vault_kv_secret_v2.smtp2go_api_key.data.value))
+  smtp2go_api_key                = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
 
   node_dns_servers = [
     for index, server in module.inventory.host.dns_servers : server

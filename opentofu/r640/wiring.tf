@@ -64,21 +64,20 @@ module "unattended_upgrades" {
 
   mail_to = local.unattended_upgrades_mail_to
 
-  depends_on = [module.mail, module.smtp2go]
+  depends_on = [module.mail]
 }
 
 module "mail" {
   source = "../modules/mail"
 
   local_recipient = local.mail_local_recipient
+  host_name       = local.host.name
+  host_fqdn       = local.host.management_fqdn
+  mail_domain     = local.host.domain
+  smtp_host       = local.shared_vars.smtp_host
+  smtp_port       = tonumber(local.shared_vars.smtp_port)
 
   depends_on = [linux_file_line.hosts]
-}
-
-module "smtp2go" {
-  source = "../modules/smtp2go"
-
-  api_key = local.smtp2go_api_key
 }
 
 module "scheduled_reboot" {
@@ -169,7 +168,7 @@ locals {
   api_token          = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
   access_api_token   = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))}"
   deployment_ssh_key = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
-  smtp2go_api_key    = trimspace(tostring(data.vault_kv_secret_v2.smtp2go_api_key.data.value))
+  smtp2go_api_key    = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
 
   vm_network_file_ids = {
     for guest_name, file in proxmox_virtual_environment_file.vm_network :

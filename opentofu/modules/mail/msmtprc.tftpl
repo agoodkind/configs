@@ -1,0 +1,15 @@
+defaults
+auth           on
+tls            on
+tls_starttls   on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+logfile        -
+
+account        smtp2go
+host           ${host}
+port           ${port}
+from           ${from}
+user           ${username}
+password       ${password}
+
+account default : smtp2go
