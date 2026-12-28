@@ -7,8 +7,8 @@ resource "cloudflare_zero_trust_organization" "goodkind_io" {
   name        = module.contracts.root_domain
   auth_domain = local.cloudflare_zero_trust_team_domain
 
-  # Every Access application requires one of these second factors.
-  mfa_required_for_all_apps = true
+  # Google Workspace enforces MFA at the identity provider rather than requiring a second Cloudflare prompt.
+  mfa_required_for_all_apps = false
   mfa_config = {
     allowed_authenticators = ["biometrics", "security_key", "totp"]
     session_duration       = "24h"
