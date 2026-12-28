@@ -1,0 +1,12 @@
+# This file declares Cloudflare Access applications that shared/cloudflare-zero-trust provisions for Terrakube.
+self_hosted:
+  terrakube_dashboard:
+    name: Terrakube
+    domain: dashboard.tf.infra.goodkind.io
+oidc:
+  terrakube:
+    name: Terrakube Dex OIDC
+    grant_type: confidential
+    redirect_uris:
+      - https://dashboard.tf.infra.goodkind.io/dex/callback
+    secret_path: terrakube/cloudflare-oidc-client

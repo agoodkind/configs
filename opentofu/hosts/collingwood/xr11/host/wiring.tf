@@ -6,6 +6,7 @@ locals {
   management_domain = format(local.host_formats.domain, local.host.management_network, local.host.site, local.host.domain)
   management_fqdn   = format(local.host_formats.fqdn, local.host.name, local.management_domain)
   public_pve_fqdn   = format(local.host_formats.public_pve_fqdn, local.global_id, local.host.domain)
+  public_idrac_fqdn = format(local.host_formats.public_idrac_fqdn, local.global_id, local.host.domain)
 }
 
 output "name" {
@@ -42,6 +43,10 @@ output "management_fqdn" {
 
 output "public_pve_fqdn" {
   value = local.public_pve_fqdn
+}
+
+output "public_idrac_fqdn" {
+  value = local.public_idrac_fqdn
 }
 
 output "api_endpoint" {

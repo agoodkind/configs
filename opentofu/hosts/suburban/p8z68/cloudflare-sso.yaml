@@ -1,0 +1,25 @@
+# This file declares Cloudflare Access SSO, host tunnel ingress, and SSH target settings that shared/cloudflare-zero-trust provisions for suburban-p8z68-1.
+self_hosted:
+  pve_p8z68:
+    name: Proxmox suburban-p8z68-1
+    domain: suburban-p8z68-1-pve.infra.goodkind.io
+oidc:
+  pve_p8z68:
+    name: Proxmox OIDC suburban-p8z68-1
+    grant_type: confidential
+    redirect_uris:
+      - https://suburban-p8z68-1-pve.infra.goodkind.io
+    secret_path: proxmox_p8z68_v_lx/oidc-client
+host_tunnel:
+  p8z68:
+    site: suburban
+    tunnel_name: suburban-hosts
+    hostname: suburban-p8z68-1-pve.infra.goodkind.io
+    service: https://[3d06:bad:b01:200::1]:8006
+    token_secret_path: proxmox_p8z68_v_lx/cloudflared-tunnel-token
+ssh_target:
+  p8z68:
+    hostname: suburban-p8z68-1
+    ipv4: 10.240.0.1
+    ipv6: 3d06:bad:b01:200::1
+    role: proxmox

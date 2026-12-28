@@ -1,0 +1,25 @@
+# This file declares Cloudflare Access SSO, host tunnel ingress, and SSH target settings that shared/cloudflare-zero-trust provisions for collingwood-vp6670-1.
+self_hosted:
+  pve_vp6670:
+    name: Proxmox collingwood-vp6670-1
+    domain: collingwood-vp6670-1-pve.infra.goodkind.io
+oidc:
+  pve_vp6670:
+    name: Proxmox OIDC collingwood-vp6670-1
+    grant_type: confidential
+    redirect_uris:
+      - https://collingwood-vp6670-1-pve.infra.goodkind.io
+    secret_path: proxmox_vp6670/oidc-client
+host_tunnel:
+  vp6670:
+    site: collingwood
+    tunnel_name: collingwood-hosts
+    hostname: collingwood-vp6670-1-pve.infra.goodkind.io
+    service: https://pve.vp6670.management.collingwood.goodkind.io:8006
+    token_secret_path: proxmox_vp6670/cloudflared-tunnel-token
+ssh_target:
+  vp6670:
+    hostname: collingwood-vp6670-1
+    ipv4: 10.230.0.253
+    ipv6: 3d06:bad:b01:300::f253
+    role: proxmox
