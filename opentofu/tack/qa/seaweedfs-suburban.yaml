@@ -1,0 +1,14 @@
+# This file declares Suburban SeaweedFS S3 identity rules that seaweedfs/suburban provisions for tack/qa.
+identities:
+  - name: tack-qa
+    access_key_path: seaweedfs_qa/s3-access-key
+    secret_key_path: seaweedfs_qa/s3-secret-key
+    actions:
+      - Admin:tack-backups
+      - Read:tack-backups
+      - Write:tack-backups
+      - List:tack-backups
+      - Admin:tack-audit-archive
+      - Read:tack-audit-archive
+      - Write:tack-audit-archive
+      - List:tack-audit-archive
