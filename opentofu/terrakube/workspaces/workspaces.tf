@@ -3,7 +3,7 @@
 locals {
   repository_url         = "https://github.com/agoodkind/configs.git"
   repository_branch      = "main"
-  tofu_version           = "1.13.13"
+  tofu_version           = "1.13.14"
   secrets_access_key     = "secrets_access"
   secrets_access_default = false
   env_variable_category  = "ENV"
