@@ -1,36 +1,34 @@
 # This file defines PostgreSQL, OpenLDAP, Dex, nginx proxy, and Helm release resources that terrakube/service deploys inside namespace terrakube.
 
 locals {
-  k8s_api_endpoint       = "https://control-k8s.vmnet.collingwood.goodkind.io:6443"
-  cluster_dns_address    = "fd42:696e:6672:200::a"
-  namespace              = "terrakube"
-  release_name           = "terrakube"
-  chart_repo             = "https://terrakube-io.github.io/terrakube-helm-chart"
-  chart_name             = "terrakube"
-  chart_version          = "4.7.21"
-  chart_skip_crds        = true
-  chart_wait             = false
-  api_hostname           = module.terrakube_contracts.api_hostname
-  dashboard_hostname     = module.terrakube_contracts.dashboard_hostname
-  hooks_hostname         = module.terrakube_contracts.hooks_hostname
-  registry_hostname      = module.terrakube_contracts.registry_hostname
-  dashboard_url          = "https://${local.dashboard_hostname}"
-  registry_url           = "https://${local.registry_hostname}"
-  dex_issuer             = "${local.dashboard_url}/dex"
-  dex_client_id          = "terrakube"
-  secrets_dex_client_id  = "secrets"
-  secrets_url_format     = "https://%s"
-  login_ports            = [10000, 10001]
-  state_backend          = jsondecode(file("${path.root}/../../modules/contracts/state-backend.json"))
-  storage_endpoint       = local.state_backend.endpoints.s3
-  storage_region         = "us-east-1"
-  storage_bucket         = local.state_backend.bucket
-  java_tool_options      = "-XX:MaxDirectMemorySize=128M"
-  executor_replicas      = "2"
-  tofu_plugin_cache_dir  = "/var/cache/opentofu/plugin-cache"
-  tofu_plugin_cache_flag = "true"
-  postgres_storage_gib   = "10Gi"
-  local_storage_class    = "local-path"
+  k8s_api_endpoint      = "https://control-k8s.vmnet.collingwood.goodkind.io:6443"
+  cluster_dns_address   = "fd42:696e:6672:200::a"
+  namespace             = "terrakube"
+  release_name          = "terrakube"
+  chart_repo            = "https://terrakube-io.github.io/terrakube-helm-chart"
+  chart_name            = "terrakube"
+  chart_version         = "4.7.21"
+  chart_skip_crds       = true
+  chart_wait            = false
+  api_hostname          = module.terrakube_contracts.api_hostname
+  dashboard_hostname    = module.terrakube_contracts.dashboard_hostname
+  hooks_hostname        = module.terrakube_contracts.hooks_hostname
+  registry_hostname     = module.terrakube_contracts.registry_hostname
+  dashboard_url         = "https://${local.dashboard_hostname}"
+  registry_url          = "https://${local.registry_hostname}"
+  dex_issuer            = "${local.dashboard_url}/dex"
+  dex_client_id         = "terrakube"
+  secrets_dex_client_id = "secrets"
+  secrets_url_format    = "https://%s"
+  login_ports           = [10000, 10001]
+  state_backend         = jsondecode(file("${path.root}/../../modules/contracts/state-backend.json"))
+  storage_endpoint      = local.state_backend.endpoints.s3
+  storage_region        = "us-east-1"
+  storage_bucket        = local.state_backend.bucket
+  java_tool_options     = "-XX:MaxDirectMemorySize=128M"
+  executor_replicas     = "2"
+  postgres_storage_gib  = "10Gi"
+  local_storage_class   = "local-path"
 
   ldap_root  = "dc=terrakube,dc=internal"
   ldap_user  = "cn=operator,ou=users,${local.ldap_root}"
@@ -57,23 +55,21 @@ locals {
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
   chart_values = trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
-    api_hostname           = local.api_hostname
-    dashboard_hostname     = local.dashboard_hostname
-    registry_hostname      = local.registry_hostname
-    issuer                 = local.dex_issuer
-    dex_client_id          = local.dex_client_id
-    admin_group            = local.admin_group
-    database               = local.database
-    storage_endpoint       = local.storage_endpoint
-    storage_region         = local.storage_region
-    storage_bucket         = local.storage_bucket
-    java_tool_options      = local.java_tool_options
-    executor_replicas      = local.executor_replicas
-    tofu_plugin_cache_dir  = local.tofu_plugin_cache_dir
-    tofu_plugin_cache_flag = local.tofu_plugin_cache_flag
-    secret_revision        = local.secret_revision
-    valkey_tag             = local.valkey_tag
-    cloudflare_mesh_image  = local.cloudflare_mesh_image
+    api_hostname          = local.api_hostname
+    dashboard_hostname    = local.dashboard_hostname
+    registry_hostname     = local.registry_hostname
+    issuer                = local.dex_issuer
+    dex_client_id         = local.dex_client_id
+    admin_group           = local.admin_group
+    database              = local.database
+    storage_endpoint      = local.storage_endpoint
+    storage_region        = local.storage_region
+    storage_bucket        = local.storage_bucket
+    java_tool_options     = local.java_tool_options
+    executor_replicas     = local.executor_replicas
+    secret_revision       = local.secret_revision
+    valkey_tag            = local.valkey_tag
+    cloudflare_mesh_image = local.cloudflare_mesh_image
   }))
 
   api_origin              = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"

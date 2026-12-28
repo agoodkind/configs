@@ -26,7 +26,7 @@ staticClients:
 connectors:
   - type: oidc
     id: cloudflare
-    name: Cloudflare Access (Google Workspace)
+    name: Login via goodkind.io SSO
     config:
       issuer: ${jsonencode(cloudflare_oidc_issuer)}
       clientID: ${jsonencode(cloudflare_oidc_client_id)}
@@ -38,6 +38,7 @@ connectors:
         - email
         - groups
       insecureEnableGroups: true
+      insecureSkipEmailVerified: true
       userIDKey: sub
       userNameKey: email
       claimMapping:
