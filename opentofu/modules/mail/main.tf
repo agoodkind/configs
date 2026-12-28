@@ -6,7 +6,7 @@ terraform {
       source  = "labbs/linux"
       version = "1.3.0"
     }
-    linuxgoodkind = {
+    goodkind-linux = {
       source  = "registry.tf.infra.goodkind.io/goodkind/linux"
       version = ">= 1.3.5"
     }
@@ -99,7 +99,7 @@ resource "smtp2go_user" "host" {
 }
 
 resource "linux_file" "msmtprc" {
-  provider = linuxgoodkind
+  provider = goodkind-linux
 
   path = "/etc/msmtprc"
   mode = "0600"
