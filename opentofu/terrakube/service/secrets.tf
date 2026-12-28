@@ -14,11 +14,10 @@ locals {
   s3_access_key_path                = "terrakube/s3-access-key"
   s3_secret_key_path                = "terrakube/s3-secret-key"
   mesh_node_token_path              = "terrakube/mesh-node-token"
-  secrets_oidc_client_secret_path   = "terrakube/secrets-oidc-client-secret"
   cloudflare_oidc_client_path       = "terrakube/cloudflare-oidc-client"
   lookup_default                    = null
-  secret_revision                   = "5"
-  secret_revision_number            = 5
+  secret_revision                   = "6"
+  secret_revision_number            = 6
 
   secret_names = toset([
     "cloudflare-mesh",
@@ -97,11 +96,6 @@ ephemeral "vault_kv_secret_v2" "mesh_node_token" {
   name  = local.mesh_node_token_path
 }
 
-ephemeral "vault_kv_secret_v2" "secrets_oidc_client_secret" {
-  mount = local.secrets_kv_mount
-  name  = local.secrets_oidc_client_secret_path
-}
-
 ephemeral "vault_kv_secret_v2" "cloudflare_oidc_client" {
   mount = local.secrets_kv_mount
   name  = local.cloudflare_oidc_client_path
@@ -131,7 +125,6 @@ locals {
     s3_access_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
     s3_secret_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
     mesh_node_token               = trimspace(tostring(ephemeral.vault_kv_secret_v2.mesh_node_token.data.value))
-    secrets_oidc_client_secret    = trimspace(tostring(ephemeral.vault_kv_secret_v2.secrets_oidc_client_secret.data.value))
     cloudflare_oidc_issuer        = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.issuer_url))
     cloudflare_oidc_client_id     = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.client_id))
     cloudflare_oidc_client_secret = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.client_secret))
@@ -143,9 +136,6 @@ locals {
   dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
     issuer                        = local.dex_issuer
     client_id                     = local.dex_client_id
-    secrets_client_id             = local.secrets_dex_client_id
-    secrets_client_secret         = local.credentials.secrets_oidc_client_secret
-    secrets_url                   = local.secrets_url
     dashboard_url                 = local.dashboard_url
     login_ports                   = local.login_ports
     cloudflare_oidc_issuer        = local.credentials.cloudflare_oidc_issuer
