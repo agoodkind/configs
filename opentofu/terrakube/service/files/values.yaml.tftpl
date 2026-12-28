@@ -44,7 +44,7 @@ valkey:
       default:
         password: ""
 executor:
-  replicaCount: ${executor_replicas}
+  replicaCount: ${jsonencode(executor_replicas)}
   image: ghcr.io/agoodkind/tofu-workflows-terrakube-executor
   version: latest
   existingSecret: true

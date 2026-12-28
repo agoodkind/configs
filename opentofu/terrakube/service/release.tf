@@ -26,7 +26,7 @@ locals {
   storage_region         = "us-east-1"
   storage_bucket         = local.state_backend.bucket
   java_tool_options      = "-XX:MaxDirectMemorySize=128M"
-  executor_replicas      = 2
+  executor_replicas      = "2"
   tofu_plugin_cache_dir  = "/var/cache/opentofu/plugin-cache"
   tofu_plugin_cache_flag = "true"
   postgres_storage_gib   = "10Gi"
