@@ -6,7 +6,7 @@ flow:
   - type: "approval"
     name: "Approve"
     step: 150
-    team: "infra-admins@goodkind.io"
+    team: "Infrastructure Administrators"
   - type: "terraformApply"
     name: "Apply"
     step: 200
