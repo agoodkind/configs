@@ -16,13 +16,14 @@ locals {
   ca_token_prefix_format    = "K10%s::server:"
   empty_token_prefix        = ""
   node_taint_key            = "node-taint"
+  node_label_key            = "node-label"
   control_plane_taints      = ["node-role.kubernetes.io/control-plane=true:NoSchedule"]
   kube_apiserver_arg_key    = "kube-apiserver-arg"
   oidc_issuer_arg_format    = "oidc-issuer-url=%s"
   oidc_client_id_arg_format = "oidc-client-id=%s"
   oidc_username_arg_format  = "oidc-username-claim=%s"
   oidc_groups_arg_format    = "oidc-groups-claim=%s"
-  zero_agents               = 0
+  zero_count                = 0
 }
 
 module "runtime" {

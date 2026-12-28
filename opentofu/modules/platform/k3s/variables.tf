@@ -11,10 +11,12 @@ variable "servers" {
 variable "agents" {
   description = "Map of K3s agent worker guests keyed by guest name."
   type = map(object({
-    node     = string
-    vmid     = number
-    hostname = string
-    address  = string
+    node        = string
+    vmid        = number
+    hostname    = string
+    address     = string
+    node_labels = optional(list(string), [])
+    node_taints = optional(list(string), [])
   }))
   default = {}
 }

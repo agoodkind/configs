@@ -31,6 +31,8 @@ locals {
   control_plane_taint_value  = "true"
   control_plane_taint_effect = "NoSchedule"
   control_plane_taint_force  = true
+  worker_label_format        = "%s=%s"
+  worker_taint_format        = "%s:%s"
 }
 
 resource "kubernetes_node_taint" "control_plane" {
