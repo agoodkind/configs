@@ -7,8 +7,8 @@ terraform {
       version = ">= 3.0"
     }
     linux = {
-      source  = "labbs/linux"
-      version = "1.3.0"
+      source  = "registry.tf.infra.goodkind.io/goodkind/linux"
+      version = ">= 1.3.5"
     }
     proxmox = {
       source  = "bpg/proxmox"

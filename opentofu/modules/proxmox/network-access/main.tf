@@ -3,7 +3,7 @@
 terraform {
   required_providers {
     http    = { source = "hashicorp/http", version = ">= 3.0" }
-    linux   = { source = "labbs/linux", version = "1.3.0" }
+    linux   = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
     proxmox = { source = "bpg/proxmox", version = ">= 0.116.0" }
   }
 }

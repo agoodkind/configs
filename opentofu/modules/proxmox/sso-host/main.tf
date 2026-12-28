@@ -28,8 +28,6 @@ locals {
 }
 
 resource "linux_file" "cloudflare_apt_keyring" {
-  provider = goodkind-linux
-
   path    = local.apt_keyring_path
   content = local.apt_keyring_content
   mode    = local.public_file_mode
@@ -38,8 +36,6 @@ resource "linux_file" "cloudflare_apt_keyring" {
 }
 
 resource "linux_file" "cloudflare_apt_source" {
-  provider = goodkind-linux
-
   path    = local.apt_source_path
   content = local.apt_source_content
   mode    = local.public_file_mode
@@ -48,8 +44,6 @@ resource "linux_file" "cloudflare_apt_source" {
 }
 
 resource "linux_package" "cloudflared" {
-  provider = goodkind-linux
-
   name = local.cloudflared_pkg
 
   depends_on = [
@@ -59,8 +53,6 @@ resource "linux_package" "cloudflared" {
 }
 
 resource "linux_file" "cloudflared_token" {
-  provider = goodkind-linux
-
   path               = local.token_path
   mode               = local.secret_file_mode
   content_wo         = var.tunnel_token
@@ -70,8 +62,6 @@ resource "linux_file" "cloudflared_token" {
 }
 
 resource "linux_file" "cloudflared_service" {
-  provider = goodkind-linux
-
   path    = local.service_path
   content = local.service_content
   mode    = local.public_file_mode
@@ -80,8 +70,6 @@ resource "linux_file" "cloudflared_service" {
 }
 
 resource "linux_systemd_unit" "cloudflared_host" {
-  provider = goodkind-linux
-
   name              = local.service_name
   daemon_reload     = local.daemon_reload_enabled
   enabled           = local.service_enabled
@@ -100,8 +88,6 @@ resource "linux_systemd_unit" "cloudflared_host" {
 }
 
 resource "linux_file" "ssh_ca_pub" {
-  provider = goodkind-linux
-
   path    = local.ssh_ca_path
   content = local.ssh_ca_content
   mode    = local.public_file_mode
@@ -110,8 +96,6 @@ resource "linux_file" "ssh_ca_pub" {
 }
 
 resource "linux_file" "sshd_cloudflare_ca" {
-  provider = goodkind-linux
-
   path    = local.sshd_dropin_path
   content = local.sshd_dropin_content
   mode    = local.public_file_mode
@@ -120,7 +104,6 @@ resource "linux_file" "sshd_cloudflare_ca" {
 }
 
 resource "linux_file" "sshd_extra_port" {
-  provider = goodkind-linux
   for_each = local.extra_ssh_port_set
 
   path    = local.sshd_extra_port_path
@@ -131,8 +114,6 @@ resource "linux_file" "sshd_extra_port" {
 }
 
 resource "linux_systemd_unit" "sshd" {
-  provider = goodkind-linux
-
   name    = local.sshd_service_name
   enabled = local.service_enabled
   active  = local.service_active

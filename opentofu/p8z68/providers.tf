@@ -109,12 +109,11 @@ provider "smtp2go" {
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    goodkind-linux = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
-    linux          = { source = "labbs/linux", version = "1.3.0" }
-    proxmox        = { source = "bpg/proxmox", version = "0.127.0" }
-    pveguest       = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.15" }
-    random         = { source = "hashicorp/random", version = ">= 3.9.1" }
-    smtp2go        = { source = "registry.tf.infra.goodkind.io/goodkind/smtp2go", version = ">= 0.1.0" }
-    vault          = { source = "hashicorp/vault", version = ">= 5.14.0" }
+    linux    = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
+    proxmox  = { source = "bpg/proxmox", version = "0.127.0" }
+    pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.15" }
+    random   = { source = "hashicorp/random", version = ">= 3.9.1" }
+    smtp2go  = { source = "registry.tf.infra.goodkind.io/goodkind/smtp2go", version = ">= 0.1.0" }
+    vault    = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }

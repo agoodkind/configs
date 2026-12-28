@@ -3,7 +3,7 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    goodkind-linux = {
+    linux = {
       source  = "registry.tf.infra.goodkind.io/goodkind/linux"
       version = ">= 1.3.5"
     }

@@ -3,10 +3,6 @@
 terraform {
   required_providers {
     linux = {
-      source  = "labbs/linux"
-      version = "1.3.0"
-    }
-    goodkind-linux = {
       source  = "registry.tf.infra.goodkind.io/goodkind/linux"
       version = ">= 1.3.5"
     }
@@ -99,8 +95,6 @@ resource "smtp2go_user" "host" {
 }
 
 resource "linux_file" "msmtprc" {
-  provider = goodkind-linux
-
   path = "/etc/msmtprc"
   mode = "0600"
   content_wo = templatefile("${path.module}/files/msmtprc.tftpl", {
