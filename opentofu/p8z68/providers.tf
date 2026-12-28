@@ -86,8 +86,6 @@ provider "pveguest" {
       node_name = module.inventory.host.proxmox_node
     }
   }
-
-  smtp2go_api_key = local.smtp2go_api_key
 }
 
 provider "proxmox" {
