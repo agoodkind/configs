@@ -5,6 +5,8 @@ terraform {
   required_providers {
     proxmox  = { source = "bpg/proxmox", version = "0.127.0" }
     pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.19" }
+    random   = { source = "hashicorp/random", version = ">= 3.9.1" }
+    smtp2go  = { source = "registry.tf.infra.goodkind.io/goodkind/smtp2go", version = ">= 0.1.0" }
   }
 }
 
@@ -44,4 +46,8 @@ provider "pveguest" {
     insecure     = true
     ethernet_api = "scoped"
   } }
+}
+
+provider "smtp2go" {
+  api_key = local.smtp2go_api_key
 }
