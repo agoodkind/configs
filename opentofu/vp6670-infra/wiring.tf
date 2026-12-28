@@ -74,6 +74,7 @@ module "base" {
   networkd_wait_online_enabled = local.base_wait_online
   timezone                     = local.base_timezone
   login_dir                    = module.contracts.shared_vars.login_dir
+  local_recipient              = local.base_mail_local_recipient
   revision                     = module.contracts.shared_vars.guest_prep_revision
   revision_file                = module.contracts.shared_vars.guest_prep_revision_file
 
