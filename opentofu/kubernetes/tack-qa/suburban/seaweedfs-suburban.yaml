@@ -1,0 +1,9 @@
+# This file declares Suburban SeaweedFS S3 identity rules that seaweedfs/suburban provisions for TiDB backups in kubernetes/tack-qa/suburban.
+identities:
+  - name: tack-tidb-qa
+    access_key_path: seaweedfs_qa/tack-tidb-qa-s3-access-key
+    secret_key_path: seaweedfs_qa/tack-tidb-qa-s3-secret-key
+    actions:
+      - Read:tack-backups
+      - Write:tack-backups
+      - List:tack-backups

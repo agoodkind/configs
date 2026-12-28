@@ -1,0 +1,9 @@
+# This file declares Collingwood SeaweedFS S3 identity rules that seaweedfs/collingwood provisions for TiDB backups in kubernetes/tack-prod/collingwood.
+identities:
+  - name: tack-tidb-prod
+    access_key_path: seaweedfs_prod/tack-tidb-prod-s3-access-key
+    secret_key_path: seaweedfs_prod/tack-tidb-prod-s3-secret-key
+    actions:
+      - Read:tack-backups
+      - Write:tack-backups
+      - List:tack-backups

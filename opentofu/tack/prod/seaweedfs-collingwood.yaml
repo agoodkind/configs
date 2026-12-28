@@ -1,0 +1,14 @@
+# This file declares Collingwood SeaweedFS S3 identity rules that seaweedfs/collingwood provisions for tack/prod.
+identities:
+  - name: tack-prod
+    access_key_path: seaweedfs_prod/s3-access-key
+    secret_key_path: seaweedfs_prod/s3-secret-key
+    actions:
+      - Admin:tack-backups
+      - Read:tack-backups
+      - Write:tack-backups
+      - List:tack-backups
+      - Admin:tack-audit-archive
+      - Read:tack-audit-archive
+      - Write:tack-audit-archive
+      - List:tack-audit-archive
