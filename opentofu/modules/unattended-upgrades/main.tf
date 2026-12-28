@@ -1,8 +1,8 @@
 terraform {
   required_providers {
     linux = {
-      source  = "labbs/linux"
-      version = "1.3.0"
+      source  = "registry.tf.infra.goodkind.io/goodkind/linux"
+      version = ">= 1.3.5"
     }
   }
 }
