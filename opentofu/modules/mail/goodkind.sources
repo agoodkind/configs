@@ -1,0 +1,6 @@
+# This file defines an APT repository source that Proxmox hosts use to install packages from apt.goodkind.io.
+Types: deb
+URIs: https://apt.goodkind.io
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/goodkind-archive-keyring.asc
