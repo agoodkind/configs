@@ -20,6 +20,12 @@
   "rebaseWhen": "conflicted",
   "recreateWhen": "always",
   "ignoreUnstable": true,
+  "terraform": {
+    "lockFileMaintenance": {
+      "enabled": true,
+      "automerge": false
+    }
+  },
   "packageRules": [
     {
       "matchDatasources": [
@@ -29,6 +35,17 @@
         "/(^|\\/)agoodkind\\//"
       ],
       "enabled": false
+    },
+    {
+      "matchDatasources": [
+        "terraform-provider"
+      ],
+      "matchPackageNames": [
+        "!goodkind/**"
+      ],
+      "registryUrls": [
+        "https://registry.opentofu.org"
+      ]
     },
     {
       "matchDatasources": [
