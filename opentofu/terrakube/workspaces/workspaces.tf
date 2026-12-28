@@ -87,6 +87,12 @@ locals {
       secrets_access = true
       description    = "SeaweedFS S3 cold storage service on r640"
     }
+    shared-apt = {
+      folder         = "/opentofu/shared/apt"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare Pages project and DNS records for apt.goodkind.io"
+    }
     shared-cloudflare-dns = {
       folder         = "/opentofu/shared/cloudflare-dns"
       token_version  = 1
