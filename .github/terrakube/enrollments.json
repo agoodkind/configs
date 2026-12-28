@@ -1,5 +1,11 @@
 {
   "version": 1,
+  "manifest_filenames": [
+    "cloudflare-sso.yaml",
+    "cloudflare-token.json",
+    "k8s-tenant.json",
+    "secrets-access.yaml"
+  ],
   "terrakube": {
     "api_url": "https://api.tf.infra.goodkind.io/api/v1",
     "dashboard_url": "https://dashboard.tf.infra.goodkind.io",
