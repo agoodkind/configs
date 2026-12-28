@@ -7,7 +7,7 @@ locals {
   release_name           = "terrakube"
   chart_repo             = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name             = "terrakube"
-  chart_version          = "4.7.20"
+  chart_version          = "4.7.21"
   chart_skip_crds        = true
   chart_wait             = false
   api_hostname           = module.terrakube_contracts.api_hostname
