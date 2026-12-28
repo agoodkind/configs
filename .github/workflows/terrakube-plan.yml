@@ -24,6 +24,6 @@ jobs:
       id-token: write
       pull-requests: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: agoodkind/tofu-workflows/actions/terrakube-plan@main
