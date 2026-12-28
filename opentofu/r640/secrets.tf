@@ -23,7 +23,7 @@ ephemeral "vault_kv_secret_v2" "deployment_ssh_key" {
   name  = local.deployment_key_path
 }
 
-data "vault_kv_secret_v2" "smtp2go_api_key" {
+ephemeral "vault_kv_secret_v2" "smtp2go_api_key" {
   mount = local.secrets_kv_mount
   name  = local.smtp2go_api_key_path
 }
