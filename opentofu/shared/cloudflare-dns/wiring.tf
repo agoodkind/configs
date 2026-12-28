@@ -67,4 +67,28 @@ locals {
     local.infra_collingwood_k3s_flat_prefix,
     module.collingwood.networks.vmnet.domain,
   )
+
+  sso_manifest_root  = format(local.sso_path_join_format, path.module, local.sso_manifest_root_relative)
+  sso_manifest_files = fileset(local.sso_manifest_root, local.sso_manifest_glob)
+
+  sso_manifests = {
+    for rel_path in local.sso_manifest_files :
+    rel_path => yamldecode(file(format(local.sso_path_join_format, local.sso_manifest_root, rel_path)))
+  }
+
+  sso_host_tunnel_members = merge([
+    for manifest in values(local.sso_manifests) :
+    lookup(manifest, local.sso_host_tunnel_key, local.sso_empty_map)
+  ]...)
+
+  sso_host_tunnel_names = merge([
+    for member in values(local.sso_host_tunnel_members) : {
+      (member.site) = member.tunnel_name
+    }
+  ]...)
+
+  sso_host_tunnel_targets = {
+    for site, tunnel in data.cloudflare_zero_trust_tunnel_cloudflared.sso_hosts :
+    site => format(local.sso_tunnel_target_format, tunnel.id)
+  }
 }

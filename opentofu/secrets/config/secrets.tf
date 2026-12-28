@@ -7,14 +7,12 @@ locals {
   approle_backend_type           = "approle"
   oidc_backend_path              = "oidc"
   oidc_backend_type              = "oidc"
-  oidc_client_id                 = "secrets"
-  oidc_client_secret_path        = "terrakube/secrets-oidc-client-secret"
-  oidc_client_secret_version     = 1
+  oidc_client_secret_path        = "secrets/cloudflare-oidc-client"
+  oidc_client_secret_version     = 2
   oidc_admin_role_name           = "admin"
   oidc_admin_scopes              = ["email", "profile", "groups"]
   oidc_user_claim                = "email"
   oidc_groups_claim              = "groups"
-  admin_group                    = "TERRAKUBE_ADMIN"
   admin_policy_name              = "admin"
   admin_policy_file              = "files/admin-policy.hcl"
   snapshot_policy_name           = "raft-snapshot"
@@ -25,7 +23,6 @@ locals {
   snapshot_service_accounts      = ["secrets-snapshot"]
   snapshot_namespaces            = ["secrets"]
   workspace_policy_template      = "files/workspace-policy.hcl.tftpl"
-  dex_issuer_format              = "https://%s/dex"
   oidc_ui_callback_format        = "https://%s/ui/vault/auth/oidc/oidc/callback"
   oidc_cli_callback              = "http://localhost:8250/oidc/callback"
   access_root_relative           = "../.."
@@ -59,7 +56,7 @@ resource "vault_policy" "admin" {
   policy = local.admin_policy_hcl
 }
 
-ephemeral "vault_kv_secret_v2" "dex_oidc_client_secret" {
+data "vault_kv_secret_v2" "cloudflare_oidc_client" {
   mount = vault_mount.secret.path
   name  = local.oidc_client_secret_path
 }
@@ -89,7 +86,7 @@ resource "vault_kubernetes_auth_backend_role" "snapshot" {
 resource "vault_jwt_auth_backend" "oidc" {
   path                          = local.oidc_backend_path
   type                          = local.oidc_backend_type
-  oidc_discovery_url            = local.dex_issuer
+  oidc_discovery_url            = local.oidc_discovery_url
   oidc_client_id                = local.oidc_client_id
   oidc_client_secret_wo         = local.oidc_client_secret
   oidc_client_secret_wo_version = local.oidc_client_secret_version
