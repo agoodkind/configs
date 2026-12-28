@@ -4,6 +4,10 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "executor_placement" {
+  source = "../../modules/contracts/kubernetes/infra-executors"
+}
+
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
   root_domain = module.contracts.root_domain
@@ -40,6 +44,8 @@ module "cloudflared_connector" {
 }
 
 locals {
+  executor_worker = module.executor_placement.worker
+
   secrets_kv_mount             = module.secrets_contracts.kv_mount
   admin_group                  = module.sso_oidc_contracts.admin_group
   vault_role_id                = trimspace(var.vault_role_id)

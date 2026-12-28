@@ -45,6 +45,17 @@ valkey:
         password: ""
 executor:
   replicaCount: ${jsonencode(executor_replicas)}
+  nodeSelector:
+    ${jsonencode(executor_worker.key)}: ${jsonencode(executor_worker.value)}
+  tolerations:
+    - key: ${jsonencode(executor_worker.key)}
+      operator: Equal
+      value: ${jsonencode(executor_worker.value)}
+      effect: ${jsonencode(executor_worker.effect)}
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
   image: ghcr.io/agoodkind/tofu-workflows-terrakube-executor
   version: latest
   existingSecret: true
