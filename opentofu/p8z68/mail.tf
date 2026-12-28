@@ -14,7 +14,7 @@ provider "linux" {
   }
 }
 
-provider "goodkind_linux" {
+provider "linuxgoodkind" {
   ssh = {
     host        = module.inventory.host.management_ipv6
     host_key    = module.inventory.host.ssh_host_key
