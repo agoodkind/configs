@@ -1,0 +1,9 @@
+# This file declares a public PKCE OIDC application that shared/cloudflare-zero-trust provisions for K3s kubectl SSO.
+oidc:
+  k3s_kubectl:
+    name: K3s kubectl OIDC
+    grant_type: pkce
+    redirect_uris:
+      - http://localhost:8000
+      - http://localhost:18000
+    secret_path: secrets/k3s-oidc-client

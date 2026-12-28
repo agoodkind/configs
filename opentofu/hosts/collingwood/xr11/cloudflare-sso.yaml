@@ -1,0 +1,29 @@
+# This file declares Cloudflare Access SSO, iDRAC Access app, host tunnel ingress, and SSH target settings that shared/cloudflare-zero-trust provisions for collingwood-xr11-1.
+self_hosted:
+  pve_xr11:
+    name: Proxmox collingwood-xr11-1
+    domain: collingwood-xr11-1-pve.infra.goodkind.io
+  xr11_idrac:
+    name: iDRAC collingwood-xr11-1
+    domain: collingwood-xr11-1-idrac.infra.goodkind.io
+    aud_export: idrac_proxy
+oidc:
+  pve_xr11:
+    name: Proxmox OIDC collingwood-xr11-1
+    grant_type: confidential
+    redirect_uris:
+      - https://collingwood-xr11-1-pve.infra.goodkind.io
+    secret_path: proxmox_xr11/oidc-client
+host_tunnel:
+  xr11:
+    site: collingwood
+    tunnel_name: collingwood-hosts
+    hostname: collingwood-xr11-1-pve.infra.goodkind.io
+    service: https://pve.xr11.management.collingwood.goodkind.io:8006
+    token_secret_path: proxmox_xr11/cloudflared-tunnel-token
+ssh_target:
+  xr11:
+    hostname: collingwood-xr11-1
+    ipv4: 10.230.0.254
+    ipv6: 3d06:bad:b01:300::f254
+    role: proxmox

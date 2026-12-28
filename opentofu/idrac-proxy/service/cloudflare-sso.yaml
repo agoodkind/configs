@@ -1,0 +1,4 @@
+# This file declares OpenBao audience tag export that shared/cloudflare-zero-trust writes for idrac-proxy from host iDRAC Access apps.
+aud_exports:
+  idrac_proxy:
+    secret_path: idrac_proxy/cloudflare-access-aud

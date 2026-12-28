@@ -1,0 +1,29 @@
+# This file declares Cloudflare Access SSO, iDRAC Access app, host tunnel ingress, and SSH target settings that shared/cloudflare-zero-trust provisions for collingwood-r640-1.
+self_hosted:
+  pve_r640:
+    name: Proxmox collingwood-r640-1
+    domain: collingwood-r640-1-pve.infra.goodkind.io
+  r640_idrac:
+    name: iDRAC collingwood-r640-1
+    domain: collingwood-r640-1-idrac.infra.goodkind.io
+    aud_export: idrac_proxy
+oidc:
+  pve_r640:
+    name: Proxmox OIDC collingwood-r640-1
+    grant_type: confidential
+    redirect_uris:
+      - https://collingwood-r640-1-pve.infra.goodkind.io
+    secret_path: proxmox_r640/oidc-client
+host_tunnel:
+  r640:
+    site: collingwood
+    tunnel_name: collingwood-hosts
+    hostname: collingwood-r640-1-pve.infra.goodkind.io
+    service: https://pve.r640.management.collingwood.goodkind.io:8006
+    token_secret_path: proxmox_r640/cloudflared-tunnel-token
+ssh_target:
+  r640:
+    hostname: collingwood-r640-1
+    ipv4: 10.230.0.252
+    ipv6: 3d06:bad:b01:300::f252
+    role: proxmox

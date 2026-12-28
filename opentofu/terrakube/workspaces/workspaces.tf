@@ -118,8 +118,10 @@ locals {
       description    = "Cloudflare Tunnels, routes, and Zero Trust Access applications"
     }
     shared-google-workspace = {
-      folder      = "/opentofu/shared/google-workspace"
-      description = "Google Workspace Cloud Identity groups and memberships for infrastructure SSO"
+      folder         = "/opentofu/shared/google-workspace"
+      token_version  = 1
+      secrets_access = true
+      description    = "Google Workspace Cloud Identity groups and memberships for infrastructure SSO"
     }
     shared-send-email-apt = {
       folder         = "/opentofu/shared/send-email-apt"
