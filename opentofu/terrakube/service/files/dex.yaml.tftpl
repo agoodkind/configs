@@ -17,12 +17,6 @@ staticClients:
 %{ for port in login_ports ~}
       - "http://localhost:${port}/login"
 %{ endfor ~}
-  - id: ${jsonencode(secrets_client_id)}
-    name: Secrets
-    secret: ${jsonencode(secrets_client_secret)}
-    redirectURIs:
-      - "${secrets_url}/ui/vault/auth/oidc/oidc/callback"
-      - "http://localhost:8250/oidc/callback"
 connectors:
   - type: oidc
     id: cloudflare
