@@ -83,7 +83,6 @@ locals {
     key => jsonencode({
       client_id     = app.saas_app.client_id
       client_secret = app.saas_app.client_secret
-      sso_endpoint  = app.saas_app.sso_endpoint
       issuer_url    = format(local.saas_oidc_issuer_format, local.cloudflare_zero_trust_team_domain, app.saas_app.client_id)
     })
   }
