@@ -9,6 +9,12 @@ locals {
   env_variable_category  = "ENV"
 
   workspaces = {
+    idrac-proxy-service = {
+      folder         = "/opentofu/idrac-proxy/service"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare Access JWT reverse proxy for Collingwood Dell iDRAC consoles"
+    }
     kubernetes-infra-collingwood = {
       folder      = "/opentofu/kubernetes/infra/collingwood"
       description = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
