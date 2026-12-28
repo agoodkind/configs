@@ -20,7 +20,7 @@ staticClients:
 connectors:
   - type: oidc
     id: cloudflare
-    name: Login via goodkind.io SSO
+    name: goodkind.io SSO
     config:
       issuer: ${jsonencode(cloudflare_oidc_issuer)}
       clientID: ${jsonencode(cloudflare_oidc_client_id)}
@@ -38,26 +38,3 @@ connectors:
       claimMapping:
         email: email
         groups: groups
-  - type: ldap
-    name: Local account
-    id: ldap
-    config:
-      host: terrakube-openldap-service:1389
-      insecureNoSSL: true
-      bindDN: ${jsonencode(ldap_admin)}
-      bindPW: ${jsonencode(ldap_password)}
-      usernamePrompt: Email address
-      userSearch:
-        baseDN: ${jsonencode("ou=users,${ldap_root}")}
-        filter: "(objectClass=inetOrgPerson)"
-        username: mail
-        idAttr: DN
-        emailAttr: mail
-        nameAttr: cn
-      groupSearch:
-        baseDN: ${jsonencode("ou=groups,${ldap_root}")}
-        filter: "(objectClass=groupOfNames)"
-        nameAttr: cn
-        userMatchers:
-          - userAttr: DN
-            groupAttr: member

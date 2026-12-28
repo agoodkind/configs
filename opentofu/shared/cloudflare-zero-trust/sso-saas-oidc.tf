@@ -7,6 +7,7 @@ locals {
   sso_empty_map              = {}
   sso_oidc_key               = "oidc"
   sso_self_hosted_key        = "self_hosted"
+  sso_self_hosted_bypass_key = "self_hosted_bypass"
   sso_aud_exports_key        = "aud_exports"
   sso_aud_export_field       = "aud_export"
   sso_host_tunnel_key        = "host_tunnel"

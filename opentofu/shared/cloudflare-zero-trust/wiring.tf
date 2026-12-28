@@ -92,6 +92,11 @@ locals {
     lookup(manifest, local.sso_self_hosted_key, local.sso_empty_map)
   ]...)
 
+  sso_self_hosted_bypass_apps = merge([
+    for manifest in values(local.sso_manifests) :
+    lookup(manifest, local.sso_self_hosted_bypass_key, local.sso_empty_map)
+  ]...)
+
   sso_aud_exports = merge([
     for manifest in values(local.sso_manifests) :
     lookup(manifest, local.sso_aud_exports_key, local.sso_empty_map)

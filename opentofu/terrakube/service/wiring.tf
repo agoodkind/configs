@@ -14,8 +14,8 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
-module "sso_contracts" {
-  source = "../../modules/contracts/sso"
+module "sso_oidc_contracts" {
+  source = "../../modules/contracts/sso-oidc"
 }
 
 module "artifacts" {
@@ -41,7 +41,7 @@ module "cloudflared_connector" {
 
 locals {
   secrets_kv_mount             = module.secrets_contracts.kv_mount
-  admin_group                  = module.sso_contracts.admin_group
+  admin_group                  = module.sso_oidc_contracts.admin_group
   vault_role_id                = trimspace(var.vault_role_id)
   vault_secret_id              = trimspace(var.vault_secret_id)
   cloudflare_mesh_image        = module.artifacts.cloudflare_mesh_image

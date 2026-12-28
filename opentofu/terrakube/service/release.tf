@@ -1,4 +1,4 @@
-# This file defines PostgreSQL, OpenLDAP, Dex, nginx proxy, and Helm release resources that terrakube/service deploys inside namespace terrakube.
+# This file defines PostgreSQL, Dex, nginx proxy, and Helm release resources that terrakube/service deploys inside namespace terrakube.
 
 locals {
   k8s_api_endpoint     = "https://control-k8s.vmnet.collingwood.goodkind.io:6443"
@@ -28,10 +28,6 @@ locals {
   postgres_storage_gib = "10Gi"
   local_storage_class  = "local-path"
 
-  ldap_root  = "dc=terrakube,dc=internal"
-  ldap_user  = "cn=operator,ou=users,${local.ldap_root}"
-  ldap_admin = "cn=admin,${local.ldap_root}"
-
   database = {
     service  = "terrakube-postgres"
     port     = 5432
@@ -43,7 +39,6 @@ locals {
 
   images = {
     postgres    = "docker.io/library/postgres:19.0-bookworm@sha256:4883da92f5782327992f60b6ce96c4f20040c73bad8486cf8c40f9ed4c0b578b"
-    openldap    = "ghcr.io/genesary/openldap:2.7.2-debian-13@sha256:7989cf799434d550060292db696c17323cee5aff894d63ef0c9c68218a82ce33"
     dex         = "ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab"
     nginx       = "docker.io/library/nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8"
     valkey      = "docker.io/valkey/valkey:9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d"
@@ -294,133 +289,6 @@ resource "kubernetes_stateful_set_v1" "postgres" {
   ]
 }
 
-resource "kubernetes_service_v1" "openldap" {
-  metadata {
-    name      = "terrakube-openldap-service"
-    namespace = local.namespace
-  }
-
-  spec {
-    selector = {
-      app = "terrakube-openldap"
-    }
-
-    port {
-      name = "ldap"
-      port = 1389
-    }
-  }
-}
-
-resource "kubernetes_deployment_v1" "openldap" {
-  metadata {
-    name      = "terrakube-openldap"
-    namespace = local.namespace
-  }
-
-  spec {
-    replicas = 1
-
-    strategy {
-      type = "Recreate"
-    }
-
-    selector {
-      match_labels = {
-        app = "terrakube-openldap"
-      }
-    }
-
-    template {
-      metadata {
-        labels = {
-          app = "terrakube-openldap"
-        }
-        annotations = {
-          "terrakube.goodkind.io/credential-version" = local.secret_revision
-        }
-      }
-
-      spec {
-        automount_service_account_token = false
-
-        container {
-          name  = "openldap"
-          image = local.images.openldap
-
-          port {
-            name           = "ldap"
-            container_port = 1389
-          }
-
-          env {
-            name  = "LDAP_ROOT"
-            value = local.ldap_root
-          }
-
-          env {
-            name  = "LDAP_ADMIN_USERNAME"
-            value = "admin"
-          }
-
-          env {
-            name = "LDAP_ADMIN_PASSWORD"
-            value_from {
-              secret_key_ref {
-                name = "terrakube-ldap"
-                key  = "password"
-              }
-            }
-          }
-
-          env {
-            name  = "LDAP_SKIP_DEFAULT_TREE"
-            value = "yes"
-          }
-
-          env {
-            name  = "LDAP_ALLOW_ANON_BINDING"
-            value = "no"
-          }
-
-          env {
-            name  = "LDAP_CUSTOM_LDIF_DIR"
-            value = "/ldifs"
-          }
-
-          readiness_probe {
-            tcp_socket {
-              port = "ldap"
-            }
-          }
-
-          volume_mount {
-            name       = "ldif"
-            mount_path = "/ldifs"
-            read_only  = true
-          }
-        }
-
-        volume {
-          name = "ldif"
-          secret {
-            secret_name = "terrakube-ldap"
-            items {
-              key  = "local.ldif"
-              path = "local.ldif"
-            }
-          }
-        }
-      }
-    }
-  }
-
-  depends_on = [
-    kubernetes_secret_v1.terrakube,
-    kubernetes_service_v1.openldap,
-  ]
-}
-
 resource "kubernetes_service_v1" "dex" {
   metadata {
     name      = "terrakube-dex"
@@ -512,7 +380,6 @@ resource "kubernetes_deployment_v1" "dex" {
 
   depends_on = [
     kubernetes_secret_v1.terrakube,
-    kubernetes_deployment_v1.openldap,
     kubernetes_service_v1.dex,
   ]
 }
@@ -640,7 +507,6 @@ resource "helm_release" "terrakube" {
   depends_on = [
     kubernetes_secret_v1.terrakube,
     kubernetes_stateful_set_v1.postgres,
-    kubernetes_deployment_v1.openldap,
     kubernetes_deployment_v1.dex,
     kubernetes_deployment_v1.proxy,
   ]
