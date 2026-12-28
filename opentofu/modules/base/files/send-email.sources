@@ -1,5 +1,0 @@
-Types: deb
-URIs: https://apt.goodkind.io
-Suites: stable
-Components: main
-Signed-By: /usr/share/keyrings/send-email-archive-keyring.asc

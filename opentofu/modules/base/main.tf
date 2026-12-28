@@ -322,23 +322,23 @@ resource "pveguest_systemd_unit" "ssh" {
   depends_on = [pveguest_apt_packages.base]
 }
 
-resource "pveguest_file" "send_email_keyring" {
+resource "pveguest_file" "goodkind_apt_keyring" {
   node = var.node
   vmid = var.vmid
   kind = var.kind
 
-  path    = "/usr/share/keyrings/send-email-archive-keyring.asc"
-  content = file("${path.module}/files/send-email-archive-keyring.asc")
+  path    = "/usr/share/keyrings/goodkind-archive-keyring.asc"
+  content = file("${path.module}/files/goodkind-archive-keyring.asc")
   mode    = "0644"
 }
 
-resource "pveguest_file" "send_email_apt_source" {
+resource "pveguest_file" "goodkind_apt_source" {
   node = var.node
   vmid = var.vmid
   kind = var.kind
 
-  path    = "/etc/apt/sources.list.d/send-email.sources"
-  content = file("${path.module}/files/send-email.sources")
+  path    = "/etc/apt/sources.list.d/goodkind.sources"
+  content = file("${path.module}/files/goodkind.sources")
   mode    = "0644"
 }
 
@@ -350,8 +350,8 @@ resource "pveguest_apt_packages" "base" {
   packages = setunion(var.packages, local.kind_packages)
 
   depends_on = [
-    pveguest_file.send_email_keyring,
-    pveguest_file.send_email_apt_source,
+    pveguest_file.goodkind_apt_keyring,
+    pveguest_file.goodkind_apt_source,
   ]
 }
 
@@ -653,8 +653,8 @@ resource "pveguest_file" "revision" {
     pveguest_file.sshd_dropin,
     pveguest_file.sshd_tmpfiles,
     pveguest_systemd_unit.ssh,
-    pveguest_file.send_email_keyring,
-    pveguest_file.send_email_apt_source,
+    pveguest_file.goodkind_apt_keyring,
+    pveguest_file.goodkind_apt_source,
     pveguest_apt_packages.base,
     pveguest_file.rsyslog_local_time,
     pveguest_systemd_unit.rsyslog,
