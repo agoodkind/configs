@@ -139,6 +139,13 @@
           "shared_inputs": []
         },
         {
+          "name": "shared-google-workspace",
+          "root": "opentofu/shared/google-workspace",
+          "workspace_id": "98dc78f7-804f-4444-95e5-872de49c13d0",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "shared-send-email-apt",
           "root": "opentofu/shared/send-email-apt",
           "workspace_id": "75973656-4e95-4501-a839-666d3be275d2",

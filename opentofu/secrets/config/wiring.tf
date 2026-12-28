@@ -9,9 +9,8 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
-module "terrakube_contracts" {
-  source      = "../../modules/contracts/terrakube"
-  root_domain = module.contracts.root_domain
+module "sso_contracts" {
+  source = "../../modules/contracts/sso"
 }
 
 locals {
@@ -19,8 +18,10 @@ locals {
   kv_mount             = module.secrets_contracts.kv_mount
   vault_role_id        = trimspace(var.vault_role_id)
   vault_secret_id      = trimspace(var.vault_secret_id)
-  oidc_client_secret   = trimspace(ephemeral.vault_kv_secret_v2.dex_oidc_client_secret.data.value)
-  dex_issuer           = format(local.dex_issuer_format, module.terrakube_contracts.dashboard_hostname)
+  oidc_discovery_url   = trimspace(tostring(data.vault_kv_secret_v2.cloudflare_oidc_client.data.issuer_url))
+  oidc_client_id       = trimspace(tostring(data.vault_kv_secret_v2.cloudflare_oidc_client.data.client_id))
+  oidc_client_secret   = trimspace(tostring(data.vault_kv_secret_v2.cloudflare_oidc_client.data.client_secret))
+  admin_group          = module.sso_contracts.admin_group
 
   oidc_redirect_uris = [
     format(local.oidc_ui_callback_format, module.secrets_contracts.hostname),
