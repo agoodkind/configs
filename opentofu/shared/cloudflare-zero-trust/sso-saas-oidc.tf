@@ -20,7 +20,7 @@ locals {
   saas_scopes                = ["openid", "email", "profile", "groups"]
   saas_app_launcher_visible  = false
   saas_oidc_issuer_format    = "https://%s/cdn-cgi/access/sso/oidc/%s"
-  saas_secret_version        = 1
+  saas_secret_version        = 2
   saas_lookup_default        = null
 
   saas_grant_profiles = {
