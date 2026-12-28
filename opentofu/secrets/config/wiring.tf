@@ -32,7 +32,7 @@ locals {
   snapshot_policy_hcl = file(format(local.path_join_format, path.module, local.snapshot_policy_file))
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
-  access_files = setunion(fileset(local.access_root, local.access_yaml_glob), fileset(local.access_root, local.access_json_glob))
+  access_files = fileset(local.access_root, local.access_yaml_glob)
 
   access_configs = {
     for rel_path in local.access_files :

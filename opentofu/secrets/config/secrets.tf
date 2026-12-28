@@ -27,7 +27,6 @@ locals {
   oidc_cli_callback              = "http://localhost:8250/oidc/callback"
   access_root_relative           = "../.."
   access_yaml_glob               = "*/**/secrets-access.yaml"
-  access_json_glob               = "*/**/secrets-access.json"
   writers_key                    = "writers"
   empty_map                      = {}
   empty_list                     = []
