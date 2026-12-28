@@ -111,3 +111,14 @@ variable "snapshots_enabled" {
   description = "Enable scheduled embedded etcd snapshots and their S3 destination."
   type        = bool
 }
+
+variable "oidc" {
+  description = "Optional OpenID Connect authentication settings passed to kube-apiserver."
+  type = object({
+    issuer_url     = string
+    client_id      = string
+    username_claim = optional(string, "email")
+    groups_claim   = optional(string, "groups")
+  })
+  default = null
+}
