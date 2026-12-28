@@ -11,6 +11,9 @@ locals {
   rbac_role_kind                    = "Role"
   rbac_cluster_role_kind            = "ClusterRole"
   rbac_service_account_kind         = "ServiceAccount"
+  rbac_group_kind                   = "Group"
+  sso_cluster_admin_binding_name    = "sso-infra-admins-cluster-admin"
+  sso_cluster_admin_role_name       = "cluster-admin"
   auth_delegator_sa_key             = "auth_delegator_service_account"
   auth_delegator_binding_format     = "%s-auth-delegator"
   auth_delegator_cluster_role       = "system:auth-delegator"
@@ -103,6 +106,24 @@ resource "kubernetes_cluster_role_binding_v1" "auth_delegator" {
     kind      = local.rbac_service_account_kind
     name      = each.value.service_account
     namespace = lookup(local.tenant_namespace_names, each.key, local.lookup_default)
+  }
+}
+
+resource "kubernetes_cluster_role_binding_v1" "sso_cluster_admin" {
+  metadata {
+    name = local.sso_cluster_admin_binding_name
+  }
+
+  role_ref {
+    api_group = local.rbac_api_group
+    kind      = local.rbac_cluster_role_kind
+    name      = local.sso_cluster_admin_role_name
+  }
+
+  subject {
+    kind      = local.rbac_group_kind
+    name      = module.sso_contracts.admin_group
+    api_group = local.rbac_api_group
   }
 }
 

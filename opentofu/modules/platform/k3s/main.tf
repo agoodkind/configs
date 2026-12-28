@@ -6,18 +6,23 @@ terraform {
 }
 
 locals {
-  node_ip_key            = "node-ip"
-  cidr_separator         = ","
-  null_value             = null
-  server_key             = "server"
-  node_name_key          = "node-name"
-  token_file_key         = "token-file"
-  agent_token_path       = "/etc/rancher/k3s/agent-token"
-  ca_token_prefix_format = "K10%s::server:"
-  empty_token_prefix     = ""
-  node_taint_key         = "node-taint"
-  control_plane_taints   = ["node-role.kubernetes.io/control-plane=true:NoSchedule"]
-  zero_agents            = 0
+  node_ip_key               = "node-ip"
+  cidr_separator            = ","
+  null_value                = null
+  server_key                = "server"
+  node_name_key             = "node-name"
+  token_file_key            = "token-file"
+  agent_token_path          = "/etc/rancher/k3s/agent-token"
+  ca_token_prefix_format    = "K10%s::server:"
+  empty_token_prefix        = ""
+  node_taint_key            = "node-taint"
+  control_plane_taints      = ["node-role.kubernetes.io/control-plane=true:NoSchedule"]
+  kube_apiserver_arg_key    = "kube-apiserver-arg"
+  oidc_issuer_arg_format    = "oidc-issuer-url=%s"
+  oidc_client_id_arg_format = "oidc-client-id=%s"
+  oidc_username_arg_format  = "oidc-username-claim=%s"
+  oidc_groups_arg_format    = "oidc-groups-claim=%s"
+  zero_agents               = 0
 }
 
 module "runtime" {

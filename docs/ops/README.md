@@ -10,3 +10,4 @@ regression, and only then codify the change in git. Avoid bulk changes to the Va
 - [Configuration checks](infra/quality.md)
 - [Manage OpenBao secrets](infra/secrets.md)
 - [Infrastructure](infra/access.md)
+- [SSO and remote access runbooks](infra/sso-remote-access.md)

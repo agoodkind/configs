@@ -39,6 +39,16 @@ locals {
     "etcd-s3-region"              = try(var.snapshot.region, null)
   }
 
+  oidc_apiserver_args = {
+    for oidc in compact([try(var.oidc.issuer_url, local.null_value)]) :
+    local.kube_apiserver_arg_key => [
+      format(local.oidc_issuer_arg_format, var.oidc.issuer_url),
+      format(local.oidc_client_id_arg_format, var.oidc.client_id),
+      format(local.oidc_username_arg_format, var.oidc.username_claim),
+      format(local.oidc_groups_arg_format, var.oidc.groups_claim),
+    ]
+  }
+
   cluster_configurations = {
     for name, guest in var.servers : name => merge(
       { for key, value in { "cluster-init" = true } : key => value if name == local.initial_server_key },
@@ -70,6 +80,7 @@ locals {
         for key, value in { (local.node_taint_key) = local.control_plane_taints } : key => value
         if var.taint_control_plane && length(var.agents) > local.zero_agents
       },
+      local.oidc_apiserver_args,
     )
   }
 

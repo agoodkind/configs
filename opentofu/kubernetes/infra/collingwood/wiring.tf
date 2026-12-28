@@ -4,6 +4,10 @@ module "contracts" {
   source = "../../../modules/contracts/global"
 }
 
+module "sso_contracts" {
+  source = "../../../modules/contracts/sso-oidc"
+}
+
 module "site" {
   source      = "../../../sites/collingwood"
   root_domain = module.contracts.root_domain
