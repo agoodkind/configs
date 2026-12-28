@@ -62,13 +62,12 @@ variable "packages" {
     "htop",
     "jq",
     "locales",
-    "msmtp",
-    "msmtp-mta",
     "neovim",
     "net-tools",
     "openssh-server",
     "ripgrep",
     "rsyslog",
+    "send-email",
     "tcpdump",
     "tree",
     "tzdata",
@@ -117,6 +116,11 @@ variable "mail_relay" {
     password_version = number
   })
   default = null
+}
+
+variable "local_recipient" {
+  description = "Email address that sets LOCAL_RECIPIENT in /etc/send-email/mail.env."
+  type        = string
 }
 
 variable "scripts_updater_activation_run" {
@@ -310,12 +314,37 @@ resource "pveguest_systemd_unit" "ssh" {
   depends_on = [pveguest_apt_packages.base]
 }
 
+resource "pveguest_file" "send_email_keyring" {
+  node = var.node
+  vmid = var.vmid
+  kind = var.kind
+
+  path    = "/usr/share/keyrings/send-email-archive-keyring.asc"
+  content = file("${path.module}/files/send-email-archive-keyring.asc")
+  mode    = "0644"
+}
+
+resource "pveguest_file" "send_email_apt_source" {
+  node = var.node
+  vmid = var.vmid
+  kind = var.kind
+
+  path    = "/etc/apt/sources.list.d/send-email.sources"
+  content = file("${path.module}/files/send-email.sources")
+  mode    = "0644"
+}
+
 resource "pveguest_apt_packages" "base" {
   node = var.node
   vmid = var.vmid
   kind = var.kind
 
   packages = setunion(var.packages, local.kind_packages)
+
+  depends_on = [
+    pveguest_file.send_email_keyring,
+    pveguest_file.send_email_apt_source,
+  ]
 }
 
 resource "pveguest_file" "rsyslog_local_time" {
@@ -570,6 +599,18 @@ resource "pveguest_mail_relay" "smtp" {
   depends_on = [pveguest_apt_packages.base]
 }
 
+resource "pveguest_file" "mail_env" {
+  node = var.node
+  vmid = var.vmid
+  kind = var.kind
+
+  path = "/etc/send-email/mail.env"
+  content = templatefile("${path.module}/files/mail.env.tftpl", {
+    local_recipient = var.local_recipient
+  })
+  mode = "0644"
+}
+
 resource "pveguest_file" "revision" {
   node = var.node
   vmid = var.vmid
@@ -583,6 +624,8 @@ resource "pveguest_file" "revision" {
     pveguest_file.sshd_dropin,
     pveguest_file.sshd_tmpfiles,
     pveguest_systemd_unit.ssh,
+    pveguest_file.send_email_keyring,
+    pveguest_file.send_email_apt_source,
     pveguest_apt_packages.base,
     pveguest_file.rsyslog_local_time,
     pveguest_systemd_unit.rsyslog,
@@ -603,5 +646,6 @@ resource "pveguest_file" "revision" {
     pveguest_file.package_updater,
     pveguest_systemd_unit.package_updater_timer,
     pveguest_mail_relay.smtp,
+    pveguest_file.mail_env,
   ]
 }

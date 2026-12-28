@@ -134,6 +134,39 @@ module "vm" {
   }
 }
 
+module "base" {
+  source   = "../modules/base"
+  for_each = local.inventory.guests
+
+  node = local.host.name
+  vmid = each.value.vmid
+  kind = each.value.kind
+  name = each.key
+
+  public_keys                  = local.guest_public_keys
+  authorized_key_lines         = local.guest_authorized_keys
+  restricted_key_lines         = local.guest_restricted_keys
+  networkd_wait_online_enabled = lookup(local.guest_wait_online_by_kind, each.value.kind, local.guest_wait_online_default)
+  timezone                     = local.guest_timezone
+  login_dir                    = module.contracts.shared_vars.login_dir
+  local_recipient              = local.mail_local_recipient
+  revision                     = module.contracts.shared_vars.guest_prep_revision
+  revision_file                = module.contracts.shared_vars.guest_prep_revision_file
+
+  mail_relay = {
+    username         = each.value.mail_username
+    host             = module.contracts.shared_vars.smtp_host
+    port             = tonumber(module.contracts.shared_vars.smtp_port)
+    from             = each.value.mail_from
+    password_version = local.guest_password_version
+  }
+
+  scripts_updater_activation_run           = local.guest_updater_run
+  scripts_updater_randomized_delay_seconds = local.guest_updater_delay
+
+  depends_on = [pveguest_network_interface.eth0, module.vm]
+}
+
 locals {
   secrets_kv_mount         = module.secrets_contracts.kv_mount
   vault_role_id            = trimspace(var.vault_role_id)

@@ -1,31 +1,15 @@
-module "base" {
-  source   = "../modules/base"
-  for_each = local.inventory.guests
+# This file defines literal guest base configuration settings that vp6670 passes to shared base modules.
 
-  node = local.host.name
-  vmid = each.value.vmid
-  kind = each.value.kind
-  name = each.key
-
-  public_keys                  = []
-  authorized_key_lines         = []
-  restricted_key_lines         = []
-  networkd_wait_online_enabled = each.value.kind == "lxc" ? false : null
-  timezone                     = "America/Los_Angeles"
-  login_dir                    = module.contracts.shared_vars.login_dir
-  revision                     = module.contracts.shared_vars.guest_prep_revision
-  revision_file                = module.contracts.shared_vars.guest_prep_revision_file
-
-  mail_relay = {
-    username         = each.value.mail_username
-    host             = module.contracts.shared_vars.smtp_host
-    port             = tonumber(module.contracts.shared_vars.smtp_port)
-    from             = each.value.mail_from
-    password_version = 1
+locals {
+  guest_public_keys         = []
+  guest_authorized_keys     = []
+  guest_restricted_keys     = []
+  guest_timezone            = "America/Los_Angeles"
+  guest_password_version    = 1
+  guest_updater_run         = true
+  guest_updater_delay       = 300
+  guest_wait_online_default = null
+  guest_wait_online_by_kind = {
+    lxc = false
   }
-
-  scripts_updater_activation_run           = true
-  scripts_updater_randomized_delay_seconds = 300
-
-  depends_on = [pveguest_network_interface.eth0, module.vm]
 }
