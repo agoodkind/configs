@@ -20,4 +20,9 @@ locals {
   vault_role_id            = trimspace(var.vault_role_id)
   vault_secret_id          = trimspace(var.vault_secret_id)
   cloudflare_waf_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_goodkind_io_waf_api_token.data.value))
+  openbao_api_expression = format(
+    local.openbao_api_expression_format,
+    module.secrets_contracts.hostname,
+    local.openbao_api_path_prefix,
+  )
 }
