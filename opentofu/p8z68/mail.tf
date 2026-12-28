@@ -13,3 +13,12 @@ provider "linux" {
     private_key = local.deployment_ssh_key
   }
 }
+
+provider "goodkind-linux" {
+  ssh = {
+    host        = module.inventory.host.management_ipv6
+    host_key    = module.inventory.host.ssh_host_key
+    agent       = false
+    private_key = local.deployment_ssh_key
+  }
+}
