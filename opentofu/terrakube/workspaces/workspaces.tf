@@ -81,24 +81,6 @@ locals {
       secrets_access = true
       description    = "SeaweedFS S3 storage services in Collingwood (vp6670 and r640)"
     }
-    seaweedfs-prod = {
-      folder         = "/opentofu/seaweedfs/prod"
-      token_version  = 1
-      secrets_access = true
-      description    = "SeaweedFS S3 storage service on vp6670"
-    }
-    seaweedfs-qa = {
-      folder         = "/opentofu/seaweedfs/qa"
-      token_version  = 1
-      secrets_access = true
-      description    = "SeaweedFS S3 storage service on p8z68"
-    }
-    seaweedfs-r640 = {
-      folder         = "/opentofu/seaweedfs/r640"
-      token_version  = 1
-      secrets_access = true
-      description    = "SeaweedFS S3 cold storage service on r640"
-    }
     seaweedfs-suburban = {
       folder         = "/opentofu/seaweedfs/suburban"
       token_version  = 1

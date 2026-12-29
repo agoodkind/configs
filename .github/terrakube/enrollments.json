@@ -90,27 +90,6 @@
           "shared_inputs": []
         },
         {
-          "name": "seaweedfs-prod",
-          "root": "opentofu/seaweedfs/prod",
-          "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
-          "enabled": true,
-          "shared_inputs": []
-        },
-        {
-          "name": "seaweedfs-qa",
-          "root": "opentofu/seaweedfs/qa",
-          "workspace_id": "89b5e168-6d78-42eb-abca-bd03916b2de4",
-          "enabled": true,
-          "shared_inputs": []
-        },
-        {
-          "name": "seaweedfs-r640",
-          "root": "opentofu/seaweedfs/r640",
-          "workspace_id": "fc7e78c1-96eb-41bd-9ddf-5d7b3ebecdec",
-          "enabled": true,
-          "shared_inputs": []
-        },
-        {
           "name": "seaweedfs-suburban",
           "root": "opentofu/seaweedfs/suburban",
           "workspace_id": "c25aef15-0395-48ab-a5e5-297db01a1c4a",
