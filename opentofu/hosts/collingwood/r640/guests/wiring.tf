@@ -38,6 +38,8 @@ locals {
       ipv6_gateway    = local.host.guest_ipv6_gateway
       hostname        = lookup(local.hostnames, name, local.guest_null)
       mac             = format(local.guest_formats.mac, local.mac_prefix, lookup(local.mac_suffixes, name, local.guest_null))
+      vf_driver       = lookup(local.vf_drivers, guest.kind, local.guest_null)
+      vf_link         = local.guest_null
       network_snippet = lookup({ (local.guest_kinds.qemu) = format(local.guest_formats.network_snippet, name) }, guest.kind, local.guest_null)
       mail_username   = format(local.guest_formats.mail_user, replace(lookup(local.hostnames, name, local.guest_null), local.guest_formats.dot, local.guest_formats.dash))
       mail_from       = format(local.guest_formats.mail_from, name, local.host.domain)

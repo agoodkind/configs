@@ -66,7 +66,7 @@ resource "proxmox_virtual_environment_container" "guest" {
 
   network_interface {
     name        = local.guest_host.lxc_interface
-    bridge      = each.value.bridge
+    bridge      = lookup(each.value, "bridge", local.lookup_default)
     mac_address = each.value.mac
   }
 

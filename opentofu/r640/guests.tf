@@ -12,7 +12,6 @@ locals {
   empty_data_disks                         = {}
   lookup_default                           = null
   vm_cloud_image                           = null
-  vm_pci_mapping                           = null
   vm_packages                              = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
   guest_public_keys                        = []
   guest_authorized_key_lines               = []

@@ -19,16 +19,17 @@ locals {
   }
 
   guests = {
-    tack-k3s-4    = { kind = "qemu", vmid = 141, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", bridge = "vmbr0", pool = "kubernetes" }
-    tack-k3s-5    = { kind = "qemu", vmid = 142, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", bridge = "vmbr0", pool = "kubernetes" }
-    tack-k3s-6    = { kind = "qemu", vmid = 143, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", bridge = "vmbr0", pool = "kubernetes" }
-    storage-k3s-1 = { kind = "qemu", vmid = 144, cores = 2, memory_mib = 4096, disk_gib = 40, datastore_id = "ssd-warm", bridge = "vmbr0", pool = "storage" }
-    storage-k3s-2 = { kind = "qemu", vmid = 145, cores = 2, memory_mib = 4096, disk_gib = 40, datastore_id = "ssd-warm", bridge = "vmbr0", pool = "storage" }
+    tack-k3s-4    = { kind = "qemu", vmid = 141, guest_port = "eno1np0", vf = 0, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", pool = "kubernetes" }
+    tack-k3s-5    = { kind = "qemu", vmid = 142, guest_port = "eno1np0", vf = 1, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", pool = "kubernetes" }
+    tack-k3s-6    = { kind = "qemu", vmid = 143, guest_port = "eno2np1", vf = 0, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", pool = "kubernetes" }
+    storage-k3s-1 = { kind = "qemu", vmid = 144, guest_port = "eno1np0", vf = 2, cores = 2, memory_mib = 4096, disk_gib = 40, datastore_id = "ssd-warm", pool = "storage" }
+    storage-k3s-2 = { kind = "qemu", vmid = 145, guest_port = "eno2np1", vf = 1, cores = 2, memory_mib = 4096, disk_gib = 40, datastore_id = "ssd-warm", pool = "storage" }
   }
 
   mac_prefix       = "bc:24:11:00"
   lxc_interface    = "eth0"
   proxmox_api_port = 8006
+  vf_drivers       = { qemu = "vfio-pci" }
   guest_kinds      = { lxc = "lxc", qemu = "qemu" }
   guest_null       = null
   guest_formats = {
