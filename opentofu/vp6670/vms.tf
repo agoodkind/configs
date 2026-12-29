@@ -57,21 +57,7 @@ resource "proxmox_virtual_environment_file" "vm_network" {
 
   source_raw {
     file_name = each.value.network_snippet
-    data = yamlencode({
-      version  = 2
-      renderer = "networkd"
-      ethernets = {
-        eth0 = {
-          match       = { macaddress = each.value.mac }
-          set-name    = "eth0"
-          dhcp4       = false
-          accept-ra   = true
-          addresses   = [each.value.ipv4_cidr, each.value.cidr]
-          routes      = [{ to = "default", via = each.value.ipv4_gateway }]
-          nameservers = { addresses = local.host.dns_servers }
-        }
-      }
-    })
+    data      = each.value.netplan_yaml
   }
 }
 
@@ -86,9 +72,9 @@ resource "pveguest_network_interface" "vm_eth0" {
   phase       = "active"
   dhcp4       = false
   slaac       = true
-  addresses   = [each.value.ipv4_cidr, each.value.cidr]
+  addresses   = each.value.netplan_addresses
   gateway4    = each.value.ipv4_gateway
-  dns_servers = local.host.dns_servers
+  dns_servers = each.value.dns_servers
   depends_on  = [module.vm]
 }
 

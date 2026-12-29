@@ -16,32 +16,89 @@ locals {
     )
   }
   ipv4_addresses = {
-    for name, guest in local.guests : name => cidrhost(local.host.guest_ipv4_cidr, guest.vmid)
+    for name, guest in local.guests : name => lookup(
+      { (local.ipv6_only_false_key) = cidrhost(local.host.guest_ipv4_cidr, guest.vmid) },
+      tostring(guest.ipv6_only),
+      local.guest_null,
+    )
+  }
+  ipv4_cidrs = {
+    for name, guest in local.guests : name => lookup(
+      { (local.ipv6_only_false_key) = format(local.guest_formats.cidr, cidrhost(local.host.guest_ipv4_cidr, guest.vmid), local.host.guest_ipv4_prefix_length) },
+      tostring(guest.ipv6_only),
+      local.guest_null,
+    )
+  }
+  ipv4_gateways = {
+    for name, guest in local.guests : name => lookup(
+      { (local.ipv6_only_false_key) = local.host.guest_ipv4_gateway },
+      tostring(guest.ipv6_only),
+      local.guest_null,
+    )
+  }
+  dns_servers_by_mode = {
+    (local.ipv6_only_false_key) = local.host.dns_servers
+    (local.ipv6_only_true_key)  = local.host.dns64_servers
   }
   addresses = {
     for name, guest in local.guests : name => format(local.guest_formats.address, local.host.guest_prefix, guest.vmid)
   }
+  cidrs = {
+    for name, guest in local.guests : name => format(local.guest_formats.cidr, lookup(local.addresses, name, local.guest_null), local.host.guest_prefix_length)
+  }
   hostnames = {
     for name, guest in local.guests : name => format(local.guest_formats.hostname, name, local.guest_domain)
+  }
+  netplan_addresses = {
+    for name, guest in local.guests : name => compact([
+      lookup(local.ipv4_cidrs, name, local.guest_null),
+      lookup(local.cidrs, name, local.guest_null),
+    ])
+  }
+  netplan_yamls = {
+    for name, guest in local.guests : name => yamlencode({
+      version  = local.netplan_version
+      renderer = local.netplan_renderer
+      ethernets = {
+        (local.netplan_interface) = merge(
+          {
+            match       = { macaddress = format(local.guest_formats.mac, local.mac_prefix, lookup(local.mac_suffixes, name, local.guest_null)) }
+            set-name    = local.netplan_interface
+            dhcp4       = local.netplan_dhcp4
+            accept-ra   = local.netplan_accept_ra
+            addresses   = lookup(local.netplan_addresses, name, [])
+            nameservers = { addresses = lookup(local.dns_servers_by_mode, tostring(guest.ipv6_only), local.host.dns_servers) }
+          },
+          {
+            for gateway in compact([lookup(local.ipv4_gateways, name, local.guest_null)]) :
+            local.netplan_routes_key => [{ to = local.netplan_default_route, via = gateway }]
+          },
+        )
+      }
+    })
   }
 
   derived = {
     for name, guest in local.guests : name => merge(guest, {
-      name            = name
-      node            = local.host.name
-      import_id       = format(local.guest_formats.import_id, local.host.name, guest.vmid)
-      ipv4_address    = local.ipv4_addresses[name]
-      ipv4_cidr       = format(local.guest_formats.cidr, local.ipv4_addresses[name], local.host.guest_ipv4_prefix_length)
-      ipv4_gateway    = local.host.guest_ipv4_gateway
-      address         = local.addresses[name]
-      cidr            = format(local.guest_formats.cidr, local.addresses[name], local.host.guest_prefix_length)
-      hostname        = local.hostnames[name]
-      mac             = format(local.guest_formats.mac, local.mac_prefix, local.mac_suffixes[name])
-      vf_driver       = lookup(local.vf_drivers, guest.kind, local.guest_null)
-      vf_link         = local.guest_null
-      network_snippet = lookup({ (local.guest_kinds.qemu) = format(local.guest_formats.network_snippet, name) }, guest.kind, local.guest_null)
-      mail_username   = format(local.guest_formats.mail_user, replace(local.hostnames[name], local.guest_formats.dot, local.guest_formats.dash))
-      mail_from       = format(local.guest_formats.mail_from, name, local.host.domain)
+      name              = name
+      node              = local.host.name
+      import_id         = format(local.guest_formats.import_id, local.host.name, guest.vmid)
+      ipv4_address      = lookup(local.ipv4_addresses, name, local.guest_null)
+      ipv4_cidr         = lookup(local.ipv4_cidrs, name, local.guest_null)
+      ipv4_gateway      = lookup(local.ipv4_gateways, name, local.guest_null)
+      wait_for_ipv4     = lookup(local.wait_for_ipv4_by_mode, tostring(guest.ipv6_only), local.default_wait_for_ipv4)
+      dns_servers       = lookup(local.dns_servers_by_mode, tostring(guest.ipv6_only), local.host.dns_servers)
+      netplan_addresses = lookup(local.netplan_addresses, name, [])
+      netplan_yaml      = lookup(local.netplan_yamls, name, local.guest_null)
+      address           = lookup(local.addresses, name, local.guest_null)
+      cidr              = lookup(local.cidrs, name, local.guest_null)
+      hostname          = lookup(local.hostnames, name, local.guest_null)
+      mac               = format(local.guest_formats.mac, local.mac_prefix, lookup(local.mac_suffixes, name, local.guest_null))
+      vf_driver         = lookup(local.vf_drivers, guest.kind, local.guest_null)
+      vf_link           = local.guest_null
+      network_snippet   = lookup({ (local.guest_kinds.qemu) = format(local.guest_formats.network_snippet, name) }, guest.kind, local.guest_null)
+      mail_username     = format(local.guest_formats.mail_user, replace(lookup(local.hostnames, name, local.guest_null), local.guest_formats.dot, local.guest_formats.dash))
+      mail_from         = format(local.guest_formats.mail_from, name, local.host.domain)
     })
   }
   qemu = { for name, guest in local.derived : name => guest if guest.kind == local.guest_kinds.qemu }
