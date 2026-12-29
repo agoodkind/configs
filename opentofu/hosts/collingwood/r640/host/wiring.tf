@@ -7,6 +7,14 @@ locals {
   management_fqdn   = format(local.host_formats.fqdn, local.host.name, local.management_domain)
   public_pve_fqdn   = format(local.host_formats.public_pve_fqdn, local.global_id, local.host.domain)
   public_idrac_fqdn = format(local.host_formats.public_idrac_fqdn, local.global_id, local.host.domain)
+  guest_port_sysctls = {
+    for port in local.host.guest_ports :
+    format(local.host_formats.guest_port_sysctl_key, port) => {
+      name  = format(local.host_formats.guest_port_sys, port)
+      value = local.host_sysctl_defaults.enabled
+      file  = format(local.host_formats.guest_port_cfg, local.host.name, port)
+    }
+  }
 }
 
 output "name" {
@@ -93,6 +101,14 @@ output "dns_servers" {
   value = local.host.dns_servers
 }
 
+output "guest_ports" {
+  value = local.host.guest_ports
+}
+
+output "guest_port_vfs" {
+  value = local.host.guest_port_vfs
+}
+
 output "hosts_entries" {
   value = {
     ipv4 = {
@@ -107,7 +123,7 @@ output "hosts_entries" {
 }
 
 output "sysctls" {
-  value = {
+  value = merge(local.guest_port_sysctls, {
     ipv4_forwarding = {
       name  = local.host_sysctl_defaults.ipv4_forwarding
       value = local.host_sysctl_defaults.disabled
@@ -118,5 +134,5 @@ output "sysctls" {
       value = local.host_sysctl_defaults.disabled
       file  = format(local.host_formats.ipv6_fwd_cfg, local.host.name)
     }
-  }
+  })
 }

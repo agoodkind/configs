@@ -44,9 +44,19 @@ module "network_access" {
   automation_user   = local.automation_user
   automation_tokens = local.automation_tokens
   ethernet_interfaces = {
-    (local.host.name) = [local.host.management_interface]
+    (local.host.name) = concat([local.host.management_interface], local.host.guest_ports)
   }
   dns_node = local.host.name
+
+  depends_on = [module.overlay]
+}
+
+module "overlay_sriov" {
+  source = "../modules/overlay/sriov"
+
+  providers = {
+    proxmox = proxmox.access
+  }
 
   depends_on = [module.overlay]
 }
