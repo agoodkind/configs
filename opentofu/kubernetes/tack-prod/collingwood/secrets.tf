@@ -3,7 +3,6 @@
 locals {
   proxmox_api_token_path                = "proxmox_vp6670/opentofu-pool-kubernetes-token"
   proxmox_r640_api_token_path           = "proxmox_r640/opentofu-pool-kubernetes-token"
-  proxmox_storage_api_token_path        = "proxmox_vp6670/opentofu-pool-storage-token"
   s3_access_key_path                    = "seaweedfs_prod/s3-access-key"
   s3_secret_key_path                    = "seaweedfs_prod/s3-secret-key"
   k3s_server_token_path                 = "kubernetes_tack_prod_collingwood/k3s-server-token"
@@ -21,11 +20,6 @@ ephemeral "vault_kv_secret_v2" "proxmox_api_token" {
 ephemeral "vault_kv_secret_v2" "proxmox_r640_api_token" {
   mount = local.secrets_kv_mount
   name  = local.proxmox_r640_api_token_path
-}
-
-ephemeral "vault_kv_secret_v2" "proxmox_storage_api_token" {
-  mount = local.secrets_kv_mount
-  name  = local.proxmox_storage_api_token_path
 }
 
 ephemeral "vault_kv_secret_v2" "s3_access_key" {
