@@ -37,6 +37,7 @@ module "k3s" {
   server_token_version         = local.k3s_server_token_version
   registry_credentials         = local.k3s_registry_credentials
   registry_credentials_version = local.k3s_registry_credentials_version
+  oidc                         = local.k3s_oidc
 }
 
 locals {

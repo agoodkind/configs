@@ -13,6 +13,13 @@
       "repository": "agoodkind/configs",
       "deployments": [
         {
+          "name": "idrac-proxy-service",
+          "root": "opentofu/idrac-proxy/service",
+          "workspace_id": "b3704273-52ec-40a8-a0dd-953c9dcb4ef3",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "kubernetes-infra-collingwood",
           "root": "opentofu/kubernetes/infra/collingwood",
           "workspace_id": "cf866602-77da-4694-b448-cd0d5bc6285f",
@@ -76,6 +83,13 @@
           "shared_inputs": []
         },
         {
+          "name": "seaweedfs-collingwood",
+          "root": "opentofu/seaweedfs/collingwood",
+          "workspace_id": "0d3fbee7-2da1-402c-ae43-b727eac111d9",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "seaweedfs-prod",
           "root": "opentofu/seaweedfs/prod",
           "workspace_id": "dddf86e2-3eef-4304-86bf-50e05c7dac05",
@@ -93,6 +107,13 @@
           "name": "seaweedfs-r640",
           "root": "opentofu/seaweedfs/r640",
           "workspace_id": "fc7e78c1-96eb-41bd-9ddf-5d7b3ebecdec",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "seaweedfs-suburban",
+          "root": "opentofu/seaweedfs/suburban",
+          "workspace_id": "c25aef15-0395-48ab-a5e5-297db01a1c4a",
           "enabled": true,
           "shared_inputs": []
         },

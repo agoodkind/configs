@@ -27,6 +27,11 @@ locals {
   k3s_registry_username            = "agoodkind"
   k3s_registry_credentials_version = 1
 
+  k3s_oidc = {
+    issuer_url = "https://goodkind-io.cloudflareaccess.com/cdn-cgi/access/sso/oidc/ef6c3257853353b5ad5b49edd03256caf2b17606e55143ba04d8d904a1eaea78"
+    client_id  = "ef6c3257853353b5ad5b49edd03256caf2b17606e55143ba04d8d904a1eaea78"
+  }
+
   control_plane_taint_key    = "node-role.kubernetes.io/control-plane"
   control_plane_taint_value  = "true"
   control_plane_taint_effect = "NoSchedule"
