@@ -9,6 +9,17 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "site" {
+  source      = "../../sites/collingwood"
+  root_domain = module.contracts.root_domain
+}
+
+module "cluster_contract" {
+  source = "../../modules/contracts/kubernetes/storage/collingwood"
+
+  vmnet_domain = module.site.networks.vmnet.domain
+}
+
 module "vp6670_inventory" {
   source = "../../hosts/collingwood/vp6670/guests"
 }
@@ -27,13 +38,14 @@ module "seaweedfs" {
 }
 
 locals {
-  secrets_kv_mount = module.secrets_contracts.kv_mount
-  vault_role_id    = trimspace(var.vault_role_id)
-  vault_secret_id  = trimspace(var.vault_secret_id)
-  vp6670_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.vp6670_api_token.data.value))
-  r640_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.r640_api_token.data.value))
-  vp6670_host      = module.vp6670_inventory.host
-  r640_host        = module.r640_inventory.host
+  secrets_kv_mount   = module.secrets_contracts.kv_mount
+  vault_role_id      = trimspace(var.vault_role_id)
+  vault_secret_id    = trimspace(var.vault_secret_id)
+  vp6670_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.vp6670_api_token.data.value))
+  r640_api_token     = trimspace(tostring(ephemeral.vault_kv_secret_v2.r640_api_token.data.value))
+  k8s_deployer_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
+  vp6670_host        = module.vp6670_inventory.host
+  r640_host          = module.r640_inventory.host
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
   access_files = fileset(local.access_root, local.access_manifest_glob)
@@ -59,6 +71,24 @@ locals {
       actions    = lookup(local.discovered_identities, name, local.lookup_default).actions
     }
   ]
+
+  s3_config_json = jsonencode({
+    identities = [
+      for identity in local.s3_identities : {
+        name = identity.name
+        credentials = [
+          {
+            accessKey = identity.access_key
+            secretKey = identity.secret_key
+          }
+        ]
+        actions = identity.actions
+      }
+    ]
+  })
+
+  seaweedfs_master_tolerations_yaml = yamlencode(local.seaweedfs_master_tolerations)
+  k8s_s3_config_version_string      = tostring(local.k8s_s3_config_version)
 
   pveguest_nodes = {
     (local.vp6670_host.name) = {
