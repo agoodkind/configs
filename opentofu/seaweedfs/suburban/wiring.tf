@@ -28,7 +28,7 @@ locals {
   vault_secret_id         = trimspace(var.vault_secret_id)
   proxmox_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
   host                    = module.inventory.host
-  seaweedfs               = module.inventory.guests.seaweedfs
+  seaweedfs               = lookup(module.inventory.guests, local.seaweedfs_guest_name, local.lookup_default)
   state_directory_content = file(format(local.path_join_format, path.module, local.state_directory_file))
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
