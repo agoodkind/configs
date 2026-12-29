@@ -89,6 +89,11 @@ locals {
       role_id   = "ScopedEthernet"
       propagate = false
     }
+    eth_enp2s0f1np1 = {
+      path      = "/nodes/vp6670/network/enp2s0f1np1"
+      role_id   = "ScopedEthernet"
+      propagate = false
+    }
     eth_enp4s0 = {
       path      = "/nodes/vp6670/network/enp4s0"
       role_id   = "ScopedEthernet"
@@ -134,6 +139,11 @@ locals {
         }
         eth_enp2s0f0np0 = {
           path      = "/nodes/vp6670/network/enp2s0f0np0"
+          role_id   = "ScopedEthernet"
+          propagate = false
+        }
+        eth_enp2s0f1np1 = {
+          path      = "/nodes/vp6670/network/enp2s0f1np1"
           role_id   = "ScopedEthernet"
           propagate = false
         }
