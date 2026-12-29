@@ -16,10 +16,10 @@ locals {
   }
 
   guests = {
-    tack-k3s-1    = { kind = "qemu", vmid = 124, vf = 0, cores = 4, memory_mib = 14336, disk_gib = 120, pool = "kubernetes" }
-    tack-k3s-2    = { kind = "qemu", vmid = 127, vf = 9, cores = 4, memory_mib = 14336, disk_gib = 120, pool = "kubernetes" }
-    tack-k3s-3    = { kind = "qemu", vmid = 128, vf = 1, cores = 4, memory_mib = 14336, disk_gib = 120, pool = "kubernetes" }
-    storage-k3s-3 = { kind = "qemu", vmid = 132, vf = 14, cores = 2, memory_mib = 2048, disk_gib = 20, pool = "storage" }
+    tack-k3s-1    = { kind = "qemu", vmid = 124, guest_port = "enp2s0f0np0", vf = 0, cores = 4, memory_mib = 14336, disk_gib = 120, pool = "kubernetes" }
+    tack-k3s-2    = { kind = "qemu", vmid = 127, guest_port = "enp2s0f0np0", vf = 9, cores = 4, memory_mib = 14336, disk_gib = 120, pool = "kubernetes" }
+    tack-k3s-3    = { kind = "qemu", vmid = 128, guest_port = "enp2s0f1np1", vf = 1, cores = 4, memory_mib = 14336, disk_gib = 120, pool = "kubernetes" }
+    storage-k3s-3 = { kind = "qemu", vmid = 132, guest_port = "enp2s0f1np1", vf = 14, cores = 2, memory_mib = 2048, disk_gib = 20, pool = "storage" }
   }
 
   mac_prefix       = "bc:24:11:00"
