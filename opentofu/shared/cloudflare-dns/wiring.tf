@@ -61,7 +61,33 @@ locals {
   cloudflare_silver_dns_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_silver_flare_dns_api_token.data.value))
   cloudflare_tack_dns_api_token     = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_tack_dns_api_token.data.value))
   cloudflare_tunnel_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_tunnel_api_token.data.value))
-  vp6670_guests                     = merge(module.vp6670.guests, module.vp6670_infra.guests)
+  vp6670_guests = {
+    for name, guest in merge(module.vp6670.guests, module.vp6670_infra.guests) :
+    name => guest
+    if !contains(local.excluded_vp6670_guest_dns, name)
+  }
+  p8z68_guests = {
+    for name, guest in module.p8z68.guests :
+    name => guest
+    if !contains(local.excluded_p8z68_guest_dns, name)
+  }
+  seaweedfs_collingwood_hostname = format(
+    local.seaweedfs_dns_format,
+    local.seaweedfs_collingwood_prefix,
+    module.collingwood.networks.vmnet.domain,
+  )
+  seaweedfs_collingwood_nodes = {
+    storage-k3s-1 = module.r640.guests.storage-k3s-1
+    storage-k3s-2 = module.r640.guests.storage-k3s-2
+  }
+  seaweedfs_suburban_hostname = format(
+    local.seaweedfs_dns_format,
+    local.seaweedfs_suburban_prefix,
+    module.suburban.networks.vmnet.domain,
+  )
+  seaweedfs_suburban_nodes = {
+    storage-qa-k3s-1 = module.p8z68.guests.storage-qa-k3s-1
+  }
   infra_collingwood_k3s_flat_hostname = format(
     local.infra_collingwood_k3s_format,
     local.infra_collingwood_k3s_flat_prefix,
