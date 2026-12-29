@@ -19,6 +19,18 @@ locals {
       folder      = "/opentofu/kubernetes/infra/collingwood"
       description = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
     }
+    kubernetes-storage-collingwood = {
+      folder         = "/opentofu/kubernetes/storage/collingwood"
+      token_version  = 1
+      secrets_access = true
+      description    = "Collingwood dedicated storage K3s cluster for SeaweedFS"
+    }
+    kubernetes-storage-suburban = {
+      folder         = "/opentofu/kubernetes/storage/suburban"
+      token_version  = 1
+      secrets_access = true
+      description    = "Suburban dedicated storage K3s cluster for SeaweedFS"
+    }
     kubernetes-tack-prod-collingwood = {
       folder         = "/opentofu/kubernetes/tack-prod/collingwood"
       token_version  = 2
