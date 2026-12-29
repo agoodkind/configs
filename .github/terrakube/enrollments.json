@@ -17,14 +17,24 @@
           "root": "opentofu/idrac-proxy/service",
           "workspace_id": "b3704273-52ec-40a8-a0dd-953c9dcb4ef3",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "kubernetes-infra-collingwood",
+            "secrets-config",
+            "shared-cloudflare-tokens",
+            "shared-cloudflare-zero-trust"
+          ]
         },
         {
           "name": "kubernetes-infra-collingwood",
           "root": "opentofu/kubernetes/infra/collingwood",
           "workspace_id": "cf866602-77da-4694-b448-cd0d5bc6285f",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "proxmox-access-vp6670",
+            "vp6670-infra"
+          ]
         },
         {
           "name": "kubernetes-storage-collingwood",
@@ -45,14 +55,26 @@
           "root": "opentofu/kubernetes/tack-prod/collingwood",
           "workspace_id": "7ef29eca-ade5-4687-8ebc-7c819844e482",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "proxmox-access-r640",
+            "proxmox-access-vp6670",
+            "r640",
+            "seaweedfs-collingwood",
+            "vp6670"
+          ]
         },
         {
           "name": "kubernetes-tack-qa-suburban",
           "root": "opentofu/kubernetes/tack-qa/suburban",
           "workspace_id": "b0f8c30f-5ad7-445c-86a6-5f91e079889f",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "p8z68",
+            "proxmox-access-p8z68",
+            "seaweedfs-suburban"
+          ]
         },
         {
           "name": "p8z68",
@@ -101,91 +123,140 @@
           "root": "opentofu/seaweedfs/collingwood",
           "workspace_id": "0d3fbee7-2da1-402c-ae43-b727eac111d9",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "proxmox-access-r640",
+            "proxmox-access-vp6670",
+            "r640",
+            "secrets-config",
+            "vp6670"
+          ]
         },
         {
           "name": "seaweedfs-suburban",
           "root": "opentofu/seaweedfs/suburban",
           "workspace_id": "c25aef15-0395-48ab-a5e5-297db01a1c4a",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "p8z68",
+            "proxmox-access-p8z68",
+            "secrets-config"
+          ]
         },
         {
           "name": "secrets-config",
           "root": "opentofu/secrets/config",
           "workspace_id": "8ce9ceeb-65f2-4a20-8c6c-4d0846d6137e",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-service"
+          ]
         },
         {
           "name": "secrets-service",
           "root": "opentofu/secrets/service",
           "workspace_id": "bdcc1e1e-ff00-4b3f-ab3c-56bd99241ed8",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "kubernetes-infra-collingwood"
+          ]
         },
         {
           "name": "shared-apt",
           "root": "opentofu/shared/apt",
           "workspace_id": "ea55dbbf-c94b-4c6b-ae01-10c5dfe8fa45",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "shared-cloudflare-dns",
           "root": "opentofu/shared/cloudflare-dns",
           "workspace_id": "0650a31f-81c2-4e9d-a161-6cafe8dfd3d4",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "shared-cloudflare-tokens",
           "root": "opentofu/shared/cloudflare-tokens",
           "workspace_id": "d5edb3d7-db77-4dc5-b6e2-f05da26024d7",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "shared-cloudflare-waf",
           "root": "opentofu/shared/cloudflare-waf",
           "workspace_id": "a3b52e9a-c2b2-4714-9647-03078d12bf55",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "shared-cloudflare-zero-trust",
           "root": "opentofu/shared/cloudflare-zero-trust",
           "workspace_id": "252a0d38-c03c-49b5-ac2b-91a4a7a45f59",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "shared-google-workspace",
           "root": "opentofu/shared/google-workspace",
           "workspace_id": "98dc78f7-804f-4444-95e5-872de49c13d0",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "shared-send-email-apt",
           "root": "opentofu/shared/send-email-apt",
           "workspace_id": "75973656-4e95-4501-a839-666d3be275d2",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config"
+          ]
         },
         {
           "name": "terrakube-service",
           "root": "opentofu/terrakube/service",
           "workspace_id": "95060ea7-46d9-45db-8a42-e128639e8545",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "kubernetes-infra-collingwood",
+            "secrets-config",
+            "shared-cloudflare-tokens",
+            "shared-cloudflare-zero-trust"
+          ]
         },
         {
           "name": "terrakube-workspaces",
           "root": "opentofu/terrakube/workspaces",
           "workspace_id": "e6a3ba37-9a7a-4ca9-b65d-417c46d86e0e",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config",
+            "terrakube-service"
+          ]
         },
         {
           "name": "vp6670",
@@ -220,6 +291,12 @@
           "workspace_id": "0d98c466-dea8-4bc9-8fb1-ad7c56ae5dac",
           "enabled": true,
           "shared_inputs": [],
+          "depends_on": [
+            "kubernetes-tack-prod-collingwood",
+            "seaweedfs-collingwood",
+            "secrets-config",
+            "shared-cloudflare-tokens"
+          ],
           "release_manifest": "opentofu/tack/prod/release.json",
           "release_mode": "direct"
         },
@@ -229,6 +306,11 @@
           "workspace_id": "36a23497-1731-496c-8ba1-b8b8513388be",
           "enabled": true,
           "shared_inputs": [],
+          "depends_on": [
+            "kubernetes-tack-qa-suburban",
+            "seaweedfs-suburban",
+            "secrets-config"
+          ],
           "release_manifest": "opentofu/tack/qa/release.json",
           "release_mode": "direct"
         }
