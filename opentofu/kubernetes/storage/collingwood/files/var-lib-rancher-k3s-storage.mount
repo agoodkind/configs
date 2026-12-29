@@ -1,0 +1,12 @@
+# This mount attaches scsi1 SSD metadata storage for K3s local-path persistent volumes.
+[Unit]
+Description=Mount K3s local-path metadata storage disk
+Requires=k3s-storage-filesystem.service
+After=k3s-storage-filesystem.service
+
+[Mount]
+What=/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+Where=/var/lib/rancher/k3s/storage
+Type=ext4
+Options=noatime
+DirectoryMode=0700

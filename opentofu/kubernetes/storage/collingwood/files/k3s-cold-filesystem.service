@@ -1,0 +1,13 @@
+# This unit formats a blank scsi2 HDD bulk storage disk for SeaweedFS volume pods.
+[Unit]
+Description=Prepare K3s local-path bulk storage filesystem
+DefaultDependencies=no
+BindsTo=dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi2.device
+After=dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi2.device
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-makefs ext4 /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2

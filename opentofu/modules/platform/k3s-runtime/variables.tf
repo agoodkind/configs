@@ -19,8 +19,10 @@ variable "registry_credentials" {
   })
   sensitive = true
   ephemeral = true
+  default   = null
 }
 
 variable "registry_credentials_version" {
-  type = number
+  type    = number
+  default = 1
 }

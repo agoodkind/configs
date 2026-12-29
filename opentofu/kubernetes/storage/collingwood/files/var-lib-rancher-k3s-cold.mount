@@ -1,0 +1,12 @@
+# This mount attaches scsi2 HDD bulk storage backed by NVMe read cache for SeaweedFS volumes.
+[Unit]
+Description=Mount K3s local-path bulk storage disk
+Requires=k3s-cold-filesystem.service
+After=k3s-cold-filesystem.service
+
+[Mount]
+What=/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2
+Where=/var/lib/rancher/k3s/cold
+Type=ext4
+Options=noatime
+DirectoryMode=0700
