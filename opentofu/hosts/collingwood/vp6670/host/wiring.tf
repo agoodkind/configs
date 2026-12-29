@@ -88,20 +88,12 @@ output "dns_servers" {
   value = local.host.dns_servers
 }
 
-output "guest_port" {
-  value = local.host.guest_port
-}
-
 output "guest_ports" {
   value = local.host.guest_ports
 }
 
 output "guest_port_vfs" {
   value = local.host.guest_port_vfs
-}
-
-output "guest_port_id" {
-  value = format(local.host_formats.resource_id, local.host.name, local.host.guest_port)
 }
 
 output "hosts_entries" {
