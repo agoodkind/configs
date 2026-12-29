@@ -3,6 +3,7 @@
 locals {
   k3s_initial_server       = "storage-k3s-1"
   k3s_taint_control_plane  = false
+  k3s_ca_hash              = "1f9d64e536299108ecc140671d9bc1e2e2dd9a37bc4d8025e373f27f34edfbf9"
   k3s_api_subdomain_prefix = "storage-k8s"
   k3s_api_hostname_format  = "%s.%s"
   k3s_version              = "v1.37.4+k3s1"
