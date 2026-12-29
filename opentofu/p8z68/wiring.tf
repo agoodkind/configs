@@ -69,10 +69,11 @@ module "vm" {
     bridge            = each.value.bridge
     mac_address       = each.value.mac
     ipv4_cidr         = each.value.ipv4_cidr
-    ipv4_gateway      = module.inventory.host.guest_ipv4_gateway
+    ipv4_gateway      = each.value.ipv4_gateway
     ipv6_cidr         = each.value.cidr
     ipv6_gateway      = each.value.gateway
-    dns_servers       = module.inventory.host.dns_servers
+    wait_for_ipv4     = each.value.wait_for_ipv4
+    dns_servers       = each.value.dns_servers
     datastore_id      = each.value.datastore_id
     image_datastore   = module.inventory.host.image_datastore
     snippet_datastore = module.inventory.host.snippet_datastore
