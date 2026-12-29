@@ -1,9 +1,5 @@
 # This file retains read-only Cloudflare data lookups while Terrakube destroys legacy send-email-apt resources before workspace removal.
 
-locals {
-  zone = "goodkind.io"
-}
-
 data "cloudflare_pages_projects" "send_email_apt" {
   provider = cloudflare.pages
 
@@ -13,7 +9,7 @@ data "cloudflare_pages_projects" "send_email_apt" {
 data "cloudflare_dns_records" "send_email_apt" {
   provider = cloudflare.dns
 
-  zone_id = module.contracts.cloudflare_zone_ids[local.zone]
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
 }
 
 output "pages_project_count" {
