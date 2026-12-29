@@ -38,6 +38,10 @@ locals {
       pool_id = "control-plane"
       vm_id   = 130
     }
+    infra_k3s_3 = {
+      pool_id = "control-plane"
+      vm_id   = 131
+    }
   }
 
   user_acls = {

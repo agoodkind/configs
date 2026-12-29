@@ -2,6 +2,7 @@
 
 locals {
   s3_config_version    = 1
+  seaweedfs_guest_name = "seaweedfs-qa"
   access_root_relative = "../.."
   access_manifest_glob = "*/**/seaweedfs-suburban.yaml"
   state_directory_path = "/etc/systemd/system/seaweedfs.service.d/storage.conf"

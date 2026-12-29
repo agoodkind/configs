@@ -79,7 +79,7 @@ locals {
       s3_config_version = local.vp6670_s3_config_version
     }
     (local.r640_host.name) = {
-      guest             = module.r640_inventory.guests.seaweedfs
+      guest             = lookup(module.r640_inventory.guests, local.r640_guest_name, local.lookup_default)
       s3_config_version = local.r640_s3_config_version
     }
   }
