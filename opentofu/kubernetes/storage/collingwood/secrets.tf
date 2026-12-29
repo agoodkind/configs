@@ -30,3 +30,8 @@ resource "vault_kv_secret_v2" "k3s_server_token" {
   data_json_wo         = local.k3s_server_token_payload
   data_json_wo_version = local.k3s_server_token_version
 }
+
+ephemeral "vault_kv_secret_v2" "k3s_server_token" {
+  mount = local.secrets_kv_mount
+  name  = local.k3s_server_token_secret_path
+}

@@ -30,6 +30,7 @@ module "k3s" {
   servers              = local.k3s_servers
   initial_server       = local.k3s_initial_server
   taint_control_plane  = local.k3s_taint_control_plane
+  ca_hash              = local.k3s_ca_hash
   tls_sans             = local.k3s_tls_sans
   k3s_artifact         = local.k3s_artifact
   cluster_network      = local.k3s_cluster_network
@@ -45,8 +46,8 @@ locals {
   vault_secret_id          = trimspace(var.vault_secret_id)
   proxmox_r640_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
   proxmox_vp6670_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_vp6670_api_token.data.value))
-  k3s_server_token         = ephemeral.random_password.k3s_server_token.result
-  k3s_server_token_payload = jsonencode({ value = local.k3s_server_token })
+  k3s_server_token_payload = jsonencode({ value = ephemeral.random_password.k3s_server_token.result })
+  k3s_server_token         = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
 
   r640_host   = module.r640_inventory.host
   vp6670_host = module.vp6670_inventory.host
@@ -65,6 +66,8 @@ locals {
   }
 
   storage_k3s_1 = module.r640_inventory.guests.storage-k3s-1
+  storage_k3s_2 = module.r640_inventory.guests.storage-k3s-2
+  storage_k3s_3 = module.vp6670_inventory.guests.storage-k3s-3
 
   k3s_servers = {
     (local.storage_k3s_1.name) = {
@@ -73,10 +76,23 @@ locals {
       hostname = local.storage_k3s_1.hostname
       address  = local.storage_k3s_1.address
     }
+    (local.storage_k3s_2.name) = {
+      node     = local.storage_k3s_2.node
+      vmid     = local.storage_k3s_2.vmid
+      hostname = local.storage_k3s_2.hostname
+      address  = local.storage_k3s_2.address
+    }
+    (local.storage_k3s_3.name) = {
+      node     = local.storage_k3s_3.node
+      vmid     = local.storage_k3s_3.vmid
+      hostname = local.storage_k3s_3.hostname
+      address  = local.storage_k3s_3.address
+    }
   }
 
   r640_storage_servers = {
     (local.storage_k3s_1.name) = local.storage_k3s_1
+    (local.storage_k3s_2.name) = local.storage_k3s_2
   }
 
   storage_unit_files = merge([
