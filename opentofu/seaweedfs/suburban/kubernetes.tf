@@ -1,4 +1,4 @@
-# This file defines SeaweedFS S3 credentials, Helm release, and dual-stack LoadBalancer service that seaweedfs/suburban deploys into Suburban storage K3s.
+# This file defines SeaweedFS S3 credentials, Helm release, and IPv6-only LoadBalancer service that seaweedfs/suburban deploys into Suburban storage K3s.
 
 locals {
   seaweedfs_chart_repository = "https://seaweedfs.github.io/seaweedfs/helm"
@@ -130,8 +130,8 @@ resource "kubernetes_service_v1" "s3_lb" {
 
   spec {
     type             = "LoadBalancer"
-    ip_family_policy = "PreferDualStack"
-    ip_families      = ["IPv6", "IPv4"]
+    ip_family_policy = "SingleStack"
+    ip_families      = ["IPv6"]
     selector         = local.seaweedfs_s3_selector
 
     port {
