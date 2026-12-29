@@ -72,7 +72,6 @@ provider "proxmox" {
     node {
       name    = module.inventory.host.proxmox_node
       address = module.inventory.host.management_ipv6
-      port    = local.automation_ssh_port
     }
   }
 }

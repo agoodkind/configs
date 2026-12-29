@@ -27,7 +27,6 @@ module "overlay" {
   }
 
   ssh_host          = each.value.ssh_host
-  ssh_port          = local.automation_ssh_port
   ssh_private_key   = local.deployment_ssh_key
   host_network_node = module.inventory.host.proxmox_node
   acme_account      = local.acme_account
@@ -152,7 +151,6 @@ module "sso_host" {
 
   tunnel_token      = local.cloudflared_tunnel_token
   ssh_ca_public_key = module.sso_ssh.gateway_ssh_ca_public_key
-  extra_ssh_port    = local.automation_ssh_port
 
   depends_on = [linux_file_line.hosts]
 }
