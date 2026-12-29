@@ -15,6 +15,8 @@ locals {
   oidc_groups_claim              = "groups"
   admin_policy_name              = "admin"
   admin_policy_file              = "files/admin-policy.hcl"
+  oidc_config_policy_name        = "oidc-config"
+  oidc_config_policy_file        = "files/oidc-config-policy.hcl"
   snapshot_policy_name           = "raft-snapshot"
   snapshot_policy_file           = "files/snapshot-policy.hcl"
   kubernetes_auth_type           = "kubernetes"
@@ -35,7 +37,10 @@ locals {
   workspace_policy_prefix_format = "workspace-%s"
   default_secret_id_version      = 1
   secret_id_version_overrides    = {}
-  lookup_default                 = null
+  workspace_extra_policy_names = {
+    secrets-sso = ["oidc-config"]
+  }
+  lookup_default = null
 }
 
 resource "vault_mount" "secret" {
@@ -53,6 +58,11 @@ resource "vault_auth_backend" "approle" {
 resource "vault_policy" "admin" {
   name   = local.admin_policy_name
   policy = local.admin_policy_hcl
+}
+
+resource "vault_policy" "oidc_config" {
+  name   = local.oidc_config_policy_name
+  policy = local.oidc_config_policy_hcl
 }
 
 data "vault_kv_secret_v2" "cloudflare_oidc_client" {
@@ -119,7 +129,7 @@ resource "vault_approle_auth_backend_role" "workspace" {
 
   backend        = vault_auth_backend.approle.path
   role_name      = each.key
-  token_policies = [lookup(local.workspace_policy_names, each.key, local.lookup_default)]
+  token_policies = lookup(local.workspace_token_policies, each.key, local.lookup_default)
 }
 
 resource "vault_approle_auth_backend_role_secret_id" "workspace" {
