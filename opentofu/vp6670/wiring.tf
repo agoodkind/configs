@@ -40,7 +40,7 @@ module "network_access" {
   ssh_host        = local.host.management_fqdn
   ssh_private_key = local.deployment_ssh_key
   ethernet_interfaces = {
-    (local.host.name) = [local.host.management_interface, local.host.guest_port]
+    (local.host.name) = concat([local.host.management_interface], local.host.guest_ports)
   }
   dns_node = local.host.name
 

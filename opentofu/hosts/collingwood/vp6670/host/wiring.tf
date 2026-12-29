@@ -92,6 +92,10 @@ output "guest_port" {
   value = local.host.guest_port
 }
 
+output "guest_ports" {
+  value = local.host.guest_ports
+}
+
 output "guest_port_vfs" {
   value = local.host.guest_port_vfs
 }
@@ -119,6 +123,11 @@ output "sysctls" {
       name  = format(local.host_formats.guest_port_sys, local.host.guest_port)
       value = local.host_sysctl_defaults.enabled
       file  = format(local.host_formats.guest_port_cfg, local.host.name)
+    }
+    guest_port_secondary_ipv6 = {
+      name  = format(local.host_formats.guest_port_sys, local.host.secondary_guest_port)
+      value = local.host_sysctl_defaults.enabled
+      file  = format(local.host_formats.secondary_guest_port_cfg, local.host.name, local.host.secondary_guest_port)
     }
     ipv4_forwarding = {
       name  = local.host_sysctl_defaults.ipv4_forwarding
