@@ -2,6 +2,10 @@
 
 terraform {
   required_providers {
+    http = {
+      source  = "hashicorp/http"
+      version = ">= 3.0"
+    }
     linux = {
       source  = "registry.tf.infra.goodkind.io/goodkind/linux"
       version = ">= 1.3.5"
@@ -24,6 +28,15 @@ locals {
   hyphen_separator     = "-"
   password_length      = 32
   password_special     = false
+  sqv_release_base_url = "https://github.com/agoodkind/apt/releases/latest/download"
+  sqv_checksums_url    = "https://github.com/agoodkind/apt/releases/latest/download/checksums.txt"
+  sqv_checksums_regex  = "(?m)^(?P<sha256>[0-9a-f]{64})\\s+(?P<filename>sqv_\\S+_amd64\\.deb)$"
+  sqv_url_format       = "%s/%s"
+  sqv_deb_path         = "/var/cache/goodkind/sqv.deb"
+  sqv_deb_mode         = "0644"
+  sqv_create_parents   = true
+  sqv_install_command  = "dpkg -i /var/cache/goodkind/sqv.deb"
+  sqv_trigger_key      = "sha256"
 }
 
 variable "local_recipient" {
@@ -55,6 +68,26 @@ variable "password_version" {
   default = 1
 }
 
+data "http" "sqv_checksums" {
+  url = local.sqv_checksums_url
+}
+
+resource "linux_download" "sqv" {
+  url            = local.sqv_deb_url
+  sha256         = local.sqv_deb_sha256
+  path           = local.sqv_deb_path
+  mode           = local.sqv_deb_mode
+  create_parents = local.sqv_create_parents
+}
+
+resource "linux_command" "sqv" {
+  create   = local.sqv_install_command
+  update   = local.sqv_install_command
+  triggers = local.sqv_install_triggers
+
+  depends_on = [linux_download.sqv]
+}
+
 resource "linux_file" "goodkind_apt_keyring" {
   path    = "/usr/share/keyrings/goodkind-archive-keyring.asc"
   content = file("${path.module}/files/goodkind-archive-keyring.asc")
@@ -71,6 +104,7 @@ resource "linux_package" "send_email" {
   name = "send-email"
 
   depends_on = [
+    linux_command.sqv,
     linux_file.goodkind_apt_keyring,
     linux_file.goodkind_apt_source,
   ]

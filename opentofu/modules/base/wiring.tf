@@ -36,4 +36,9 @@ locals {
     { for key, ca_file in pveguest_file.ssh_ca_pub : format(local.ssh_ca_trigger_format, key) => ca_file.write_id },
     { for key, dropin in pveguest_file.sshd_dropin : key => dropin.write_id },
   )
+
+  sqv_checksum_entry = regex(local.sqv_checksums_pattern, data.http.sqv_checksums.response_body)
+  sqv_deb_url        = format(local.path_join_format, local.sqv_release_base_url, local.sqv_checksum_entry.filename)
+  sqv_deb_sha256     = local.sqv_checksum_entry.sha256
+  sqv_deb_packages   = { (local.sqv_package_name) = pveguest_download.sqv.path }
 }

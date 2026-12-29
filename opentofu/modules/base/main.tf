@@ -1,5 +1,9 @@
 terraform {
   required_providers {
+    http = {
+      source  = "hashicorp/http"
+      version = ">= 3.0"
+    }
     pveguest = {
       source  = "registry.tf.infra.goodkind.io/goodkind/pveguest"
       version = ">= 0.1.1"
@@ -218,6 +222,14 @@ locals {
   scripts_dir           = "/opt/scripts"
   scripts_update_script = "/usr/local/sbin/scripts-update.sh"
 
+  sqv_release_base_url  = "https://github.com/agoodkind/apt/releases/latest/download"
+  sqv_checksums_url     = "https://github.com/agoodkind/apt/releases/latest/download/checksums.txt"
+  sqv_checksums_pattern = "(?m)^(?P<sha256>[0-9a-f]{64})\\s+(?P<filename>sqv_\\S+_amd64\\.deb)$"
+  sqv_deb_path          = "/var/cache/goodkind/sqv.deb"
+  sqv_deb_mode          = "0644"
+  sqv_deb_fetch         = "controller"
+  sqv_package_name      = "sqv"
+
   scripts_updater_files = {
     script = {
       path    = local.scripts_update_script
@@ -337,6 +349,30 @@ resource "pveguest_systemd_unit" "ssh" {
   depends_on = [pveguest_apt_packages.base]
 }
 
+data "http" "sqv_checksums" {
+  url = local.sqv_checksums_url
+}
+
+resource "pveguest_download" "sqv" {
+  node   = var.node
+  vmid   = var.vmid
+  kind   = var.kind
+  url    = local.sqv_deb_url
+  sha256 = local.sqv_deb_sha256
+  fetch  = local.sqv_deb_fetch
+  path   = local.sqv_deb_path
+  mode   = local.sqv_deb_mode
+}
+
+resource "pveguest_deb_packages" "sqv" {
+  node     = var.node
+  vmid     = var.vmid
+  kind     = var.kind
+  packages = local.sqv_deb_packages
+
+  depends_on = [pveguest_download.sqv]
+}
+
 resource "pveguest_file" "goodkind_apt_keyring" {
   node = var.node
   vmid = var.vmid
@@ -365,6 +401,7 @@ resource "pveguest_apt_packages" "base" {
   packages = setunion(var.packages, local.kind_packages)
 
   depends_on = [
+    pveguest_deb_packages.sqv,
     pveguest_file.goodkind_apt_keyring,
     pveguest_file.goodkind_apt_source,
   ]
