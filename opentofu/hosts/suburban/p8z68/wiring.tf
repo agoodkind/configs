@@ -29,14 +29,22 @@ locals {
     }
   }
 
+  dns_servers_by_mode = {
+    (local.ipv6_only_false_key) = local.host.dns_servers
+    (local.ipv6_only_true_key)  = local.host.dns64_servers
+  }
+
   base_guests = {
     for name, guest in local.guests : name => merge(guest, {
       name          = name
       node          = local.host.pveguest_node_key
       host_key      = local.host.name
       import_id     = "${local.host.proxmox_node}${local.slash_separator}${guest.vmid}"
-      ipv4_address  = cidrhost(local.host.guest_ipv4_cidr, guest.vmid)
-      ipv4_cidr     = "${cidrhost(local.host.guest_ipv4_cidr, guest.vmid)}${local.slash_separator}${local.host.guest_ipv4_prefix_length}"
+      ipv4_address  = lookup({ (local.ipv6_only_false_key) = cidrhost(local.host.guest_ipv4_cidr, guest.vmid) }, tostring(guest.ipv6_only), local.guest_null)
+      ipv4_cidr     = lookup({ (local.ipv6_only_false_key) = "${cidrhost(local.host.guest_ipv4_cidr, guest.vmid)}${local.slash_separator}${local.host.guest_ipv4_prefix_length}" }, tostring(guest.ipv6_only), local.guest_null)
+      ipv4_gateway  = lookup({ (local.ipv6_only_false_key) = local.host.guest_ipv4_gateway }, tostring(guest.ipv6_only), local.guest_null)
+      wait_for_ipv4 = lookup(local.wait_for_ipv4_by_mode, tostring(guest.ipv6_only), local.default_wait_for_ipv4)
+      dns_servers   = lookup(local.dns_servers_by_mode, tostring(guest.ipv6_only), local.host.dns_servers)
       address       = "${local.host.guest_prefix}${guest.vmid}"
       cidr          = "${local.host.guest_prefix}${guest.vmid}${local.slash_separator}${local.host.guest_prefix_length}"
       gateway       = local.host.guest_ipv6_gateway
@@ -59,6 +67,10 @@ locals {
     for name, guest in local.base_guests : name => merge(guest, {
       network_snippet = "${name}${local.network_snippet_suffix}"
     }) if guest.kind == local.qemu_kind
+  }
+
+  qemu_ipv6_only = {
+    for name, guest in local.qemu : name => guest if guest.ipv6_only
   }
 
   derived      = merge(local.lxc, local.qemu)
@@ -91,6 +103,10 @@ output "lxc" {
 
 output "qemu" {
   value = local.qemu
+}
+
+output "qemu_ipv6_only" {
+  value = local.qemu_ipv6_only
 }
 
 output "guest_routes" {

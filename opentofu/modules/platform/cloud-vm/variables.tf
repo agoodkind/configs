@@ -12,6 +12,7 @@ variable "guest" {
     ipv4_gateway      = optional(string)
     ipv6_cidr         = optional(string)
     ipv6_gateway      = optional(string)
+    wait_for_ipv4     = optional(bool, true)
     dns_servers       = list(string)
     datastore_id      = string
     image_datastore   = string

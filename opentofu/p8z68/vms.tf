@@ -35,3 +35,21 @@ resource "proxmox_download_file" "debian" {
 
   depends_on = [proxmox_storage_directory.local]
 }
+
+resource "pveguest_network_interface" "vm_eth0" {
+  for_each    = module.inventory.qemu_ipv6_only
+  node        = each.value.node
+  vmid        = each.value.vmid
+  kind        = each.value.kind
+  backend     = "netplan"
+  name        = "eth0"
+  mac         = each.value.mac
+  phase       = "active"
+  dhcp4       = false
+  slaac       = false
+  gateway6    = each.value.gateway
+  addresses   = [each.value.cidr]
+  dns_servers = each.value.dns_servers
+
+  depends_on = [module.vm, module.base]
+}

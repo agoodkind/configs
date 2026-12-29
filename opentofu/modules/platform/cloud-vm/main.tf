@@ -106,7 +106,7 @@ resource "proxmox_virtual_environment_vm" "server" {
     enabled = true
     timeout = "20m"
     wait_for_ip {
-      ipv4 = true
+      ipv4 = var.guest.wait_for_ipv4
       ipv6 = true
     }
   }
