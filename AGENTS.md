@@ -268,7 +268,7 @@ Keep secret values out of chat, logs, and committed files.
      1. Declare the resource in its feature `.tf` file and add an `import` block in `imports.tf` in PR 1, then apply and verify that OpenTofu imports the resource without replacing it.
      2. Delete `imports.tf` in PR 2 after apply verification passes.
 
-9. Each PR that changes deployment configuration must support an automatic OpenTofu apply after merge. Supply all required values through the merged configuration or the workspace’s preconfigured inputs and credentials. Give each rollout stage its own PR and verify that its apply succeeds before merging the next stage.
+9. Each PR that changes deployment configuration must support an automatic OpenTofu apply after merge. Supply all required values through the merged configuration or the workspace’s preconfigured inputs and credentials. Give each rollout stage its own PR and verify that its apply succeeds before merging the next stage. Never re-run a failed `Terrakube apply` workflow run in GitHub Actions. Always queue a new apply on the latest commit per workspace directly in Terrakube.
 
    - **Bad** Merge one PR and require an operator to run it twice with different `-var` arguments.
 

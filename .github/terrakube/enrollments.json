@@ -27,10 +27,6 @@
       "file": "cloudflare-sso.yaml",
       "requires": [
         "shared-cloudflare-zero-trust"
-      ],
-      "exclude_workspaces": [
-        "secrets-config",
-        "kubernetes-infra-collingwood"
       ]
     },
     {
@@ -164,7 +160,9 @@
           "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": []
+          "depends_on": [
+            "proxmox-access-p8z68"
+          ]
         },
         {
           "name": "proxmox-access-p8z68",
@@ -204,7 +202,9 @@
           "workspace_id": "b3326332-d733-44ea-897b-a47cd810039c",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": []
+          "depends_on": [
+            "proxmox-access-r640"
+          ]
         },
         {
           "name": "seaweedfs-collingwood",
@@ -236,6 +236,14 @@
           "name": "secrets-service",
           "root": "opentofu/secrets/service",
           "workspace_id": "bdcc1e1e-ff00-4b3f-ab3c-56bd99241ed8",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
+          "name": "secrets-sso",
+          "root": "opentofu/secrets/sso",
+          "workspace_id": "6bff0f6f-b1d0-4b8f-821f-bd78ba6e21b3",
           "enabled": true,
           "shared_inputs": [],
           "depends_on": []
@@ -310,7 +318,9 @@
           "workspace_id": "3e2e49f8-3857-46fe-83f3-1b5fc6217327",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": []
+          "depends_on": [
+            "proxmox-access-vp6670"
+          ]
         },
         {
           "name": "vp6670-infra",
@@ -326,7 +336,9 @@
           "workspace_id": "37637377-2ec4-4c63-9f6b-ac542274222b",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": []
+          "depends_on": [
+            "proxmox-access-xr11"
+          ]
         }
       ]
     },
