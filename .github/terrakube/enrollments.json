@@ -41,14 +41,26 @@
           "root": "opentofu/kubernetes/storage/collingwood",
           "workspace_id": "83096415-5a51-4204-aaa9-dfce8b9458fd",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "proxmox-access-r640",
+            "proxmox-access-vp6670",
+            "r640",
+            "secrets-config",
+            "vp6670"
+          ]
         },
         {
           "name": "kubernetes-storage-suburban",
           "root": "opentofu/kubernetes/storage/suburban",
           "workspace_id": "e986a677-4c1c-4a12-99e1-3d928dec7f36",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": [
+            "p8z68",
+            "proxmox-access-p8z68",
+            "secrets-config"
+          ]
         },
         {
           "name": "kubernetes-tack-prod-collingwood",
@@ -61,6 +73,7 @@
             "proxmox-access-vp6670",
             "r640",
             "seaweedfs-collingwood",
+            "secrets-config",
             "vp6670"
           ]
         },
@@ -73,7 +86,8 @@
           "depends_on": [
             "p8z68",
             "proxmox-access-p8z68",
-            "seaweedfs-suburban"
+            "seaweedfs-suburban",
+            "secrets-config"
           ]
         },
         {
@@ -81,42 +95,48 @@
           "root": "opentofu/p8z68",
           "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "proxmox-access-p8z68",
           "root": "opentofu/proxmox/access/p8z68",
           "workspace_id": "5eaeabc3-e3d4-4342-87d3-69d0e49c5498",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "proxmox-access-r640",
           "root": "opentofu/proxmox/access/r640",
           "workspace_id": "1c4cb289-4fcd-4264-ac71-86a284ef9e6c",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "proxmox-access-vp6670",
           "root": "opentofu/proxmox/access/vp6670",
           "workspace_id": "4160227e-fde5-42d9-8509-07f13cc893b9",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "proxmox-access-xr11",
           "root": "opentofu/proxmox/access/xr11",
           "workspace_id": "c29410b8-3a2a-4380-9b89-175ab1b85e46",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "r640",
           "root": "opentofu/r640",
           "workspace_id": "b3326332-d733-44ea-897b-a47cd810039c",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "seaweedfs-collingwood",
@@ -263,21 +283,24 @@
           "root": "opentofu/vp6670",
           "workspace_id": "3e2e49f8-3857-46fe-83f3-1b5fc6217327",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "vp6670-infra",
           "root": "opentofu/vp6670-infra",
           "workspace_id": "a1dd558d-7a5f-45b6-9815-efed0b1fee91",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         },
         {
           "name": "xr11",
           "root": "opentofu/xr11",
           "workspace_id": "37637377-2ec4-4c63-9f6b-ac542274222b",
           "enabled": true,
-          "shared_inputs": []
+          "shared_inputs": [],
+          "depends_on": []
         }
       ]
     },
