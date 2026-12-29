@@ -9,6 +9,17 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "site" {
+  source      = "../../sites/suburban"
+  root_domain = module.contracts.root_domain
+}
+
+module "cluster_contract" {
+  source = "../../modules/contracts/kubernetes/storage/suburban"
+
+  vmnet_domain = module.site.networks.vmnet.domain
+}
+
 module "inventory" {
   source = "../../hosts/suburban/p8z68"
 }
@@ -27,6 +38,7 @@ locals {
   vault_role_id           = trimspace(var.vault_role_id)
   vault_secret_id         = trimspace(var.vault_secret_id)
   proxmox_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  k8s_deployer_token      = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
   host                    = module.inventory.host
   seaweedfs               = lookup(module.inventory.guests, local.seaweedfs_guest_name, local.lookup_default)
   state_directory_content = file(format(local.path_join_format, path.module, local.state_directory_file))
@@ -55,6 +67,23 @@ locals {
       actions    = lookup(local.discovered_identities, name, local.lookup_default).actions
     }
   ]
+
+  s3_config_json = jsonencode({
+    identities = [
+      for identity in local.s3_identities : {
+        name = identity.name
+        credentials = [
+          {
+            accessKey = identity.access_key
+            secretKey = identity.secret_key
+          }
+        ]
+        actions = identity.actions
+      }
+    ]
+  })
+
+  k8s_s3_config_version_string = tostring(local.k8s_s3_config_version)
 
   pveguest_nodes = {
     (local.host.pveguest_node_key) = {
