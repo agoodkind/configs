@@ -9,7 +9,4 @@ locals {
   guest_updater_run         = true
   guest_updater_delay       = 300
   guest_wait_online_default = null
-  guest_wait_online_by_kind = {
-    lxc = false
-  }
 }
