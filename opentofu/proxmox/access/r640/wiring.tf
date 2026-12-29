@@ -30,7 +30,6 @@ module "access" {
   secrets_kv_mount = local.secrets_kv_mount
   secret_prefix    = local.secret_prefix
   pools            = local.pools
-  pool_memberships = local.pool_memberships
   user_acls        = local.user_acls
   tokens           = local.tokens
   oidc_admin_email = module.contracts.cloudflare_owner_email

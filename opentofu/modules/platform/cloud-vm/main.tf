@@ -49,6 +49,7 @@ resource "proxmox_virtual_environment_file" "cloud_init" {
 resource "proxmox_virtual_environment_vm" "server" {
   node_name     = var.guest.node_name
   vm_id         = var.guest.vmid
+  pool_id       = var.guest.pool_id
   name          = var.guest.hostname
   tags          = var.tags
   started       = true

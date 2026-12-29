@@ -76,6 +76,7 @@ module "vm" {
     datastore_id      = each.value.datastore_id
     image_datastore   = module.inventory.host.image_datastore
     snippet_datastore = module.inventory.host.snippet_datastore
+    pool_id           = each.value.pool
   }
 
   cloud_image           = local.vm_cloud_image

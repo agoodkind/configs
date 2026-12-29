@@ -115,10 +115,10 @@ locals {
   }
 
   guests = {
-    clyde            = { kind = "lxc", vmid = 224, cores = 1, memory_mib = 512, disk_gib = 4 }
-    tack-qa-k3s-1    = { kind = "qemu", vmid = 225, cores = 2, memory_mib = 7168, disk_gib = 80 }
-    tack-qa-k3s-2    = { kind = "qemu", vmid = 226, cores = 2, memory_mib = 7168, disk_gib = 80 }
-    tack-qa-k3s-3    = { kind = "qemu", vmid = 227, cores = 2, memory_mib = 7168, disk_gib = 80 }
-    storage-qa-k3s-1 = { kind = "qemu", vmid = 228, cores = 2, memory_mib = 3072, disk_gib = 20 }
+    clyde            = { kind = "lxc", vmid = 224, cores = 1, memory_mib = 512, disk_gib = 4, pool = null }
+    tack-qa-k3s-1    = { kind = "qemu", vmid = 225, cores = 2, memory_mib = 7168, disk_gib = 80, pool = "kubernetes" }
+    tack-qa-k3s-2    = { kind = "qemu", vmid = 226, cores = 2, memory_mib = 7168, disk_gib = 80, pool = "kubernetes" }
+    tack-qa-k3s-3    = { kind = "qemu", vmid = 227, cores = 2, memory_mib = 7168, disk_gib = 80, pool = "kubernetes" }
+    storage-qa-k3s-1 = { kind = "qemu", vmid = 228, cores = 2, memory_mib = 3072, disk_gib = 20, pool = "storage" }
   }
 }
