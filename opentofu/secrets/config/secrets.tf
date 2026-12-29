@@ -1,18 +1,10 @@
-# This file defines OpenBao KV v2 mount, OIDC login, AppRole auth, and discovered workspace RBAC policies that secrets/config manages declaratively.
+# This file defines OpenBao KV v2 mount, AppRole auth, Kubernetes auth, and discovered workspace RBAC policies that secrets/config manages declaratively.
 
 locals {
   approle_login_path             = "auth/approle/login"
   kv_mount_type                  = "kv"
   kv_version                     = "2"
   approle_backend_type           = "approle"
-  oidc_backend_path              = "oidc"
-  oidc_backend_type              = "oidc"
-  oidc_client_secret_path        = "secrets/cloudflare-oidc-client"
-  oidc_client_secret_version     = 2
-  oidc_admin_role_name           = "admin"
-  oidc_admin_scopes              = ["email", "profile", "groups"]
-  oidc_user_claim                = "email"
-  oidc_groups_claim              = "groups"
   admin_policy_name              = "admin"
   admin_policy_file              = "files/admin-policy.hcl"
   oidc_config_policy_name        = "oidc-config"
@@ -25,8 +17,6 @@ locals {
   snapshot_service_accounts      = ["secrets-snapshot"]
   snapshot_namespaces            = ["secrets"]
   workspace_policy_template      = "files/workspace-policy.hcl.tftpl"
-  oidc_ui_callback_format        = "https://%s/ui/vault/auth/oidc/oidc/callback"
-  oidc_cli_callback              = "http://localhost:8250/oidc/callback"
   access_root_relative           = "../.."
   access_yaml_glob               = "*/**/secrets-access.yaml"
   writers_key                    = "writers"
@@ -65,11 +55,6 @@ resource "vault_policy" "oidc_config" {
   policy = local.oidc_config_policy_hcl
 }
 
-data "vault_kv_secret_v2" "cloudflare_oidc_client" {
-  mount = vault_mount.secret.path
-  name  = local.oidc_client_secret_path
-}
-
 resource "vault_policy" "snapshot" {
   name   = local.snapshot_policy_name
   policy = local.snapshot_policy_hcl
@@ -90,31 +75,6 @@ resource "vault_kubernetes_auth_backend_role" "snapshot" {
   bound_service_account_names      = local.snapshot_service_accounts
   bound_service_account_namespaces = local.snapshot_namespaces
   token_policies                   = [vault_policy.snapshot.name]
-}
-
-resource "vault_jwt_auth_backend" "oidc" {
-  path                          = local.oidc_backend_path
-  type                          = local.oidc_backend_type
-  oidc_discovery_url            = local.oidc_discovery_url
-  oidc_client_id                = local.oidc_client_id
-  oidc_client_secret_wo         = local.oidc_client_secret
-  oidc_client_secret_wo_version = local.oidc_client_secret_version
-  default_role                  = local.oidc_admin_role_name
-}
-
-resource "vault_jwt_auth_backend_role" "admin" {
-  backend               = vault_jwt_auth_backend.oidc.path
-  role_name             = local.oidc_admin_role_name
-  role_type             = local.oidc_backend_type
-  user_claim            = local.oidc_user_claim
-  groups_claim          = local.oidc_groups_claim
-  oidc_scopes           = local.oidc_admin_scopes
-  allowed_redirect_uris = local.oidc_redirect_uris
-  token_policies        = [vault_policy.admin.name]
-
-  bound_claims = {
-    groups = local.admin_group
-  }
 }
 
 resource "vault_policy" "workspace" {
