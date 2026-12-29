@@ -11,6 +11,14 @@ path "sys/auth/oidc/tune" {
   capabilities = ["read", "update"]
 }
 
+path "sys/mounts/auth/oidc" {
+  capabilities = ["read"]
+}
+
+path "sys/mounts/auth/oidc/tune" {
+  capabilities = ["read", "update"]
+}
+
 path "auth/oidc/*" {
   capabilities = ["create", "read", "update", "delete", "list"]
 }
