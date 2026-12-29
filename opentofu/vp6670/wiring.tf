@@ -57,16 +57,6 @@ module "overlay_sriov" {
   depends_on = [module.overlay]
 }
 
-module "overlay_hostnic" {
-  source = "../modules/overlay/hostnic"
-
-  providers = {
-    proxmox = proxmox.access
-  }
-
-  depends_on = [module.overlay]
-}
-
 module "unattended_upgrades" {
   source = "../modules/unattended-upgrades"
 
@@ -165,7 +155,7 @@ module "base" {
   scripts_updater_activation_run           = local.guest_updater_run
   scripts_updater_randomized_delay_seconds = local.guest_updater_delay
 
-  depends_on = [pveguest_network_interface.eth0, module.vm]
+  depends_on = [module.vm]
 }
 
 module "sso_ssh" {
