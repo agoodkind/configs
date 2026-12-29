@@ -40,7 +40,6 @@ locals {
   vault_secret_id                  = trimspace(var.vault_secret_id)
   proxmox_api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
   proxmox_r640_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
-  proxmox_storage_api_token        = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_storage_api_token.data.value))
   s3_access_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
   s3_secret_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
   k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))

@@ -28,15 +28,6 @@ module "r640_inventory" {
   source = "../../hosts/collingwood/r640/guests"
 }
 
-module "seaweedfs" {
-  source   = "../../modules/platform/seaweedfs"
-  for_each = local.seaweedfs_instances
-
-  guest             = each.value.guest
-  identities        = local.s3_identities
-  s3_config_version = each.value.s3_config_version
-}
-
 locals {
   secrets_kv_mount   = module.secrets_contracts.kv_mount
   vault_role_id      = trimspace(var.vault_role_id)
@@ -101,17 +92,6 @@ locals {
       endpoint  = local.r640_host.api_endpoint
       api_token = local.r640_api_token
       insecure  = local.proxmox_tls_insecure
-    }
-  }
-
-  seaweedfs_instances = {
-    (local.vp6670_host.name) = {
-      guest             = module.vp6670_inventory.guests.seaweedfs
-      s3_config_version = local.vp6670_s3_config_version
-    }
-    (local.r640_host.name) = {
-      guest             = lookup(module.r640_inventory.guests, local.r640_guest_name, local.lookup_default)
-      s3_config_version = local.r640_s3_config_version
     }
   }
 }

@@ -24,24 +24,13 @@ module "inventory" {
   source = "../../hosts/suburban/p8z68"
 }
 
-module "seaweedfs" {
-  source            = "../../modules/platform/seaweedfs"
-  guest             = local.seaweedfs
-  identities        = local.s3_identities
-  s3_config_version = local.s3_config_version
-
-  depends_on = [pveguest_file.state_directory]
-}
-
 locals {
-  secrets_kv_mount        = module.secrets_contracts.kv_mount
-  vault_role_id           = trimspace(var.vault_role_id)
-  vault_secret_id         = trimspace(var.vault_secret_id)
-  proxmox_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
-  k8s_deployer_token      = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
-  host                    = module.inventory.host
-  seaweedfs               = lookup(module.inventory.guests, local.seaweedfs_guest_name, local.lookup_default)
-  state_directory_content = file(format(local.path_join_format, path.module, local.state_directory_file))
+  secrets_kv_mount   = module.secrets_contracts.kv_mount
+  vault_role_id      = trimspace(var.vault_role_id)
+  vault_secret_id    = trimspace(var.vault_secret_id)
+  proxmox_api_token  = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  k8s_deployer_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
+  host               = module.inventory.host
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
   access_files = fileset(local.access_root, local.access_manifest_glob)
