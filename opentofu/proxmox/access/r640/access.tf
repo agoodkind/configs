@@ -24,6 +24,21 @@ locals {
       role_id   = "PVEVMAdmin"
       propagate = true
     }
+    root_sriov = {
+      path      = "/"
+      role_id   = "ScopedSRIOV"
+      propagate = true
+    }
+    pci_mapping = {
+      path      = "/mapping/pci"
+      role_id   = "ScopedPCIMapping"
+      propagate = true
+    }
+    node_sriov = {
+      path      = "/nodes/r640"
+      role_id   = "ScopedSRIOV"
+      propagate = false
+    }
   }
 
   tokens = {
@@ -57,6 +72,28 @@ locals {
         acme_plugin = {
           path      = "/acme/plugins/cf"
           role_id   = "ScopedAcmePlugin"
+          propagate = true
+        }
+      }
+    }
+    sriov = {
+      comment       = "SR-IOV and PCI mapping token for r640"
+      item_title    = "opentofu-sriov-token"
+      token_version = 1
+      acls = {
+        root_auditor = {
+          path      = "/"
+          role_id   = "PVEAuditor"
+          propagate = true
+        }
+        node_sriov = {
+          path      = "/nodes/r640"
+          role_id   = "ScopedSRIOV"
+          propagate = false
+        }
+        pci_mapping = {
+          path      = "/mapping/pci"
+          role_id   = "ScopedPCIMapping"
           propagate = true
         }
       }
