@@ -4,9 +4,19 @@ module "contracts" {
   source = "../../../modules/contracts/global"
 }
 
+module "sso_contracts" {
+  source = "../../../modules/contracts/sso-oidc"
+}
+
 module "site" {
   source      = "../../../sites/collingwood"
   root_domain = module.contracts.root_domain
+}
+
+module "cluster_contract" {
+  source = "../../../modules/contracts/kubernetes/storage/collingwood"
+
+  vmnet_domain = module.site.networks.vmnet.domain
 }
 
 module "secrets_contracts" {
@@ -35,19 +45,23 @@ module "k3s" {
   k3s_artifact         = local.k3s_artifact
   cluster_network      = local.k3s_cluster_network
   snapshots_enabled    = local.k3s_snapshots_enabled
+  enable_servicelb     = local.k3s_enable_servicelb
   server_token         = local.k3s_server_token
   server_token_version = local.k3s_server_token_version
   oidc                 = local.k3s_oidc
 }
 
 locals {
-  secrets_kv_mount         = module.secrets_contracts.kv_mount
-  vault_role_id            = trimspace(var.vault_role_id)
-  vault_secret_id          = trimspace(var.vault_secret_id)
-  proxmox_r640_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
-  proxmox_vp6670_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_vp6670_api_token.data.value))
-  k3s_server_token_payload = jsonencode({ value = ephemeral.random_password.k3s_server_token.result })
-  k3s_server_token         = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
+  secrets_kv_mount                 = module.secrets_contracts.kv_mount
+  vault_role_id                    = trimspace(var.vault_role_id)
+  vault_secret_id                  = trimspace(var.vault_secret_id)
+  proxmox_r640_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
+  proxmox_vp6670_api_token         = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_vp6670_api_token.data.value))
+  k3s_server_token_payload         = jsonencode({ value = ephemeral.random_password.k3s_server_token.result })
+  k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
+  cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
+  cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
+  deployer_token_payload           = jsonencode({ value = kubernetes_secret_v1.seaweedfs_deployer_token.data.token })
 
   r640_host   = module.r640_inventory.host
   vp6670_host = module.vp6670_inventory.host
@@ -93,6 +107,27 @@ locals {
   r640_storage_servers = {
     (local.storage_k3s_1.name) = local.storage_k3s_1
     (local.storage_k3s_2.name) = local.storage_k3s_2
+  }
+
+  node_labels = {
+    (local.storage_k3s_1.name) = {
+      hostname = local.storage_k3s_1.hostname
+      labels = {
+        (local.topology_zone_label) = local.r640_host.name
+      }
+    }
+    (local.storage_k3s_2.name) = {
+      hostname = local.storage_k3s_2.hostname
+      labels = {
+        (local.topology_zone_label) = local.r640_host.name
+      }
+    }
+    (local.storage_k3s_3.name) = {
+      hostname = local.storage_k3s_3.hostname
+      labels = {
+        (local.topology_zone_label) = local.vp6670_host.name
+      }
+    }
   }
 
   storage_unit_files = merge([

@@ -12,6 +12,12 @@ locals {
   k3s_url_plus_search      = "+"
   k3s_url_plus_replacement = "%2B"
   k3s_snapshots_enabled    = false
+  k3s_enable_servicelb     = true
+  topology_zone_label      = "topology.kubernetes.io/zone"
+  quorum_taint_key         = "storage.goodkind.io/role"
+  quorum_taint_value       = "quorum"
+  quorum_taint_effect      = "NoSchedule"
+  quorum_taint_force       = true
 
   k3s_pod_cidr      = "fd42:7374:6f72:100::/56"
   k3s_service_cidr  = "fd42:7374:6f72:200::/112"
@@ -23,4 +29,35 @@ locals {
     issuer_url = "https://goodkind-io.cloudflareaccess.com/cdn-cgi/access/sso/oidc/ef6c3257853353b5ad5b49edd03256caf2b17606e55143ba04d8d904a1eaea78"
     client_id  = "ef6c3257853353b5ad5b49edd03256caf2b17606e55143ba04d8d904a1eaea78"
   }
+}
+
+resource "kubernetes_labels" "node_topology" {
+  for_each = local.node_labels
+
+  api_version = "v1"
+  kind        = "Node"
+
+  metadata {
+    name = each.value.hostname
+  }
+
+  labels = each.value.labels
+
+  depends_on = [module.k3s]
+}
+
+resource "kubernetes_node_taint" "quorum" {
+  metadata {
+    name = local.storage_k3s_3.hostname
+  }
+
+  taint {
+    key    = local.quorum_taint_key
+    value  = local.quorum_taint_value
+    effect = local.quorum_taint_effect
+  }
+
+  force = local.quorum_taint_force
+
+  depends_on = [module.k3s]
 }

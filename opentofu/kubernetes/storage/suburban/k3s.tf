@@ -11,6 +11,7 @@ locals {
   k3s_url_plus_search      = "+"
   k3s_url_plus_replacement = "%2B"
   k3s_snapshots_enabled    = false
+  k3s_enable_servicelb     = true
 
   k3s_pod_cidr      = "fd42:7374:6f72:300::/56"
   k3s_service_cidr  = "fd42:7374:6f72:400::/112"

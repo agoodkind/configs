@@ -4,9 +4,19 @@ module "contracts" {
   source = "../../../modules/contracts/global"
 }
 
+module "sso_contracts" {
+  source = "../../../modules/contracts/sso-oidc"
+}
+
 module "site" {
   source      = "../../../sites/suburban"
   root_domain = module.contracts.root_domain
+}
+
+module "cluster_contract" {
+  source = "../../../modules/contracts/kubernetes/storage/suburban"
+
+  vmnet_domain = module.site.networks.vmnet.domain
 }
 
 module "secrets_contracts" {
@@ -30,18 +40,22 @@ module "k3s" {
   k3s_artifact         = local.k3s_artifact
   cluster_network      = local.k3s_cluster_network
   snapshots_enabled    = local.k3s_snapshots_enabled
+  enable_servicelb     = local.k3s_enable_servicelb
   server_token         = local.k3s_server_token
   server_token_version = local.k3s_server_token_version
   oidc                 = local.k3s_oidc
 }
 
 locals {
-  secrets_kv_mount         = module.secrets_contracts.kv_mount
-  vault_role_id            = trimspace(var.vault_role_id)
-  vault_secret_id          = trimspace(var.vault_secret_id)
-  proxmox_api_token        = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
-  k3s_server_token         = ephemeral.random_password.k3s_server_token.result
-  k3s_server_token_payload = jsonencode({ value = local.k3s_server_token })
+  secrets_kv_mount                 = module.secrets_contracts.kv_mount
+  vault_role_id                    = trimspace(var.vault_role_id)
+  vault_secret_id                  = trimspace(var.vault_secret_id)
+  proxmox_api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  k3s_server_token_payload         = jsonencode({ value = ephemeral.random_password.k3s_server_token.result })
+  k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
+  cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
+  cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
+  deployer_token_payload           = jsonencode({ value = kubernetes_secret_v1.seaweedfs_deployer_token.data.token })
 
   p8z68_host = module.p8z68_inventory.host
 

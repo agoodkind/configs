@@ -23,7 +23,12 @@ locals {
   oidc_client_id_arg_format = "oidc-client-id=%s"
   oidc_username_arg_format  = "oidc-username-claim=%s"
   oidc_groups_arg_format    = "oidc-groups-claim=%s"
-  zero_count                = 0
+  disable_key               = "disable"
+  k3s_disabled_by_servicelb = {
+    true  = ["traefik"]
+    false = ["traefik", "servicelb"]
+  }
+  zero_count = 0
 }
 
 module "runtime" {
