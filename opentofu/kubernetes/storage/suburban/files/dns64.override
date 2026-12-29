@@ -1,0 +1,2 @@
+# This file defines CoreDNS dns64 synthesis that Suburban storage cluster pods use to resolve IPv4-only hostnames through Suburban NAT64.
+dns64
