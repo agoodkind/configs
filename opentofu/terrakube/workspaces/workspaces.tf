@@ -51,6 +51,12 @@ locals {
       folder      = "/opentofu/secrets/service"
       description = "OpenBao secrets server, Raft storage, static auto-unseal, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
+    secrets-sso = {
+      folder         = "/opentofu/secrets/sso"
+      token_version  = 1
+      secrets_access = true
+      description    = "OpenBao Cloudflare Access OIDC login configuration"
+    }
     p8z68 = {
       folder         = "/opentofu/p8z68"
       token_version  = 1
