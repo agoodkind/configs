@@ -10,25 +10,6 @@ locals {
     }
   }
 
-  pool_memberships = {
-    storage_qa_k3s_1 = {
-      pool_id = "storage"
-      vm_id   = 228
-    }
-    tack_qa_k3s_1 = {
-      pool_id = "kubernetes"
-      vm_id   = 225
-    }
-    tack_qa_k3s_2 = {
-      pool_id = "kubernetes"
-      vm_id   = 226
-    }
-    tack_qa_k3s_3 = {
-      pool_id = "kubernetes"
-      vm_id   = 227
-    }
-  }
-
   user_acls = {
     root_pve_admin = {
       path      = "/"

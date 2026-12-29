@@ -102,6 +102,7 @@ module "vm" {
     datastore_id      = each.value.datastore_id
     image_datastore   = local.guest_host.image_datastore
     snippet_datastore = local.guest_host.snippet_datastore
+    pool_id           = each.value.pool
   }
   cloud_image           = local.vm_cloud_image
   shared_cloud_image_id = proxmox_download_file.debian.id

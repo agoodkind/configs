@@ -16,6 +16,7 @@ variable "guest" {
     datastore_id      = string
     image_datastore   = string
     snippet_datastore = string
+    pool_id           = optional(string)
   })
 }
 

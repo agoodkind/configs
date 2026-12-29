@@ -16,9 +16,9 @@ locals {
   }
 
   guests = {
-    infra-k3s-1 = { kind = "qemu", vmid = 129, vf = 11, cores = 2, memory_mib = 2048, disk_gib = 20 }
-    infra-k3s-2 = { kind = "qemu", vmid = 130, vf = 12, cores = 2, memory_mib = 6144, disk_gib = 40 }
-    infra-k3s-3 = { kind = "qemu", vmid = 131, vf = 13, cores = 4, memory_mib = 8192, disk_gib = 40 }
+    infra-k3s-1 = { kind = "qemu", vmid = 129, vf = 11, cores = 2, memory_mib = 2048, disk_gib = 20, pool = "control-plane" }
+    infra-k3s-2 = { kind = "qemu", vmid = 130, vf = 12, cores = 2, memory_mib = 6144, disk_gib = 40, pool = "control-plane" }
+    infra-k3s-3 = { kind = "qemu", vmid = 131, vf = 13, cores = 4, memory_mib = 8192, disk_gib = 40, pool = "control-plane" }
   }
 
   mac_prefix       = "bc:24:11:00"
