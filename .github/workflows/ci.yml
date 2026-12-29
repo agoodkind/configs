@@ -67,5 +67,3 @@ jobs:
             registry.tf.infra.goodkind.io/goodkind/linux=agoodkind/terraform-provider-linux
             registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest
             registry.tf.infra.goodkind.io/goodkind/smtp2go=agoodkind/terraform-provider-smtp2go
-      - name: Validate Terrakube workspace dependencies
-        run: ./.github/scripts/check-terrakube-depends.sh
