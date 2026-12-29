@@ -1,6 +1,0 @@
-# This file defines Proxmox host and guest locals that seaweedfs/prod reads from contracts inventory.
-
-locals {
-  inventory = module.inventory
-  host      = local.inventory.host
-}
