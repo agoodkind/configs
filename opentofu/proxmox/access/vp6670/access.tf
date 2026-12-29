@@ -18,6 +18,10 @@ locals {
       pool_id = "storage"
       vm_id   = 118
     }
+    storage_k3s_3 = {
+      pool_id = "storage"
+      vm_id   = 132
+    }
     tack_k3s_1 = {
       pool_id = "kubernetes"
       vm_id   = 124
