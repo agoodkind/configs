@@ -98,10 +98,10 @@ resource "kubernetes_config_map_v1" "local_path_cold" {
   }
 
   data = {
-    "config.json"    = file("${path.module}/cold-provisioner/config.json")
-    "helperPod.yaml" = file("${path.module}/cold-provisioner/helperPod.yaml")
-    "setup"          = file("${path.module}/cold-provisioner/setup")
-    "teardown"       = file("${path.module}/cold-provisioner/teardown")
+    "config.json"    = file("${path.module}/files/cold-provisioner/config.json")
+    "helperPod.yaml" = file("${path.module}/files/cold-provisioner/helperPod.yaml")
+    "setup"          = file("${path.module}/files/cold-provisioner/setup.sh")
+    "teardown"       = file("${path.module}/files/cold-provisioner/teardown.sh")
   }
 
   depends_on = [module.k3s]
