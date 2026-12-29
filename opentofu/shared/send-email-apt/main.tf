@@ -15,3 +15,11 @@ data "cloudflare_dns_records" "send_email_apt" {
 
   zone_id = module.contracts.cloudflare_zone_ids[local.zone]
 }
+
+output "pages_project_count" {
+  value = length(data.cloudflare_pages_projects.send_email_apt.result)
+}
+
+output "dns_record_count" {
+  value = length(data.cloudflare_dns_records.send_email_apt.result)
+}
