@@ -1,4 +1,4 @@
-# This workflow defines a GitHub Actions queue that agoodkind/configs runs to submit commit-pinned Terrakube jobs in merge order.
+# This workflow defines a GitHub Actions dispatcher that agoodkind/configs runs on main pushes to queue one Terrakube apply workflow per commit.
 name: Terrakube deployment queue
 
 on:
@@ -9,23 +9,35 @@ permissions:
   contents: read
 
 concurrency:
-  group: terrakube-queue
+  group: terrakube-dispatch
   queue: max
 
 jobs:
-  submit:
-    name: Apply
+  dispatch:
+    name: Dispatch per-commit applies
+    # GitHub releases this App key only to jobs running on main.
+    environment: terrakube-dispatch
     permissions:
       contents: read
-      id-token: write
-      pull-requests: write
+      statuses: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: agoodkind/tofu-workflows/actions/terrakube-queue@main
+      - name: Create a Terrakube dispatch token
+        id: app-token
+        uses: actions/create-github-app-token@v3
         with:
-          comment-pr: 'true'
+          app-id: ${{ vars.TERRAKUBE_DISPATCH_APP_ID }}
+          private-key: ${{ secrets.TERRAKUBE_DISPATCH_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-actions: write
+      - uses: agoodkind/tofu-workflows/actions/terrakube-dispatch@main
+        with:
+          workflow: terrakube-apply.yml
+          ref: main
+          dispatch-token: ${{ steps.app-token.outputs.token }}
+          github-token: ${{ github.token }}

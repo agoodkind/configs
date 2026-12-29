@@ -1,0 +1,44 @@
+# This workflow defines a GitHub Actions runner that agoodkind/configs triggers per commit to submit Terrakube applies in dependency order.
+name: Terrakube apply
+run-name: Terrakube apply ${{ inputs.head }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: First-parent base commit SHA for this apply.
+        required: true
+        type: string
+      head:
+        description: Target commit SHA on main to apply.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrakube-apply-${{ inputs.head }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      pull-requests: write
+      statuses: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: agoodkind/tofu-workflows/actions/terrakube-queue@main
+        with:
+          comment-pr: 'true'
+          commit-status: 'true'
+          apply-workflow: terrakube-apply.yml
