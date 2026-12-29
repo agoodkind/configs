@@ -51,6 +51,7 @@ locals {
   vault_role_id                = trimspace(var.vault_role_id)
   vault_secret_id              = trimspace(var.vault_secret_id)
   cloudflare_mesh_image        = module.artifacts.cloudflare_mesh_image
+  cloudflare_mesh_vnet_id      = data.cloudflare_zero_trust_tunnel_cloudflared_virtual_network.automation.id
   k8s_cluster_ca_certificate   = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_cluster_ca.data.value))
   k8s_deployer_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
   cloudflare_service_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_service_api_token.data.value))
