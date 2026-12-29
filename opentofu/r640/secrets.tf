@@ -2,6 +2,7 @@
 
 locals {
   proxmox_host_token_path   = "proxmox_r640/opentofu-host-token"
+  proxmox_sriov_token_path  = "proxmox_r640/opentofu-sriov-token"
   proxmox_access_token_path = "proxmox_r640/access-api-token"
   deployment_key_path       = "proxmox_r640/deployment-ssh-p384"
   cloudflared_token_path    = "proxmox_r640/cloudflared-tunnel-token"
@@ -12,6 +13,11 @@ locals {
 ephemeral "vault_kv_secret_v2" "proxmox_api_token" {
   mount = local.secrets_kv_mount
   name  = local.proxmox_host_token_path
+}
+
+ephemeral "vault_kv_secret_v2" "proxmox_sriov_api_token" {
+  mount = local.secrets_kv_mount
+  name  = local.proxmox_sriov_token_path
 }
 
 ephemeral "vault_kv_secret_v2" "proxmox_access_api_token" {

@@ -48,10 +48,27 @@ provider "proxmox" {
   insecure  = true
 }
 
+provider "proxmox" {
+  alias     = "sriov"
+  endpoint  = local.host.api_endpoint
+  api_token = local.sriov_api_token
+  insecure  = true
+}
+
 provider "pveguest" {
   nodes = { (local.host.name) = {
     endpoint     = local.host.api_endpoint
     api_token    = local.api_token
+    insecure     = true
+    ethernet_api = "scoped"
+  } }
+}
+
+provider "pveguest" {
+  alias = "sriov"
+  nodes = { (local.host.name) = {
+    endpoint     = local.host.api_endpoint
+    api_token    = local.sriov_api_token
     insecure     = true
     ethernet_api = "scoped"
   } }

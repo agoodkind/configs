@@ -96,6 +96,19 @@ module "scheduled_reboot" {
   schedule = local.reboot_schedule
 }
 
+module "vf_mapping" {
+  source   = "../modules/proxmox/vf-mapping"
+  for_each = local.qemu_vf_mappings
+
+  providers = {
+    proxmox = proxmox.sriov
+  }
+
+  node = each.value.node
+  name = each.value.name
+  pci  = each.value.pci
+}
+
 module "vm" {
   source   = "../modules/platform/cloud-vm"
   for_each = local.inventory.qemu
@@ -106,7 +119,6 @@ module "vm" {
     vmid              = each.value.vmid
     hostname          = each.value.hostname
     service_key       = each.value.name
-    bridge            = each.value.bridge
     mac_address       = each.value.mac
     dns_servers       = local.guest_host.dns_servers
     datastore_id      = each.value.datastore_id
@@ -117,7 +129,7 @@ module "vm" {
   cloud_image           = local.vm_cloud_image
   shared_cloud_image_id = proxmox_download_file.debian.id
   network_data_file_id  = lookup(local.vm_network_file_ids, each.key, local.lookup_default)
-  pci_mapping           = local.vm_pci_mapping
+  pci_mapping           = lookup(local.vf_mapping_names, each.key, local.lookup_default)
   tags                  = [each.value.kind]
   vm_capacity = {
     cores      = each.value.cores
@@ -191,14 +203,34 @@ locals {
   vault_role_id            = trimspace(var.vault_role_id)
   vault_secret_id          = trimspace(var.vault_secret_id)
   api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  sriov_api_token          = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_sriov_api_token.data.value))
   access_api_token         = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))}"
   deployment_ssh_key       = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
   smtp2go_api_key          = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
   cloudflared_tunnel_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflared_tunnel_token.data.value))
 
+  guest_vf_pci = {
+    for guest_name, vf in pveguest_host_sriov_vf.guest :
+    guest_name => vf.pci
+  }
+
+  qemu_vf_mappings = {
+    for guest_name, guest in local.inventory.qemu :
+    guest_name => {
+      node = guest.node
+      name = guest.name
+      pci  = lookup(local.guest_vf_pci, guest_name, local.lookup_default)
+    }
+  }
+
   vm_network_file_ids = {
     for guest_name, file in proxmox_virtual_environment_file.vm_network :
     guest_name => file.id
+  }
+
+  vf_mapping_names = {
+    for guest_name, mapping in module.vf_mapping :
+    guest_name => mapping.name
   }
 
   vm_data_disks_by_vmid = {
