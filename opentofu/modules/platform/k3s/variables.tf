@@ -114,6 +114,12 @@ variable "snapshots_enabled" {
   type        = bool
 }
 
+variable "enable_servicelb" {
+  description = "Keep K3s built-in Klipper ServiceLB enabled for LoadBalancer services."
+  type        = bool
+  default     = false
+}
+
 variable "oidc" {
   description = "Optional OpenID Connect authentication settings passed to kube-apiserver."
   type = object({

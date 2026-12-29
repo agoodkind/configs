@@ -64,7 +64,7 @@ locals {
         "service-cidr"          = local.service_cidr
         "cluster-dns"           = var.cluster_network.dns_address
         "flannel-ipv6-masq"     = true
-        "disable"               = ["traefik", "servicelb"]
+        "disable"               = lookup(local.k3s_disabled_by_servicelb, tostring(var.enable_servicelb), local.k3s_disabled_by_servicelb.false)
         "token-file"            = "/etc/rancher/k3s/server-token"
         "write-kubeconfig-mode" = "0600"
       },

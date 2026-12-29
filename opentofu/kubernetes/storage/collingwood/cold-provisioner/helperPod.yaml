@@ -1,0 +1,10 @@
+# This pod template runs helper commands that provision and clean HDD bulk local-path directories on r640 storage servers.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: helper-pod
+spec:
+  containers:
+    - name: helper-pod
+      image: "docker.io/rancher/mirrored-library-busybox:1.38.0"
+      imagePullPolicy: IfNotPresent
