@@ -23,6 +23,8 @@ locals {
     tack-k3s-4     = { kind = "qemu", vmid = 141, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", bridge = "vmbr0" }
     tack-k3s-5     = { kind = "qemu", vmid = 142, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", bridge = "vmbr0" }
     tack-k3s-6     = { kind = "qemu", vmid = 143, cores = 4, memory_mib = 32768, disk_gib = 100, datastore_id = "ssd-warm", bridge = "vmbr0" }
+    storage-k3s-1  = { kind = "qemu", vmid = 144, cores = 2, memory_mib = 4096, disk_gib = 40, datastore_id = "ssd-warm", bridge = "vmbr0" }
+    storage-k3s-2  = { kind = "qemu", vmid = 145, cores = 2, memory_mib = 4096, disk_gib = 40, datastore_id = "ssd-warm", bridge = "vmbr0" }
   }
 
   mac_prefix       = "bc:24:11:00"

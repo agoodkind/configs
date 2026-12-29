@@ -1,15 +1,26 @@
 # This file defines a Debian image and additional disks that p8z68 uses to provision virtual machines.
 
 locals {
-  vm_data_disks = [{
-    vmid         = 227
-    interface    = "scsi1"
-    datastore_id = "slow-zfs"
-    size_gib     = 48
-    serial       = "vm227-runtime"
-    backup       = false
-    replicate    = false
-  }]
+  vm_data_disks = [
+    {
+      vmid         = 227
+      interface    = "scsi1"
+      datastore_id = "slow-zfs"
+      size_gib     = 48
+      serial       = "vm227-runtime"
+      backup       = false
+      replicate    = false
+    },
+    {
+      vmid         = 228
+      interface    = "scsi1"
+      datastore_id = "local-zfs"
+      size_gib     = 80
+      serial       = "vm228-storage"
+      backup       = false
+      replicate    = false
+    },
+  ]
 }
 
 resource "proxmox_download_file" "debian" {

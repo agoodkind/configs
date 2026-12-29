@@ -78,5 +78,41 @@ locals {
       backup       = false
       replicate    = false
     },
+    {
+      vmid         = 144
+      interface    = "scsi1"
+      datastore_id = "ssd-warm"
+      size_gib     = 40
+      serial       = "vm144-meta"
+      backup       = true
+      replicate    = false
+    },
+    {
+      vmid         = 144
+      interface    = "scsi2"
+      datastore_id = "hdd-cold"
+      size_gib     = 8000
+      serial       = "vm144-cold"
+      backup       = false
+      replicate    = false
+    },
+    {
+      vmid         = 145
+      interface    = "scsi1"
+      datastore_id = "ssd-warm"
+      size_gib     = 40
+      serial       = "vm145-meta"
+      backup       = true
+      replicate    = false
+    },
+    {
+      vmid         = 145
+      interface    = "scsi2"
+      datastore_id = "hdd-cold"
+      size_gib     = 8000
+      serial       = "vm145-cold"
+      backup       = false
+      replicate    = false
+    },
   ]
 }
