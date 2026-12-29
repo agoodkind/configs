@@ -28,8 +28,9 @@ locals {
     local.oidc_cli_callback,
   ]
 
-  admin_policy_hcl    = file(format(local.path_join_format, path.module, local.admin_policy_file))
-  snapshot_policy_hcl = file(format(local.path_join_format, path.module, local.snapshot_policy_file))
+  admin_policy_hcl       = file(format(local.path_join_format, path.module, local.admin_policy_file))
+  oidc_config_policy_hcl = file(format(local.path_join_format, path.module, local.oidc_config_policy_file))
+  snapshot_policy_hcl    = file(format(local.path_join_format, path.module, local.snapshot_policy_file))
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
   access_files = fileset(local.access_root, local.access_yaml_glob)
@@ -78,6 +79,21 @@ locals {
   workspace_policy_names = {
     for workspace, policy in vault_policy.workspace :
     workspace => policy.name
+  }
+
+  named_extra_policies = {
+    (local.oidc_config_policy_name) = vault_policy.oidc_config.name
+  }
+
+  workspace_token_policies = {
+    for workspace in keys(local.workspace_access) :
+    workspace => concat(
+      [lookup(local.workspace_policy_names, workspace, local.lookup_default)],
+      [
+        for policy_key in lookup(local.workspace_extra_policy_names, workspace, local.empty_list) :
+        lookup(local.named_extra_policies, policy_key, local.lookup_default)
+      ],
+    )
   }
 
   workspace_role_names = {
