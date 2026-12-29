@@ -1,4 +1,4 @@
-# This file defines K3s version, dual-stack network CIDRs, API hostname formatting, and OIDC settings that kubernetes/storage/suburban passes to module.k3s.
+# This file defines K3s version, IPv6-only network CIDRs, API hostname formatting, and OIDC settings that kubernetes/storage/suburban passes to module.k3s.
 
 locals {
   k3s_initial_server       = "storage-qa-k3s-1"
@@ -13,11 +13,9 @@ locals {
   k3s_snapshots_enabled    = false
   k3s_enable_servicelb     = true
 
-  k3s_pod_cidr      = "fd42:7374:6f72:300::/56"
-  k3s_service_cidr  = "fd42:7374:6f72:400::/112"
-  k3s_dns_address   = "fd42:7374:6f72:400::a"
-  k3s_ipv4_pod_cidr = "10.42.0.0/16"
-  k3s_ipv4_svc_cidr = "10.43.0.0/16"
+  k3s_pod_cidr     = "fd42:7374:6f72:300::/56"
+  k3s_service_cidr = "fd42:7374:6f72:400::/112"
+  k3s_dns_address  = "fd42:7374:6f72:400::a"
 
   k3s_oidc = {
     issuer_url = "https://goodkind-io.cloudflareaccess.com/cdn-cgi/access/sso/oidc/ef6c3257853353b5ad5b49edd03256caf2b17606e55143ba04d8d904a1eaea78"

@@ -6,7 +6,7 @@ locals {
   cluster_admin_cert_path       = "kubernetes_storage_suburban/cluster-admin-client-certificate"
   cluster_admin_key_path        = "kubernetes_storage_suburban/cluster-admin-client-key"
   deployer_token_secret_path    = "kubernetes_storage_suburban/seaweedfs-deployer-token"
-  deployer_token_secret_version = 1
+  deployer_token_secret_version = 2
   k3s_server_token_length       = 48
   k3s_server_token_special      = false
   k3s_server_token_version      = 1
