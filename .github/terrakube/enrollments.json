@@ -247,16 +247,6 @@
           ]
         },
         {
-          "name": "shared-send-email-apt",
-          "root": "opentofu/shared/send-email-apt",
-          "workspace_id": "75973656-4e95-4501-a839-666d3be275d2",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": [
-            "secrets-config"
-          ]
-        },
-        {
           "name": "terrakube-service",
           "root": "opentofu/terrakube/service",
           "workspace_id": "95060ea7-46d9-45db-8a42-e128639e8545",
