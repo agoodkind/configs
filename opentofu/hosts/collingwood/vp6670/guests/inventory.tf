@@ -23,11 +23,9 @@ locals {
   }
 
   mac_prefix       = "bc:24:11:00"
-  vf_link_prefix   = "vfct"
-  lxc_interface    = "eth0"
   proxmox_api_port = 8006
-  vf_drivers       = { lxc = "iavf", qemu = "vfio-pci" }
-  guest_kinds      = { lxc = "lxc", qemu = "qemu" }
+  vf_drivers       = { qemu = "vfio-pci" }
+  guest_kinds      = { qemu = "qemu" }
   guest_null       = null
   guest_formats = {
     domain          = "%s.%s.%s"
@@ -41,8 +39,6 @@ locals {
     address         = "%s%d"
     cidr            = "%s/%d"
     hostname        = "%s.%s"
-    vf_link         = "%s%d"
-    hostnic         = "link=%s,name=%s"
     network_snippet = "%s-network.yaml"
     mail_user       = "host-%s"
     mail_from       = "%s-mailer@%s"
