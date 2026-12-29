@@ -23,6 +23,9 @@ locals {
       effect   = "NoSchedule"
     },
   ]
+  seaweedfs_r640_node_selector = {
+    "topology.kubernetes.io/zone" = "r640"
+  }
   seaweedfs_s3_selector = {
     "app.kubernetes.io/name"      = "seaweedfs"
     "app.kubernetes.io/instance"  = "seaweedfs"
@@ -73,8 +76,9 @@ resource "helm_release" "seaweedfs" {
         }
       }
       volume = {
-        replicas = 2
-        ipBind   = local.seaweedfs_ip_bind
+        replicas     = 2
+        ipBind       = local.seaweedfs_ip_bind
+        nodeSelector = local.seaweedfs_r640_node_selector_yaml
         dataDirs = [
           {
             name         = "data1"
@@ -89,8 +93,9 @@ resource "helm_release" "seaweedfs" {
         }
       }
       filer = {
-        replicas = 1
-        ipBind   = local.seaweedfs_ip_bind
+        replicas     = 1
+        ipBind       = local.seaweedfs_ip_bind
+        nodeSelector = local.seaweedfs_r640_node_selector_yaml
         data = {
           type         = "persistentVolumeClaim"
           storageClass = local.seaweedfs_warm_class
@@ -108,6 +113,7 @@ resource "helm_release" "seaweedfs" {
         enabled              = true
         replicas             = 2
         bindAddress          = local.seaweedfs_ip_bind
+        nodeSelector         = local.seaweedfs_r640_node_selector_yaml
         lancePort            = 0
         enableAuth           = true
         existingConfigSecret = local.s3_config_secret_name
