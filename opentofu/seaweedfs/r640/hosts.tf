@@ -3,5 +3,4 @@
 locals {
   inventory = module.inventory
   host      = local.inventory.host
-  seaweedfs = local.inventory.guests.seaweedfs-r640
 }
