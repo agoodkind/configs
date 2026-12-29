@@ -135,12 +135,6 @@ locals {
       secrets_access = true
       description    = "Google Workspace Cloud Identity groups and memberships for infrastructure SSO"
     }
-    shared-send-email-apt = {
-      folder         = "/opentofu/shared/send-email-apt"
-      token_version  = 1
-      secrets_access = true
-      description    = "Cloudflare Pages project and DNS records for send-email APT repository"
-    }
     tack-prod = {
       folder         = "/opentofu/tack/prod"
       token_version  = 1
