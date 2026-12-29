@@ -14,10 +14,6 @@ locals {
   }
 
   pool_memberships = {
-    seaweedfs_r640 = {
-      pool_id = "storage"
-      vm_id   = 140
-    }
     storage_k3s_1 = {
       pool_id = "storage"
       vm_id   = 144

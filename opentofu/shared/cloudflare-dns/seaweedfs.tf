@@ -7,8 +7,6 @@ locals {
   seaweedfs_dns_type           = "AAAA"
   seaweedfs_dns_ttl            = 1
   seaweedfs_dns_proxy          = false
-  excluded_vp6670_guest_dns    = toset(["seaweedfs"])
-  excluded_p8z68_guest_dns     = toset(["seaweedfs-qa"])
 }
 
 resource "cloudflare_dns_record" "seaweedfs_collingwood" {

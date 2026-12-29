@@ -146,11 +146,7 @@
           "shared_inputs": [],
           "depends_on": [
             "kubernetes-storage-collingwood",
-            "proxmox-access-r640",
-            "proxmox-access-vp6670",
-            "r640",
-            "secrets-config",
-            "vp6670"
+            "secrets-config"
           ]
         },
         {
@@ -161,8 +157,6 @@
           "shared_inputs": [],
           "depends_on": [
             "kubernetes-storage-suburban",
-            "p8z68",
-            "proxmox-access-p8z68",
             "secrets-config"
           ]
         },
