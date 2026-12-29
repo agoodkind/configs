@@ -5,7 +5,7 @@ locals {
   monitoring_release_name         = "kube-prometheus-stack"
   monitoring_chart_repository     = "oci://ghcr.io/prometheus-community/charts"
   monitoring_chart_name           = "kube-prometheus-stack"
-  monitoring_chart_version        = "96.11.2"
+  monitoring_chart_version        = "96.13.0"
   monitoring_helm_timeout         = 900
   monitoring_storage_class        = "local-path-retain"
   monitoring_prometheus_storage   = "10Gi"
