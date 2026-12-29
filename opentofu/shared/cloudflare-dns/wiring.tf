@@ -67,6 +67,24 @@ locals {
     local.infra_collingwood_k3s_flat_prefix,
     module.collingwood.networks.vmnet.domain,
   )
+  storage_collingwood_k3s_flat_hostname = format(
+    local.storage_collingwood_k3s_format,
+    local.storage_collingwood_k3s_flat_prefix,
+    module.collingwood.networks.vmnet.domain,
+  )
+  storage_collingwood_k3s_servers = {
+    storage-k3s-1 = module.r640.guests.storage-k3s-1
+    storage-k3s-2 = module.r640.guests.storage-k3s-2
+    storage-k3s-3 = module.vp6670.guests.storage-k3s-3
+  }
+  storage_suburban_k3s_flat_hostname = format(
+    local.storage_suburban_k3s_format,
+    local.storage_suburban_k3s_flat_prefix,
+    module.suburban.networks.vmnet.domain,
+  )
+  storage_suburban_k3s_servers = {
+    storage-qa-k3s-1 = module.p8z68.guests.storage-qa-k3s-1
+  }
 
   sso_manifest_root  = format(local.sso_path_join_format, path.module, local.sso_manifest_root_relative)
   sso_manifest_files = fileset(local.sso_manifest_root, local.sso_manifest_glob)
