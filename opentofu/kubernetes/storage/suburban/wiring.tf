@@ -113,10 +113,5 @@ locals {
     pod_cidr     = local.k3s_pod_cidr
     service_cidr = local.k3s_service_cidr
     dns_address  = local.k3s_dns_address
-    ipv4 = {
-      node_cidr    = module.site.networks.vmnet.ipv4
-      pod_cidr     = local.k3s_ipv4_pod_cidr
-      service_cidr = local.k3s_ipv4_svc_cidr
-    }
   }
 }
