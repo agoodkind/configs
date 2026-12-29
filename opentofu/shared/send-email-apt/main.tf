@@ -1,33 +1,21 @@
-# This file defines Cloudflare Pages and DNS resources that shared/send-email-apt manages for apt.goodkind.io.
+# This file retains read-only Cloudflare data lookups while Terrakube destroys legacy send-email-apt resources before workspace removal.
 
-locals {
-  zone     = "goodkind.io"
-  hostname = "apt.goodkind.io"
-}
-
-resource "cloudflare_pages_project" "send_email_apt" {
+data "cloudflare_pages_projects" "send_email_apt" {
   provider = cloudflare.pages
 
-  account_id        = module.contracts.cloudflare_account_id
-  name              = "send-email-apt"
-  production_branch = "main"
+  account_id = module.contracts.cloudflare_account_id
 }
 
-resource "cloudflare_pages_domain" "send_email_apt" {
-  provider = cloudflare.pages
-
-  account_id   = module.contracts.cloudflare_account_id
-  project_name = cloudflare_pages_project.send_email_apt.name
-  name         = local.hostname
-}
-
-resource "cloudflare_dns_record" "send_email_apt" {
+data "cloudflare_dns_records" "send_email_apt" {
   provider = cloudflare.dns
 
-  zone_id = module.contracts.cloudflare_zone_ids[local.zone]
-  name    = local.hostname
-  type    = "CNAME"
-  content = cloudflare_pages_project.send_email_apt.subdomain
-  ttl     = 1
-  proxied = true
+  zone_id = module.contracts.cloudflare_zones.goodkind_io.id
+}
+
+output "pages_project_count" {
+  value = length(data.cloudflare_pages_projects.send_email_apt.result)
+}
+
+output "dns_record_count" {
+  value = length(data.cloudflare_dns_records.send_email_apt.result)
 }
