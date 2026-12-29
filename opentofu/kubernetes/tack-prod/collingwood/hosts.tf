@@ -5,7 +5,6 @@ locals {
   host           = local.inventory.host
   r640_inventory = module.r640_inventory
   r640_host      = local.r640_inventory.host
-  seaweedfs      = local.inventory.guests.seaweedfs
   k3s_servers = {
     tack-k3s-1 = local.inventory.guests.tack-k3s-1
     tack-k3s-2 = local.inventory.guests.tack-k3s-2

@@ -16,9 +16,11 @@ locals {
     service_cidr = "fd42:7461:636b:200::/112"
     dns_address  = "fd42:7461:636b:200::a"
   }
-  k3s_snapshots_enabled = true
+  k3s_snapshots_enabled        = true
+  k3s_snapshot_endpoint_format = "%s:%d"
+  k3s_snapshot_port            = 8333
   k3s_snapshot = {
-    endpoint = "[${local.seaweedfs.address}]:8333"
+    endpoint = local.k3s_snapshot_endpoint
     bucket   = "tack-backups"
     folder   = "k3s/qa"
     region   = "us-east-1"
@@ -32,7 +34,7 @@ locals {
   deployer_token_title             = "k8s-deployer-token-suburban"
   tidb_operator_chart_version      = "1.7.0-alpha.14-sha.de49a43dc464fd62f9f76f0a6e127fc601c90a07"
   fdb_backup = {
-    host            = local.seaweedfs.hostname
+    host            = local.fdb_backup_host
     secret_name     = "tack-foundationdb-operator-backup"
     secret_key      = "credentials"
     secret_revision = 1

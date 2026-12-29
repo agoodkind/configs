@@ -28,6 +28,12 @@ module "cluster_contract" {
   vmnet_domain = module.site.networks.vmnet.domain
 }
 
+module "seaweedfs_contract" {
+  source = "../../../modules/contracts/seaweedfs/prod"
+
+  vmnet_domain = module.site.networks.vmnet.domain
+}
+
 locals {
   secrets_kv_mount                 = module.secrets_contracts.kv_mount
   vault_role_id                    = trimspace(var.vault_role_id)
@@ -41,11 +47,8 @@ locals {
   ghcr_pull_token                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
   cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
   cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
-  monitor_ca                       = module.cluster_contract.cluster_ca_certificate
-  monitor_api                      = "${module.cluster_contract.api_endpoint}${local.monitor_endpoint}"
-  monitor_writes = {
-    for name, config in pveguest_file.monitor : name => config.write_id
-  }
+  k3s_snapshot_endpoint            = format(local.k3s_snapshot_endpoint_format, module.seaweedfs_contract.hostname, local.k3s_snapshot_port)
+  fdb_backup_host                  = module.seaweedfs_contract.hostname
   node_labels = merge(
     {
       for name, server in local.k3s_servers : name => {
