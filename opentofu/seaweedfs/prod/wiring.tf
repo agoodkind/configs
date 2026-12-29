@@ -13,13 +13,6 @@ module "inventory" {
   source = "../../hosts/collingwood/vp6670/guests"
 }
 
-module "seaweedfs" {
-  source            = "../../modules/platform/seaweedfs"
-  guest             = local.seaweedfs
-  identities        = local.s3_identities
-  s3_config_version = local.s3_config_version
-}
-
 locals {
   secrets_kv_mount  = module.secrets_contracts.kv_mount
   vault_role_id     = trimspace(var.vault_role_id)
