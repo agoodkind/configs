@@ -10,6 +10,8 @@ terraform {
     helm       = { source = "hashicorp/helm", version = ">= 3.3.0" }
     kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
     pveguest   = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
+    random     = { source = "hashicorp/random", version = ">= 3.9.1" }
+    smtp2go    = { source = "registry.tf.infra.goodkind.io/goodkind/smtp2go", version = ">= 0.1.0" }
     vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
@@ -61,4 +63,8 @@ provider "helm" {
     username = local.k3s_registry_username
     password = local.ghcr_pull_token
   }]
+}
+
+provider "smtp2go" {
+  api_key = local.smtp2go_api_key
 }
