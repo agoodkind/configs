@@ -1,8 +1,7 @@
-# This file defines OpenTofu version requirements and provider configurations that seaweedfs/suburban uses to authenticate with OpenBao, Suburban Proxmox hypervisor, and Suburban storage K3s.
+# This file defines OpenTofu version requirements and provider configurations that seaweedfs/suburban uses to authenticate with OpenBao and Suburban storage K3s.
 
 locals {
-  approle_login_path   = "auth/approle/login"
-  proxmox_tls_insecure = true
+  approle_login_path = "auth/approle/login"
 }
 
 terraform {
@@ -10,7 +9,6 @@ terraform {
   required_providers {
     helm       = { source = "hashicorp/helm", version = ">= 3.3.0" }
     kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
-    pveguest   = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.10" }
     vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
@@ -26,10 +24,6 @@ provider "vault" {
       secret_id = local.vault_secret_id
     }
   }
-}
-
-provider "pveguest" {
-  nodes = local.pveguest_nodes
 }
 
 provider "kubernetes" {

@@ -14,10 +14,6 @@ locals {
   }
 
   pool_memberships = {
-    seaweedfs = {
-      pool_id = "storage"
-      vm_id   = 118
-    }
     storage_k3s_3 = {
       pool_id = "storage"
       vm_id   = 132
@@ -99,11 +95,6 @@ locals {
       role_id   = "ScopedPCIMapping"
       propagate = true
     }
-    hostnic_vfct118 = {
-      path      = "/hostnic/vfct118"
-      role_id   = "ScopedHostNicUse"
-      propagate = true
-    }
     node_access_network = {
       path      = "/nodes/vp6670"
       role_id   = "ScopedAccessNetwork"
@@ -133,36 +124,6 @@ locals {
       path      = "/nodes/vp6670/network/enp4s0"
       role_id   = "ScopedEthernet"
       propagate = false
-    }
-    vm118_pve_admin = {
-      path      = "/vms/118"
-      role_id   = "PVEAdmin"
-      propagate = true
-    }
-    vm118_vm_admin = {
-      path      = "/vms/118"
-      role_id   = "PVEVMAdmin"
-      propagate = true
-    }
-    vm118_container_features = {
-      path      = "/vms/118"
-      role_id   = "ScopedContainerFeatures"
-      propagate = true
-    }
-    vm118_guest_exec = {
-      path      = "/vms/118"
-      role_id   = "ScopedGuestExec"
-      propagate = true
-    }
-    vm118_hostnic = {
-      path      = "/vms/118"
-      role_id   = "ScopedHostNic"
-      propagate = true
-    }
-    vm118_vsock = {
-      path      = "/vms/118"
-      role_id   = "ScopedVsock"
-      propagate = true
     }
   }
 
@@ -211,41 +172,6 @@ locals {
           path      = "/nodes/vp6670/network/enp4s0"
           role_id   = "ScopedEthernet"
           propagate = false
-        }
-        hostnic_vfct118 = {
-          path      = "/hostnic/vfct118"
-          role_id   = "ScopedHostNicUse"
-          propagate = true
-        }
-        vm118_pve_admin = {
-          path      = "/vms/118"
-          role_id   = "PVEAdmin"
-          propagate = true
-        }
-        vm118_vm_admin = {
-          path      = "/vms/118"
-          role_id   = "PVEVMAdmin"
-          propagate = true
-        }
-        vm118_container_features = {
-          path      = "/vms/118"
-          role_id   = "ScopedContainerFeatures"
-          propagate = true
-        }
-        vm118_guest_exec = {
-          path      = "/vms/118"
-          role_id   = "ScopedGuestExec"
-          propagate = true
-        }
-        vm118_hostnic = {
-          path      = "/vms/118"
-          role_id   = "ScopedHostNic"
-          propagate = true
-        }
-        vm118_vsock = {
-          path      = "/vms/118"
-          role_id   = "ScopedVsock"
-          propagate = true
         }
       }
     }

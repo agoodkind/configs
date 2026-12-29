@@ -61,16 +61,7 @@ locals {
   cloudflare_silver_dns_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_silver_flare_dns_api_token.data.value))
   cloudflare_tack_dns_api_token     = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_tack_dns_api_token.data.value))
   cloudflare_tunnel_api_token       = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_tunnel_api_token.data.value))
-  vp6670_guests = {
-    for name, guest in merge(module.vp6670.guests, module.vp6670_infra.guests) :
-    name => guest
-    if !contains(local.excluded_vp6670_guest_dns, name)
-  }
-  p8z68_guests = {
-    for name, guest in module.p8z68.guests :
-    name => guest
-    if !contains(local.excluded_p8z68_guest_dns, name)
-  }
+  vp6670_guests                     = merge(module.vp6670.guests, module.vp6670_infra.guests)
   seaweedfs_collingwood_hostname = format(
     local.seaweedfs_dns_format,
     local.seaweedfs_collingwood_prefix,

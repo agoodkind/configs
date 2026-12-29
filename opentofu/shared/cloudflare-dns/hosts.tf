@@ -44,7 +44,7 @@ resource "cloudflare_dns_record" "p8z68_management" {
 
 resource "cloudflare_dns_record" "p8z68_guest" {
   provider = cloudflare.dns
-  for_each = local.p8z68_guests
+  for_each = module.p8z68.guests
 
   zone_id = module.contracts.cloudflare_zones.goodkind_io.id
   name    = each.value.hostname
