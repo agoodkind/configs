@@ -27,6 +27,20 @@
           "shared_inputs": []
         },
         {
+          "name": "kubernetes-storage-collingwood",
+          "root": "opentofu/kubernetes/storage/collingwood",
+          "workspace_id": "83096415-5a51-4204-aaa9-dfce8b9458fd",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
+          "name": "kubernetes-storage-suburban",
+          "root": "opentofu/kubernetes/storage/suburban",
+          "workspace_id": "e986a677-4c1c-4a12-99e1-3d928dec7f36",
+          "enabled": true,
+          "shared_inputs": []
+        },
+        {
           "name": "kubernetes-tack-prod-collingwood",
           "root": "opentofu/kubernetes/tack-prod/collingwood",
           "workspace_id": "7ef29eca-ade5-4687-8ebc-7c819844e482",
