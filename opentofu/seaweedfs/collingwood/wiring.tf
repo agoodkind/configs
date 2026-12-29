@@ -88,6 +88,7 @@ locals {
   })
 
   seaweedfs_master_tolerations_yaml = yamlencode(local.seaweedfs_master_tolerations)
+  seaweedfs_r640_node_selector_yaml = yamlencode(local.seaweedfs_r640_node_selector)
   k8s_s3_config_version_string      = tostring(local.k8s_s3_config_version)
 
   pveguest_nodes = {
