@@ -42,6 +42,15 @@ provider "pveguest" {
   }
 }
 
+provider "pveguest" {
+  alias = "storage"
+  nodes = { (local.host.name) = {
+    endpoint  = local.host.api_endpoint
+    api_token = local.proxmox_storage_api_token
+    insecure  = true
+  } }
+}
+
 provider "kubernetes" {
   host                   = module.cluster_contract.api_endpoint
   cluster_ca_certificate = module.cluster_contract.cluster_ca_certificate
