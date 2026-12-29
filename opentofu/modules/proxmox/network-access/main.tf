@@ -19,7 +19,7 @@ variable "ssh_private_key" {
 }
 
 locals {
-  overlay_version = "v0.0.6"
+  overlay_version = "v0.0.7"
   patch_sources = [
     "pve-access-control-95-host-network.patch",
     "pve-manager-50-host-network.patch",
