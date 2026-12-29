@@ -85,6 +85,16 @@ executor:
           add:
             - NET_ADMIN
             - NET_RAW
+      startupProbe:
+        exec:
+          command:
+            - warp-cli
+            - --accept-tos
+            - vnet
+            - ${jsonencode(cloudflare_mesh_vnet_id)}
+        initialDelaySeconds: 2
+        periodSeconds: 2
+        failureThreshold: 30
       volumeMounts:
         - name: tun
           mountPath: /dev/net/tun
