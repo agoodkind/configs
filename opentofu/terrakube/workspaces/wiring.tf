@@ -23,6 +23,14 @@ module "sso_contracts" {
 }
 
 locals {
+  maintenance_script = templatefile(local.maintenance_template, {
+    mode = local.maintenance_mode
+    policy = base64encode(jsonencode({
+      workspaces = local.maintenance_roles
+      guests     = local.maintenance_guests
+    }))
+  })
+
   workspace_ids = {
     for name, workspace in terrakube_workspace_vcs.workspace :
     name => workspace.id
