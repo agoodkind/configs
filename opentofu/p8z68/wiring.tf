@@ -149,6 +149,15 @@ module "scheduled_reboot" {
   schedule = local.reboot_schedule
 }
 
+module "syslog_forwarder" {
+  source = "../modules/syslog-forwarder"
+
+  depends_on = [
+    linux_file_line.hosts,
+    linux_systemd_unit.tailscaled,
+  ]
+}
+
 module "sso_ssh" {
   source = "../modules/contracts/sso-ssh"
 }

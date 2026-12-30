@@ -96,6 +96,12 @@ module "scheduled_reboot" {
   schedule = local.reboot_schedule
 }
 
+module "syslog_forwarder" {
+  source = "../modules/syslog-forwarder"
+
+  depends_on = [linux_file_line.hosts]
+}
+
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings

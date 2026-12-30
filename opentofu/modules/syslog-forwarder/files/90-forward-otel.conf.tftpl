@@ -1,0 +1,14 @@
+# This file configures rsyslog to forward host logs in RFC 5424 format over TCP to monitoring-k3s-1.
+action(
+  type="omfwd"
+  target="${target}"
+  port="${port}"
+  protocol="tcp"
+  TCP_Framing="traditional"
+  template="RSYSLOG_SyslogProtocol23Format"
+  action.resumeRetryCount="-1"
+  queue.type="LinkedList"
+  queue.filename="otel-fwd"
+  queue.maxdiskspace="128m"
+  queue.saveonshutdown="on"
+)
