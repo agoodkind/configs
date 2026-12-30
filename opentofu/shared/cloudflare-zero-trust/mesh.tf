@@ -17,7 +17,6 @@ locals {
   mesh_include = [
     { address = "100.96.0.0/12", description = "Cloudflare Mesh addresses" },
     { address = "3d06:bad:b01:200::/56", description = "Suburban IPv6" },
-    { address = "10.240.0.0/16", description = "Suburban IPv4" },
   ]
 }
 
@@ -84,7 +83,7 @@ resource "cloudflare_zero_trust_device_custom_profile" "cloudflare_mesh" {
   tunnel_protocol                = "masque"
 
   service_mode_v2 = {
-    mode = "warp"
+    mode = "warp_tunnel_only"
   }
 
   dns_search_suffixes = []
