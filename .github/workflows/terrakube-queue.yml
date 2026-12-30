@@ -1,5 +1,5 @@
 # This workflow defines a GitHub Actions dispatcher that agoodkind/configs runs on main pushes to queue one Terrakube apply workflow per commit.
-name: Terrakube deployment queue
+name: Terrakube
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   dispatch:
-    name: Dispatch per-commit applies
+    name: Dispatch
     # GitHub releases this App key only to jobs running on main.
     environment: terrakube-dispatch
     permissions:

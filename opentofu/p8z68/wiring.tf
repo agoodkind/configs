@@ -198,4 +198,7 @@ locals {
     nat64_ipv4_peer = cidrhost(module.addressing.networks.nat64.ipv4_link_cidr, local.tayga_ipv4_peer_host)
     nat64_ipv4_pool = module.addressing.networks.nat64.ipv4_pool_cidr
   }
+
+  tailscale_apt_keyring_content = file(format(local.tailscale_path_join_format, path.module, local.tailscale_apt_keyring_file))
+  tailscale_apt_source_content  = file(format(local.tailscale_path_join_format, path.module, local.tailscale_apt_source_file))
 }

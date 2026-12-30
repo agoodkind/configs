@@ -1,11 +1,8 @@
-# This workflow runs OpenTofu formatting, TFLint, and workspace validation checks on agoodkind/configs pull requests and main pushes.
+# This workflow runs OpenTofu formatting, TFLint, and workspace validation checks on agoodkind/configs pull requests.
 name: CI
 
 on:
   pull_request:
-    branches:
-      - main
-  push:
     branches:
       - main
   workflow_dispatch:
@@ -19,7 +16,7 @@ concurrency:
 
 jobs:
   format:
-    name: OpenTofu format
+    name: Format
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -48,7 +45,7 @@ jobs:
         run: tflint --chdir=opentofu --recursive
 
   validate:
-    name: OpenTofu validate
+    name: Validate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

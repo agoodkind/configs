@@ -4,6 +4,10 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "executor_placement" {
+  source = "../../modules/contracts/kubernetes/infra-executors"
+}
+
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
   root_domain = module.contracts.root_domain
@@ -29,6 +33,7 @@ locals {
     name => format(local.state_key_format, terrakube_organization.goodkind_io.id, id)
   }
 
+  github_app_private_key = trimspace(tostring(ephemeral.vault_kv_secret_v2.github_app.data.private_key))
   terrakube_api_endpoint = format(local.terrakube_api_endpoint_format, module.terrakube_contracts.api_hostname)
   terrakube_api_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.terrakube_api_token.data.value))
   secrets_internal_url   = module.secrets_contracts.internal_url
@@ -56,4 +61,29 @@ locals {
     for name, item in ephemeral.vault_kv_secret_v2.workspace_approle :
     name => trimspace(tostring(item.data.secret_id))
   }
+
+  ephemeral_node_selector_value = format(
+    local.ephemeral_node_selector_format,
+    module.executor_placement.worker.key,
+    module.executor_placement.worker.value,
+  )
+
+  ephemeral_toleration_value = format(
+    local.ephemeral_toleration_format,
+    module.executor_placement.worker.key,
+    module.executor_placement.worker.value,
+    local.ephemeral_toleration_operator,
+    module.executor_placement.worker.effect,
+  )
+
+  ephemeral_org_env_variables = merge(local.ephemeral_static_org_env_variables, {
+    (local.ephemeral_node_selector_key) = {
+      value       = local.ephemeral_node_selector_value
+      description = local.ephemeral_node_selector_description
+    }
+    (local.ephemeral_tolerations_key) = {
+      value       = local.ephemeral_toleration_value
+      description = local.ephemeral_tolerations_description
+    }
+  })
 }

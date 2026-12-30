@@ -14,6 +14,7 @@ locals {
   dashboard_hostname   = module.terrakube_contracts.dashboard_hostname
   hooks_hostname       = module.terrakube_contracts.hooks_hostname
   registry_hostname    = module.terrakube_contracts.registry_hostname
+  api_url              = "https://${local.api_hostname}"
   dashboard_url        = "https://${local.dashboard_hostname}"
   registry_url         = "https://${local.registry_hostname}"
   dex_issuer           = "${local.dashboard_url}/dex"
@@ -24,9 +25,21 @@ locals {
   storage_region       = "us-east-1"
   storage_bucket       = local.state_backend.bucket
   java_tool_options    = "-XX:MaxDirectMemorySize=128M -Djava.net.preferIPv6Addresses=true"
-  executor_replicas    = "4"
   postgres_storage_gib = "10Gi"
   local_storage_class  = "local-path"
+
+  api_service_account_name                   = "terrakube-api"
+  ephemeral_executor_config_map_name         = "terrakube-ephemeral-executor-config"
+  ephemeral_backoff_limit                    = "0"
+  ephemeral_ttl_seconds_after_finished       = "300"
+  ephemeral_termination_grace_period_seconds = "60"
+  executor_api_service_url                   = "http://terrakube-api-service:8080"
+  executor_job_max_duration_minutes          = "360"
+  executor_tools_repository                  = "https://github.com/terrakube-io/terrakube-extensions"
+  executor_tools_branch                      = "main"
+  valkey_hostname                            = "${local.release_name}-valkey"
+  valkey_port                                = "6379"
+  terraform_releases_url                     = "https://releases.hashicorp.com/terraform/index.json"
 
   database = {
     service  = "terrakube-postgres"
@@ -48,23 +61,24 @@ locals {
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
   chart_values = trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
-    api_hostname            = local.api_hostname
-    dashboard_hostname      = local.dashboard_hostname
-    registry_hostname       = local.registry_hostname
-    issuer                  = local.dex_issuer
-    dex_client_id           = local.dex_client_id
-    admin_group             = local.admin_group
-    database                = local.database
-    storage_endpoint        = local.storage_endpoint
-    storage_region          = local.storage_region
-    storage_bucket          = local.storage_bucket
-    java_tool_options       = local.java_tool_options
-    executor_replicas       = local.executor_replicas
-    executor_worker         = local.executor_worker
-    secret_revision         = local.secret_revision
-    valkey_tag              = local.valkey_tag
-    cloudflare_mesh_image   = local.cloudflare_mesh_image
-    cloudflare_mesh_vnet_id = local.cloudflare_mesh_vnet_id
+    api_hostname                               = local.api_hostname
+    dashboard_hostname                         = local.dashboard_hostname
+    registry_hostname                          = local.registry_hostname
+    issuer                                     = local.dex_issuer
+    dex_client_id                              = local.dex_client_id
+    admin_group                                = local.admin_group
+    database                                   = local.database
+    storage_endpoint                           = local.storage_endpoint
+    storage_region                             = local.storage_region
+    storage_bucket                             = local.storage_bucket
+    java_tool_options                          = local.java_tool_options
+    secret_revision                            = local.secret_revision
+    valkey_tag                                 = local.valkey_tag
+    api_service_account_name                   = local.api_service_account_name
+    ephemeral_executor_config_map_name         = local.ephemeral_executor_config_map_name
+    ephemeral_backoff_limit                    = local.ephemeral_backoff_limit
+    ephemeral_ttl_seconds_after_finished       = local.ephemeral_ttl_seconds_after_finished
+    ephemeral_termination_grace_period_seconds = local.ephemeral_termination_grace_period_seconds
   }))
 
   api_origin              = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"
@@ -496,6 +510,38 @@ resource "kubernetes_deployment_v1" "proxy" {
   ]
 }
 
+resource "kubernetes_config_map_v1" "ephemeral_executor_config" {
+  metadata {
+    name      = local.ephemeral_executor_config_map_name
+    namespace = local.namespace
+  }
+
+  data = {
+    AzBuilderApiUrl                = local.executor_api_service_url
+    ExecutorFlagBatch              = "false"
+    ExecutorFlagDisableAcknowledge = "false"
+    ExecutorJobMaxDurationMinutes  = local.executor_job_max_duration_minutes
+    TerrakubeToolsRepository       = local.executor_tools_repository
+    TerrakubeToolsBranch           = local.executor_tools_branch
+    TerrakubeEnableSecurity        = "true"
+    TerrakubeRegistryDomain        = local.registry_hostname
+    TerrakubeApiUrl                = local.api_url
+    TerrakubeRedisPort             = local.valkey_port
+    TerrakubeRedisHostname         = local.valkey_hostname
+    TerraformStateType             = "AwsTerraformStateImpl"
+    AwsTerraformStateBucketName    = local.storage_bucket
+    AwsTerraformStateRegion        = local.storage_region
+    TerraformOutputType            = "AwsTerraformOutputImpl"
+    AwsTerraformOutputBucketName   = local.storage_bucket
+    AwsTerraformOutputRegion       = local.storage_region
+    AwsEndpoint                    = local.storage_endpoint
+    AwsEndpointRegion              = local.storage_region
+    CustomTerraformReleasesUrl     = local.terraform_releases_url
+    TerraformStateHttpBackend      = "false"
+    JAVA_TOOL_OPTIONS              = local.java_tool_options
+  }
+}
+
 resource "helm_release" "terrakube" {
   name       = local.release_name
   namespace  = local.namespace
@@ -508,6 +554,7 @@ resource "helm_release" "terrakube" {
 
   depends_on = [
     kubernetes_secret_v1.terrakube,
+    kubernetes_config_map_v1.ephemeral_executor_config,
     kubernetes_stateful_set_v1.postgres,
     kubernetes_deployment_v1.dex,
     kubernetes_deployment_v1.proxy,
