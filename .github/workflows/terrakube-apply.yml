@@ -1,5 +1,5 @@
 # This workflow defines a GitHub Actions runner that agoodkind/configs triggers per commit to submit Terrakube applies in dependency order.
-name: Terrakube apply
+name: Terrakube
 run-name: Terrakube apply ${{ inputs.head }}
 
 on:

@@ -1,5 +1,5 @@
 # This workflow defines a GitHub Actions job that agoodkind/configs pull requests run to post Terrakube plan previews.
-name: Terrakube pull request plan
+name: Terrakube
 
 on:
   pull_request:
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   plan:
+    name: Plan
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
