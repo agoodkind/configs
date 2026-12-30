@@ -159,6 +159,12 @@ locals {
       secrets_access = true
       description    = "Google Workspace Cloud Identity groups and memberships for infrastructure SSO"
     }
+    shared-tailscale = {
+      folder         = "/opentofu/shared/tailscale"
+      token_version  = 1
+      secrets_access = true
+      description    = "Tailscale access rules and router enrollment for Terrakube"
+    }
     tack-prod = {
       folder         = "/opentofu/tack/prod"
       token_version  = 1
