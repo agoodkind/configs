@@ -5,7 +5,7 @@ locals {
   tunnel_domain_suffix        = ".cfargotunnel.com"
   tunnel_config_src           = "cloudflare"
   tunnel_fallback             = "http_status:404"
-  tunnel_warp_routing         = false
+  tunnel_warp_routing         = true
   grafana_hostname            = "grafana.infra.goodkind.io"
   logs_hostname               = "logs.infra.goodkind.io"
   grafana_origin_service      = "http://grafana.monitoring.svc.cluster.local.:80"
