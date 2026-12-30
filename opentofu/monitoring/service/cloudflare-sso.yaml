@@ -1,0 +1,15 @@
+# This file declares Cloudflare Access applications and Grafana OIDC client credentials that shared/cloudflare-zero-trust provisions for monitoring-service.
+self_hosted:
+  monitoring_grafana:
+    name: Grafana
+    domain: grafana.infra.goodkind.io
+  monitoring_logs:
+    name: HyperDX Logs
+    domain: logs.infra.goodkind.io
+oidc:
+  monitoring_grafana:
+    name: Grafana OIDC
+    grant_type: confidential
+    redirect_uris:
+      - https://grafana.infra.goodkind.io/login/generic_oauth
+    secret_path: monitoring_service/cloudflare-oidc-client
