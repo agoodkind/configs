@@ -23,7 +23,7 @@ locals {
   storage_endpoint     = local.state_backend.endpoints.s3
   storage_region       = "us-east-1"
   storage_bucket       = local.state_backend.bucket
-  java_tool_options    = "-XX:MaxDirectMemorySize=128M"
+  java_tool_options    = "-XX:MaxDirectMemorySize=128M -Djava.net.preferIPv6Addresses=true"
   executor_replicas    = "4"
   postgres_storage_gib = "10Gi"
   local_storage_class  = "local-path"
