@@ -1,0 +1,89 @@
+# This file defines OpenTelemetry Collector DaemonSet Helm values for pod log collection, kubelet metrics, and host metrics pushed over IPv6 OTLP to monitoring-k3s-1.
+mode: daemonset
+
+image:
+  repository: "${image_repository}"
+
+service:
+  enabled: false
+
+tolerations:
+  - operator: Exists
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 384Mi
+
+presets:
+  logsCollection:
+    enabled: true
+    includeCollectorLogs: false
+  kubeletMetrics:
+    enabled: true
+  hostMetrics:
+    enabled: true
+  kubernetesAttributes:
+    enabled: true
+
+ports:
+  otlp:
+    enabled: false
+  otlp-http:
+    enabled: false
+  jaeger-compact:
+    enabled: false
+  jaeger-thrift:
+    enabled: false
+  jaeger-grpc:
+    enabled: false
+  zipkin:
+    enabled: false
+
+config:
+  extensions:
+    health_check:
+      endpoint: "[::]:13133"
+  receivers:
+    jaeger: null
+    zipkin: null
+    otlp: null
+    prometheus: null
+    kubelet_stats:
+      auth_type: serviceAccount
+      collection_interval: 30s
+      endpoint: "https://[$${env:K8S_NODE_IP}]:10250"
+      insecure_skip_verify: true
+  processors:
+    resource/cluster:
+      attributes:
+        - key: k8s.cluster.name
+          value: "${cluster_name}"
+          action: upsert
+  exporters:
+    debug: null
+    otlp:
+      endpoint: "${otlp_endpoint}"
+      tls:
+        insecure: true
+  service:
+    telemetry:
+      metrics:
+        readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: "::"
+                  port: 8888
+    pipelines:
+      logs:
+        receivers: [file_log]
+        processors: [k8s_attributes, memory_limiter, resource/cluster, batch]
+        exporters: [otlp]
+      metrics:
+        receivers: [kubelet_stats, host_metrics]
+        processors: [k8s_attributes, memory_limiter, resource/cluster, batch]
+        exporters: [otlp]
+      traces: null

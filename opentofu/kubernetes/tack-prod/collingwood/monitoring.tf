@@ -12,6 +12,8 @@ locals {
   monitoring_alertmanager_storage = "2Gi"
   monitoring_retention            = "15d"
   monitoring_scrape_namespace     = "tack"
+  otel_agent_cluster_name         = "tack-prod-collingwood"
+  otel_agent_create_namespace     = false
   alertmanager_smtp_username      = "alertmanager-tack-prod-collingwood"
   alertmanager_smtp_from_local    = "alertmanager-tack-prod"
   alertmanager_smtp_from_format   = "%s@%s"
