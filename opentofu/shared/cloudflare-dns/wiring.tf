@@ -123,6 +123,12 @@ locals {
   monitoring_collingwood_k3s_servers = {
     monitoring-k3s-1 = module.r640.guests.monitoring-k3s-1
   }
+  monitoring_otel_infra_hostname = format(
+    local.monitoring_collingwood_dns_format,
+    local.monitoring_otel_infra_prefix,
+    module.contracts.root_domain,
+  )
+  monitoring_otel_infra_targets = local.monitoring_collingwood_k3s_servers
 
   sso_manifest_root  = format(local.sso_path_join_format, path.module, local.sso_manifest_root_relative)
   sso_manifest_files = fileset(local.sso_manifest_root, local.sso_manifest_glob)
