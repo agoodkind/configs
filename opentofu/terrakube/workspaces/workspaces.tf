@@ -214,6 +214,7 @@ resource "terrakube_workspace_vcs" "workspace" {
   description                         = each.value.description
   execution_mode                      = "remote"
   repository                          = local.repository_url
+  vcs_id                              = terrakube_vcs.github.id
   branch                              = local.repository_branch
   folder                              = each.value.folder
   template_id                         = terrakube_organization_template.plan_and_apply.id
