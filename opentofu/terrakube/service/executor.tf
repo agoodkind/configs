@@ -6,7 +6,7 @@ locals {
   executor_pool_secret_name               = "terrakube-executor-secrets"
   executor_pool_mesh_secret_name          = "cloudflare-mesh"
   executor_pool_image                     = "ghcr.io/agoodkind/tofu-workflows-terrakube-executor:latest"
-  executor_pool_replicas                  = 2
+  executor_pool_replicas                  = 4
   executor_pool_port                      = 8090
   executor_pool_url                       = "http://${local.executor_pool_name}:${local.executor_pool_port}"
   executor_pool_termination_grace_seconds = 1800

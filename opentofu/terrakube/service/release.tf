@@ -24,7 +24,6 @@ locals {
   storage_region       = "us-east-1"
   storage_bucket       = local.state_backend.bucket
   java_tool_options    = "-XX:MaxDirectMemorySize=128M -Djava.net.preferIPv6Addresses=true"
-  executor_replicas    = "4"
   postgres_storage_gib = "10Gi"
   local_storage_class  = "local-path"
 
@@ -48,25 +47,21 @@ locals {
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
   chart_values = trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
-    api_hostname            = local.api_hostname
-    dashboard_hostname      = local.dashboard_hostname
-    registry_hostname       = local.registry_hostname
-    issuer                  = local.dex_issuer
-    dex_client_id           = local.dex_client_id
-    admin_group             = local.admin_group
-    database                = local.database
-    storage_endpoint        = local.storage_endpoint
-    storage_region          = local.storage_region
-    storage_bucket          = local.storage_bucket
-    java_tool_options       = local.java_tool_options
-    executor_replicas       = local.executor_replicas
-    executor_url            = local.executor_pool_url
-    executor_pool_replicas  = local.executor_pool_replicas
-    executor_worker         = local.executor_worker
-    secret_revision         = local.secret_revision
-    valkey_tag              = local.valkey_tag
-    cloudflare_mesh_image   = local.cloudflare_mesh_image
-    cloudflare_mesh_vnet_id = local.cloudflare_mesh_vnet_id
+    api_hostname           = local.api_hostname
+    dashboard_hostname     = local.dashboard_hostname
+    registry_hostname      = local.registry_hostname
+    issuer                 = local.dex_issuer
+    dex_client_id          = local.dex_client_id
+    admin_group            = local.admin_group
+    database               = local.database
+    storage_endpoint       = local.storage_endpoint
+    storage_region         = local.storage_region
+    storage_bucket         = local.storage_bucket
+    java_tool_options      = local.java_tool_options
+    executor_url           = local.executor_pool_url
+    executor_pool_replicas = local.executor_pool_replicas
+    secret_revision        = local.secret_revision
+    valkey_tag             = local.valkey_tag
   }))
 
   api_origin              = "http://terrakube-api-service.${local.namespace}.svc.cluster.local:8080"
