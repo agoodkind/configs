@@ -204,6 +204,18 @@
       ],
       "depNameTemplate": "docker.io/opensearchproject/opensearch",
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^opentofu/monitoring/service/grafana\\.tf$/"
+      ],
+      "matchStrings": [
+        "(?m)grafana_clickhouse_plugin_version\\s*=\\s*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "depNameTemplate": "grafana/clickhouse-datasource",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
     }
   ],
   "platformCommit": "enabled",

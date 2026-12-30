@@ -1,0 +1,149 @@
+# This file defines ClickStack Helm values for IPv6-only ClickHouse, ClickHouse Keeper, MongoDB, HyperDX, and OpenTelemetry Collector pipelines in monitoring/service.
+global:
+  otelCollector:
+    customConfig: |
+      receivers:
+        otlp:
+          protocols:
+            grpc:
+              endpoint: "[::]:4317"
+            http:
+              endpoint: "[::]:4318"
+        syslog/udp:
+          udp:
+            listen_address: "[::]:5514"
+          protocol: rfc3164
+        syslog/tcp:
+          tcp:
+            listen_address: "[::]:5514"
+          protocol: rfc5424
+      exporters:
+        prometheusremotewrite:
+          endpoint: "${prometheus_remote_write_url}"
+      service:
+        pipelines:
+          logs/syslog:
+            receivers: [syslog/udp, syslog/tcp]
+            processors: [memory_limiter, batch]
+            exporters: [clickhouse]
+          metrics/prometheus:
+            receivers: [otlp]
+            processors: [memory_limiter, batch]
+            exporters: [prometheusremotewrite]
+
+clickstack:
+  promql:
+    enabled: true
+  config:
+    FRONTEND_URL: "${frontend_url}"
+  deployment:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+
+mongodb:
+  enabled: true
+  spec:
+    members: 1
+    additionalMongodConfig:
+      storage.wiredTiger.engineConfig.journalCompressor: zlib
+      net.ipv6: true
+      net.bindIpAll: true
+    statefulSet:
+      spec:
+        template:
+          spec:
+            containers:
+              - name: mongod
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 256Mi
+                  limits:
+                    memory: 512Mi
+        volumeClaimTemplates:
+          - metadata:
+              name: data-volume
+            spec:
+              storageClassName: "${storage_class}"
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: "${mongodb_data_storage_size}"
+          - metadata:
+              name: logs-volume
+            spec:
+              storageClassName: "${storage_class}"
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: "${mongodb_logs_storage_size}"
+
+clickhouse:
+  enabled: true
+  keeper:
+    spec:
+      replicas: 1
+      containerTemplate:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
+      dataVolumeClaimSpec:
+        storageClassName: "${storage_class}"
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "${keeper_storage_size}"
+      settings:
+        extraConfig:
+          listen_host: "::"
+  cluster:
+    spec:
+      replicas: 1
+      shards: 1
+      containerTemplate:
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            memory: 4Gi
+      dataVolumeClaimSpec:
+        storageClassName: "${storage_class}"
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "${clickhouse_storage_size}"
+      settings:
+        extraConfig:
+          listen_host: "::"
+
+otel-collector:
+  enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  ports:
+    syslog-tcp:
+      enabled: true
+      containerPort: 5514
+      servicePort: 5514
+      protocol: TCP
+    syslog-udp:
+      enabled: true
+      containerPort: 5514
+      servicePort: 5514
+      protocol: UDP
