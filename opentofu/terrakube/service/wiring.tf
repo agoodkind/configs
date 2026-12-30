@@ -4,10 +4,6 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
-module "executor_placement" {
-  source = "../../modules/contracts/kubernetes/infra-executors"
-}
-
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
   root_domain = module.contracts.root_domain
@@ -20,10 +16,6 @@ module "secrets_contracts" {
 
 module "sso_oidc_contracts" {
   source = "../../modules/contracts/sso-oidc"
-}
-
-module "artifacts" {
-  source = "../../modules/configuration/artifacts"
 }
 
 module "cloudflared_connector" {
@@ -44,14 +36,10 @@ module "cloudflared_connector" {
 }
 
 locals {
-  executor_worker = module.executor_placement.worker
-
   secrets_kv_mount             = module.secrets_contracts.kv_mount
   admin_group                  = module.sso_oidc_contracts.admin_group
   vault_role_id                = trimspace(var.vault_role_id)
   vault_secret_id              = trimspace(var.vault_secret_id)
-  cloudflare_mesh_image        = module.artifacts.cloudflare_mesh_image
-  cloudflare_mesh_vnet_id      = data.cloudflare_zero_trust_tunnel_cloudflared_virtual_network.automation.id
   k8s_cluster_ca_certificate   = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_cluster_ca.data.value))
   k8s_deployer_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
   cloudflare_service_api_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_service_api_token.data.value))

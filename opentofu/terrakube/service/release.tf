@@ -25,7 +25,6 @@ locals {
   storage_region       = "us-east-1"
   storage_bucket       = local.state_backend.bucket
   java_tool_options    = "-XX:MaxDirectMemorySize=128M -Djava.net.preferIPv6Addresses=true"
-  executor_replicas    = "4"
   postgres_storage_gib = "10Gi"
   local_storage_class  = "local-path"
 
@@ -73,12 +72,8 @@ locals {
     storage_region                             = local.storage_region
     storage_bucket                             = local.storage_bucket
     java_tool_options                          = local.java_tool_options
-    executor_replicas                          = local.executor_replicas
-    executor_worker                            = local.executor_worker
     secret_revision                            = local.secret_revision
     valkey_tag                                 = local.valkey_tag
-    cloudflare_mesh_image                      = local.cloudflare_mesh_image
-    cloudflare_mesh_vnet_id                    = local.cloudflare_mesh_vnet_id
     api_service_account_name                   = local.api_service_account_name
     ephemeral_executor_config_map_name         = local.ephemeral_executor_config_map_name
     ephemeral_backoff_limit                    = local.ephemeral_backoff_limit
