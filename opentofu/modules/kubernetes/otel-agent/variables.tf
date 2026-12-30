@@ -16,7 +16,7 @@ variable "create_namespace" {
 
 variable "otlp_endpoint" {
   type    = string
-  default = "otel.infra.goodkind.io:4317"
+  default = null
 }
 
 variable "scrape_namespaces" {

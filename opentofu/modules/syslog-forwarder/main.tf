@@ -17,13 +17,13 @@ variable "host_name" {
 variable "target" {
   description = "Hostname or IPv6 address of the syslog collector endpoint."
   type        = string
-  default     = "otel.infra.goodkind.io"
+  default     = null
 }
 
 variable "port" {
   description = "TCP port of the syslog collector endpoint."
   type        = number
-  default     = 5514
+  default     = null
 }
 
 locals {
@@ -45,8 +45,8 @@ resource "linux_file" "forwarder" {
   group = local.rsyslog_file_owner
   content = templatefile("${path.module}/files/90-forward-otel.conf.tftpl", {
     host_name = var.host_name
-    target    = var.target
-    port      = var.port
+    target    = local.effective_target
+    port      = local.effective_port
   })
 
   depends_on = [linux_package.rsyslog]

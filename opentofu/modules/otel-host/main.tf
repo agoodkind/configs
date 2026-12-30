@@ -22,7 +22,7 @@ variable "site" {
 variable "otlp_endpoint" {
   description = "Host and port of OTLP gRPC ingest endpoint."
   type        = string
-  default     = "otel.infra.goodkind.io:4317"
+  default     = null
 }
 
 variable "collection_interval" {
@@ -69,7 +69,7 @@ resource "linux_file" "config" {
   content = templatefile("${path.module}/files/config.yaml.tftpl", {
     host_name           = var.host_name
     site                = var.site
-    otlp_endpoint       = var.otlp_endpoint
+    otlp_endpoint       = local.effective_otlp_endpoint
     collection_interval = var.collection_interval
   })
 
