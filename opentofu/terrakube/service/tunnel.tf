@@ -17,16 +17,6 @@ locals {
   cloudflared_name            = "cloudflared"
   cloudflared_token_version   = 1
   cloudflared_connector_count = 1
-  automation_vnet_name        = "automation"
-  automation_vnet_is_deleted  = false
-}
-
-data "cloudflare_zero_trust_tunnel_cloudflared_virtual_network" "automation" {
-  account_id = module.contracts.cloudflare_account_id
-  filter = {
-    name       = local.automation_vnet_name
-    is_deleted = local.automation_vnet_is_deleted
-  }
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "terrakube" {

@@ -11,14 +11,12 @@ locals {
   valkey_password_path              = "terrakube/valkey-password"
   s3_access_key_path                = "terrakube/s3-access-key"
   s3_secret_key_path                = "terrakube/s3-secret-key"
-  mesh_node_token_path              = "terrakube/mesh-node-token"
   cloudflare_oidc_client_path       = "terrakube/cloudflare-oidc-client"
   lookup_default                    = null
   secret_revision                   = "7"
   secret_revision_number            = 7
 
   secret_names = toset([
-    "cloudflare-mesh",
     "terrakube-api-secrets",
     "terrakube-executor-secrets",
     "terrakube-registry-secrets",
@@ -78,11 +76,6 @@ ephemeral "vault_kv_secret_v2" "s3_secret_key" {
   name  = local.s3_secret_key_path
 }
 
-ephemeral "vault_kv_secret_v2" "mesh_node_token" {
-  mount = local.secrets_kv_mount
-  name  = local.mesh_node_token_path
-}
-
 ephemeral "vault_kv_secret_v2" "cloudflare_oidc_client" {
   mount = local.secrets_kv_mount
   name  = local.cloudflare_oidc_client_path
@@ -109,7 +102,6 @@ locals {
     valkey_password               = trimspace(tostring(ephemeral.vault_kv_secret_v2.valkey_password.data.value))
     s3_access_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
     s3_secret_key                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
-    mesh_node_token               = trimspace(tostring(ephemeral.vault_kv_secret_v2.mesh_node_token.data.value))
     cloudflare_oidc_issuer        = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.issuer_url))
     cloudflare_oidc_client_id     = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.client_id))
     cloudflare_oidc_client_secret = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_oidc_client.data.client_secret))
@@ -148,9 +140,6 @@ locals {
   }
 
   base_terrakube_secrets = {
-    cloudflare-mesh = {
-      MESH_NODE_TOKEN = local.credentials.mesh_node_token
-    }
     terrakube-executor-secrets = {
       InternalSecret              = local.signing_secret
       TerrakubeRedisPassword      = local.credentials.valkey_password
