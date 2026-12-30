@@ -71,9 +71,10 @@ resource "pveguest_network_interface" "vm_eth0" {
   mac         = each.value.mac
   phase       = "active"
   dhcp4       = false
-  slaac       = true
+  slaac       = false
   addresses   = each.value.netplan_addresses
   gateway4    = each.value.ipv4_gateway
+  gateway6    = each.value.ipv6_gateway
   dns_servers = each.value.dns_servers
   depends_on  = [module.vm]
 }

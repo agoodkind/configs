@@ -55,25 +55,28 @@ locals {
       lookup(local.cidrs, name, local.guest_null),
     ])
   }
+  netplan_routes = {
+    for name, guest in local.guests : name => [
+      for gateway in compact([
+        lookup(local.ipv4_gateways, name, local.guest_null),
+        local.host.guest_ipv6_gateway,
+      ]) : { to = local.netplan_default_route, via = gateway }
+    ]
+  }
   netplan_yamls = {
     for name, guest in local.guests : name => yamlencode({
       version  = local.netplan_version
       renderer = local.netplan_renderer
       ethernets = {
-        (local.netplan_interface) = merge(
-          {
-            match       = { macaddress = format(local.guest_formats.mac, local.mac_prefix, lookup(local.mac_suffixes, name, local.guest_null)) }
-            set-name    = local.netplan_interface
-            dhcp4       = local.netplan_dhcp4
-            accept-ra   = local.netplan_accept_ra
-            addresses   = lookup(local.netplan_addresses, name, [])
-            nameservers = { addresses = lookup(local.dns_servers_by_mode, tostring(guest.ipv6_only), local.host.dns_servers) }
-          },
-          {
-            for gateway in compact([lookup(local.ipv4_gateways, name, local.guest_null)]) :
-            local.netplan_routes_key => [{ to = local.netplan_default_route, via = gateway }]
-          },
-        )
+        (local.netplan_interface) = {
+          match       = { macaddress = format(local.guest_formats.mac, local.mac_prefix, lookup(local.mac_suffixes, name, local.guest_null)) }
+          set-name    = local.netplan_interface
+          dhcp4       = local.netplan_dhcp4
+          accept-ra   = local.netplan_accept_ra
+          addresses   = lookup(local.netplan_addresses, name, [])
+          nameservers = { addresses = lookup(local.dns_servers_by_mode, tostring(guest.ipv6_only), local.host.dns_servers) }
+          routes      = lookup(local.netplan_routes, name, [])
+        }
       }
     })
   }
@@ -92,6 +95,7 @@ locals {
       netplan_yaml      = lookup(local.netplan_yamls, name, local.guest_null)
       address           = lookup(local.addresses, name, local.guest_null)
       cidr              = lookup(local.cidrs, name, local.guest_null)
+      ipv6_gateway      = local.host.guest_ipv6_gateway
       hostname          = lookup(local.hostnames, name, local.guest_null)
       mac               = format(local.guest_formats.mac, local.mac_prefix, lookup(local.mac_suffixes, name, local.guest_null))
       vf_driver         = lookup(local.vf_drivers, guest.kind, local.guest_null)

@@ -14,6 +14,7 @@ locals {
     guest_ipv4_gateway       = "10.230.0.1"
     guest_prefix             = "3d06:bad:b01::"
     guest_prefix_length      = 64
+    guest_ipv6_gateway       = "fe80::1"
   }
 
   guests = {
@@ -39,8 +40,7 @@ locals {
   netplan_renderer      = "networkd"
   netplan_interface     = "eth0"
   netplan_dhcp4         = false
-  netplan_accept_ra     = true
-  netplan_routes_key    = "routes"
+  netplan_accept_ra     = false
   netplan_default_route = "default"
   guest_formats = {
     domain          = "%s.%s.%s"
