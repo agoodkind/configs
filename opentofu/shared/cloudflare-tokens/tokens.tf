@@ -13,11 +13,16 @@ locals {
   dns_read_permission_name        = "DNS Read"
   ssl_write_permission_name       = "SSL and Certificates Write"
   ssl_read_permission_name        = "SSL and Certificates Read"
+  r2_item_write_permission_name   = "Workers R2 Storage Bucket Item Write"
+  r2_item_read_permission_name    = "Workers R2 Storage Bucket Item Read"
   token_policy_effect             = "allow"
   account_resource_scope_format   = "com.cloudflare.api.account.%s"
   zone_resource_scope_format      = "com.cloudflare.api.account.zone.%s"
+  r2_bucket_resource_scope_format = "com.cloudflare.edge.r2.bucket.%s_default_%s"
   resource_scope_wildcard         = "*"
   service_token_name_format       = "configs-%s-cloudflare"
+  codex_sccache_bucket_name       = "codex-sccache"
+  codex_sccache_token_name        = "codex-sccache-r2"
   service_key_separator           = "_"
   token_name_separator            = "-"
   service_token_item_title        = "cloudflare-service-api-token"
@@ -56,6 +61,16 @@ data "cloudflare_account_api_token_permission_groups_list" "ssl_read" {
   name       = local.ssl_read_permission_name_encoded
 }
 
+data "cloudflare_account_api_token_permission_groups_list" "r2_item_write" {
+  account_id = module.contracts.cloudflare_account_id
+  name       = local.r2_item_write_permission_name_encoded
+}
+
+data "cloudflare_account_api_token_permission_groups_list" "r2_item_read" {
+  account_id = module.contracts.cloudflare_account_id
+  name       = local.r2_item_read_permission_name_encoded
+}
+
 resource "cloudflare_account_token" "service" {
   for_each = local.service_tokens
 
@@ -83,4 +98,17 @@ resource "vault_kv_secret_v2" "service_token" {
   name                 = each.value.secret_path
   data_json_wo         = lookup(local.service_token_payloads, each.key, local.lookup_default)
   data_json_wo_version = each.value.token_version
+}
+
+resource "cloudflare_account_token" "codex_sccache_r2" {
+  account_id = module.contracts.cloudflare_account_id
+  name       = local.codex_sccache_token_name
+
+  policies = [
+    {
+      effect            = local.token_policy_effect
+      permission_groups = local.r2_item_permission_groups
+      resources         = local.codex_sccache_bucket_policy_resources
+    },
+  ]
 }

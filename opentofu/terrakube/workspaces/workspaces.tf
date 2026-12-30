@@ -117,6 +117,12 @@ locals {
       secrets_access = true
       description    = "Cloudflare DNS zones, records, and certificate packs"
     }
+    shared-cloudflare-r2 = {
+      folder         = "/opentofu/shared/cloudflare-r2"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare R2 buckets and lifecycle policies"
+    }
     shared-cloudflare-tokens = {
       folder         = "/opentofu/shared/cloudflare-tokens"
       token_version  = 1

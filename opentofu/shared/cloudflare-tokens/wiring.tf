@@ -32,16 +32,18 @@ locals {
     }
   }
 
-  secrets_kv_mount                     = module.secrets_contracts.kv_mount
-  vault_role_id                        = trimspace(var.vault_role_id)
-  vault_secret_id                      = trimspace(var.vault_secret_id)
-  cloudflare_account_token_minter      = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_account_token_minter.data.value))
-  tunnel_write_permission_name_encoded = urlencode(local.tunnel_write_permission_name)
-  tunnel_read_permission_name_encoded  = urlencode(local.tunnel_read_permission_name)
-  dns_write_permission_name_encoded    = urlencode(local.dns_write_permission_name)
-  dns_read_permission_name_encoded     = urlencode(local.dns_read_permission_name)
-  ssl_write_permission_name_encoded    = urlencode(local.ssl_write_permission_name)
-  ssl_read_permission_name_encoded     = urlencode(local.ssl_read_permission_name)
+  secrets_kv_mount                      = module.secrets_contracts.kv_mount
+  vault_role_id                         = trimspace(var.vault_role_id)
+  vault_secret_id                       = trimspace(var.vault_secret_id)
+  cloudflare_account_token_minter       = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_account_token_minter.data.value))
+  tunnel_write_permission_name_encoded  = urlencode(local.tunnel_write_permission_name)
+  tunnel_read_permission_name_encoded   = urlencode(local.tunnel_read_permission_name)
+  dns_write_permission_name_encoded     = urlencode(local.dns_write_permission_name)
+  dns_read_permission_name_encoded      = urlencode(local.dns_read_permission_name)
+  ssl_write_permission_name_encoded     = urlencode(local.ssl_write_permission_name)
+  ssl_read_permission_name_encoded      = urlencode(local.ssl_read_permission_name)
+  r2_item_write_permission_name_encoded = urlencode(local.r2_item_write_permission_name)
+  r2_item_read_permission_name_encoded  = urlencode(local.r2_item_read_permission_name)
 
   tunnel_permission_groups = [
     { id = one(data.cloudflare_account_api_token_permission_groups_list.tunnel_write.result).id },
@@ -55,12 +57,21 @@ locals {
     { id = one(data.cloudflare_account_api_token_permission_groups_list.ssl_read.result).id },
   ]
 
+  r2_item_permission_groups = [
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.r2_item_write.result).id },
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.r2_item_read.result).id },
+  ]
+
   account_policy_resources = jsonencode({
     (format(local.account_resource_scope_format, module.contracts.cloudflare_account_id)) = local.resource_scope_wildcard
   })
 
   zone_policy_resources = jsonencode({
     (format(local.zone_resource_scope_format, module.contracts.cloudflare_zones.goodkind_io.id)) = local.resource_scope_wildcard
+  })
+
+  codex_sccache_bucket_policy_resources = jsonencode({
+    (format(local.r2_bucket_resource_scope_format, module.contracts.cloudflare_account_id, local.codex_sccache_bucket_name)) = local.resource_scope_wildcard
   })
 
   service_token_payloads = {
