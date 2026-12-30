@@ -123,6 +123,14 @@
           "depends_on": []
         },
         {
+          "name": "kubernetes-monitoring-collingwood",
+          "root": "opentofu/kubernetes/monitoring/collingwood",
+          "workspace_id": "930d6fd5-f369-43ad-b61b-848e14ff3978",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "kubernetes-storage-collingwood",
           "root": "opentofu/kubernetes/storage/collingwood",
           "workspace_id": "83096415-5a51-4204-aaa9-dfce8b9458fd",
