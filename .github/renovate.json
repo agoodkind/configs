@@ -216,6 +216,17 @@
       "depNameTemplate": "grafana/clickhouse-datasource",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^opentofu/modules/otel-host/main\\.tf$/"
+      ],
+      "matchStrings": [
+        "(?m)otelcol_version\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\"\\n\\s*otelcol_sha256\\s*=\\s*\"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "open-telemetry/opentelemetry-collector-releases",
+      "datasourceTemplate": "github-release-attachments"
     }
   ],
   "platformCommit": "enabled",

@@ -152,6 +152,20 @@ module "scheduled_reboot" {
 module "syslog_forwarder" {
   source = "../modules/syslog-forwarder"
 
+  host_name = module.inventory.host.proxmox_node
+
+  depends_on = [
+    linux_file_line.hosts,
+    linux_systemd_unit.tailscaled,
+  ]
+}
+
+module "otel_host" {
+  source = "../modules/otel-host"
+
+  host_name = module.inventory.host.proxmox_node
+  site      = local.otel_host_site
+
   depends_on = [
     linux_file_line.hosts,
     linux_systemd_unit.tailscaled,

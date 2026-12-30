@@ -1,5 +1,9 @@
 # This file defines host identity and network settings that vp6670 uses for management access.
 
+locals {
+  otel_host_site = "collingwood"
+}
+
 resource "pveguest_host_network_interface" "management" {
   node      = local.host.name
   name      = local.host.management_interface

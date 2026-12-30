@@ -34,7 +34,7 @@ resource "helm_release" "agent" {
     templatefile("${path.module}/files/agent-values.yaml.tftpl", {
       image_repository = local.otel_image_repository
       cluster_name     = var.cluster_name
-      otlp_endpoint    = var.otlp_endpoint
+      otlp_endpoint    = local.effective_otlp_endpoint
     }),
   ]
 
@@ -55,7 +55,7 @@ resource "helm_release" "cluster" {
     templatefile("${path.module}/files/cluster-values.yaml.tftpl", {
       image_repository  = local.otel_image_repository
       cluster_name      = var.cluster_name
-      otlp_endpoint     = var.otlp_endpoint
+      otlp_endpoint     = local.effective_otlp_endpoint
       scrape_namespaces = var.scrape_namespaces
       scrape_interval   = var.scrape_interval
     }),

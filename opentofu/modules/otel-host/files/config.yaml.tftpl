@@ -1,0 +1,47 @@
+# This file configures OpenTelemetry Collector contrib to collect Proxmox host metrics and export over IPv6 OTLP gRPC to monitoring-k3s-1.
+receivers:
+  hostmetrics:
+    collection_interval: ${collection_interval}
+    scrapers:
+      cpu: {}
+      disk: {}
+      filesystem: {}
+      load: {}
+      memory: {}
+      network: {}
+      paging: {}
+      processes: {}
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 128
+    spike_limit_mib: 32
+  resource/host:
+    attributes:
+      - key: host.name
+        value: "${host_name}"
+        action: upsert
+      - key: homelab.site
+        value: "${site}"
+        action: upsert
+      - key: service.name
+        value: proxmox-host
+        action: upsert
+  batch: {}
+
+exporters:
+  otlp_grpc:
+    endpoint: "${otlp_endpoint}"
+    tls:
+      insecure: true
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [hostmetrics]
+      processors: [memory_limiter, resource/host, batch]
+      exporters: [otlp_grpc]

@@ -78,6 +78,17 @@ module "mail" {
 
 module "syslog_forwarder" {
   source = "../modules/syslog-forwarder"
+
+  host_name = local.host.name
+}
+
+module "otel_host" {
+  source = "../modules/otel-host"
+
+  host_name = local.host.name
+  site      = local.otel_host_site
+
+  depends_on = [linux_file_line.hosts]
 }
 
 module "vf_mapping" {
