@@ -16,21 +16,15 @@ resource "proxmox_download_file" "debian" {
   ]
 }
 
-resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = local.inventory.qemu
-  node_name    = local.host.name
-  datastore_id = local.guest_host.snippet_datastore
-  content_type = "snippets"
-
-  source_raw {
-    file_name = each.value.network_snippet
-    data      = each.value.netplan_yaml
-  }
+resource "linux_file" "vm_network" {
+  for_each       = local.inventory.qemu
+  path           = "${local.vm_snippet_dir}/${each.value.network_snippet}"
+  mode           = "0644"
+  create_parents = true
+  content        = each.value.netplan_yaml
 
   depends_on = [
     proxmox_storage_directory.local,
-    proxmox_acl.node_access_network_user,
-    proxmox_acl.node_access_network_token,
   ]
 }
 

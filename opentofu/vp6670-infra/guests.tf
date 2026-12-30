@@ -6,6 +6,8 @@ locals {
   vm_datastore_id           = "local-lvm"
   vm_image_datastore        = "local"
   vm_snippet_datastore      = "local"
+  vm_snippet_dir            = "/var/lib/vz/snippets"
+  vm_snippet_id_format      = "%s:snippets/%s"
   vm_cloud_image            = null
   vm_public_keys            = []
   vm_packages               = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]

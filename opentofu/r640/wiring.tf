@@ -144,7 +144,7 @@ module "vm" {
     filename_prefix = each.value.name
   }
 
-  depends_on = [proxmox_storage_directory.local, proxmox_storage_zfspool.tier]
+  depends_on = [linux_file.vm_network, proxmox_storage_directory.local, proxmox_storage_zfspool.tier]
 }
 
 module "base" {
@@ -225,8 +225,8 @@ locals {
   }
 
   vm_network_file_ids = {
-    for guest_name, file in proxmox_virtual_environment_file.vm_network :
-    guest_name => file.id
+    for guest_name, guest in local.inventory.qemu :
+    guest_name => format(local.vm_snippet_id_format, local.guest_host.snippet_datastore, guest.network_snippet)
   }
 
   vf_mapping_names = {

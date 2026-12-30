@@ -12,6 +12,8 @@ locals {
   empty_data_disks                         = {}
   lookup_default                           = null
   vm_cloud_image                           = null
+  vm_snippet_dir                           = "/var/lib/vz/snippets"
+  vm_snippet_id_format                     = "%s:snippets/%s"
   vm_packages                              = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
   guest_public_keys                        = []
   guest_authorized_key_lines               = []
