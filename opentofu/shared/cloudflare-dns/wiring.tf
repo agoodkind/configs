@@ -110,6 +110,19 @@ locals {
   storage_suburban_k3s_servers = {
     storage-qa-k3s-1 = module.p8z68.guests.storage-qa-k3s-1
   }
+  monitoring_collingwood_k3s_flat_hostname = format(
+    local.monitoring_collingwood_dns_format,
+    local.monitoring_collingwood_k3s_flat_prefix,
+    module.collingwood.networks.vmnet.domain,
+  )
+  monitoring_collingwood_otel_hostname = format(
+    local.monitoring_collingwood_dns_format,
+    local.monitoring_collingwood_otel_flat_prefix,
+    module.collingwood.networks.vmnet.domain,
+  )
+  monitoring_collingwood_k3s_servers = {
+    monitoring-k3s-1 = module.r640.guests.monitoring-k3s-1
+  }
 
   sso_manifest_root  = format(local.sso_path_join_format, path.module, local.sso_manifest_root_relative)
   sso_manifest_files = fileset(local.sso_manifest_root, local.sso_manifest_glob)
