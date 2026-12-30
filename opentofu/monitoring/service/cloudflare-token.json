@@ -1,0 +1,4 @@
+{
+  "service": "monitoring_service",
+  "vault": "monitoring_service"
+}
