@@ -60,6 +60,15 @@
       ]
     },
     {
+      "groupName": "kubernetes-monitoring-collingwood k3s",
+      "matchPackageNames": [
+        "k3s-io/k3s"
+      ],
+      "matchFileNames": [
+        "opentofu/kubernetes/monitoring/collingwood/**"
+      ]
+    },
+    {
       "matchUpdateTypes": [
         "major"
       ],
