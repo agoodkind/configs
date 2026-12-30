@@ -1,5 +1,5 @@
 # This workflow defines an approval and auto-merge job that GitHub Actions runs for non-major automated pull requests in agoodkind/configs.
-name: Auto-approve dependency updates
+name: Renovate
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   approve:
-    name: Approve and auto-merge automated dependency pull request
+    name: Approve and merge
     if: >-
       (github.event.pull_request.user.login == 'configs-image-update-bot[bot]' ||
       github.event.pull_request.user.login == 'renovate[bot]') &&

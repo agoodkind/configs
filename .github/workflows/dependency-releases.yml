@@ -1,5 +1,5 @@
 # This workflow defines scheduled and push-triggered Renovate runs that GitHub Actions executes to open and rebase dependency pull requests.
-name: Infrastructure dependency releases
+name: Dependencies
 
 on:
   push:
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   renovate:
-    name: Propose dependency updates
+    name: Open Renovate PRs
     # GitHub releases this App key only to jobs running on main.
     environment: image-updates
     runs-on: ubuntu-latest
