@@ -51,6 +51,14 @@ module "k3s" {
   oidc                 = local.k3s_oidc
 }
 
+module "otel_agent" {
+  source = "../../../modules/kubernetes/otel-agent"
+
+  cluster_name = local.otel_agent_cluster_name
+
+  depends_on = [module.k3s]
+}
+
 locals {
   secrets_kv_mount                 = module.secrets_contracts.kv_mount
   vault_role_id                    = trimspace(var.vault_role_id)
