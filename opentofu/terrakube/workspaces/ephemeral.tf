@@ -9,6 +9,8 @@ locals {
   ephemeral_toleration_format         = "%s=%s:%s:%s"
   ephemeral_tolerations_description   = "Toleration permitting ephemeral Terrakube Job pods on tainted executor workers"
 
+  executor_memory = "3Gi"
+
   ephemeral_static_org_env_variables = {
     TERRAKUBE_ENABLE_EPHEMERAL_EXECUTOR = {
       value       = "true"
@@ -23,8 +25,12 @@ locals {
       description = "CPU request for ephemeral Terrakube Job pods"
     }
     EPHEMERAL_MEMORY_REQUEST = {
-      value       = "1Gi"
+      value       = local.executor_memory
       description = "Memory request for ephemeral Terrakube Job pods"
+    }
+    EPHEMERAL_MEMORY_LIMIT = {
+      value       = local.executor_memory
+      description = "Memory limit for ephemeral Terrakube Job pods"
     }
   }
 }
