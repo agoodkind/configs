@@ -46,7 +46,6 @@ locals {
   ghcr_pull_token                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
   cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
   cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
-  smtp2go_api_key                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
   k3s_snapshot_endpoint            = format(local.k3s_snapshot_endpoint_format, module.seaweedfs_contract.hostname, local.k3s_snapshot_port)
   fdb_backup_host                  = module.seaweedfs_contract.hostname
   node_labels = merge(
