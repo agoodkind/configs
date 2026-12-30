@@ -20,6 +20,16 @@
       "src": [${jsonencode(collingwood_vmnet_cidr)}],
       "dst": [${jsonencode(suburban_vmnet_cidr)}],
       "ip": ${jsonencode(suburban_vmnet_ports)}
+    },
+    {
+      "src": [${jsonencode(suburban_vmnet_cidr)}],
+      "dst": [${jsonencode(monitoring_otel_cidr)}],
+      "ip": ${jsonencode(monitoring_otlp_ports)}
+    },
+    {
+      "src": [${jsonencode(router_tag)}, ${jsonencode(suburban_management_cidr)}],
+      "dst": [${jsonencode(monitoring_otel_cidr)}],
+      "ip": ${jsonencode(monitoring_syslog_ports)}
     }
   ],
   "ssh": [

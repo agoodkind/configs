@@ -9,6 +9,10 @@ locals {
   ssh_users                 = ["autogroup:nonroot", "root"]
   suburban_management_ports = ["tcp:22", "tcp:8006"]
   suburban_vmnet_ports      = ["tcp:6443"]
+  monitoring_otel_host_id   = "146"
+  monitoring_host_cidr_fmt  = "%s::%s/128"
+  monitoring_otlp_ports     = ["tcp:4317"]
+  monitoring_syslog_ports   = ["tcp:5514", "udp:5514"]
 }
 
 resource "tailscale_acl" "sites" {
