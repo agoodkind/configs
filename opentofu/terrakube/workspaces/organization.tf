@@ -2,6 +2,7 @@
 
 locals {
   organization_name       = "goodkind"
+  github_app_id           = "6462752"
   github_deploy_team_name = "github-configs-deploy"
   github_oidc_issuer_url  = "https://token.actions.githubusercontent.com"
   github_oidc_audience    = "terrakube-deploy"
@@ -33,6 +34,19 @@ resource "terrakube_team" "admin" {
   organization_id = terrakube_organization.goodkind_io.id
   name            = "TERRAKUBE_ADMIN"
   role            = "admin"
+}
+
+resource "terrakube_vcs" "github" {
+  organization_id        = terrakube_organization.goodkind_io.id
+  name                   = "goodkind-terrakube"
+  description            = "Terrakube reads agoodkind/configs and posts workspace run statuses on GitHub commits."
+  vcs_type               = "GITHUB"
+  connection_type        = "STANDALONE"
+  client_id              = local.github_app_id
+  private_key_wo         = local.github_app_private_key
+  private_key_wo_version = 1
+
+  depends_on = [terrakube_team.admin]
 }
 
 resource "terrakube_team" "infra_admins" {

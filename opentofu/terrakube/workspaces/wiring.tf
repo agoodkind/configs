@@ -33,6 +33,7 @@ locals {
     name => format(local.state_key_format, terrakube_organization.goodkind_io.id, id)
   }
 
+  github_app_private_key = trimspace(tostring(ephemeral.vault_kv_secret_v2.github_app.data.private_key))
   terrakube_api_endpoint = format(local.terrakube_api_endpoint_format, module.terrakube_contracts.api_hostname)
   terrakube_api_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.terrakube_api_token.data.value))
   secrets_internal_url   = module.secrets_contracts.internal_url
