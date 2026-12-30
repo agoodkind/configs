@@ -1,0 +1,33 @@
+{
+  "tagOwners": {
+    ${jsonencode(router_tag)}: []
+  },
+  "autoApprovers": {
+    "routes": ${jsonencode(auto_approved_routes)}
+  },
+  "grants": [
+    {
+      "src": [${jsonencode(member_autogroup)}],
+      "dst": [${jsonencode(self_autogroup)}],
+      "ip": ["*"]
+    },
+    {
+      "src": [${jsonencode(collingwood_vmnet_cidr)}],
+      "dst": [${jsonencode(suburban_management_cidr)}],
+      "ip": ${jsonencode(suburban_management_ports)}
+    },
+    {
+      "src": [${jsonencode(collingwood_vmnet_cidr)}],
+      "dst": [${jsonencode(suburban_vmnet_cidr)}],
+      "ip": ${jsonencode(suburban_vmnet_ports)}
+    }
+  ],
+  "ssh": [
+    {
+      "action": "check",
+      "src": [${jsonencode(member_autogroup)}],
+      "dst": [${jsonencode(self_autogroup)}],
+      "users": ${jsonencode(ssh_users)}
+    }
+  ]
+}
