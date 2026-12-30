@@ -41,7 +41,7 @@ locals {
       guest = {
         node        = module.vp6670.guests.tack-k3s-1.node
         vmid        = module.vp6670.guests.tack-k3s-1.vmid
-        dns_servers = module.vp6670.host.dns_servers
+        dns_servers = module.vp6670.guests.tack-k3s-1.dns_servers
       }
       hypervisor = {
         api_endpoint = module.vp6670.host.api_endpoint
