@@ -316,6 +316,14 @@
           "depends_on": []
         },
         {
+          "name": "shared-tailscale",
+          "root": "opentofu/shared/tailscale",
+          "workspace_id": "72328fa0-6798-44a3-9730-0b7789c0c833",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "terrakube-service",
           "root": "opentofu/terrakube/service",
           "workspace_id": "95060ea7-46d9-45db-8a42-e128639e8545",

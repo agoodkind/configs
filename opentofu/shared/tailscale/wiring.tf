@@ -31,6 +31,11 @@ locals {
   suburban_ipv4_block         = module.suburban_addressing.ipv4_block
   suburban_management_cidr    = module.suburban_addressing.networks.management.cidr
   suburban_vmnet_cidr         = module.suburban_addressing.networks.vmnet.cidr
+  monitoring_otel_cidr = format(
+    local.monitoring_host_cidr_fmt,
+    module.collingwood_addressing.networks.vmnet.base,
+    local.monitoring_otel_host_id,
+  )
 
   auto_approved_routes = {
     for cidr in [
@@ -50,6 +55,9 @@ locals {
     suburban_management_ports = local.suburban_management_ports
     suburban_vmnet_cidr       = local.suburban_vmnet_cidr
     suburban_vmnet_ports      = local.suburban_vmnet_ports
+    monitoring_otel_cidr      = local.monitoring_otel_cidr
+    monitoring_otlp_ports     = local.monitoring_otlp_ports
+    monitoring_syslog_ports   = local.monitoring_syslog_ports
     member_autogroup          = local.member_autogroup
     self_autogroup            = local.self_autogroup
     ssh_users                 = local.ssh_users
