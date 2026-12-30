@@ -38,6 +38,10 @@ provider "proxmox" {
     agent       = false
     username    = "root"
     private_key = local.deployment_ssh_key
+    node {
+      name    = local.host.name
+      address = local.host.management_ipv6
+    }
   }
 }
 
