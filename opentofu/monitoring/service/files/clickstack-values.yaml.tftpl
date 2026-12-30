@@ -3,7 +3,7 @@ global:
   otelCollector:
     customConfig: |
       receivers:
-        otlp:
+        otlp/hyperdx:
           protocols:
             grpc:
               endpoint: "[::]:4317"
@@ -18,20 +18,32 @@ global:
             listen_address: "[::]:5514"
           protocol: rfc5424
       exporters:
-        prometheusremotewrite:
+        prometheusremotewrite/local:
           endpoint: "${prometheus_remote_write_url}"
+          resource_to_telemetry_conversion:
+            enabled: true
       service:
+        telemetry:
+          metrics:
+            readers:
+              - pull:
+                  exporter:
+                    prometheus:
+                      host: "::"
+                      port: 8888
         pipelines:
           logs/syslog:
             receivers: [syslog/udp, syslog/tcp]
             processors: [memory_limiter, batch]
             exporters: [clickhouse]
           metrics/prometheus:
-            receivers: [otlp]
+            receivers: [otlp/hyperdx]
             processors: [memory_limiter, batch]
-            exporters: [prometheusremotewrite]
+            exporters: [prometheusremotewrite/local]
 
 clickstack:
+  opamp:
+    enabled: false
   promql:
     enabled: true
   config:
