@@ -76,6 +76,10 @@ module "mail" {
   smtp_port       = tonumber(module.contracts.shared_vars.smtp_port)
 }
 
+module "syslog_forwarder" {
+  source = "../modules/syslog-forwarder"
+}
+
 module "vf_mapping" {
   source   = "../modules/proxmox/vf-mapping"
   for_each = local.qemu_vf_mappings
