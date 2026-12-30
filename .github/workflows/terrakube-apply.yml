@@ -24,6 +24,9 @@ concurrency:
 jobs:
   apply:
     name: Apply
+    environment:
+      name: terrakube-reporting
+      deployment: false
     permissions:
       actions: read
       contents: read
@@ -42,4 +45,7 @@ jobs:
         with:
           comment-pr: 'true'
           commit-status: 'true'
+          release-reporting: 'true'
+          reporting-app-id: ${{ vars.TERRAKUBE_REPORTING_APP_ID }}
+          reporting-private-key: ${{ secrets.TERRAKUBE_REPORTING_PRIVATE_KEY }}
           apply-workflow: terrakube-apply.yml
