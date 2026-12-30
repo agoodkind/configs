@@ -12,7 +12,7 @@ locals {
   ephemeral_static_org_env_variables = {
     TERRAKUBE_ENABLE_EPHEMERAL_EXECUTOR = {
       value       = "true"
-      description = "Enable ephemeral Kubernetes Job execution across all workspaces in goodkind organization"
+      description = "Enable ephemeral Kubernetes Job execution across all workspaces in goodkind.io"
     }
     EPHEMERAL_CONFIG_ENVFROM_CONFIG_MAP = {
       value       = "terrakube-ephemeral-executor-config"
