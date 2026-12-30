@@ -17,7 +17,7 @@ variable "host_name" {
 variable "target" {
   description = "Hostname or IPv6 address of the syslog collector endpoint."
   type        = string
-  default     = "otel.vmnet.collingwood.goodkind.io"
+  default     = "otel.infra.goodkind.io"
 }
 
 variable "port" {

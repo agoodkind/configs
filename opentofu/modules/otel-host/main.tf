@@ -22,7 +22,7 @@ variable "site" {
 variable "otlp_endpoint" {
   description = "Host and port of OTLP gRPC ingest endpoint."
   type        = string
-  default     = "otel.vmnet.collingwood.goodkind.io:4317"
+  default     = "otel.infra.goodkind.io:4317"
 }
 
 variable "collection_interval" {
