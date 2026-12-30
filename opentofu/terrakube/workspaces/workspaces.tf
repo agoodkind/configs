@@ -19,6 +19,12 @@ locals {
       folder      = "/opentofu/kubernetes/infra/collingwood"
       description = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
     }
+    kubernetes-monitoring-collingwood = {
+      folder         = "/opentofu/kubernetes/monitoring/collingwood"
+      token_version  = 1
+      secrets_access = true
+      description    = "Collingwood dedicated IPv6-only observability K3s cluster for ClickStack, Grafana, and Prometheus"
+    }
     kubernetes-storage-collingwood = {
       folder         = "/opentofu/kubernetes/storage/collingwood"
       token_version  = 1
@@ -42,6 +48,12 @@ locals {
       token_version  = 1
       secrets_access = true
       description    = "Suburban QA Tack K3s cluster and namespace deployer credentials"
+    }
+    monitoring-service = {
+      folder         = "/opentofu/monitoring/service"
+      token_version  = 1
+      secrets_access = true
+      description    = "Homelab observability workloads (ClickStack, Grafana, Prometheus, Alertmanager) on Collingwood monitoring K3s"
     }
     secrets-config = {
       folder      = "/opentofu/secrets/config"
