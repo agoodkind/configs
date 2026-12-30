@@ -1,4 +1,4 @@
-# This file defines K3s version, dual-stack network CIDRs, API endpoint formatting, and registry settings that kubernetes/infra/collingwood passes to providers and module.k3s.
+# This file defines K3s version, IPv6-only network CIDRs, API endpoint formatting, and registry settings that kubernetes/infra/collingwood passes to providers and module.k3s.
 
 locals {
   k3s_initial_server       = "infra-k3s-1"
@@ -15,11 +15,6 @@ locals {
     pod_cidr     = "fd42:696e:6672:100::/56"
     service_cidr = "fd42:696e:6672:200::/112"
     dns_address  = "fd42:696e:6672:200::a"
-    ipv4 = {
-      node_cidr    = module.site.networks.vmnet.ipv4
-      pod_cidr     = "10.42.0.0/16"
-      service_cidr = "10.43.0.0/16"
-    }
   }
 
   k3s_snapshots_enabled            = false
