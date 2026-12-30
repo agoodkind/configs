@@ -18,8 +18,16 @@ api:
   existingSecret: true
   defaultDatabase: false
   loadSampleData: false
+  serviceAccountName: ${jsonencode(api_service_account_name)}
+  rbac:
+    create: true
   ephemeralExecution:
-    enabled: false
+    enabled: true
+    configMapName: ${jsonencode(ephemeral_executor_config_map_name)}
+    backoffLimit: ${jsonencode(ephemeral_backoff_limit)}
+    ttlSecondsAfterFinished: ${jsonencode(ephemeral_ttl_seconds_after_finished)}
+    terminationGracePeriodSeconds: ${jsonencode(ephemeral_termination_grace_period_seconds)}
+    emptyDirSecret: false
   podAnnotations:
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
   properties:
