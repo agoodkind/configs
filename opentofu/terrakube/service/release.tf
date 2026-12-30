@@ -31,7 +31,7 @@ locals {
   api_service_account_name                   = "terrakube-api"
   ephemeral_executor_config_map_name         = "terrakube-ephemeral-executor-config"
   ephemeral_backoff_limit                    = "0"
-  ephemeral_ttl_seconds_after_finished       = "300"
+  ephemeral_ttl_seconds_after_finished       = "15"
   ephemeral_termination_grace_period_seconds = "60"
   executor_api_service_url                   = "http://terrakube-api-service:8080"
   executor_job_max_duration_minutes          = "360"
@@ -510,6 +510,20 @@ resource "kubernetes_deployment_v1" "proxy" {
   ]
 }
 
+# Terrakube retries admission when Kubernetes rejects a Job for exceeding quota.
+resource "kubernetes_resource_quota_v1" "executor_jobs" {
+  metadata {
+    name      = "executor-jobs"
+    namespace = local.namespace
+  }
+
+  spec {
+    hard = {
+      "count/jobs.batch" = "4"
+    }
+  }
+}
+
 resource "kubernetes_config_map_v1" "ephemeral_executor_config" {
   metadata {
     name      = local.ephemeral_executor_config_map_name
@@ -518,6 +532,7 @@ resource "kubernetes_config_map_v1" "ephemeral_executor_config" {
 
   data = {
     AzBuilderApiUrl                = local.executor_api_service_url
+    BPL_JVM_HEAD_ROOM              = "50"
     ExecutorFlagBatch              = "false"
     ExecutorFlagDisableAcknowledge = "false"
     ExecutorJobMaxDurationMinutes  = local.executor_job_max_duration_minutes
