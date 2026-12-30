@@ -40,7 +40,8 @@ module "vm" {
     hostname          = each.value.hostname
     service_key       = each.value.name
     mac_address       = each.value.mac
-    dns_servers       = local.host.dns_servers
+    wait_for_ipv4     = each.value.wait_for_ipv4
+    dns_servers       = each.value.dns_servers
     datastore_id      = local.vm_datastore_id
     image_datastore   = local.vm_image_datastore
     snippet_datastore = local.vm_snippet_datastore
