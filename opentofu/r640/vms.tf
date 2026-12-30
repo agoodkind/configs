@@ -45,8 +45,7 @@ resource "pveguest_network_interface" "vm_eth0" {
   phase       = "active"
   dhcp4       = false
   slaac       = false
-  addresses   = each.value.netplan_addresses
-  gateway4    = each.value.ipv4_gateway
+  addresses   = [each.value.cidr]
   gateway6    = each.value.ipv6_gateway
   dns_servers = each.value.dns_servers
   depends_on  = [module.vm, module.base]

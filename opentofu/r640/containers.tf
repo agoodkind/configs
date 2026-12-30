@@ -34,11 +34,6 @@ resource "proxmox_virtual_environment_container" "guest" {
     }
 
     ip_config {
-      ipv4 {
-        address = each.value.ipv4_cidr
-        gateway = each.value.ipv4_gateway
-      }
-
       ipv6 {
         address = each.value.cidr
         gateway = each.value.ipv6_gateway
