@@ -14,6 +14,7 @@ staticClients:
     public: true
     redirectURIs:
       - ${jsonencode(dashboard_url)}
+      - ${jsonencode(mcp_callback)}
 %{ for port in login_ports ~}
       - "http://localhost:${port}/login"
 %{ endfor ~}

@@ -14,7 +14,11 @@ storage:
   aws:
     bucketName: ${jsonencode(storage_bucket)}
     region: ${jsonencode(storage_region)}
+ui:
+  version: ${jsonencode(terrakube_version)}
 api:
+  version: ${jsonencode(terrakube_version)}
+  deploymentStrategy: Recreate
   existingSecret: true
   defaultDatabase: false
   loadSampleData: false
@@ -29,6 +33,7 @@ api:
     terminationGracePeriodSeconds: ${jsonencode(ephemeral_termination_grace_period_seconds)}
     emptyDirSecret: false
   podAnnotations:
+    terrakube.goodkind.io/mcp-revision: ${jsonencode(tostring(mcp_revision))}
     terrakube.goodkind.io/credential-version: ${jsonencode(secret_revision)}
   properties:
     databaseType: POSTGRESQL
@@ -37,6 +42,13 @@ api:
     databaseUser: ${jsonencode(database.user)}
     databasePort: ${jsonencode(tostring(database.port))}
   env:
+    - name: McpEnabled
+      value: "true"
+    - name: McpSecret
+      valueFrom:
+        secretKeyRef:
+          name: ${jsonencode(mcp_secret_name)}
+          key: McpSecret
     - name: AwsEndpoint
       value: ${jsonencode(storage_endpoint)}
     - name: AwsEndpointRegion

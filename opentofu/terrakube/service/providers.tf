@@ -10,6 +10,7 @@ terraform {
     cloudflare = { source = "cloudflare/cloudflare", version = ">= 5.21.0" }
     helm       = { source = "hashicorp/helm", version = ">= 3.3.0" }
     kubernetes = { source = "hashicorp/kubernetes", version = ">= 3.6.0" }
+    random     = { source = "hashicorp/random", version = ">= 3.9.1" }
     vault      = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
