@@ -87,3 +87,12 @@ module "tack_cluster" {
 
   depends_on = [module.k3s]
 }
+
+module "otel_agent" {
+  source = "../../../modules/kubernetes/otel-agent"
+
+  cluster_name      = local.otel_agent_cluster_name
+  scrape_namespaces = [local.otel_agent_scrape_namespace]
+
+  depends_on = [module.tack_cluster]
+}

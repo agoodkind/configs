@@ -40,6 +40,14 @@ module "k3s" {
   oidc                         = local.k3s_oidc
 }
 
+module "otel_agent" {
+  source = "../../../modules/kubernetes/otel-agent"
+
+  cluster_name = local.otel_agent_cluster_name
+
+  depends_on = [module.k3s]
+}
+
 locals {
   hosts = {
     (module.vp6670.host.name) = module.vp6670.host
