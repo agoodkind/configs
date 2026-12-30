@@ -12,7 +12,7 @@ locals {
   monitoring_otel_host_id   = "146"
   monitoring_host_cidr_fmt  = "%s::%s/128"
   monitoring_otlp_ports     = ["tcp:4317"]
-  monitoring_syslog_ports   = ["tcp:5514", "udp:5514"]
+  monitoring_syslog_ports   = ["tcp:4317", "tcp:5514", "udp:5514"]
 }
 
 resource "tailscale_acl" "sites" {
