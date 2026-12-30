@@ -63,11 +63,18 @@ locals {
     "starts_with(http.request.uri.path, \"${prefix}\")"
   ]
 
+  terrakube_mcp_conditions = [
+    "(http.request.method in {\"GET\" \"POST\" \"DELETE\"} and http.request.uri.path eq \"/mcp\")",
+    "(http.request.method eq \"GET\" and http.request.uri.path in {\"/.well-known/oauth-protected-resource/mcp\" \"/.well-known/oauth-authorization-server/mcp\"})",
+    "(http.request.method eq \"POST\" and http.request.uri.path in {\"/mcp-oauth/register\" \"/mcp-oauth/token\" \"/mcp-oauth/revoke\"})",
+  ]
+
   terrakube_api_path_match = join(
     " or ",
     concat(
       local.terrakube_exact_conditions,
       local.terrakube_api_prefix_conditions,
+      local.terrakube_mcp_conditions,
     ),
   )
 
