@@ -1,15 +1,11 @@
 # This file defines cloud-init network snippets, static guest interfaces, and systemd units that vp6670-infra manages on infrastructure virtual machines.
 
-resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = local.inventory.qemu
-  node_name    = local.host.name
-  datastore_id = "local"
-  content_type = "snippets"
-
-  source_raw {
-    file_name = each.value.network_snippet
-    data      = each.value.netplan_yaml
-  }
+resource "linux_file" "vm_network" {
+  for_each       = local.inventory.qemu
+  path           = "${local.vm_snippet_dir}/${each.value.network_snippet}"
+  mode           = "0644"
+  create_parents = true
+  content        = each.value.netplan_yaml
 }
 
 resource "pveguest_network_interface" "vm_eth0" {

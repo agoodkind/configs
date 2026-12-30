@@ -63,6 +63,8 @@ module "vm" {
     packages        = local.vm_packages
     filename_prefix = each.value.name
   }
+
+  depends_on = [linux_file.vm_network]
 }
 
 module "base" {
@@ -122,8 +124,8 @@ locals {
   }
 
   vm_network_file_ids = {
-    for guest_name, file in proxmox_virtual_environment_file.vm_network :
-    guest_name => file.id
+    for guest_name, guest in local.inventory.qemu :
+    guest_name => format(local.vm_snippet_id_format, local.vm_snippet_datastore, guest.network_snippet)
   }
 
   vf_mapping_names = {

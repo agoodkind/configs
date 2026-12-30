@@ -3,6 +3,7 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
+    linux    = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
     proxmox  = { source = "bpg/proxmox", version = "0.127.0" }
     pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.19" }
     random   = { source = "hashicorp/random", version = ">= 3.9.1" }
@@ -49,6 +50,15 @@ provider "pveguest" {
     insecure     = true
     ethernet_api = "scoped"
   } }
+}
+
+provider "linux" {
+  ssh = {
+    host        = local.host.management_fqdn
+    host_key    = local.host.ssh_host_key
+    agent       = false
+    private_key = local.deployment_ssh_key
+  }
 }
 
 provider "smtp2go" {

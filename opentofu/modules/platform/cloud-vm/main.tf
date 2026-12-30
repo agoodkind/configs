@@ -1,6 +1,7 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
+    linux   = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
     proxmox = { source = "bpg/proxmox", version = "0.127.0" }
   }
 }
@@ -21,29 +22,25 @@ moved {
   to   = proxmox_download_file.cloud_image[0]
 }
 
-resource "proxmox_virtual_environment_file" "cloud_init" {
-  node_name    = var.guest.node_name
-  datastore_id = var.guest.snippet_datastore
-  content_type = "snippets"
-
-  source_raw {
-    file_name = "${var.initialization.filename_prefix}-${var.guest.vmid}-cloud-init.yaml"
-    data = "#cloud-config\n${yamlencode({
-      hostname         = split(".", var.guest.hostname)[0]
-      fqdn             = var.guest.hostname
-      manage_etc_hosts = true
-      disable_root     = false
-      ssh_pwauth       = false
-      users = ["default", {
-        name                = "root"
-        lock_passwd         = true
-        ssh_authorized_keys = var.initialization.public_keys
-      }]
-      package_update = true
-      packages       = var.initialization.packages
-      runcmd         = [["systemctl", "enable", "--now", "qemu-guest-agent.service"]]
-    })}"
-  }
+resource "linux_file" "cloud_init" {
+  path           = "/var/lib/vz/snippets/${var.initialization.filename_prefix}-${var.guest.vmid}-cloud-init.yaml"
+  mode           = "0644"
+  create_parents = true
+  content = "#cloud-config\n${yamlencode({
+    hostname         = element(split(".", var.guest.hostname), 0)
+    fqdn             = var.guest.hostname
+    manage_etc_hosts = true
+    disable_root     = false
+    ssh_pwauth       = false
+    users = ["default", {
+      name                = "root"
+      lock_passwd         = true
+      ssh_authorized_keys = var.initialization.public_keys
+    }]
+    package_update = true
+    packages       = var.initialization.packages
+    runcmd         = [["systemctl", "enable", "--now", "qemu-guest-agent.service"]]
+  })}"
 }
 
 resource "proxmox_virtual_environment_vm" "server" {
@@ -112,7 +109,7 @@ resource "proxmox_virtual_environment_vm" "server" {
   }
   initialization {
     datastore_id         = var.guest.datastore_id
-    user_data_file_id    = proxmox_virtual_environment_file.cloud_init.id
+    user_data_file_id    = "${var.guest.snippet_datastore}:snippets/${var.initialization.filename_prefix}-${var.guest.vmid}-cloud-init.yaml"
     network_data_file_id = var.network_data_file_id
     dynamic "dns" {
       for_each = var.network_data_file_id == null ? [var.guest.dns_servers] : []
@@ -137,6 +134,8 @@ resource "proxmox_virtual_environment_vm" "server" {
   }
   operating_system { type = "l26" }
   serial_device {}
+
+  depends_on = [linux_file.cloud_init]
 
   lifecycle {
     ignore_changes = [initialization]

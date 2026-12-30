@@ -62,6 +62,7 @@ module "vm" {
 
   providers = {
     proxmox = proxmox.suburban
+    linux   = linux
   }
 
   guest = {

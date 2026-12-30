@@ -5,6 +5,8 @@ locals {
   vm_datastore_id      = "local-lvm"
   vm_image_datastore   = "local"
   vm_snippet_datastore = "local"
+  vm_snippet_dir       = "/var/lib/vz/snippets"
+  vm_snippet_id_format = "%s:snippets/%s"
   vm_cloud_image       = null
   vm_public_keys       = []
   vm_packages          = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
@@ -49,16 +51,12 @@ resource "proxmox_download_file" "debian" {
   checksum_algorithm = "sha512"
 }
 
-resource "proxmox_virtual_environment_file" "vm_network" {
-  for_each     = local.inventory.qemu
-  node_name    = local.host.name
-  datastore_id = "local"
-  content_type = "snippets"
-
-  source_raw {
-    file_name = each.value.network_snippet
-    data      = each.value.netplan_yaml
-  }
+resource "linux_file" "vm_network" {
+  for_each       = local.inventory.qemu
+  path           = "${local.vm_snippet_dir}/${each.value.network_snippet}"
+  mode           = "0644"
+  create_parents = true
+  content        = each.value.netplan_yaml
 }
 
 resource "pveguest_network_interface" "vm_eth0" {
