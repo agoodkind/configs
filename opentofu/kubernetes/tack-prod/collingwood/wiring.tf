@@ -47,9 +47,6 @@ locals {
   cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
   cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
   smtp2go_api_key                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
-  alertmanager_smarthost           = format(local.alertmanager_smarthost_format, module.contracts.shared_vars.smtp_host, module.contracts.shared_vars.smtp_port)
-  alertmanager_smtp_from           = format(local.alertmanager_smtp_from_format, local.alertmanager_smtp_from_local, module.contracts.shared_vars.smtp_from_domain)
-  alertmanager_recipient           = module.contracts.cloudflare_owner_email
   k3s_snapshot_endpoint            = format(local.k3s_snapshot_endpoint_format, module.seaweedfs_contract.hostname, local.k3s_snapshot_port)
   fdb_backup_host                  = module.seaweedfs_contract.hostname
   node_labels = merge(
