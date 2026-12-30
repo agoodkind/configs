@@ -13,6 +13,10 @@ module "site" {
   root_domain = module.contracts.root_domain
 }
 
+module "addressing" {
+  source = "../modules/addressing/suburban"
+}
+
 module "secrets_contracts" {
   source      = "../modules/contracts/secrets"
   root_domain = module.contracts.root_domain
@@ -185,5 +189,12 @@ locals {
     dhcp            = pveguest_host_dhcp.uplink.change_id
     management_ipv4 = proxmox_network_linux_bridge.management.address
     management_ipv6 = proxmox_network_linux_bridge.management.address6
+  }
+
+  tayga_template_vars = {
+    nat64_base      = module.addressing.networks.nat64.base
+    nat64_ipv4_addr = cidrhost(module.addressing.networks.nat64.ipv4_link_cidr, local.tayga_ipv4_addr_host)
+    nat64_ipv4_peer = cidrhost(module.addressing.networks.nat64.ipv4_link_cidr, local.tayga_ipv4_peer_host)
+    nat64_ipv4_pool = module.addressing.networks.nat64.ipv4_pool_cidr
   }
 }

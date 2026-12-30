@@ -25,6 +25,11 @@ variable "berylax_beacon_sha256" {
   type        = string
 }
 
+variable "lan_ipv6_cidr" {
+  description = "Collingwood LAN IPv6 CIDR routed directly without WARP."
+  type        = string
+}
+
 variable "warp_include" {
   description = "Split tunnel include list for both WARP profiles."
   type = list(object({

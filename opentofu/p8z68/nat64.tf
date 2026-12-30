@@ -1,12 +1,14 @@
 # This file installs and runs Tayga stateless NAT64 service that p8z68 uses to translate 64:ff9b::/96 traffic for IPv6-only guests.
 
 locals {
-  tayga_package_name = "tayga"
-  tayga_conf_path    = "/etc/tayga.conf"
-  tayga_service_path = "/etc/systemd/system/tayga.service"
-  tayga_unit_name    = "tayga.service"
-  tayga_file_mode    = "0644"
-  tayga_file_owner   = "root"
+  tayga_package_name   = "tayga"
+  tayga_conf_path      = "/etc/tayga.conf"
+  tayga_service_path   = "/etc/systemd/system/tayga.service"
+  tayga_unit_name      = "tayga.service"
+  tayga_file_mode      = "0644"
+  tayga_file_owner     = "root"
+  tayga_ipv4_addr_host = 1
+  tayga_ipv4_peer_host = 2
 }
 
 resource "linux_package" "tayga" {
@@ -15,7 +17,7 @@ resource "linux_package" "tayga" {
 
 resource "linux_file" "tayga_conf" {
   path    = local.tayga_conf_path
-  content = file("${path.module}/files/tayga.conf")
+  content = templatefile("${path.module}/files/tayga.conf.tftpl", local.tayga_template_vars)
   mode    = local.tayga_file_mode
   owner   = local.tayga_file_owner
   group   = local.tayga_file_owner
@@ -25,7 +27,7 @@ resource "linux_file" "tayga_conf" {
 
 resource "linux_file" "tayga_service" {
   path    = local.tayga_service_path
-  content = file("${path.module}/files/tayga.service")
+  content = templatefile("${path.module}/files/tayga.service.tftpl", local.tayga_template_vars)
   mode    = local.tayga_file_mode
   owner   = local.tayga_file_owner
   group   = local.tayga_file_owner

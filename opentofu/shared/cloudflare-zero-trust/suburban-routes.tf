@@ -4,12 +4,16 @@ locals {
   suburban_default_vnet_id     = "8a034fb6-d06e-4c08-a567-7860e351635e"
   suburban_default_site        = "suburban"
   suburban_default_route_label = "Suburban default route via suburban-hosts"
+  ipv4_host_route_format       = "%s/32"
+  ipv6_host_route_format       = "%s::%s/128"
+  suburban_p8z68_ipv4_host     = 1
+  suburban_p8z68_ipv6_host     = "1"
 
   suburban_default_routes = {
-    p8z68_ipv4  = "10.240.0.1/32"
-    p8z68_ipv6  = "3d06:bad:b01:200::1/128"
-    guests_ipv4 = "10.240.1.0/24"
-    guests_ipv6 = "3d06:bad:b01:201::/64"
+    p8z68_ipv4  = local.suburban_p8z68_ipv4_route
+    p8z68_ipv6  = local.suburban_p8z68_ipv6_route
+    guests_ipv4 = module.suburban_addressing.networks.vmnet.ipv4_cidr
+    guests_ipv6 = module.suburban_addressing.networks.vmnet.cidr
   }
 }
 

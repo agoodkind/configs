@@ -9,10 +9,7 @@ locals {
     management_network       = "management"
     dns_servers              = ["45.90.28.0", "2a07:a8c0::7d:698e"]
     dns64_servers            = ["2606:4700:4700::64", "2606:4700:4700::6400"]
-    guest_ipv4_cidr          = "10.230.0.0/24"
     guest_ipv4_prefix_length = 24
-    guest_ipv4_gateway       = "10.230.0.1"
-    guest_prefix             = "3d06:bad:b01::"
     guest_prefix_length      = 64
     guest_ipv6_gateway       = "fe80::1"
   }
@@ -49,6 +46,7 @@ locals {
     mac_suffix      = "%s:%s"
     mac             = "%s:%s"
     import_id       = "%s/%d"
+    ipv6_prefix     = "%s::"
     address         = "%s%d"
     cidr            = "%s/%d"
     hostname        = "%s.%s"

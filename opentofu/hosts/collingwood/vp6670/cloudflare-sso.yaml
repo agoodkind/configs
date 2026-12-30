@@ -20,6 +20,6 @@ host_tunnel:
 ssh_target:
   vp6670:
     hostname: collingwood-vp6670-1
-    ipv4: 10.230.0.253
-    ipv6: 3d06:bad:b01:300::f253
+    ipv4: ${collingwood_management_v4}.253
+    ipv6: ${collingwood_management}::f253
     role: proxmox

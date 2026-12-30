@@ -2,20 +2,19 @@
 
 locals {
   host = {
-    name                    = "xr11"
-    site                    = "collingwood"
-    instance_index          = 1
-    domain                  = "goodkind.io"
-    guest_network           = "vmnet"
-    management_network      = "management"
-    management_interface    = "ens1f1"
-    management_ipv4         = "10.230.0.254"
-    management_ipv4_prefix  = 24
-    management_ipv4_gateway = "10.230.0.1"
-    management_ipv6         = "3d06:bad:b01:300::f254"
-    management_ipv6_prefix  = 64
-    ssh_host_key            = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBLxT3NxyMdVWMYYKWYQSrSNryE0yPqSdvV8O9oOSXvSjFWftjqBv4yr+ZaGRjp2WJDfg3GzNAMyEYVgXH0y8XhzBoOE4XauBL6scKePGK9d2U6LcKx9/q2BsqN1UeZa1YA=="
-    dns_servers             = ["45.90.28.0", "2a07:a8c0::7d:698e"]
+    name                   = "xr11"
+    site                   = "collingwood"
+    instance_index         = 1
+    domain                 = "goodkind.io"
+    guest_network          = "vmnet"
+    management_network     = "management"
+    management_interface   = "ens1f1"
+    management_ipv4_host   = 254
+    management_ipv4_prefix = 24
+    management_ipv6_host   = "f254"
+    management_ipv6_prefix = 64
+    ssh_host_key           = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBLxT3NxyMdVWMYYKWYQSrSNryE0yPqSdvV8O9oOSXvSjFWftjqBv4yr+ZaGRjp2WJDfg3GzNAMyEYVgXH0y8XhzBoOE4XauBL6scKePGK9d2U6LcKx9/q2BsqN1UeZa1YA=="
+    dns_servers            = ["45.90.28.0", "2a07:a8c0::7d:698e"]
   }
 
   host_lxc_interface    = "eth0"
@@ -29,6 +28,7 @@ locals {
     vault             = "proxmox_%s"
     api_endpoint      = "https://%s:%d"
     cidr              = "%s/%d"
+    ipv6_host         = "%s::%s"
     resource_id       = "%s:%s"
     hosts_line        = "%s %s %s"
     ipv4_match        = "^[0-9.]+[[:space:]].*[[:space:]]%s$"

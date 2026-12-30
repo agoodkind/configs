@@ -15,11 +15,11 @@ host_tunnel:
     site: suburban
     tunnel_name: suburban-hosts
     hostname: suburban-p8z68-1-pve.infra.goodkind.io
-    service: https://[3d06:bad:b01:200::1]:8006
+    service: https://[${suburban_management}::1]:8006
     token_secret_path: proxmox_p8z68_v_lx/cloudflared-tunnel-token
 ssh_target:
   p8z68:
     hostname: suburban-p8z68-1
-    ipv4: 10.240.0.1
-    ipv6: 3d06:bad:b01:200::1
+    ipv4: ${suburban_management_v4}.1
+    ipv6: ${suburban_management}::1
     role: proxmox

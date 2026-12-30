@@ -9,13 +9,9 @@ locals {
   networks = {
     management = {
       domain = "management.${local.domain}"
-      ipv4   = "10.230.0.0/24"
-      ipv6   = "3d06:bad:b01:300::/64"
     }
     vmnet = {
       domain = "vmnet.${local.domain}"
-      ipv4   = "10.230.0.0/24"
-      ipv6   = "3d06:bad:b01:300::/64"
     }
   }
 }

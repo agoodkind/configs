@@ -2,24 +2,23 @@
 
 locals {
   host = {
-    name                    = "vp6670"
-    site                    = "collingwood"
-    instance_index          = 1
-    domain                  = "goodkind.io"
-    guest_network           = "vmnet"
-    management_network      = "management"
-    management_interface    = "enp4s0"
-    management_ipv4         = "10.230.0.253"
-    management_ipv4_prefix  = 24
-    management_ipv4_gateway = "10.230.0.1"
-    management_ipv6         = "3d06:bad:b01:300::f253"
-    management_ipv6_prefix  = 64
-    ssh_host_key            = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBI5I0UlTfOw/6C/GKQDZhpMfcJHqyYprHNdfoWLpA6+syVaOXE6fdIexvprwDPZhclHENIpy4n8drXtyXaxtnBsQ7EQR7uGsBDexW+pLYdDu8OQtUsqBQZXaa26Ts4YEew=="
-    dns_servers             = ["45.90.28.0", "2a07:a8c0::7d:698e"]
-    guest_port              = "enp2s0f0np0"
-    secondary_guest_port    = "enp2s0f1np1"
-    guest_ports             = ["enp2s0f0np0", "enp2s0f1np1"]
-    guest_port_vfs          = 16
+    name                   = "vp6670"
+    site                   = "collingwood"
+    instance_index         = 1
+    domain                 = "goodkind.io"
+    guest_network          = "vmnet"
+    management_network     = "management"
+    management_interface   = "enp4s0"
+    management_ipv4_host   = 253
+    management_ipv4_prefix = 24
+    management_ipv6_host   = "f253"
+    management_ipv6_prefix = 64
+    ssh_host_key           = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBI5I0UlTfOw/6C/GKQDZhpMfcJHqyYprHNdfoWLpA6+syVaOXE6fdIexvprwDPZhclHENIpy4n8drXtyXaxtnBsQ7EQR7uGsBDexW+pLYdDu8OQtUsqBQZXaa26Ts4YEew=="
+    dns_servers            = ["45.90.28.0", "2a07:a8c0::7d:698e"]
+    guest_port             = "enp2s0f0np0"
+    secondary_guest_port   = "enp2s0f1np1"
+    guest_ports            = ["enp2s0f0np0", "enp2s0f1np1"]
+    guest_port_vfs         = 16
   }
 
   host_lxc_interface    = "eth0"
@@ -32,6 +31,7 @@ locals {
     vault                    = "proxmox_%s"
     api_endpoint             = "https://%s:%d"
     cidr                     = "%s/%d"
+    ipv6_host                = "%s::%s"
     resource_id              = "%s:%s"
     hosts_line               = "%s %s %s"
     ipv4_match               = "^[0-9.]+[[:space:]].*[[:space:]]%s$"

@@ -2,22 +2,21 @@
 
 locals {
   host = {
-    name                    = "r640"
-    site                    = "collingwood"
-    instance_index          = 1
-    domain                  = "goodkind.io"
-    guest_network           = "vmnet"
-    management_network      = "management"
-    management_interface    = "enp216s0f0"
-    management_ipv4         = "10.230.0.252"
-    management_ipv4_prefix  = 24
-    management_ipv4_gateway = "10.230.0.1"
-    management_ipv6         = "3d06:bad:b01:300::f252"
-    management_ipv6_prefix  = 64
-    ssh_host_key            = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBMJRs7lIiylIzZ2+1SihP3pHpxs0xak717ectbipywdfnzfmKmsn978AIeaveamQ6BKchRKGfJRbYmL7bK8WBPbSnuwdGvZsY8HAapyeqAwiXTVnsfO+IxQNVPPSrfQKnw=="
-    dns_servers             = ["45.90.28.0", "2a07:a8c0::7d:698e"]
-    guest_ports             = ["eno1np0", "eno2np1"]
-    guest_port_vfs          = 16
+    name                   = "r640"
+    site                   = "collingwood"
+    instance_index         = 1
+    domain                 = "goodkind.io"
+    guest_network          = "vmnet"
+    management_network     = "management"
+    management_interface   = "enp216s0f0"
+    management_ipv4_host   = 252
+    management_ipv4_prefix = 24
+    management_ipv6_host   = "f252"
+    management_ipv6_prefix = 64
+    ssh_host_key           = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBMJRs7lIiylIzZ2+1SihP3pHpxs0xak717ectbipywdfnzfmKmsn978AIeaveamQ6BKchRKGfJRbYmL7bK8WBPbSnuwdGvZsY8HAapyeqAwiXTVnsfO+IxQNVPPSrfQKnw=="
+    dns_servers            = ["45.90.28.0", "2a07:a8c0::7d:698e"]
+    guest_ports            = ["eno1np0", "eno2np1"]
+    guest_port_vfs         = 16
   }
 
   host_lxc_interface    = "eth0"
@@ -31,6 +30,7 @@ locals {
     vault                 = "proxmox_%s"
     api_endpoint          = "https://%s:%d"
     cidr                  = "%s/%d"
+    ipv6_host             = "%s::%s"
     resource_id           = "%s:%s"
     hosts_line            = "%s %s %s"
     ipv4_match            = "^[0-9.]+[[:space:]].*[[:space:]]%s$"

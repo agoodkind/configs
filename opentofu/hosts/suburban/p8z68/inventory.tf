@@ -15,6 +15,7 @@ locals {
   dot_separator          = "."
   hyphen_separator       = "-"
   colon_separator        = ":"
+  double_colon_separator = "::"
   slash_separator        = "/"
   at_separator           = "@"
   space_separator        = " "
@@ -103,17 +104,14 @@ locals {
     domain                   = "goodkind.io"
     guest_network            = "vmnet"
     guest_bridge             = "vmnet"
-    guest_ipv4_cidr          = "10.240.1.0/24"
     guest_ipv4_prefix_length = 24
-    guest_ipv4_gateway       = "10.240.1.254"
-    guest_prefix             = "3d06:bad:b01:201::"
     guest_prefix_length      = 64
-    guest_ipv6_gateway       = "3d06:bad:b01:201::254"
+    guest_ipv6_gateway_host  = "254"
     management_network       = "management"
     management_interface     = "vmbr1"
-    management_ipv4          = "10.240.0.1"
+    management_ipv4_host     = 1
     management_ipv4_prefix   = 24
-    management_ipv6          = "3d06:bad:b01:200::1"
+    management_ipv6_host     = "1"
     management_ipv6_prefix   = 64
     ssh_host_key             = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBDYly+YudbJH20zzDOycUVbN+slPUF1DACTfyId4WZY/NLaYS7eCFB2lsO8KmBvM1swIgeXE8JxR/08dgnYjwqDI8c3h4gtiLTnb4EL3GKwNvGfdiWeybCMn5+zB2V6EQA=="
     dns_servers              = ["2a07:a8c0::7d:698e", "2a07:a8c1::7d:698e", "45.90.28.87", "45.90.30.87"]

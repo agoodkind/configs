@@ -24,6 +24,6 @@ host_tunnel:
 ssh_target:
   xr11:
     hostname: collingwood-xr11-1
-    ipv4: 10.230.0.254
-    ipv6: 3d06:bad:b01:300::f254
+    ipv4: ${collingwood_management_v4}.254
+    ipv6: ${collingwood_management}::f254
     role: proxmox
