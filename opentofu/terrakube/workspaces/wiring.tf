@@ -4,6 +4,10 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "executor_placement" {
+  source = "../../modules/contracts/kubernetes/infra-executors"
+}
+
 module "terrakube_contracts" {
   source      = "../../modules/contracts/terrakube"
   root_domain = module.contracts.root_domain
@@ -56,4 +60,29 @@ locals {
     for name, item in ephemeral.vault_kv_secret_v2.workspace_approle :
     name => trimspace(tostring(item.data.secret_id))
   }
+
+  ephemeral_node_selector_value = format(
+    local.ephemeral_node_selector_format,
+    module.executor_placement.worker.key,
+    module.executor_placement.worker.value,
+  )
+
+  ephemeral_toleration_value = format(
+    local.ephemeral_toleration_format,
+    module.executor_placement.worker.key,
+    module.executor_placement.worker.value,
+    local.ephemeral_toleration_operator,
+    module.executor_placement.worker.effect,
+  )
+
+  ephemeral_org_env_variables = merge(local.ephemeral_static_org_env_variables, {
+    (local.ephemeral_node_selector_key) = {
+      value       = local.ephemeral_node_selector_value
+      description = local.ephemeral_node_selector_description
+    }
+    (local.ephemeral_tolerations_key) = {
+      value       = local.ephemeral_toleration_value
+      description = local.ephemeral_tolerations_description
+    }
+  })
 }
