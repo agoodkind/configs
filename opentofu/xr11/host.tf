@@ -3,6 +3,7 @@
 locals {
   grub_cmdline_linux_default = "systemd.show_status=1"
   hosts_file_path            = "/etc/hosts"
+  otel_host_site             = "collingwood"
 }
 
 resource "linux_sysctl" "host" {

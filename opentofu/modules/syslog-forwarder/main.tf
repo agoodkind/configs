@@ -9,6 +9,11 @@ terraform {
   }
 }
 
+variable "host_name" {
+  description = "Hostname reported in forwarded RFC 5424 syslog messages."
+  type        = string
+}
+
 variable "target" {
   description = "Hostname or IPv6 address of the syslog collector endpoint."
   type        = string
@@ -39,8 +44,9 @@ resource "linux_file" "forwarder" {
   owner = local.rsyslog_file_owner
   group = local.rsyslog_file_owner
   content = templatefile("${path.module}/files/90-forward-otel.conf.tftpl", {
-    target = var.target
-    port   = var.port
+    host_name = var.host_name
+    target    = var.target
+    port      = var.port
   })
 
   depends_on = [linux_package.rsyslog]

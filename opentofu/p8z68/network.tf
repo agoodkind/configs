@@ -5,6 +5,7 @@ locals {
   uplink_bridge         = "vmbr0"
   nftables_unit_name    = "nftables.service"
   node_dns_server_limit = 3
+  otel_host_site        = "suburban"
 }
 
 resource "linux_sysctl" "host" {
