@@ -1,0 +1,89 @@
+# This file defines OpenTelemetry Collector contrib Helm values for IPv6 RFC5424 TCP and RFC3164 UDP syslog ingest forwarded over OTLP gRPC to ClickStack.
+mode: deployment
+replicaCount: 1
+
+image:
+  repository: "${image_repository}"
+
+clusterRole:
+  create: false
+
+service:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 384Mi
+
+ports:
+  otlp:
+    enabled: false
+  otlp-http:
+    enabled: false
+  jaeger-compact:
+    enabled: false
+  jaeger-thrift:
+    enabled: false
+  jaeger-grpc:
+    enabled: false
+  zipkin:
+    enabled: false
+  syslog-tcp:
+    enabled: true
+    containerPort: ${syslog_port}
+    servicePort: ${syslog_port}
+    protocol: TCP
+  syslog-udp:
+    enabled: true
+    containerPort: ${syslog_port}
+    servicePort: ${syslog_port}
+    protocol: UDP
+
+config:
+  extensions:
+    health_check:
+      endpoint: "[::]:13133"
+  receivers:
+    jaeger: null
+    zipkin: null
+    otlp: null
+    prometheus: null
+    syslog/tcp:
+      tcp:
+        listen_address: "[::]:${syslog_port}"
+      protocol: rfc5424
+    syslog/udp:
+      udp:
+        listen_address: "[::]:${syslog_port}"
+      protocol: rfc3164
+  processors:
+    resource/syslog:
+      attributes:
+        - key: service.name
+          value: syslog
+          action: insert
+  exporters:
+    debug: null
+    otlp:
+      endpoint: "${otlp_endpoint}"
+      tls:
+        insecure: true
+  service:
+    telemetry:
+      metrics:
+        readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: "::"
+                  port: 8888
+    pipelines:
+      logs:
+        receivers: [syslog/tcp, syslog/udp]
+        processors: [memory_limiter, resource/syslog, batch]
+        exporters: [otlp]
+      metrics: null
+      traces: null

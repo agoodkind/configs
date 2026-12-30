@@ -1,0 +1,67 @@
+{
+  "uid": "homelab-logs-syslog",
+  "title": "Homelab Logs and Syslog",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Log Volume by Cluster and Source",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "sql",
+          "format": 0,
+          "rawSql": "SELECT $__timeInterval(Timestamp) AS time, if(empty(ResourceAttributes['k8s.cluster.name']), ServiceName, ResourceAttributes['k8s.cluster.name']) AS source, count() AS logs FROM default.otel_logs WHERE $__timeFilter(Timestamp) GROUP BY time, source ORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Syslog Volume by Host",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "sql",
+          "format": 0,
+          "rawSql": "SELECT $__timeInterval(Timestamp) AS time, LogAttributes['hostname'] AS host, count() AS logs FROM default.otel_logs WHERE ServiceName = 'syslog' AND $__timeFilter(Timestamp) GROUP BY time, host ORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Recent Syslog Messages",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "sql",
+          "format": 1,
+          "rawSql": "SELECT Timestamp, SeverityText, LogAttributes['hostname'] AS host, LogAttributes['appname'] AS app, Body FROM default.otel_logs WHERE ServiceName = 'syslog' AND $__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 200"
+        }
+      ]
+    }
+  ]
+}

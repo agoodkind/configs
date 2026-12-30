@@ -48,6 +48,9 @@ resource "helm_release" "grafana" {
       clickhouse_port     = local.grafana_clickhouse_port
       clickhouse_user     = local.grafana_clickhouse_user
       clickhouse_database = local.grafana_clickhouse_database
+      dashboard_provider  = local.grafana_dashboard_provider_name
+      dashboard_folder    = local.grafana_dashboard_folder_name
+      dashboard_configmap = one(kubernetes_config_map_v1.grafana_dashboards.metadata).name
     }),
   ]
 
@@ -56,5 +59,6 @@ resource "helm_release" "grafana" {
     helm_release.prometheus,
     kubernetes_secret_v1.grafana_admin,
     kubernetes_secret_v1.grafana_env,
+    kubernetes_config_map_v1.grafana_dashboards,
   ]
 }

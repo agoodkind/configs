@@ -85,3 +85,19 @@ datasources:
           username: "${clickhouse_user}"
         secureJsonData:
           password: "$__env{CLICKHOUSE_APP_PASSWORD}"
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: "${dashboard_provider}"
+        orgId: 1
+        folder: "${dashboard_folder}"
+        type: file
+        disableDeletion: true
+        editable: false
+        options:
+          path: "/var/lib/grafana/dashboards/${dashboard_provider}"
+
+dashboardsConfigMaps:
+  "${dashboard_provider}": "${dashboard_configmap}"
