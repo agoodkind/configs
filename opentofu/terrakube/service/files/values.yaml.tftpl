@@ -28,6 +28,8 @@ api:
     databaseName: ${jsonencode(database.name)}
     databaseUser: ${jsonencode(database.user)}
     databasePort: ${jsonencode(tostring(database.port))}
+    executorUrl: ${jsonencode(executor_url)}
+    executorReplicaCount: ${jsonencode(tostring(executor_pool_replicas))}
   env:
     - name: AwsEndpoint
       value: ${jsonencode(storage_endpoint)}

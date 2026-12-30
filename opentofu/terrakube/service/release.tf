@@ -60,6 +60,8 @@ locals {
     storage_bucket          = local.storage_bucket
     java_tool_options       = local.java_tool_options
     executor_replicas       = local.executor_replicas
+    executor_url            = local.executor_pool_url
+    executor_pool_replicas  = local.executor_pool_replicas
     executor_worker         = local.executor_worker
     secret_revision         = local.secret_revision
     valkey_tag              = local.valkey_tag
@@ -511,5 +513,7 @@ resource "helm_release" "terrakube" {
     kubernetes_stateful_set_v1.postgres,
     kubernetes_deployment_v1.dex,
     kubernetes_deployment_v1.proxy,
+    kubernetes_deployment_v1.executor,
+    kubernetes_service_v1.executor,
   ]
 }
