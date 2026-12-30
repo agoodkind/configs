@@ -78,6 +78,9 @@
         "opentofu/modules/contracts/kubernetes/infra-executors": [
           "kubernetes-infra-collingwood"
         ],
+        "opentofu/modules/contracts/kubernetes/monitoring/collingwood": [
+          "kubernetes-monitoring-collingwood"
+        ],
         "opentofu/modules/contracts/kubernetes/storage/collingwood": [
           "kubernetes-storage-collingwood"
         ],

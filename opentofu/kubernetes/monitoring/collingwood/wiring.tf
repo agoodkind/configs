@@ -1,12 +1,22 @@
-# This file wires contracts, Collingwood r640 guest inventory, OpenBao credentials, and module.k3s for kubernetes/monitoring/collingwood.
+# This file wires contracts, Collingwood r640 guest inventory, OpenBao credentials, node labels, and module.k3s for kubernetes/monitoring/collingwood.
 
 module "contracts" {
   source = "../../../modules/contracts/global"
 }
 
+module "sso_contracts" {
+  source = "../../../modules/contracts/sso-oidc"
+}
+
 module "site" {
   source      = "../../../sites/collingwood"
   root_domain = module.contracts.root_domain
+}
+
+module "cluster_contract" {
+  source = "../../../modules/contracts/kubernetes/monitoring/collingwood"
+
+  vmnet_domain = module.site.networks.vmnet.domain
 }
 
 module "secrets_contracts" {
@@ -26,6 +36,7 @@ module "k3s" {
   servers              = local.k3s_servers
   initial_server       = local.k3s_initial_server
   taint_control_plane  = local.k3s_taint_control_plane
+  ca_hash              = local.k3s_ca_hash
   tls_sans             = local.k3s_tls_sans
   k3s_artifact         = local.k3s_artifact
   cluster_network      = local.k3s_cluster_network
@@ -37,12 +48,15 @@ module "k3s" {
 }
 
 locals {
-  secrets_kv_mount         = module.secrets_contracts.kv_mount
-  vault_role_id            = trimspace(var.vault_role_id)
-  vault_secret_id          = trimspace(var.vault_secret_id)
-  proxmox_r640_api_token   = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
-  k3s_server_token         = ephemeral.random_password.k3s_server_token.result
-  k3s_server_token_payload = jsonencode({ value = local.k3s_server_token })
+  secrets_kv_mount                 = module.secrets_contracts.kv_mount
+  vault_role_id                    = trimspace(var.vault_role_id)
+  vault_secret_id                  = trimspace(var.vault_secret_id)
+  proxmox_r640_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_r640_api_token.data.value))
+  k3s_server_token_payload         = jsonencode({ value = ephemeral.random_password.k3s_server_token.result })
+  k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
+  cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
+  cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
+  deployer_token_payload           = jsonencode({ value = kubernetes_secret_v1.monitoring_deployer_token.data.token })
 
   r640_host = module.r640_inventory.host
 
@@ -62,6 +76,15 @@ locals {
       vmid     = local.monitoring_k3s_1.vmid
       hostname = local.monitoring_k3s_1.hostname
       address  = local.monitoring_k3s_1.address
+    }
+  }
+
+  node_labels = {
+    (local.monitoring_k3s_1.name) = {
+      hostname = local.monitoring_k3s_1.hostname
+      labels = {
+        (local.topology_zone_label) = local.r640_host.name
+      }
     }
   }
 

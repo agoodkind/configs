@@ -1,0 +1,2 @@
+# This file defines CoreDNS dns64 synthesis that Collingwood monitoring cluster pods use to resolve IPv4-only hostnames through Collingwood NAT64.
+dns64

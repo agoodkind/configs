@@ -1,0 +1,13 @@
+# This file defines ClickStack operator Helm values that kubernetes/monitoring/collingwood uses to install ClickHouse and MongoDB Community operators without webhook certificates.
+mongodb-operator:
+  operator:
+    watchedResources:
+      - mongodbcommunity
+
+clickhouse-operator:
+  webhook:
+    enabled: false
+  certManager:
+    enabled: false
+  crd:
+    enabled: true
