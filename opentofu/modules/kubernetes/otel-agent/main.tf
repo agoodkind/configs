@@ -1,4 +1,4 @@
-# This file defines OpenTelemetry Collector DaemonSet and Deployment Helm releases that modules/kubernetes/otel-agent installs on homelab K3s clusters.
+# This file defines OpenTelemetry Collector releases that K3s clusters use to report logs and metrics.
 
 locals {
   otel_chart_repository = "oci://ghcr.io/open-telemetry/opentelemetry-helm-charts"
