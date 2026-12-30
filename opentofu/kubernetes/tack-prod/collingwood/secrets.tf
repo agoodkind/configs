@@ -9,7 +9,6 @@ locals {
   ghcr_pull_token_path                  = "kubernetes_tack_prod_collingwood/ghcr-pull-token"
   cluster_admin_client_certificate_path = "kubernetes_tack_prod_collingwood/cluster-admin-client-certificate"
   cluster_admin_client_key_path         = "kubernetes_tack_prod_collingwood/cluster-admin-client-key"
-  smtp2go_api_key_path                  = "smtp2go_shared/api-key"
   deployer_token_secret_prefix          = "kubernetes_tack_prod"
 }
 
@@ -51,9 +50,4 @@ ephemeral "vault_kv_secret_v2" "cluster_admin_client_certificate" {
 ephemeral "vault_kv_secret_v2" "cluster_admin_client_key" {
   mount = local.secrets_kv_mount
   name  = local.cluster_admin_client_key_path
-}
-
-ephemeral "vault_kv_secret_v2" "smtp2go_api_key" {
-  mount = local.secrets_kv_mount
-  name  = local.smtp2go_api_key_path
 }
