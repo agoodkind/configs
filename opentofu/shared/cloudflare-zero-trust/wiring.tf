@@ -97,15 +97,26 @@ locals {
     rel_path => yamldecode(templatefile(format(local.sso_path_join_format, local.sso_manifest_root, rel_path), local.sso_template_vars))
   }
 
-  berylax_beacon_sockaddr   = format(local.berylax_beacon_sockaddr_format, module.collingwood_addressing.networks.beacon.ipv4_address, local.berylax_beacon_port)
-  suburban_ipv4_block       = module.suburban_addressing.ipv4_block
-  suburban_ipv6_block       = module.suburban_addressing.site_block
-  suburban_p8z68_ipv4_route = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_p8z68_ipv4_host))
-  suburban_p8z68_ipv6_route = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.suburban_p8z68_ipv6_host)
-  pikvm_route               = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.pikvm_ipv4_host))
-  pikvm_ipv6_route          = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.pikvm_ipv6_host)
-  suburban_imac_ipv4_route  = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_imac_ipv4_host))
-  suburban_imac_ipv6_route  = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.suburban_imac_ipv6_host)
+  berylax_beacon_sockaddr    = format(local.berylax_beacon_sockaddr_format, module.collingwood_addressing.networks.beacon.ipv4_address, local.berylax_beacon_port)
+  suburban_ipv4_block        = module.suburban_addressing.ipv4_block
+  suburban_ipv6_block        = module.suburban_addressing.site_block
+  suburban_p8z68_ipv4_route  = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_p8z68_ipv4_host))
+  suburban_p8z68_ipv6_route  = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.suburban_p8z68_ipv6_host)
+  pikvm_route                = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.pikvm_ipv4_host))
+  pikvm_ipv6_route           = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.pikvm_ipv6_host)
+  suburban_imac_ipv4_route   = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_imac_ipv4_host))
+  suburban_imac_ipv6_route   = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.suburban_imac_ipv6_host)
+  monitoring_host_ipv6_route = format(local.ipv6_host_route_format, module.collingwood_addressing.networks.vmnet.base, local.monitoring_host_ipv6_id)
+  monitoring_default_routes = {
+    host = {
+      network = local.monitoring_host_ipv6_route
+      comment = local.monitoring_host_route_comment
+    }
+    services = {
+      network = local.monitoring_service_cidr
+      comment = local.monitoring_service_route_comment
+    }
+  }
 
   oidc_saas_apps = merge([
     for manifest in values(local.sso_manifests) : {
@@ -223,6 +234,8 @@ locals {
     { address = local.suburban_ipv6_block, description = local.suburban_ipv6_description },
     { address = local.suburban_ipv4_block, description = local.suburban_ipv4_description },
     { address = local.warp_device_cidr, description = local.warp_device_description },
+    { address = local.monitoring_host_ipv6_route, description = local.monitoring_host_description },
+    { address = local.monitoring_service_cidr, description = local.monitoring_service_description },
     ], [
     for route in local.tack_static_routes : {
       address     = route
