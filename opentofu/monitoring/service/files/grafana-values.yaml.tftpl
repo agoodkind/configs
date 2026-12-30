@@ -1,0 +1,87 @@
+# This file defines Grafana Helm values for IPv6-only pods, Cloudflare Access OIDC login, ClickHouse and Prometheus datasources, and SMTP2GO alerting in monitoring/service.
+rbac:
+  create: true
+  namespaced: true
+
+persistence:
+  enabled: true
+  type: pvc
+  storageClassName: "${storage_class}"
+  accessModes:
+    - ReadWriteOnce
+  size: "${storage_size}"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+admin:
+  existingSecret: "${admin_secret_name}"
+  userKey: admin-user
+  passwordKey: admin-password
+
+envFromSecrets:
+  - name: "${env_secret_name}"
+
+plugins:
+  - "${clickhouse_plugin}"
+
+grafana.ini:
+  server:
+    root_url: "${root_url}"
+    http_addr: ""
+  analytics:
+    reporting_enabled: false
+    check_for_updates: false
+  users:
+    allow_sign_up: false
+  auth:
+    oauth_auto_login: true
+    disable_login_form: false
+  auth.generic_oauth:
+    enabled: true
+    name: Cloudflare Access
+    allow_sign_up: true
+    scopes: openid email profile groups
+    email_attribute_path: email
+    login_attribute_path: email
+    name_attribute_path: name
+    groups_attribute_path: groups
+    role_attribute_path: "contains(groups[*], '${admin_group}') && 'Admin' || 'Viewer'"
+    use_pkce: false
+  smtp:
+    enabled: true
+    host: "${smtp_host}"
+    user: "${smtp_user}"
+    from_address: "${smtp_from_address}"
+    from_name: Grafana Homelab
+    startTLS_policy: MandatoryStartTLS
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: "${prometheus_url}"
+        isDefault: true
+        editable: false
+      - name: ClickHouse
+        uid: clickhouse
+        type: grafana-clickhouse-datasource
+        access: proxy
+        isDefault: false
+        editable: false
+        jsonData:
+          defaultDatabase: "${clickhouse_database}"
+          host: "${clickhouse_host}"
+          port: ${clickhouse_port}
+          protocol: native
+          username: "${clickhouse_user}"
+        secureJsonData:
+          password: "$__env{CLICKHOUSE_APP_PASSWORD}"

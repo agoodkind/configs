@@ -166,6 +166,14 @@
           "depends_on": []
         },
         {
+          "name": "monitoring-service",
+          "root": "opentofu/monitoring/service",
+          "workspace_id": "4e0c4b13-ae03-4310-a2ad-23ec877ed349",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "p8z68",
           "root": "opentofu/p8z68",
           "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
