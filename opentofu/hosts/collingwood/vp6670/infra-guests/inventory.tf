@@ -8,6 +8,7 @@ locals {
     guest_network            = "vmnet"
     management_network       = "management"
     dns_servers              = ["45.90.28.0", "2a07:a8c0::7d:698e"]
+    dns64_servers            = ["2606:4700:4700::64", "2606:4700:4700::6400"]
     guest_ipv4_cidr          = "10.230.0.0/24"
     guest_ipv4_prefix_length = 24
     guest_ipv4_gateway       = "10.230.0.1"
@@ -16,15 +17,29 @@ locals {
   }
 
   guests = {
-    infra-k3s-1 = { kind = "qemu", vmid = 129, guest_port = "enp2s0f1np1", vf = 11, cores = 2, memory_mib = 2048, disk_gib = 20, pool = "control-plane" }
-    infra-k3s-2 = { kind = "qemu", vmid = 130, guest_port = "enp2s0f0np0", vf = 12, cores = 2, memory_mib = 6144, disk_gib = 40, pool = "control-plane" }
-    infra-k3s-3 = { kind = "qemu", vmid = 131, guest_port = "enp2s0f0np0", vf = 13, cores = 4, memory_mib = 8192, disk_gib = 40, pool = "control-plane" }
+    infra-k3s-1 = { kind = "qemu", vmid = 129, guest_port = "enp2s0f1np1", vf = 11, cores = 2, memory_mib = 2048, disk_gib = 20, pool = "control-plane", ipv6_only = true }
+    infra-k3s-2 = { kind = "qemu", vmid = 130, guest_port = "enp2s0f0np0", vf = 12, cores = 2, memory_mib = 6144, disk_gib = 40, pool = "control-plane", ipv6_only = true }
+    infra-k3s-3 = { kind = "qemu", vmid = 131, guest_port = "enp2s0f0np0", vf = 13, cores = 4, memory_mib = 8192, disk_gib = 40, pool = "control-plane", ipv6_only = true }
   }
 
-  mac_prefix       = "bc:24:11:00"
-  proxmox_api_port = 8006
-  vf_driver        = "vfio-pci"
-  guest_null       = null
+  mac_prefix            = "bc:24:11:00"
+  proxmox_api_port      = 8006
+  vf_driver             = "vfio-pci"
+  guest_null            = null
+  ipv6_only_false_key   = "false"
+  ipv6_only_true_key    = "true"
+  default_wait_for_ipv4 = true
+  wait_for_ipv4_by_mode = {
+    "false" = true
+    "true"  = false
+  }
+  netplan_version       = 2
+  netplan_renderer      = "networkd"
+  netplan_interface     = "eth0"
+  netplan_dhcp4         = false
+  netplan_accept_ra     = true
+  netplan_routes_key    = "routes"
+  netplan_default_route = "default"
   guest_formats = {
     domain          = "%s.%s.%s"
     fqdn            = "pve.%s.%s"
