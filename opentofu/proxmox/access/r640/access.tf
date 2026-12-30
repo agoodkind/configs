@@ -11,6 +11,9 @@ locals {
     control-plane = {
       comment = "Infrastructure control-plane guests"
     }
+    monitoring = {
+      comment = "Observability and monitoring guests"
+    }
   }
 
   user_acls = {
@@ -149,6 +152,23 @@ locals {
         }
         pool_guest_exec = {
           path      = "/pool/control-plane"
+          role_id   = "ScopedGuestExec"
+          propagate = true
+        }
+      }
+    }
+    pool-monitoring = {
+      comment       = "Pool token for monitoring guests on r640"
+      item_title    = "opentofu-pool-monitoring-token"
+      token_version = 1
+      acls = {
+        pool_vm_admin = {
+          path      = "/pool/monitoring"
+          role_id   = "PVEVMAdmin"
+          propagate = true
+        }
+        pool_guest_exec = {
+          path      = "/pool/monitoring"
           role_id   = "ScopedGuestExec"
           propagate = true
         }
