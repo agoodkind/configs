@@ -16,7 +16,7 @@ locals {
 
   mesh_include = [
     { address = "100.96.0.0/12", description = "Cloudflare Mesh addresses" },
-    { address = "3d06:bad:b01:200::/56", description = "Suburban IPv6" },
+    { address = local.suburban_ipv6_block, description = "Suburban IPv6" },
   ]
 }
 

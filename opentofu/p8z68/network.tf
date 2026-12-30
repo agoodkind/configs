@@ -61,8 +61,8 @@ resource "pveguest_host_masquerade" "guests" {
   node           = module.inventory.host.pveguest_node_key
   interface      = local.uplink_bridge
   table_name     = "suburban_nat"
-  ipv4_cidr      = module.site.ipv4_prefix
-  ipv6_cidr      = module.site.ipv6_prefix
+  ipv4_cidr      = module.addressing.ipv4_block
+  ipv6_cidr      = module.addressing.site_block
   conntrack_zone = 1
 }
 

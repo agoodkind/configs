@@ -28,22 +28,20 @@ resource "cloudflare_dns_record" "static_silver" {
   comment  = try(each.value.comment, null)
   tags     = try(each.value.tags, null)
   settings = try(each.value.settings, null)
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 
 # Cloudflare DNS records. Certificate automation manages ACME challenges separately.
 locals {
+  berylax_ipv6_host = "1"
+  ipv6_host_format  = "%s::%s"
 
   cloudflare_static_dns_records = {
     "goodkind.io/AAAA/berylax.goodkind.io/71fc9381" = {
       zone    = "goodkind.io"
       name    = "berylax.goodkind.io"
       type    = "AAAA"
-      content = "3d06:bad:b01:300::1"
+      content = local.berylax_ipv6
       ttl     = 1
       proxied = false
     }
@@ -437,15 +435,6 @@ locals {
       content = "\"v=spf1 include:_spf.google.com include:icloud.com -all\""
       ttl     = 1
       proxied = false
-    }
-    "silver-flare.com/AAAA/alexs-mba.silver-flare.com/3b598473" = {
-      zone    = "silver-flare.com"
-      name    = "alexs-mba.silver-flare.com"
-      type    = "AAAA"
-      content = "3d06:bad:b01:cfcf::1"
-      ttl     = 1
-      proxied = false
-      comment = "Private Mac address; reachable through organization-enrolled WARP clients."
     }
     "silver-flare.com/CNAME/alex-lm.silver-flare.com/ba0ae6b0" = {
       zone    = "silver-flare.com"

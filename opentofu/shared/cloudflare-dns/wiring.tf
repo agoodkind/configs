@@ -30,6 +30,14 @@ module "suburban" {
   root_domain = module.contracts.root_domain
 }
 
+module "collingwood_addressing" {
+  source = "../../modules/addressing/collingwood"
+}
+
+module "suburban_addressing" {
+  source = "../../modules/addressing/suburban"
+}
+
 module "tack_contracts" {
   source = "../../modules/contracts/tack"
 }
@@ -105,11 +113,21 @@ locals {
 
   sso_manifest_root  = format(local.sso_path_join_format, path.module, local.sso_manifest_root_relative)
   sso_manifest_files = fileset(local.sso_manifest_root, local.sso_manifest_glob)
+  sso_template_vars = {
+    collingwood_management    = module.collingwood_addressing.networks.management.base
+    collingwood_management_v4 = module.collingwood_addressing.networks.management.ipv4_base
+    suburban_management       = module.suburban_addressing.networks.management.base
+    suburban_management_v4    = module.suburban_addressing.networks.management.ipv4_base
+  }
 
   sso_manifests = {
     for rel_path in local.sso_manifest_files :
-    rel_path => yamldecode(file(format(local.sso_path_join_format, local.sso_manifest_root, rel_path)))
+    rel_path => yamldecode(templatefile(format(local.sso_path_join_format, local.sso_manifest_root, rel_path), local.sso_template_vars))
   }
+
+  berylax_ipv6       = format(local.ipv6_host_format, module.collingwood_addressing.networks.management.base, local.berylax_ipv6_host)
+  suburban_imac_ipv4 = cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_imac_ipv4_host)
+  suburban_imac_ipv6 = format(local.ipv6_host_format, module.suburban_addressing.networks.management.base, local.suburban_imac_ipv6_host)
 
   sso_host_tunnel_members = merge([
     for manifest in values(local.sso_manifests) :

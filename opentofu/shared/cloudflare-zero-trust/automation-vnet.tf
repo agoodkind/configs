@@ -8,8 +8,8 @@ locals {
   automation_route_comment   = "Suburban automation route via suburban-hosts"
 
   automation_suburban_routes = {
-    ipv4 = "10.240.0.0/16"
-    ipv6 = "3d06:bad:b01:200::/56"
+    ipv4 = local.suburban_ipv4_block
+    ipv6 = local.suburban_ipv6_block
   }
 }
 

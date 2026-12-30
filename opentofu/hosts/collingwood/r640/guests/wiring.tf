@@ -1,9 +1,16 @@
 # This file derives r640 guest network addresses, MAC addresses, and host identity outputs that platform, storage, and DNS workspaces read.
 
+module "addressing" {
+  source = "../../../../modules/addressing/collingwood"
+}
+
 locals {
-  guest_domain      = format(local.guest_formats.domain, local.host.guest_network, local.host.site, local.host.domain)
-  management_domain = format(local.guest_formats.domain, local.host.management_network, local.host.site, local.host.domain)
-  management_fqdn   = format(local.guest_formats.fqdn, local.host.name, local.management_domain)
+  guest_domain       = format(local.guest_formats.domain, local.host.guest_network, local.host.site, local.host.domain)
+  management_domain  = format(local.guest_formats.domain, local.host.management_network, local.host.site, local.host.domain)
+  management_fqdn    = format(local.guest_formats.fqdn, local.host.name, local.management_domain)
+  guest_ipv4_cidr    = module.addressing.networks.vmnet.ipv4_cidr
+  guest_ipv4_gateway = module.addressing.networks.vmnet.ipv4_gateway
+  guest_prefix       = format(local.guest_formats.ipv6_prefix, module.addressing.networks.vmnet.base)
 
   vmid_digits = {
     for name, guest in local.guests : name => format(local.guest_formats.vmid, guest.vmid)
@@ -17,21 +24,21 @@ locals {
   }
   ipv4_addresses = {
     for name, guest in local.guests : name => lookup(
-      { (local.ipv6_only_false_key) = cidrhost(local.host.guest_ipv4_cidr, guest.vmid) },
+      { (local.ipv6_only_false_key) = cidrhost(local.guest_ipv4_cidr, guest.vmid) },
       tostring(guest.ipv6_only),
       local.guest_null,
     )
   }
   ipv4_cidrs = {
     for name, guest in local.guests : name => lookup(
-      { (local.ipv6_only_false_key) = format(local.guest_formats.cidr, cidrhost(local.host.guest_ipv4_cidr, guest.vmid), local.host.guest_ipv4_prefix_length) },
+      { (local.ipv6_only_false_key) = format(local.guest_formats.cidr, cidrhost(local.guest_ipv4_cidr, guest.vmid), local.host.guest_ipv4_prefix_length) },
       tostring(guest.ipv6_only),
       local.guest_null,
     )
   }
   ipv4_gateways = {
     for name, guest in local.guests : name => lookup(
-      { (local.ipv6_only_false_key) = local.host.guest_ipv4_gateway },
+      { (local.ipv6_only_false_key) = local.guest_ipv4_gateway },
       tostring(guest.ipv6_only),
       local.guest_null,
     )
@@ -41,7 +48,7 @@ locals {
     (local.ipv6_only_true_key)  = local.host.dns64_servers
   }
   addresses = {
-    for name, guest in local.guests : name => format(local.guest_formats.address, local.host.guest_prefix, guest.vmid)
+    for name, guest in local.guests : name => format(local.guest_formats.address, local.guest_prefix, guest.vmid)
   }
   cidrs = {
     for name, guest in local.guests : name => format(local.guest_formats.cidr, lookup(local.addresses, name, local.guest_null), local.host.guest_prefix_length)
@@ -111,12 +118,15 @@ locals {
 
 output "host" {
   value = merge(local.host, {
-    vault             = format(local.guest_formats.vault, local.host.name)
-    guest_domain      = local.guest_domain
-    management_domain = local.management_domain
-    management_fqdn   = local.management_fqdn
-    api_endpoint      = format(local.guest_formats.api_endpoint, local.management_fqdn, local.proxmox_api_port)
-    lxc_interface     = local.lxc_interface
+    guest_ipv4_cidr    = local.guest_ipv4_cidr
+    guest_ipv4_gateway = local.guest_ipv4_gateway
+    guest_prefix       = local.guest_prefix
+    vault              = format(local.guest_formats.vault, local.host.name)
+    guest_domain       = local.guest_domain
+    management_domain  = local.management_domain
+    management_fqdn    = local.management_fqdn
+    api_endpoint       = format(local.guest_formats.api_endpoint, local.management_fqdn, local.proxmox_api_port)
+    lxc_interface      = local.lxc_interface
   })
 }
 

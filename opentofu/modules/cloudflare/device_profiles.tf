@@ -27,7 +27,7 @@ locals {
 resource "cloudflare_zero_trust_device_custom_profile" "berylax_lan" {
   account_id  = var.account_id
   name        = "tun-only on Berylax LAN"
-  description = "Use direct LAN routing for 3d06:bad:b01:300::/64"
+  description = "Use direct LAN routing for ${var.lan_ipv6_cidr}"
   match = format(
     "identity.email == %q and network == %q",
     var.owner_email,

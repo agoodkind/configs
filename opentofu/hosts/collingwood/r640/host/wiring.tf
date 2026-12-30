@@ -1,5 +1,9 @@
 # This file derives hypervisor endpoint, network CIDR, hosts entry, and sysctl outputs that r640 and DNS workspaces read.
 
+module "addressing" {
+  source = "../../../../modules/addressing/collingwood"
+}
+
 locals {
   global_id         = format(local.host_formats.global_id, local.host.site, local.host.name, local.host.instance_index)
   guest_domain      = format(local.host_formats.domain, local.host.guest_network, local.host.site, local.host.domain)
@@ -7,6 +11,8 @@ locals {
   management_fqdn   = format(local.host_formats.fqdn, local.host.name, local.management_domain)
   public_pve_fqdn   = format(local.host_formats.public_pve_fqdn, local.global_id, local.host.domain)
   public_idrac_fqdn = format(local.host_formats.public_idrac_fqdn, local.global_id, local.host.domain)
+  management_ipv4   = cidrhost(module.addressing.networks.management.ipv4_cidr, local.host.management_ipv4_host)
+  management_ipv6   = format(local.host_formats.ipv6_host, module.addressing.networks.management.base, local.host.management_ipv6_host)
   guest_port_sysctls = {
     for port in local.host.guest_ports :
     format(local.host_formats.guest_port_sysctl_key, port) => {
@@ -70,23 +76,23 @@ output "management_interface" {
 }
 
 output "management_ipv4" {
-  value = local.host.management_ipv4
+  value = local.management_ipv4
 }
 
 output "management_ipv4_cidr" {
-  value = format(local.host_formats.cidr, local.host.management_ipv4, local.host.management_ipv4_prefix)
+  value = format(local.host_formats.cidr, local.management_ipv4, local.host.management_ipv4_prefix)
 }
 
 output "management_ipv4_gateway" {
-  value = local.host.management_ipv4_gateway
+  value = module.addressing.networks.management.ipv4_gateway
 }
 
 output "management_ipv6" {
-  value = local.host.management_ipv6
+  value = local.management_ipv6
 }
 
 output "management_ipv6_cidr" {
-  value = format(local.host_formats.cidr, local.host.management_ipv6, local.host.management_ipv6_prefix)
+  value = format(local.host_formats.cidr, local.management_ipv6, local.host.management_ipv6_prefix)
 }
 
 output "management_interface_id" {
@@ -112,11 +118,11 @@ output "guest_port_vfs" {
 output "hosts_entries" {
   value = {
     ipv4 = {
-      line  = format(local.host_formats.hosts_line, local.host.management_ipv4, local.management_fqdn, local.host.name)
+      line  = format(local.host_formats.hosts_line, local.management_ipv4, local.management_fqdn, local.host.name)
       match = format(local.host_formats.ipv4_match, local.host.name)
     }
     ipv6 = {
-      line  = format(local.host_formats.hosts_line, local.host.management_ipv6, local.management_fqdn, local.host.name)
+      line  = format(local.host_formats.hosts_line, local.management_ipv6, local.management_fqdn, local.host.name)
       match = format(local.host_formats.ipv6_match, local.host.name)
     }
   }

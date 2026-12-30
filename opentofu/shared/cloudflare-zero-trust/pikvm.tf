@@ -6,8 +6,8 @@ locals {
   pikvm_origin          = "https://localhost:443"
 
   # PiKVM must assign these addresses to its loopback interface through systemd-networkd. OpenTofu does not manage PiKVM itself.
-  pikvm_route      = "10.240.0.2/32"
-  pikvm_ipv6_route = "3d06:bad:b01:200::2/128"
+  pikvm_ipv4_host = 2
+  pikvm_ipv6_host = "2"
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "pikvm" {

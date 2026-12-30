@@ -3,8 +3,8 @@
 locals {
   suburban_imac_tunnel_name       = "suburban-imac"
   suburban_imac_tunnel_config_src = "cloudflare"
-  suburban_imac_ipv4_route        = "10.240.0.3/32"
-  suburban_imac_ipv6_route        = "3d06:bad:b01:200::3/128"
+  suburban_imac_ipv4_host         = 3
+  suburban_imac_ipv6_host         = "3"
   suburban_imac_virtual_network   = "8a034fb6-d06e-4c08-a567-7860e351635e"
   suburban_imac_route_comment     = "suburban-imac"
   suburban_imac_fallback_service  = "http_status:404"

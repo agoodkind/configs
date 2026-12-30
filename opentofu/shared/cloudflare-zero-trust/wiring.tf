@@ -25,6 +25,32 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "collingwood_addressing" {
+  source = "../../modules/addressing/collingwood"
+}
+
+module "suburban_addressing" {
+  source = "../../modules/addressing/suburban"
+}
+
+module "cloudflare" {
+  source = "../../modules/cloudflare"
+
+  providers = {
+    cloudflare         = cloudflare.zero_trust
+    cloudflare.tunnels = cloudflare.tunnels
+  }
+
+  account_id  = module.contracts.cloudflare_account_id
+  owner_email = module.contracts.cloudflare_owner_email
+
+  berylax_beacon_sockaddr = local.berylax_beacon_sockaddr
+  berylax_beacon_sha256   = local.berylax_beacon_sha256
+  lan_ipv6_cidr           = module.collingwood_addressing.networks.management.cidr
+
+  warp_include = local.warp_include
+}
+
 locals {
   secrets_hostname                     = module.secrets_contracts.hostname
   secrets_api_domain                   = format(local.secrets_api_domain_format, local.secrets_hostname, local.secrets_api_path)
@@ -59,11 +85,27 @@ locals {
 
   sso_manifest_root  = format(local.sso_path_join_format, path.module, local.sso_manifest_root_relative)
   sso_manifest_files = fileset(local.sso_manifest_root, local.sso_manifest_glob)
+  sso_template_vars = {
+    collingwood_management    = module.collingwood_addressing.networks.management.base
+    collingwood_management_v4 = module.collingwood_addressing.networks.management.ipv4_base
+    suburban_management       = module.suburban_addressing.networks.management.base
+    suburban_management_v4    = module.suburban_addressing.networks.management.ipv4_base
+  }
 
   sso_manifests = {
     for rel_path in local.sso_manifest_files :
-    rel_path => yamldecode(file(format(local.sso_path_join_format, local.sso_manifest_root, rel_path)))
+    rel_path => yamldecode(templatefile(format(local.sso_path_join_format, local.sso_manifest_root, rel_path), local.sso_template_vars))
   }
+
+  berylax_beacon_sockaddr   = format(local.berylax_beacon_sockaddr_format, module.collingwood_addressing.networks.beacon.ipv4_address, local.berylax_beacon_port)
+  suburban_ipv4_block       = module.suburban_addressing.ipv4_block
+  suburban_ipv6_block       = module.suburban_addressing.site_block
+  suburban_p8z68_ipv4_route = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_p8z68_ipv4_host))
+  suburban_p8z68_ipv6_route = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.suburban_p8z68_ipv6_host)
+  pikvm_route               = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.pikvm_ipv4_host))
+  pikvm_ipv6_route          = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.pikvm_ipv6_host)
+  suburban_imac_ipv4_route  = format(local.ipv4_host_route_format, cidrhost(module.suburban_addressing.networks.management.ipv4_cidr, local.suburban_imac_ipv4_host))
+  suburban_imac_ipv6_route  = format(local.ipv6_host_route_format, module.suburban_addressing.networks.management.base, local.suburban_imac_ipv6_host)
 
   oidc_saas_apps = merge([
     for manifest in values(local.sso_manifests) : {
@@ -176,4 +218,15 @@ locals {
   ssh_target_hostnames = sort([
     for target in values(local.ssh_targets) : target.hostname
   ])
+
+  warp_include = concat([
+    { address = local.suburban_ipv6_block, description = local.suburban_ipv6_description },
+    { address = local.suburban_ipv4_block, description = local.suburban_ipv4_description },
+    { address = local.warp_device_cidr, description = local.warp_device_description },
+    ], [
+    for route in local.tack_static_routes : {
+      address     = route
+      description = local.tack_static_route_label
+    }
+  ], [{ host = local.warp_access_host }])
 }
