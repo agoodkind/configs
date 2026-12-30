@@ -3,7 +3,6 @@
 locals {
   monitoring_collingwood_k3s_flat_prefix  = "monitoring-k8s"
   monitoring_collingwood_otel_flat_prefix = "otel"
-  monitoring_otel_infra_prefix            = "otel.infra"
   monitoring_collingwood_dns_format       = "%s.%s"
   monitoring_collingwood_dns_type         = "AAAA"
   monitoring_collingwood_dns_ttl          = 1
