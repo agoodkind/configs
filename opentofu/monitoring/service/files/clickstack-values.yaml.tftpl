@@ -9,14 +9,6 @@ global:
               endpoint: "[::]:4317"
             http:
               endpoint: "[::]:4318"
-        syslog/udp:
-          udp:
-            listen_address: "[::]:5514"
-          protocol: rfc3164
-        syslog/tcp:
-          tcp:
-            listen_address: "[::]:5514"
-          protocol: rfc5424
       exporters:
         prometheusremotewrite/local:
           endpoint: "${prometheus_remote_write_url}"
@@ -32,10 +24,6 @@ global:
                       host: "::"
                       port: 8888
         pipelines:
-          logs/syslog:
-            receivers: [syslog/udp, syslog/tcp]
-            processors: [memory_limiter, batch]
-            exporters: [clickhouse]
           metrics/prometheus:
             receivers: [otlp/hyperdx]
             processors: [memory_limiter, batch]
@@ -148,14 +136,3 @@ otel-collector:
       memory: 256Mi
     limits:
       memory: 1Gi
-  ports:
-    syslog-tcp:
-      enabled: true
-      containerPort: 5514
-      servicePort: 5514
-      protocol: TCP
-    syslog-udp:
-      enabled: true
-      containerPort: 5514
-      servicePort: 5514
-      protocol: UDP
