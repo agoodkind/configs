@@ -47,6 +47,12 @@ module "k3s" {
   oidc                 = local.k3s_oidc
 }
 
+module "cert_manager" {
+  source = "../../../modules/kubernetes/cert-manager"
+
+  depends_on = [kubernetes_config_map_v1.coredns_custom]
+}
+
 module "otel_agent" {
   source = "../../../modules/kubernetes/otel-agent"
 

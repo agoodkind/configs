@@ -63,6 +63,26 @@ locals {
     { id = one(data.cloudflare_account_api_token_permission_groups_list.tunnel_read.result).id },
   ]
 
+  zone_read_permission_name_encoded = urlencode(local.zone_read_permission_name)
+  acme_vaults = [
+    for rel_path in fileset(local.service_token_root, local.acme_token_glob) :
+    jsondecode(file(format(local.service_token_path_format, local.service_token_root, rel_path))).vault
+  ]
+  acme_tokens = {
+    for vault in local.acme_vaults : vault => {
+      name        = format(local.acme_token_name_format, replace(vault, local.service_key_separator, local.token_name_separator))
+      secret_path = format(local.service_token_path_format, vault, local.acme_token_item)
+    }
+  }
+  acme_payloads = {
+    for vault, token in cloudflare_account_token.acme :
+    vault => jsonencode({ value = token.value })
+  }
+  acme_permissions = [
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.zone_read.result).id },
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.dns_write.result).id },
+  ]
+
   zone_permission_groups = [
     { id = one(data.cloudflare_account_api_token_permission_groups_list.dns_write.result).id },
     { id = one(data.cloudflare_account_api_token_permission_groups_list.dns_read.result).id },

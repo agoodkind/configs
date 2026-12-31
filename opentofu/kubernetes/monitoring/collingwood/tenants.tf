@@ -59,6 +59,12 @@ resource "kubernetes_role_v1" "monitoring_deployer" {
     resources  = local.deployer_resources
     verbs      = local.deployer_verbs
   }
+
+  rule {
+    api_groups = ["cert-manager.io"]
+    resources  = ["certificates"]
+    verbs      = ["get", "list", "watch", "create", "update", "patch", "delete"]
+  }
 }
 
 resource "kubernetes_role_binding_v1" "monitoring_deployer" {
