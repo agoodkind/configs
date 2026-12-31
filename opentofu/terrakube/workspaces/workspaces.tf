@@ -121,7 +121,7 @@ locals {
       folder         = "/opentofu/shared/apt"
       token_version  = 1
       secrets_access = true
-      description    = "Cloudflare Pages project and DNS records for apt.goodkind.io"
+      description    = "Cloudflare Pages project and DNS records for apt.goodkind.io (live enforce verification)"
     }
     shared-cloudflare-dns = {
       folder         = "/opentofu/shared/cloudflare-dns"

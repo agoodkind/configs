@@ -20,7 +20,7 @@ locals {
     }
     EPHEMERAL_CPU_REQUEST = {
       value       = "500m"
-      description = "CPU request for ephemeral Terrakube Job pods"
+      description = "CPU request for ephemeral Terrakube Job pods (live enforce verification)"
     }
     EPHEMERAL_MEMORY_REQUEST = {
       value       = local.executor_memory
