@@ -69,6 +69,28 @@ A Kubernetes CronJob in [secrets/service](../../../opentofu/secrets/service) upl
    kubectl -n secrets exec secrets-0 -- bao operator raft snapshot restore -force /tmp/backup.snapshot
    ```
 
+## Verify audit coverage after a rollout
+
+1. Keep deployment jobs paused until every voter serves authenticated reads. After
+   the first leadership transfer with auditing enabled, direct a controlled read
+   to the active server first. A standby can return HTTP 500 while it waits for
+   the leader to initialize the audit salts.
+2. Run `bao operator raft list-peers` and confirm three voting peers. Run
+   `bao audit list` and confirm both `telemetry/` and `local/`. Verify the
+   controlled read through each server and the normal service address.
+3. Match the request ID and response in ClickStack and the active server's
+   local audit file. After rotation, verify that new events appear in the
+   current file. Restrict access to both copies because records include request
+   paths and caller information.
+4. Before retiring a prefix, review seven continuous days of events across all
+   replicas, including rotated files. Match the exact prefix and its descendants
+   under both `secret/data/` and `secret/metadata/`. Check reads and lists,
+   including denied attempts. Count each request ID once across both copies.
+5. Investigate any matching client before retiring the prefix. If neither
+   destination covers part of the interval, restore logging and restart the
+   observation period. Verify each scheduled client that did not run during
+   the interval separately.
+
 ## Recover foundational bootstrap credentials
 
 The offline disaster recovery record `OpenBao Secrets Server (Disaster Recovery & Bootstrap)` in the `Infra` vault of `Goodkind Family` stores the OpenBao recovery keys, static unseal key, and `secrets-config` bootstrap AppRole credentials. Use those credentials only when rebuilding the Collingwood control-plane cluster or rotating foundational Terrakube `TF_VAR_*` variables while OpenBao is unavailable.
