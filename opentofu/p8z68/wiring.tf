@@ -129,6 +129,20 @@ module "base" {
   revision                     = local.shared_vars.guest_prep_revision
   revision_file                = local.shared_vars.guest_prep_revision_file
 
+  scripts_updater_activation_run           = local.scripts_updater_activation_run
+  scripts_updater_randomized_delay_seconds = local.scripts_updater_randomized_delay_seconds
+
+  depends_on = [proxmox_virtual_environment_container.guest, module.vm]
+}
+
+module "guest_mail" {
+  source   = "../modules/guest-mail"
+  for_each = module.inventory.guests
+
+  node = each.value.node
+  vmid = each.value.vmid
+  kind = each.value.kind
+
   mail_relay = {
     username         = each.value.mail_username
     host             = local.shared_vars.smtp_host
@@ -137,10 +151,7 @@ module "base" {
     password_version = local.mail_relay_password_version
   }
 
-  scripts_updater_activation_run           = local.scripts_updater_activation_run
-  scripts_updater_randomized_delay_seconds = local.scripts_updater_randomized_delay_seconds
-
-  depends_on = [proxmox_virtual_environment_container.guest, module.vm]
+  depends_on = [module.base]
 }
 
 module "scheduled_reboot" {

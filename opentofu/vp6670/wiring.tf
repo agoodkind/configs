@@ -104,63 +104,13 @@ module "vf_mapping" {
   pci  = each.value.pci
 }
 
-module "vm" {
-  source   = "../modules/platform/cloud-vm"
+module "guest_mail" {
+  source   = "../modules/guest-mail"
   for_each = local.inventory.qemu
-
-  guest = {
-    node              = local.host.name
-    node_name         = local.host.name
-    vmid              = each.value.vmid
-    hostname          = each.value.hostname
-    service_key       = each.value.name
-    mac_address       = each.value.mac
-    wait_for_ipv4     = each.value.wait_for_ipv4
-    dns_servers       = each.value.dns_servers
-    datastore_id      = local.vm_datastore_id
-    image_datastore   = local.vm_image_datastore
-    snippet_datastore = local.vm_snippet_datastore
-    pool_id           = each.value.pool
-  }
-  cloud_image           = local.vm_cloud_image
-  shared_cloud_image_id = proxmox_download_file.debian.id
-  network_data_file_id  = lookup(local.vm_network_file_ids, each.key, local.lookup_default)
-  pci_mapping           = lookup(local.vf_mapping_names, each.key, local.lookup_default)
-  tags                  = [each.value.kind]
-  vm_capacity = {
-    cores      = each.value.cores
-    memory_mib = each.value.memory_mib
-    disk_gib   = each.value.disk_gib
-    data_disks = lookup(local.vm_data_disks_by_vmid, each.value.vmid, local.empty_data_disks)
-  }
-  initialization = {
-    public_keys     = local.vm_public_keys
-    packages        = local.vm_packages
-    filename_prefix = each.value.name
-  }
-
-  depends_on = [linux_file.vm_network]
-}
-
-module "base" {
-  source   = "../modules/base"
-  for_each = local.inventory.guests
 
   node = local.host.name
   vmid = each.value.vmid
   kind = each.value.kind
-  name = each.key
-
-  public_keys                  = local.guest_public_keys
-  authorized_key_lines         = local.guest_authorized_keys
-  restricted_key_lines         = local.guest_restricted_keys
-  ssh_ca_public_key            = module.sso_ssh.gateway_ssh_ca_public_key
-  networkd_wait_online_enabled = local.guest_wait_online_default
-  timezone                     = local.guest_timezone
-  login_dir                    = module.contracts.shared_vars.login_dir
-  local_recipient              = local.mail_local_recipient
-  revision                     = module.contracts.shared_vars.guest_prep_revision
-  revision_file                = module.contracts.shared_vars.guest_prep_revision_file
 
   mail_relay = {
     username         = each.value.mail_username
@@ -169,11 +119,6 @@ module "base" {
     from             = each.value.mail_from
     password_version = local.guest_password_version
   }
-
-  scripts_updater_activation_run           = local.guest_updater_run
-  scripts_updater_randomized_delay_seconds = local.guest_updater_delay
-
-  depends_on = [module.vm]
 }
 
 module "sso_ssh" {
@@ -213,25 +158,6 @@ locals {
       node = guest.node
       name = guest.name
       pci  = lookup(local.guest_vf_pci, guest_name, local.lookup_default)
-    }
-  }
-
-  vm_network_file_ids = {
-    for guest_name, guest in local.inventory.qemu :
-    guest_name => format(local.vm_snippet_id_format, local.vm_snippet_datastore, guest.network_snippet)
-  }
-
-  vf_mapping_names = {
-    for guest_name, mapping in module.vf_mapping :
-    guest_name => mapping.name
-  }
-
-  vm_data_disks_by_vmid = {
-    for guest in values(local.inventory.qemu) :
-    guest.vmid => {
-      for disk in local.vm_data_disks :
-      disk.interface => disk
-      if disk.vmid == guest.vmid
     }
   }
 }
