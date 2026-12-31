@@ -1,6 +1,6 @@
 # Terrakube uses these workspace roles to identify changes that can interrupt its own jobs.
 locals {
-  maintenance_mode     = "report"
+  maintenance_mode     = "enforce"
   maintenance_template = "${path.module}/files/maintenance.sh.tftpl"
   maintenance_roles = {
     vp6670                       = "the infrastructure hypervisor"
