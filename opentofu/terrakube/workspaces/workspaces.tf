@@ -147,6 +147,12 @@ locals {
       secrets_access = true
       description    = "Cloudflare WAF rulesets for goodkind.io"
     }
+    shared-cloudflare-waf-silver-flare = {
+      folder         = "/opentofu/shared/cloudflare-waf-silver-flare"
+      token_version  = 1
+      secrets_access = true
+      description    = "Cloudflare firewall rules for the macOS runner broker on silver-flare.com"
+    }
     shared-cloudflare-zero-trust = {
       folder         = "/opentofu/shared/cloudflare-zero-trust"
       token_version  = 1
