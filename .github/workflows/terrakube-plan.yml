@@ -16,22 +16,13 @@ concurrency:
 jobs:
   plan:
     name: Plan
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
-       github.event.label.name == 'allow-destroy' || github.event.label.name == 'requires-maintenance' ||
-       github.event.label.name == 'false-positive-enforce')
     permissions:
       checks: write
       contents: read
       id-token: write
       pull-requests: write
     env:
-      TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID: >-
-        ${{ github.event.action == 'labeled' && github.event.label.name == 'false-positive-enforce' &&
-            github.actor == github.repository_owner && github.run_attempt == 1 &&
-            !contains(github.event.pull_request.labels.*.name, 'requires-maintenance') &&
-            vars.TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID || '' }}
+      TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID: ${{ vars.TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID }}
       TERRAKUBE_MAINTENANCE_LABEL: requires-maintenance
     runs-on: ubuntu-24.04
     timeout-minutes: 60
