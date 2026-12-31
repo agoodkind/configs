@@ -1,4 +1,4 @@
-# This file defines OpenBao policy rules that the Kubernetes snapshot agent uses to take Raft snapshots and read S3 upload credentials.
+# Kubernetes snapshot agents use this OpenBao policy to take Raft snapshots and read S3 upload credentials.
 path "sys/storage/raft/snapshot" {
   capabilities = ["read"]
 }
