@@ -27,6 +27,11 @@
       "automerge": false
     },
     {
+      "matchPackageNames": ["terrakube-io/terrakube"],
+      "matchCurrentValue": "2.35.0-beta.*",
+      "allowedVersions": "2.35.0"
+    },
+    {
       "matchDatasources": [
         "docker"
       ],
