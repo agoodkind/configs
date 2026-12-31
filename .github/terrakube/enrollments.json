@@ -14,6 +14,7 @@
       "exclude_workspaces": [
         "proxmox-access-vp6670",
         "secrets-workspaces",
+        "terrakube-deployments",
         "terrakube-service",
         "terrakube-workspaces",
         "vp6670"
@@ -341,6 +342,17 @@
           "enabled": true,
           "shared_inputs": [],
           "depends_on": []
+        },
+        {
+          "name": "terrakube-deployments",
+          "root": "opentofu/terrakube/deployments",
+          "workspace_id": "8afdf428-9430-41c9-9a49-df85f81b5829",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "secrets-config",
+            "terrakube-workspaces"
+          ]
         },
         {
           "name": "terrakube-service",
