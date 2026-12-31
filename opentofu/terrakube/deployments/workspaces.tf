@@ -166,8 +166,10 @@ locals {
       description    = "Tack QA K3s workloads on p8z68"
     }
     vp6670-guests = {
-      folder      = "/opentofu/vp6670-guests"
-      description = "Ordinary virtual machines and guest base setup on vp6670"
+      token_version  = 1
+      secrets_access = true
+      folder         = "/opentofu/vp6670-guests"
+      description    = "Ordinary virtual machines and guest base setup on vp6670"
     }
     xr11 = {
       folder         = "/opentofu/xr11"
