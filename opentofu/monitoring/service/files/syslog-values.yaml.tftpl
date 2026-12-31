@@ -1,6 +1,14 @@
 # This file defines OpenTelemetry Collector contrib Helm values for IPv6 RFC5424 TCP and RFC3164 UDP syslog ingest forwarded over OTLP gRPC to ClickStack.
 mode: deployment
 replicaCount: 1
+extraVolumes:
+  - name: telemetry-tls
+    secret:
+      secretName: ${tls_secret}
+extraVolumeMounts:
+  - name: telemetry-tls
+    mountPath: /etc/telemetry
+    readOnly: true
 
 image:
   repository: "${image_repository}"
@@ -19,6 +27,11 @@ resources:
     memory: 384Mi
 
 ports:
+  syslog-tls:
+    enabled: true
+    containerPort: ${syslog_tls_port}
+    servicePort: ${syslog_tls_port}
+    protocol: TCP
   otlp:
     enabled: false
   otlp-http:
@@ -51,6 +64,14 @@ config:
     zipkin: null
     otlp: null
     prometheus: null
+    syslog/tls:
+      tcp:
+        listen_address: "[::]:${syslog_tls_port}"
+        tls:
+          cert_file: /etc/telemetry/tls.crt
+          key_file: /etc/telemetry/tls.key
+          reload_interval: 5m
+      protocol: rfc5424
     syslog/tcp:
       tcp:
         listen_address: "[::]:${syslog_port}"
@@ -82,7 +103,7 @@ config:
                   port: 8888
     pipelines:
       logs:
-        receivers: [syslog/tcp, syslog/udp]
+        receivers: [syslog/tls, syslog/tcp, syslog/udp]
         processors: [memory_limiter, resource/syslog, batch]
         exporters: [otlp]
       metrics: null
