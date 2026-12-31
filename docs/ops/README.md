@@ -11,3 +11,4 @@ regression, and only then codify the change in git. Avoid bulk changes to the Va
 - [Manage OpenBao secrets](infra/secrets.md)
 - [Infrastructure](infra/access.md)
 - [SSO and remote access runbooks](infra/sso-remote-access.md)
+- [How Terrakube maintenance checks work](https://github.com/agoodkind/tofu-workflows/blob/main/docs/maintenance.md)
