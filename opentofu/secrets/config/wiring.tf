@@ -37,12 +37,13 @@ locals {
     restricted_workspaces = local.restricted_workspace_names
   }))
 
-  access_root  = format(local.path_join_format, path.module, local.access_root_relative)
-  access_files = fileset(local.access_root, local.access_yaml_glob)
-
   access_configs = {
-    for rel_path in local.access_files :
-    rel_path => yamldecode(file(format(local.path_join_format, local.access_root, rel_path)))
+    (local.proxmox_access_vp6670_key) = yamldecode(file(format(local.path_join_format, path.module, local.proxmox_access_vp6670_manifest)))
+    (local.secrets_workspaces_key)    = yamldecode(file(format(local.path_join_format, path.module, local.secrets_workspaces_manifest)))
+    (local.terrakube_deployments_key) = yamldecode(file(format(local.path_join_format, path.module, local.terrakube_deployments_manifest)))
+    (local.terrakube_service_key)     = yamldecode(file(format(local.path_join_format, path.module, local.terrakube_service_manifest)))
+    (local.terrakube_workspaces_key)  = yamldecode(file(format(local.path_join_format, path.module, local.terrakube_workspaces_manifest)))
+    (local.vp6670_key)                = yamldecode(file(format(local.path_join_format, path.module, local.vp6670_manifest)))
   }
 
   delegated_writes = flatten([
@@ -87,7 +88,6 @@ locals {
   }
 
   named_extra_policies = {
-    (local.oidc_config_policy_name)           = vault_policy.oidc_config.name
     (local.workspace_manager_policy_name)     = vault_policy.workspace_manager.name
     (local.terrakube_deployments_policy_name) = vault_policy.terrakube_deployments.name
   }
