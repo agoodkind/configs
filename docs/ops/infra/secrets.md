@@ -46,6 +46,17 @@ OpenBao authenticates human operators through Dex OIDC behind Cloudflare Zero Tr
    bao login -method=oidc role=admin
    ```
 
+## Retire duplicate OpenBao secrets
+
+Use this procedure only for copies that OpenTofu no longer manages. A soft delete hides one version from normal reads and preserves its data for recovery.
+
+1. Check workspace configuration and live policies for the old path. Review audit records for reads since the cutover. If records do not cover that period, confirm usage with the owners of external clients before proceeding.
+2. Compare both complete data objects in memory without printing secret values. Record the old path and version in the change request. Stop if the values differ or a client still uses the old path.
+3. After approval, run `bao kv metadata get -mount=secret OLD_PATH` for each old key. Stop if the current version differs from the approved version. Repeat the data comparison before each deletion.
+4. Run `bao kv delete -mount=secret -versions=VERSION OLD_PATH` with the approved version number and path relative to the mount.
+5. Confirm that the old version has a deletion timestamp and the replacement still serves the expected data. Check the affected service before continuing.
+6. If a client fails, stop and run `bao kv undelete -mount=secret -versions=VERSION OLD_PATH` for the affected version. Verify that the client can read it again.
+
 ## Verify and restore Raft snapshots
 
 A Kubernetes CronJob in [secrets/service](../../../opentofu/secrets/service) uploads encrypted OpenBao Raft snapshots to `s3://tofu-state/openbao-snapshots/` on Cloudflare R2.
