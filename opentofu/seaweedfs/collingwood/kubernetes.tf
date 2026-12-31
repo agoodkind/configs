@@ -3,7 +3,7 @@
 locals {
   seaweedfs_chart_repository = "https://seaweedfs.github.io/seaweedfs/helm"
   seaweedfs_chart_name       = "seaweedfs"
-  seaweedfs_chart_version    = "4.59.0"
+  seaweedfs_chart_version    = "4.60.0"
   seaweedfs_namespace        = "seaweedfs"
   seaweedfs_release_name     = "seaweedfs"
   seaweedfs_helm_timeout     = 600
