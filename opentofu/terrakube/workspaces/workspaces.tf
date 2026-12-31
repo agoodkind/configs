@@ -70,8 +70,10 @@ locals {
       description    = "OpenBao Cloudflare Access OIDC login configuration"
     }
     secrets-workspaces = {
-      folder      = "/opentofu/secrets/workspaces"
-      description = "OpenBao per-workspace RBAC policies and AppRole credentials for ordinary workspaces"
+      folder         = "/opentofu/secrets/workspaces"
+      token_version  = 1
+      secrets_access = true
+      description    = "OpenBao per-workspace RBAC policies and AppRole credentials for ordinary workspaces"
     }
     p8z68 = {
       folder         = "/opentofu/p8z68"
@@ -188,8 +190,10 @@ locals {
       description    = "Tack QA K3s workloads on p8z68"
     }
     terrakube-deployments = {
-      folder      = "/opentofu/terrakube/deployments"
-      description = "Terrakube VCS workspaces, OpenBao AppRole variables, and schedules for ordinary workspaces"
+      folder         = "/opentofu/terrakube/deployments"
+      token_version  = 1
+      secrets_access = true
+      description    = "Terrakube VCS workspaces, OpenBao AppRole variables, and schedules for ordinary workspaces"
     }
     terrakube-service = {
       folder         = "/opentofu/terrakube/service"
