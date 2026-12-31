@@ -17,7 +17,8 @@ locals {
   unseal_revision_key     = "secrets.goodkind.io/unseal-version"
   storage_size            = "5Gi"
   local_storage_class     = "local-path"
-  raft_replicas           = 1
+  raft_replicas           = 3
+  raft_join_address       = "http://secrets-active.secrets.svc.cluster.local:8200"
   secrets_values_template = "files/values.yaml.tftpl"
   template_path_format    = "%s/%s"
   snapshot_schedule       = "0 */6 * * *"

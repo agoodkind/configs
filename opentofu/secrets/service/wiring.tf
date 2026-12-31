@@ -9,6 +9,10 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "executor_placement" {
+  source = "../../modules/contracts/kubernetes/infra-executors"
+}
+
 module "cloudflared" {
   source = "../../modules/platform/cloudflared-k8s"
 
@@ -51,6 +55,8 @@ locals {
       storage_size            = local.storage_size
       local_storage_class     = local.local_storage_class
       raft_replicas           = local.raft_replicas
+      raft_join_address       = local.raft_join_address
+      executor_worker         = module.executor_placement.worker
       secrets_hostname        = local.secrets_hostname
       snapshot_schedule       = local.snapshot_schedule
       snapshot_s3_host        = local.snapshot_s3_host
