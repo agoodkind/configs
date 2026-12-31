@@ -7,3 +7,11 @@ removed {
     destroy = false
   }
 }
+
+removed {
+  from = pveguest_systemd_unit.networkd_wait_online
+
+  lifecycle {
+    destroy = false
+  }
+}
