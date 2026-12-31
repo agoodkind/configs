@@ -22,8 +22,18 @@ locals {
   snapshot_service_accounts         = ["secrets-snapshot"]
   snapshot_namespaces               = ["secrets"]
   workspace_policy_template         = "files/workspace-policy.hcl.tftpl"
-  access_root_relative              = "../.."
-  access_yaml_glob                  = "*/**/secrets-access.yaml"
+  proxmox_access_vp6670_manifest    = "../../proxmox/access/vp6670/secrets-access.yaml"
+  secrets_workspaces_manifest       = "../workspaces/secrets-access.yaml"
+  terrakube_deployments_manifest    = "../../terrakube/deployments/secrets-access.yaml"
+  terrakube_service_manifest        = "../../terrakube/service/secrets-access.yaml"
+  terrakube_workspaces_manifest     = "../../terrakube/workspaces/secrets-access.yaml"
+  vp6670_manifest                   = "../../vp6670/secrets-access.yaml"
+  proxmox_access_vp6670_key         = "proxmox-access-vp6670"
+  secrets_workspaces_key            = "secrets-workspaces"
+  terrakube_deployments_key         = "terrakube-deployments"
+  terrakube_service_key             = "terrakube-service"
+  terrakube_workspaces_key          = "terrakube-workspaces"
+  vp6670_key                        = "vp6670"
   writers_key                       = "writers"
   empty_map                         = {}
   empty_list                        = []
@@ -33,7 +43,6 @@ locals {
   default_secret_id_version         = 1
   secret_id_version_overrides       = {}
   workspace_extra_policy_names = {
-    secrets-sso           = ["oidc-config"]
     secrets-workspaces    = ["workspace-manager"]
     terrakube-deployments = ["terrakube-deployments"]
   }
