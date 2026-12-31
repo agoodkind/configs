@@ -4,7 +4,7 @@ locals {
   grafana_release_name              = "grafana"
   grafana_chart_repository          = "oci://ghcr.io/grafana-community/helm-charts"
   grafana_chart_name                = "grafana"
-  grafana_chart_version             = "15.7.1"
+  grafana_chart_version             = "15.9.0"
   grafana_helm_timeout              = 600
   grafana_storage_size              = "5Gi"
   grafana_root_url                  = "https://grafana.infra.goodkind.io"

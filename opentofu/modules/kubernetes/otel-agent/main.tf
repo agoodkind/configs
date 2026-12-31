@@ -3,7 +3,7 @@
 locals {
   otel_chart_repository = "oci://ghcr.io/open-telemetry/opentelemetry-helm-charts"
   otel_chart_name       = "opentelemetry-collector"
-  otel_chart_version    = "0.185.1"
+  otel_chart_version    = "0.185.2"
   otel_image_repository = "otel/opentelemetry-collector-k8s"
   otel_agent_name       = "otel-agent"
   otel_cluster_name     = "otel-cluster"
