@@ -37,7 +37,7 @@ module "base" {
   for_each = local.guests
 
   node = local.host.name
-  vmid = each.value.vmid
+  vmid = lookup(pveguest_network_interface.vm_eth0, each.key, local.missing_guest).vmid
   kind = each.value.kind
   name = each.key
 
@@ -54,8 +54,6 @@ module "base" {
 
   scripts_updater_activation_run           = local.guest_updater_run
   scripts_updater_randomized_delay_seconds = local.guest_updater_delay
-
-  depends_on = [pveguest_network_interface.vm_eth0]
 }
 
 module "sso_ssh" {
