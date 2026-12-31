@@ -320,6 +320,14 @@
           "depends_on": []
         },
         {
+          "name": "shared-cloudflare-waf-silver-flare",
+          "root": "opentofu/shared/cloudflare-waf-silver-flare",
+          "workspace_id": "9fed2581-f92c-42d8-ac1c-b1871c240827",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "shared-cloudflare-zero-trust",
           "root": "opentofu/shared/cloudflare-zero-trust",
           "workspace_id": "252a0d38-c03c-49b5-ac2b-91a4a7a45f59",
