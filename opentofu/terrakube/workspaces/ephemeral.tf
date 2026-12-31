@@ -11,14 +11,12 @@ locals {
 
   executor_memory = "3Gi"
 
+  # Terrakube loads the executor ConfigMap from the API deployment.
+  # Repeating it here triggers workspace override checks before duplicate detection.
   ephemeral_static_org_env_variables = {
     TERRAKUBE_ENABLE_EPHEMERAL_EXECUTOR = {
       value       = "true"
       description = "Enable ephemeral Kubernetes Job execution across all workspaces in goodkind.io"
-    }
-    EPHEMERAL_CONFIG_ENVFROM_CONFIG_MAP = {
-      value       = "terrakube-ephemeral-executor-config"
-      description = "ConfigMap mounted via envFrom on ephemeral Terrakube Job pods"
     }
     EPHEMERAL_CPU_REQUEST = {
       value       = "500m"
