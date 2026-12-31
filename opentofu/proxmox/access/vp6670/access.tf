@@ -1,6 +1,14 @@
 # This file defines Proxmox pools, user ACLs, and scoped tokens that proxmox/access/vp6670 manages on hypervisor vp6670.
 
 locals {
+  guest_vm_ids         = [124, 127, 128, 132]
+  guest_vm_path_format = "/vms/%d"
+  guest_token_key      = "workload-guests"
+  guest_token_item     = "workload_guests/api-token"
+  guest_token_comment  = "Manage four existing workload VMs on vp6670"
+  guest_token_version  = 1
+  guest_propagate      = false
+
   pools = {
     kubernetes = {
       comment = "Kubernetes cluster virtual machines"
@@ -255,4 +263,19 @@ locals {
       }
     }
   }
+}
+
+resource "proxmox_virtual_environment_role" "workload_guests" {
+  role_id = "WorkloadGuest"
+  privileges = [
+    "VM.Audit",
+    "VM.Config.CPU",
+    "VM.Config.Memory",
+    "VM.Config.Disk",
+    "VM.Config.Options",
+    "VM.PowerMgmt",
+    "VM.Guest.Exec",
+    "VM.Guest.FileRead",
+    "VM.Guest.FileWrite",
+  ]
 }
