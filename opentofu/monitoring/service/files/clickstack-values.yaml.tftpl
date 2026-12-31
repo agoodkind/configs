@@ -6,9 +6,22 @@ global:
         otlp/hyperdx:
           protocols:
             grpc:
+              endpoint: "[::]:${grpc_tls_port}"
+              tls: &telemetry_tls
+                cert_file: /etc/telemetry/tls.crt
+                key_file: /etc/telemetry/tls.key
+                reload_interval: 5m
+            http:
+              endpoint: "[::]:${http_tls_port}"
+              tls: *telemetry_tls
+        otlp/legacy:
+          protocols:
+            grpc:
               endpoint: "[::]:4317"
+              include_metadata: true
             http:
               endpoint: "[::]:4318"
+              include_metadata: true
       exporters:
         prometheusremotewrite/local:
           endpoint: "${prometheus_remote_write_url}"
@@ -24,8 +37,16 @@ global:
                       host: "::"
                       port: 8888
         pipelines:
+          logs/in:
+            receivers: [otlp/hyperdx, otlp/legacy]
+          traces:
+            receivers: [otlp/hyperdx, otlp/legacy]
+          metrics:
+            receivers: [otlp/hyperdx, otlp/legacy]
+          metrics/promql:
+            receivers: [otlp/hyperdx, otlp/legacy]
           metrics/prometheus:
-            receivers: [otlp/hyperdx]
+            receivers: [otlp/hyperdx, otlp/legacy]
             processors: [memory_limiter, batch]
             exporters: [prometheusremotewrite/local]
 
@@ -130,6 +151,32 @@ clickhouse:
 
 otel-collector:
   enabled: true
+  extraVolumes:
+    - name: custom-config
+      configMap:
+        name: clickstack-otel-custom-config
+    - name: telemetry-tls
+      secret:
+        secretName: ${tls_secret}
+  extraVolumeMounts:
+    - name: custom-config
+      mountPath: /etc/otelcol-contrib/custom
+      readOnly: true
+    - name: telemetry-tls
+      mountPath: /etc/telemetry
+      readOnly: true
+  ports:
+    otlp-grpc-tls:
+      enabled: true
+      containerPort: ${grpc_tls_port}
+      servicePort: ${grpc_tls_port}
+      protocol: TCP
+      appProtocol: grpc
+    otlp-http-tls:
+      enabled: true
+      containerPort: ${http_tls_port}
+      servicePort: ${http_tls_port}
+      protocol: TCP
   resources:
     requests:
       cpu: 100m

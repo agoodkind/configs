@@ -33,6 +33,8 @@ resource "helm_release" "syslog_collector" {
       image_repository = local.syslog_image_repository
       otlp_endpoint    = local.syslog_otlp_endpoint
       syslog_port      = local.syslog_port
+      syslog_tls_port  = local.syslog_tls_port
+      tls_secret       = local.telemetry_tls_secret
     }),
   ]
 
@@ -50,6 +52,13 @@ resource "kubernetes_service_v1" "syslog_tcp_lb" {
     ip_family_policy = "SingleStack"
     ip_families      = ["IPv6"]
     selector         = local.syslog_pod_selector
+
+    port {
+      name        = "syslog-tls"
+      port        = local.syslog_tls_port
+      target_port = local.syslog_tls_port
+      protocol    = "TCP"
+    }
 
     port {
       name        = "syslog-tcp"
