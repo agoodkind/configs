@@ -1,10 +1,14 @@
-# This file configures rsyslog to forward host logs in RFC 5424 format over TCP to monitoring-k3s-1.
-global(localHostName="${host_name}")
+# Proxmox hosts use rsyslog to send RFC 5424 events over TLS to monitoring.
+global(localHostName="${host_name}" DefaultNetstreamDriverCAFile="/etc/ssl/certs/ca-certificates.crt")
 action(
   type="omfwd"
   target="${target}"
   port="${port}"
   protocol="tcp"
+  StreamDriver="gtls"
+  StreamDriverMode="1"
+  StreamDriverAuthMode="x509/name"
+  StreamDriverPermittedPeers="${target}"
   TCP_Framing="traditional"
   template="RSYSLOG_SyslogProtocol23Format"
   action.resumeRetryCount="-1"

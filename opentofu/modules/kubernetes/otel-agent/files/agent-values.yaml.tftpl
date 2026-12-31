@@ -67,7 +67,7 @@ config:
     otlp:
       endpoint: "${otlp_endpoint}"
       tls:
-        insecure: true
+        server_name_override: "${tls_server_name}"
   service:
     telemetry:
       metrics:

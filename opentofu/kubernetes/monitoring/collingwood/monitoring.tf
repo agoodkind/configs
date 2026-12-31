@@ -3,5 +3,5 @@
 locals {
   otel_agent_cluster_name     = "monitoring-collingwood"
   otel_agent_create_namespace = false
-  otel_agent_otlp_endpoint    = "clickstack-otel-collector.monitoring.svc.cluster.local:4317"
+  otel_agent_otlp_endpoint    = "clickstack-otel-collector.monitoring.svc.cluster.local:14317"
 }
