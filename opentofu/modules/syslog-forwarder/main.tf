@@ -38,6 +38,12 @@ resource "linux_package" "rsyslog" {
   name = local.rsyslog_package_name
 }
 
+resource "linux_package" "rsyslog_tls" {
+  name = "rsyslog-gnutls"
+
+  depends_on = [linux_package.rsyslog]
+}
+
 resource "linux_file" "forwarder" {
   path  = local.rsyslog_config_path
   mode  = local.rsyslog_file_mode
@@ -49,7 +55,7 @@ resource "linux_file" "forwarder" {
     port      = local.effective_port
   })
 
-  depends_on = [linux_package.rsyslog]
+  depends_on = [linux_package.rsyslog_tls]
 }
 
 resource "linux_systemd_unit" "rsyslog" {

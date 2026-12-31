@@ -35,6 +35,7 @@ resource "helm_release" "agent" {
       image_repository = local.otel_image_repository
       cluster_name     = var.cluster_name
       otlp_endpoint    = local.effective_otlp_endpoint
+      tls_server_name  = module.monitoring_contracts.otel_hostname
     }),
   ]
 
@@ -56,6 +57,7 @@ resource "helm_release" "cluster" {
       image_repository  = local.otel_image_repository
       cluster_name      = var.cluster_name
       otlp_endpoint     = local.effective_otlp_endpoint
+      tls_server_name   = module.monitoring_contracts.otel_hostname
       scrape_namespaces = var.scrape_namespaces
       scrape_interval   = var.scrape_interval
     }),
