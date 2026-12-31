@@ -1,0 +1,16 @@
+# Kubernetes reads operator state from a namespace ConfigMap before admitting Terrakube Jobs.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: terrakube-maintenance
+spec:
+  policyName: terrakube-maintenance
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: terrakube
+  paramRef:
+    name: terrakube-maintenance
+    namespace: terrakube
+    parameterNotFoundAction: Deny

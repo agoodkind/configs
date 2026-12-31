@@ -1,0 +1,27 @@
+# Kubernetes checks Terrakube Job requests so active runs can finish during maintenance.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: terrakube-maintenance
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: v1
+    kind: ConfigMap
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["batch"]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["jobs"]
+  matchConditions:
+    - name: terrakube
+      expression: request.namespace == 'terrakube'
+  validations:
+    - expression: >-
+        !has(params.data) || !('owner' in params.data) ||
+        (object.metadata.name.matches('^job-[0-9]+-[0-9]+$') &&
+        params.data.allowed.split(',').exists(id, id != '' && object.metadata.name.startsWith('job-' + id + '-'))) ||
+        (params.data.phase == 'verifying' && object.metadata.name == 'maintenance-canary')
+      message: "Terrakube exceeded quota for new Jobs during operator maintenance. Wait for the operator to resume dispatch."
+      reason: Forbidden
