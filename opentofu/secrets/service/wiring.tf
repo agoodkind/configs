@@ -43,6 +43,10 @@ locals {
     (local.unseal_secret_key) = trimspace(var.secrets_unseal_key)
   }
 
+  audit_rotation_data = {
+    (local.audit_rotation_script) = file(format(local.audit_rotation_format, path.module, local.audit_rotation_script))
+  }
+
   secrets_helm_values = [
     trimspace(templatefile(format(local.template_path_format, path.module, local.secrets_values_template), {
       fullname_override       = local.secrets_fullname
@@ -53,6 +57,9 @@ locals {
       unseal_revision_key     = local.unseal_revision_key
       unseal_secret_revision  = tostring(local.unseal_secret_revision)
       storage_size            = local.storage_size
+      audit_storage_size      = local.audit_storage_size
+      audit_rotation_name     = local.audit_rotation_name
+      audit_rotation_revision = sha256(jsonencode(local.audit_rotation_data))
       local_storage_class     = local.local_storage_class
       raft_replicas           = local.raft_replicas
       raft_join_address       = local.raft_join_address
