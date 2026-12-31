@@ -19,6 +19,7 @@ locals {
     migrationsEnabled = var.application.migrations_enabled
     images = {
       server   = var.application.server_image
+      ops      = var.application.ops_image
       consumer = var.application.consumer_image
     }
     foundationdb = {

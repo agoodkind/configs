@@ -31,6 +31,7 @@ locals {
     chart_name      = "tack"
     environment     = "qa"
     server_image    = local.server_image
+    ops_image       = local.ops_image
     consumer_image  = local.consumer_image
     kafka_bootstrap = "tack-kafka-kafka-bootstrap.tack.svc.cluster.local:9092"
     foundationdb = {
