@@ -21,6 +21,7 @@ jobs:
       ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
        github.event.label.name == 'allow-destroy' || github.event.label.name == 'requires-maintenance')
     permissions:
+      checks: write
       contents: read
       id-token: write
       pull-requests: write
@@ -30,3 +31,5 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: agoodkind/tofu-workflows/actions/terrakube-plan@main
+        with:
+          plan-checks: 'true'
