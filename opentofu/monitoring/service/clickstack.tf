@@ -15,8 +15,6 @@ locals {
   clickstack_frontend_url     = "https://logs.infra.goodkind.io"
   prometheus_remote_write_url = "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
   otel_tcp_lb_name            = "monitoring-otel-tcp-lb"
-  otlp_grpc_port              = 4317
-  otlp_http_port              = 4318
   otel_collector_pod_selector = {
     "app.kubernetes.io/name"     = "otel-collector"
     "app.kubernetes.io/instance" = "clickstack"
@@ -95,20 +93,6 @@ resource "kubernetes_service_v1" "otel_tcp_lb" {
       name        = "otlp-http-tls"
       port        = local.http_tls_port
       target_port = local.http_tls_port
-      protocol    = "TCP"
-    }
-
-    port {
-      name        = "otlp-grpc"
-      port        = local.otlp_grpc_port
-      target_port = local.otlp_grpc_port
-      protocol    = "TCP"
-    }
-
-    port {
-      name        = "otlp-http"
-      port        = local.otlp_http_port
-      target_port = local.otlp_http_port
       protocol    = "TCP"
     }
   }
