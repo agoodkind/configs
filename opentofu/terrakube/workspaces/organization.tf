@@ -106,7 +106,7 @@ resource "terrakube_organization_template" "plan_only" {
   name            = "plan-only"
   description     = "Run OpenTofu plan without applying changes"
   version         = "1.0.0"
-  content         = file("${path.module}/templates/plan-only.yaml")
+  content         = templatefile("${path.module}/templates/plan-only.yaml", { maintenance_script = local.maintenance_script })
 
   depends_on = [terrakube_team.admin]
 }
@@ -116,7 +116,7 @@ resource "terrakube_organization_template" "plan_and_apply" {
   name            = "plan-and-apply"
   description     = "Run OpenTofu plan and apply saved plan"
   version         = "1.0.0"
-  content         = file("${path.module}/templates/plan-and-apply.yaml")
+  content         = templatefile("${path.module}/templates/plan-and-apply.yaml", { maintenance_script = local.maintenance_script })
 
   depends_on = [terrakube_team.admin]
 }
@@ -126,7 +126,7 @@ resource "terrakube_organization_template" "plan_approve_apply" {
   name            = "plan-approve-apply"
   description     = "Run OpenTofu plan, wait for admin approval, and apply saved plan"
   version         = "1.0.0"
-  content         = file("${path.module}/templates/plan-approve-apply.yaml")
+  content         = templatefile("${path.module}/templates/plan-approve-apply.yaml", { maintenance_script = local.maintenance_script })
 
   depends_on = [terrakube_team.admin]
 }

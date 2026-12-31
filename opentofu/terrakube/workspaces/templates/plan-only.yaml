@@ -3,3 +3,9 @@ flow:
   - type: "terraformPlan"
     name: "Plan"
     step: 100
+    commands:
+      - runtime: BASH
+        priority: 1
+        after: true
+        verbose: true
+        script: ${jsonencode(maintenance_script)}

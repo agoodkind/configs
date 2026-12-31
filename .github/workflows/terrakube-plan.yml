@@ -19,11 +19,13 @@ jobs:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
-       github.event.label.name == 'allow-destroy')
+       github.event.label.name == 'allow-destroy' || github.event.label.name == 'requires-maintenance')
     permissions:
       contents: read
       id-token: write
       pull-requests: write
+    env:
+      TERRAKUBE_MAINTENANCE_LABEL: requires-maintenance
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
