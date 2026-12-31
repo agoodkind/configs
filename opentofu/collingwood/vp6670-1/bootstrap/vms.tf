@@ -14,6 +14,7 @@ resource "pveguest_network_interface" "vm_eth0" {
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "netplan"
+  optional    = true
   name        = "eth0"
   mac         = each.value.mac
   phase       = "active"
@@ -33,6 +34,6 @@ resource "pveguest_systemd_unit" "networkd_wait_online" {
   name       = "systemd-networkd-wait-online.service"
   enabled    = false
   active     = false
-  masked     = true
-  depends_on = [module.vm]
+  masked     = false
+  depends_on = [pveguest_network_interface.vm_eth0]
 }
