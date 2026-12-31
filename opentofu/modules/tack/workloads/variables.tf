@@ -228,6 +228,7 @@ variable "application" {
     workloads_enabled  = optional(bool, true)
     migrations_enabled = optional(bool, false)
     server_image       = string
+    ops_image          = string
     consumer_image     = optional(string, "")
     kafka_bootstrap    = string
     audit_topic        = optional(string, "audit.events.v1")
