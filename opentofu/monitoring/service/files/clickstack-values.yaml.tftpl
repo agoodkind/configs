@@ -22,9 +22,17 @@ global:
             http:
               endpoint: "[::]:4318"
               include_metadata: true
+      processors:
+        batch:
+          send_batch_size: 4096
+          send_batch_max_size: 8192
       exporters:
         prometheusremotewrite/local:
           endpoint: "${prometheus_remote_write_url}"
+          remote_write_queue:
+            num_consumers: 1
+            queue_size: 64
+          max_batch_request_parallelism: 1
           resource_to_telemetry_conversion:
             enabled: true
       service:
@@ -179,7 +187,7 @@ otel-collector:
       protocol: TCP
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
+      cpu: 500m
       memory: 1Gi
+    limits:
+      memory: 2Gi
