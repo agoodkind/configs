@@ -28,7 +28,7 @@ module "access" {
   source = "../../../modules/proxmox/access"
 
   secrets_kv_mount = local.secrets_kv_mount
-  secret_prefix    = local.secret_prefix
+  secret_prefix    = local.kv_prefix
   pools            = local.pools
   user_acls        = local.user_acls
   tokens           = local.tokens

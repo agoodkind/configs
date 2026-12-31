@@ -2,12 +2,12 @@
 
 locals {
   approle_login_path                 = "auth/approle/login"
-  proxmox_host_token_path            = "proxmox_p8z68_v_lx/opentofu-host-token"
-  proxmox_acme_token_path            = "proxmox_p8z68_v_lx/opentofu-acme-token"
-  proxmox_access_token_path          = "proxmox_p8z68_v_lx/access-api-token"
-  proxmox_acme_cloudflare_token_path = "proxmox_p8z68_v_lx/acme-cloudflare-token"
-  deployment_ssh_key_path            = "proxmox_p8z68_v_lx/deployment-ssh-p384"
-  cloudflared_token_path             = "proxmox_p8z68_v_lx/cloudflared-tunnel-token"
+  proxmox_host_token_path            = "proxmox_suburban_p8z68_1/opentofu-host-token"
+  proxmox_acme_token_path            = "proxmox_suburban_p8z68_1/opentofu-acme-token"
+  proxmox_access_token_path          = "proxmox_suburban_p8z68_1/access-api-token"
+  proxmox_acme_cloudflare_token_path = "proxmox_suburban_p8z68_1/acme-cloudflare-token"
+  deployment_ssh_key_path            = "proxmox_suburban_p8z68_1/deployment-ssh-p384"
+  cloudflared_token_path             = "proxmox_suburban_p8z68_1/cloudflared-tunnel-token"
   smtp2go_api_key_path               = "smtp2go_shared/api-key"
 }
 
@@ -24,22 +24,22 @@ provider "vault" {
   }
 }
 
-ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_api_token" {
+ephemeral "vault_kv_secret_v2" "proxmox_api_token" {
   mount = local.secrets_kv_mount
   name  = local.proxmox_host_token_path
 }
 
-ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_acme_api_token" {
+ephemeral "vault_kv_secret_v2" "proxmox_acme_api_token" {
   mount = local.secrets_kv_mount
   name  = local.proxmox_acme_token_path
 }
 
-ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_access_api_token" {
+ephemeral "vault_kv_secret_v2" "proxmox_access_api_token" {
   mount = local.secrets_kv_mount
   name  = local.proxmox_access_token_path
 }
 
-ephemeral "vault_kv_secret_v2" "proxmox_p8z68_v_lx_acme_cloudflare_token" {
+ephemeral "vault_kv_secret_v2" "proxmox_acme_cloudflare_token" {
   mount = local.secrets_kv_mount
   name  = local.proxmox_acme_cloudflare_token_path
 }

@@ -1,11 +1,11 @@
 # This file reads OpenBao credentials that r640 uses to authenticate with Proxmox, SSH, and SMTP2GO.
 
 locals {
-  proxmox_host_token_path   = "proxmox_r640/opentofu-host-token"
-  proxmox_sriov_token_path  = "proxmox_r640/opentofu-sriov-token"
-  proxmox_access_token_path = "proxmox_r640/access-api-token"
-  deployment_key_path       = "proxmox_r640/deployment-ssh-p384"
-  cloudflared_token_path    = "proxmox_r640/cloudflared-tunnel-token"
+  proxmox_host_token_path   = "proxmox_collingwood_r640_1/opentofu-host-token"
+  proxmox_sriov_token_path  = "proxmox_collingwood_r640_1/opentofu-sriov-token"
+  proxmox_access_token_path = "proxmox_collingwood_r640_1/access-api-token"
+  deployment_key_path       = "proxmox_collingwood_r640_1/deployment-ssh-p384"
+  cloudflared_token_path    = "proxmox_collingwood_r640_1/cloudflared-tunnel-token"
   smtp2go_api_key_path      = "smtp2go_shared/api-key"
   token_separator           = "="
 }

@@ -1,8 +1,8 @@
 # This file reads ephemeral OpenBao credentials that kubernetes/tack-prod/collingwood uses to configure K3s servers, etcd snapshots, container registry access, and cluster-admin Kubernetes API authentication.
 
 locals {
-  proxmox_api_token_path                = "proxmox_vp6670/opentofu-pool-kubernetes-token"
-  proxmox_r640_api_token_path           = "proxmox_r640/opentofu-pool-kubernetes-token"
+  proxmox_api_token_path                = "proxmox_collingwood_vp6670_1/opentofu-pool-kubernetes-token"
+  proxmox_r640_api_token_path           = "proxmox_collingwood_r640_1/opentofu-pool-kubernetes-token"
   s3_access_key_path                    = "seaweedfs_prod/s3-access-key"
   s3_secret_key_path                    = "seaweedfs_prod/s3-secret-key"
   k3s_server_token_path                 = "kubernetes_tack_prod_collingwood/k3s-server-token"

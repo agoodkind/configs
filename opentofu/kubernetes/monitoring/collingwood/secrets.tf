@@ -1,7 +1,7 @@
 # This file reads a Proxmox monitoring pool token and generates a K3s cluster server token persisted in OpenBao for kubernetes/monitoring/collingwood.
 
 locals {
-  proxmox_r640_api_token_path   = "proxmox_r640/opentofu-pool-monitoring-token"
+  proxmox_r640_api_token_path   = "proxmox_collingwood_r640_1/opentofu-pool-monitoring-token"
   k3s_server_token_secret_path  = "kubernetes_monitoring_collingwood/k3s-server-token"
   cluster_admin_cert_path       = "kubernetes_monitoring_collingwood/cluster-admin-client-certificate"
   cluster_admin_key_path        = "kubernetes_monitoring_collingwood/cluster-admin-client-key"

@@ -32,7 +32,7 @@ output "domain" {
 }
 
 output "vault" {
-  value = format(local.host_formats.vault, local.host.name)
+  value = format(local.host_formats.vault, local.host.site, local.host.name, local.host.instance_index)
 }
 
 output "guest_domain" {

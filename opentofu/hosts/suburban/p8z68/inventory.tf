@@ -99,7 +99,7 @@ locals {
     instance_index = 1
     # Changing this provider key would replace existing guest resources.
     pveguest_node_key        = "hypervisor"
-    vault                    = "proxmox_p8z68_v_lx"
+    vault                    = "proxmox_suburban_p8z68_1"
     site                     = "suburban"
     domain                   = "goodkind.io"
     guest_network            = "vmnet"

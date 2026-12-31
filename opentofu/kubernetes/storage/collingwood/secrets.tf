@@ -1,8 +1,8 @@
 # This file reads Proxmox storage pool tokens and generates a K3s cluster server token persisted in OpenBao for kubernetes/storage/collingwood.
 
 locals {
-  proxmox_r640_api_token_path   = "proxmox_r640/opentofu-pool-storage-token"
-  proxmox_vp6670_api_token_path = "proxmox_vp6670/opentofu-pool-storage-token"
+  proxmox_r640_api_token_path   = "proxmox_collingwood_r640_1/opentofu-pool-storage-token"
+  proxmox_vp6670_api_token_path = "proxmox_collingwood_vp6670_1/opentofu-pool-storage-token"
   k3s_server_token_secret_path  = "kubernetes_storage_collingwood/k3s-server-token"
   cluster_admin_cert_path       = "kubernetes_storage_collingwood/cluster-admin-client-certificate"
   cluster_admin_key_path        = "kubernetes_storage_collingwood/cluster-admin-client-key"

@@ -1,8 +1,8 @@
 # This file reads bootstrap access token credentials from OpenBao that proxmox/access/xr11 uses to authenticate as root@pam!opentofu-access.
 
 locals {
-  secret_prefix     = "proxmox_xr11"
-  access_token_path = "proxmox_xr11/access-api-token"
+  kv_prefix         = "proxmox_collingwood_xr11_1"
+  access_token_path = "proxmox_collingwood_xr11_1/access-api-token"
   token_format      = "%s=%s"
 }
 
