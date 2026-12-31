@@ -28,24 +28,13 @@ resource "linux_file" "vm_network" {
   ]
 }
 
-locals {
-  optional_interfaces = {
-    tack-k3s-4    = true
-    tack-k3s-5    = true
-    tack-k3s-6    = true
-    storage-k3s-1 = true
-    storage-k3s-2 = true
-  }
-  default_optional = null
-}
-
 resource "pveguest_network_interface" "vm_eth0" {
   for_each    = local.inventory.qemu
   node        = local.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "netplan"
-  optional    = lookup(local.optional_interfaces, each.key, local.default_optional)
+  optional    = true
   name        = "eth0"
   mac         = each.value.mac
   phase       = "active"
@@ -65,6 +54,6 @@ resource "pveguest_systemd_unit" "networkd_wait_online" {
   name       = "systemd-networkd-wait-online.service"
   enabled    = false
   active     = false
-  masked     = !contains(keys(local.optional_interfaces), each.key)
+  masked     = false
   depends_on = [pveguest_network_interface.vm_eth0]
 }
