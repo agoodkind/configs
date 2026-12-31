@@ -31,7 +31,7 @@ locals {
       folder         = "/opentofu/secrets/workspaces"
       token_version  = 1
       secrets_access = true
-      description    = "OpenBao per-workspace RBAC policies and AppRole credentials for ordinary workspaces"
+      description    = "OpenBao access policies and AppRole credentials for application workspaces"
     }
     terrakube-deployments = {
       folder         = "/opentofu/terrakube/deployments"
