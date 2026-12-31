@@ -1,34 +1,41 @@
 # This file defines OpenBao KV v2 mount, AppRole auth, Kubernetes auth, and discovered workspace RBAC policies that secrets/config manages declaratively.
 
 locals {
-  approle_login_path             = "auth/approle/login"
-  kv_mount_type                  = "kv"
-  kv_version                     = "2"
-  approle_backend_type           = "approle"
-  admin_policy_name              = "admin"
-  admin_policy_file              = "files/admin-policy.hcl"
-  oidc_config_policy_name        = "oidc-config"
-  oidc_config_policy_file        = "files/oidc-config-policy.hcl"
-  snapshot_policy_name           = "raft-snapshot"
-  snapshot_policy_file           = "files/snapshot-policy.hcl"
-  kubernetes_auth_type           = "kubernetes"
-  kubernetes_in_cluster_host     = "https://kubernetes.default.svc"
-  snapshot_role_name             = "snapshot"
-  snapshot_service_accounts      = ["secrets-snapshot"]
-  snapshot_namespaces            = ["secrets"]
-  workspace_policy_template      = "files/workspace-policy.hcl.tftpl"
-  access_root_relative           = "../.."
-  access_yaml_glob               = "*/**/secrets-access.yaml"
-  writers_key                    = "writers"
-  empty_map                      = {}
-  empty_list                     = []
-  path_join_format               = "%s/%s"
-  approle_secret_path_format     = "terrakube_workspaces/%s"
-  workspace_policy_prefix_format = "workspace-%s"
-  default_secret_id_version      = 1
-  secret_id_version_overrides    = {}
+  approle_login_path                = "auth/approle/login"
+  kv_mount_type                     = "kv"
+  kv_version                        = "2"
+  approle_backend_type              = "approle"
+  admin_policy_name                 = "admin"
+  admin_policy_file                 = "files/admin-policy.hcl"
+  oidc_config_policy_name           = "oidc-config"
+  oidc_config_policy_file           = "files/oidc-config-policy.hcl"
+  snapshot_policy_name              = "raft-snapshot"
+  snapshot_policy_file              = "files/snapshot-policy.hcl"
+  workspace_manager_policy_name     = "workspace-manager"
+  workspace_manager_policy_file     = "files/workspace-manager-policy.hcl.tftpl"
+  terrakube_deployments_policy_name = "terrakube-deployments"
+  terrakube_deployments_policy_file = "files/terrakube-deployments-policy.hcl.tftpl"
+  approle_secret_prefix             = "terrakube_workspaces"
+  kubernetes_auth_type              = "kubernetes"
+  kubernetes_in_cluster_host        = "https://kubernetes.default.svc"
+  snapshot_role_name                = "snapshot"
+  snapshot_service_accounts         = ["secrets-snapshot"]
+  snapshot_namespaces               = ["secrets"]
+  workspace_policy_template         = "files/workspace-policy.hcl.tftpl"
+  access_root_relative              = "../.."
+  access_yaml_glob                  = "*/**/secrets-access.yaml"
+  writers_key                       = "writers"
+  empty_map                         = {}
+  empty_list                        = []
+  path_join_format                  = "%s/%s"
+  approle_secret_path_format        = "terrakube_workspaces/%s"
+  workspace_policy_prefix_format    = "workspace-%s"
+  default_secret_id_version         = 1
+  secret_id_version_overrides       = {}
   workspace_extra_policy_names = {
-    secrets-sso = ["oidc-config"]
+    secrets-sso           = ["oidc-config"]
+    secrets-workspaces    = ["workspace-manager"]
+    terrakube-deployments = ["terrakube-deployments"]
   }
   lookup_default = null
 }
@@ -58,6 +65,16 @@ resource "vault_policy" "oidc_config" {
 resource "vault_policy" "snapshot" {
   name   = local.snapshot_policy_name
   policy = local.snapshot_policy_hcl
+}
+
+resource "vault_policy" "workspace_manager" {
+  name   = local.workspace_manager_policy_name
+  policy = local.workspace_manager_policy_hcl
+}
+
+resource "vault_policy" "terrakube_deployments" {
+  name   = local.terrakube_deployments_policy_name
+  policy = local.terrakube_deployments_policy_hcl
 }
 
 resource "vault_auth_backend" "kubernetes" {

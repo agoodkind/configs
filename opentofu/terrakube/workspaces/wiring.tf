@@ -22,7 +22,14 @@ module "sso_contracts" {
   source = "../../modules/contracts/sso-oidc"
 }
 
+module "maintenance" {
+  source = "../../modules/contracts/maintenance"
+}
+
 locals {
+  maintenance_roles  = module.maintenance.protected_workspaces
+  maintenance_guests = module.maintenance.protected_guests
+
   maintenance_script = templatefile(local.maintenance_template, {
     mode = local.maintenance_mode
     policy = base64encode(jsonencode({

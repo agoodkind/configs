@@ -9,15 +9,33 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "maintenance" {
+  source = "../../modules/contracts/maintenance"
+}
+
 locals {
   secrets_internal_url = module.secrets_contracts.internal_url
   kv_mount             = module.secrets_contracts.kv_mount
   vault_role_id        = trimspace(var.vault_role_id)
   vault_secret_id      = trimspace(var.vault_secret_id)
 
+  restricted_workspace_names = module.maintenance.restricted_workspace_names
+
   admin_policy_hcl       = file(format(local.path_join_format, path.module, local.admin_policy_file))
   oidc_config_policy_hcl = file(format(local.path_join_format, path.module, local.oidc_config_policy_file))
   snapshot_policy_hcl    = file(format(local.path_join_format, path.module, local.snapshot_policy_file))
+
+  workspace_manager_policy_hcl = trimspace(templatefile(format(local.path_join_format, path.module, local.workspace_manager_policy_file), {
+    kv_mount              = local.kv_mount
+    approle_prefix        = local.approle_secret_prefix
+    restricted_workspaces = local.restricted_workspace_names
+  }))
+
+  terrakube_deployments_policy_hcl = trimspace(templatefile(format(local.path_join_format, path.module, local.terrakube_deployments_policy_file), {
+    kv_mount              = local.kv_mount
+    approle_prefix        = local.approle_secret_prefix
+    restricted_workspaces = local.restricted_workspace_names
+  }))
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
   access_files = fileset(local.access_root, local.access_yaml_glob)
@@ -69,7 +87,9 @@ locals {
   }
 
   named_extra_policies = {
-    (local.oidc_config_policy_name) = vault_policy.oidc_config.name
+    (local.oidc_config_policy_name)           = vault_policy.oidc_config.name
+    (local.workspace_manager_policy_name)     = vault_policy.workspace_manager.name
+    (local.terrakube_deployments_policy_name) = vault_policy.terrakube_deployments.name
   }
 
   workspace_token_policies = {
