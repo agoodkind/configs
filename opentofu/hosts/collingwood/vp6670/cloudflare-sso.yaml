@@ -9,14 +9,14 @@ oidc:
     grant_type: confidential
     redirect_uris:
       - https://collingwood-vp6670-1-pve.infra.goodkind.io
-    secret_path: proxmox_vp6670/oidc-client
+    secret_path: proxmox_collingwood_vp6670_1/oidc-client
 host_tunnel:
   vp6670:
     site: collingwood
     tunnel_name: collingwood-hosts
     hostname: collingwood-vp6670-1-pve.infra.goodkind.io
     service: https://pve.vp6670.management.collingwood.goodkind.io:8006
-    token_secret_path: proxmox_vp6670/cloudflared-tunnel-token
+    token_secret_path: proxmox_collingwood_vp6670_1/cloudflared-tunnel-token
 ssh_target:
   vp6670:
     hostname: collingwood-vp6670-1

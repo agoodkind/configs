@@ -1,7 +1,7 @@
 # This file reads a Proxmox storage pool token and generates a K3s cluster server token persisted in OpenBao for kubernetes/storage/suburban.
 
 locals {
-  proxmox_api_token_path        = "proxmox_p8z68_v_lx/opentofu-pool-storage-token"
+  proxmox_api_token_path        = "proxmox_suburban_p8z68_1/opentofu-pool-storage-token"
   k3s_server_token_secret_path  = "kubernetes_storage_suburban/k3s-server-token"
   cluster_admin_cert_path       = "kubernetes_storage_suburban/cluster-admin-client-certificate"
   cluster_admin_key_path        = "kubernetes_storage_suburban/cluster-admin-client-key"

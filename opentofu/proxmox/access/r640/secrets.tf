@@ -1,8 +1,8 @@
 # This file reads bootstrap access token credentials from OpenBao that proxmox/access/r640 uses to authenticate as root@pam!opentofu-access.
 
 locals {
-  secret_prefix     = "proxmox_r640"
-  access_token_path = "proxmox_r640/access-api-token"
+  kv_prefix         = "proxmox_collingwood_r640_1"
+  access_token_path = "proxmox_collingwood_r640_1/access-api-token"
   token_format      = "%s=%s"
 }
 

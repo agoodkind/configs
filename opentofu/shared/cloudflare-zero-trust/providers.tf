@@ -6,7 +6,7 @@ locals {
   cloudflare_tunnel_path         = "cloudflare_shared/tunnel-api-token"
   cloudflare_zero_trust_path     = "cloudflare_shared/zero-trust-api-token"
   cloudflare_account_minter_path = "cloudflare_shared/account-token-minter"
-  proxmox_vp6670_pool_token_path = "proxmox_vp6670/opentofu-pool-kubernetes-token"
+  proxmox_vp6670_pool_token_path = "proxmox_collingwood_vp6670_1/opentofu-pool-kubernetes-token"
   proxmox_tls_insecure           = true
 }
 

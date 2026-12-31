@@ -74,7 +74,7 @@ locals {
 output "host" {
   value = merge(local.host, {
     guest_prefix      = local.guest_prefix
-    vault             = format(local.guest_formats.vault, local.host.name)
+    vault             = format(local.guest_formats.vault, local.host.site, local.host.name, local.host.instance_index)
     guest_domain      = local.guest_domain
     management_domain = local.management_domain
     management_fqdn   = local.management_fqdn

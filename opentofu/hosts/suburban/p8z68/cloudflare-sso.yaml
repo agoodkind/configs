@@ -9,14 +9,14 @@ oidc:
     grant_type: confidential
     redirect_uris:
       - https://suburban-p8z68-1-pve.infra.goodkind.io
-    secret_path: proxmox_p8z68_v_lx/oidc-client
+    secret_path: proxmox_suburban_p8z68_1/oidc-client
 host_tunnel:
   p8z68:
     site: suburban
     tunnel_name: suburban-hosts
     hostname: suburban-p8z68-1-pve.infra.goodkind.io
     service: https://[${suburban_management}::1]:8006
-    token_secret_path: proxmox_p8z68_v_lx/cloudflared-tunnel-token
+    token_secret_path: proxmox_suburban_p8z68_1/cloudflared-tunnel-token
 ssh_target:
   p8z68:
     hostname: suburban-p8z68-1

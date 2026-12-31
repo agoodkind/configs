@@ -13,14 +13,14 @@ oidc:
     grant_type: confidential
     redirect_uris:
       - https://collingwood-r640-1-pve.infra.goodkind.io
-    secret_path: proxmox_r640/oidc-client
+    secret_path: proxmox_collingwood_r640_1/oidc-client
 host_tunnel:
   r640:
     site: collingwood
     tunnel_name: collingwood-hosts
     hostname: collingwood-r640-1-pve.infra.goodkind.io
     service: https://pve.r640.management.collingwood.goodkind.io:8006
-    token_secret_path: proxmox_r640/cloudflared-tunnel-token
+    token_secret_path: proxmox_collingwood_r640_1/cloudflared-tunnel-token
 ssh_target:
   r640:
     hostname: collingwood-r640-1

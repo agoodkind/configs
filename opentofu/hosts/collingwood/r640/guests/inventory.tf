@@ -4,6 +4,7 @@ locals {
   host = {
     name                = "r640"
     site                = "collingwood"
+    instance_index      = 1
     domain              = "goodkind.io"
     guest_network       = "vmnet"
     management_network  = "management"
@@ -39,7 +40,7 @@ locals {
   guest_formats = {
     domain          = "%s.%s.%s"
     fqdn            = "pve.%s.%s"
-    vault           = "proxmox_%s"
+    vault           = "proxmox_%s_%s_%d"
     api_endpoint    = "https://%s:%d"
     vmid            = "%04d"
     mac_suffix      = "%s:%s"

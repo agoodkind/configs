@@ -1,7 +1,7 @@
 # This file reads ephemeral OpenBao credentials that kubernetes/tack-qa/suburban uses to configure K3s servers, etcd snapshots, container registry access, and cluster-admin Kubernetes API authentication.
 
 locals {
-  proxmox_api_token_path                = "proxmox_p8z68_v_lx/opentofu-pool-kubernetes-token"
+  proxmox_api_token_path                = "proxmox_suburban_p8z68_1/opentofu-pool-kubernetes-token"
   s3_access_key_path                    = "seaweedfs_qa/s3-access-key"
   s3_secret_key_path                    = "seaweedfs_qa/s3-secret-key"
   k3s_server_token_path                 = "kubernetes_tack_qa/k3s-server-token"

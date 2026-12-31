@@ -25,7 +25,7 @@ locals {
     global_id         = "%s-%s-%d"
     public_pve_fqdn   = "%s-pve.infra.%s"
     public_idrac_fqdn = "%s-idrac.infra.%s"
-    vault             = "proxmox_%s"
+    vault             = "proxmox_%s_%s_%d"
     api_endpoint      = "https://%s:%d"
     cidr              = "%s/%d"
     ipv6_host         = "%s::%s"
