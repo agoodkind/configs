@@ -14,14 +14,6 @@ global:
             http:
               endpoint: "[::]:${http_tls_port}"
               tls: *telemetry_tls
-        otlp/legacy:
-          protocols:
-            grpc:
-              endpoint: "[::]:4317"
-              include_metadata: true
-            http:
-              endpoint: "[::]:4318"
-              include_metadata: true
       processors:
         batch:
           send_batch_size: 4096
@@ -45,16 +37,8 @@ global:
                       host: "::"
                       port: 8888
         pipelines:
-          logs/in:
-            receivers: [otlp/hyperdx, otlp/legacy]
-          traces:
-            receivers: [otlp/hyperdx, otlp/legacy]
-          metrics:
-            receivers: [otlp/hyperdx, otlp/legacy]
-          metrics/promql:
-            receivers: [otlp/hyperdx, otlp/legacy]
           metrics/prometheus:
-            receivers: [otlp/hyperdx, otlp/legacy]
+            receivers: [otlp/hyperdx]
             processors: [memory_limiter, batch]
             exporters: [prometheusremotewrite/local]
 
@@ -174,6 +158,10 @@ otel-collector:
       mountPath: /etc/telemetry
       readOnly: true
   ports:
+    otlp:
+      enabled: false
+    otlp-http:
+      enabled: false
     otlp-grpc-tls:
       enabled: true
       containerPort: ${grpc_tls_port}
