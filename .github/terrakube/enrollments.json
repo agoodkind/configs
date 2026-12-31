@@ -25,6 +25,13 @@
     },
     {
       "type": "file",
+      "file": "cloudflare-acme.json",
+      "requires": [
+        "shared-cloudflare-tokens"
+      ]
+    },
+    {
+      "type": "file",
       "file": "cloudflare-token.json",
       "requires": [
         "shared-cloudflare-tokens"
