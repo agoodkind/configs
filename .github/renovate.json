@@ -22,6 +22,16 @@
   "ignoreUnstable": true,
   "packageRules": [
     {
+      "matchPackageNames": ["terrakube-io/terrakube"],
+      "additionalBranchPrefix": "manual-",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["terrakube-io/terrakube"],
+      "matchCurrentValue": "2.35.0-beta.*",
+      "allowedVersions": "2.35.0"
+    },
+    {
       "matchDatasources": [
         "docker"
       ],
@@ -90,6 +100,18 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^opentofu/terrakube/service/release\\.tf$/"
+      ],
+      "matchStrings": [
+        "(?m)^  terrakube_version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "terrakube-io/terrakube",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": [

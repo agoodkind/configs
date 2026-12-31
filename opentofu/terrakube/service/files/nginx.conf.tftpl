@@ -3,6 +3,7 @@ http {
     resolver [${dns}] ipv4=off valid=30s;
     resolver_timeout 5s;
 
+    limit_req_zone $http_cf_connecting_ip zone=mcp_login:1m rate=10r/m;
     client_max_body_size 128m;
 
     map $http_upgrade $connection_upgrade {
@@ -31,6 +32,22 @@ http {
         location = /.well-known/terraform.json {
             default_type application/json;
             alias /etc/nginx/terrakube/terraform.json;
+        }
+%{ endif ~}
+%{ if server.name == "api" ~}
+        location = /mcp {
+            proxy_buffering off;
+            set $origin ${api_origin};
+            proxy_pass $origin;
+        }
+        location ~ ^/mcp-oauth/(register|authorize|consent|callback|token|revoke)$ {
+            access_log off;
+            error_log /dev/null crit;
+            client_max_body_size 64k;
+            limit_req zone=mcp_login burst=20 nodelay;
+            limit_req_status 429;
+            set $origin ${api_origin};
+            proxy_pass $origin;
         }
 %{ endif ~}
 %{ for route in server.routes ~}

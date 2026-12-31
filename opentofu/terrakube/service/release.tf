@@ -8,6 +8,7 @@ locals {
   chart_repo           = "https://terrakube-io.github.io/terrakube-helm-chart"
   chart_name           = "terrakube"
   chart_version        = "4.7.21"
+  terrakube_version    = "2.35.0-beta.7"
   chart_skip_crds      = true
   chart_wait           = false
   api_hostname         = module.terrakube_contracts.api_hostname
@@ -61,6 +62,9 @@ locals {
   valkey_tag = trimprefix(local.images.valkey, "docker.io/valkey/valkey:")
 
   chart_values = trimspace(templatefile("${path.module}/files/values.yaml.tftpl", {
+    terrakube_version                          = local.terrakube_version
+    mcp_secret_name                            = local.mcp_secret_name
+    mcp_revision                               = local.mcp_revision
     api_hostname                               = local.api_hostname
     dashboard_hostname                         = local.dashboard_hostname
     registry_hostname                          = local.registry_hostname
@@ -134,8 +138,9 @@ locals {
   ]
 
   raw_proxy_config = templatefile("${path.module}/files/nginx.conf.tftpl", {
-    dns     = local.cluster_dns_address
-    servers = local.proxy_servers
+    dns        = local.cluster_dns_address
+    api_origin = local.api_origin
+    servers    = local.proxy_servers
   })
 
   raw_discovery = templatefile("${path.module}/files/terraform.json.tftpl", {
@@ -570,6 +575,7 @@ resource "helm_release" "terrakube" {
   depends_on = [
     kubernetes_secret_v1.terrakube,
     kubernetes_config_map_v1.ephemeral_executor_config,
+    kubernetes_secret_v1.mcp,
     kubernetes_stateful_set_v1.postgres,
     kubernetes_deployment_v1.dex,
     kubernetes_deployment_v1.proxy,

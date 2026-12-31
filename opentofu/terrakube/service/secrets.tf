@@ -13,8 +13,8 @@ locals {
   s3_secret_key_path                = "terrakube/s3-secret-key"
   cloudflare_oidc_client_path       = "terrakube/cloudflare-oidc-client"
   lookup_default                    = null
-  secret_revision                   = "7"
-  secret_revision_number            = 7
+  secret_revision                   = "8"
+  secret_revision_number            = 8
 
   secret_names = toset([
     "terrakube-api-secrets",
@@ -111,6 +111,7 @@ locals {
   pat_secret     = base64encode(local.credentials.pat_secret)
 
   dex_configuration = templatefile("${path.module}/files/dex.yaml.tftpl", {
+    mcp_callback                  = "https://${local.api_hostname}/mcp-oauth/callback"
     issuer                        = local.dex_issuer
     client_id                     = local.dex_client_id
     dashboard_url                 = local.dashboard_url
