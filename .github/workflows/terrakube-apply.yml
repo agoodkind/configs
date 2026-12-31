@@ -29,6 +29,7 @@ jobs:
       deployment: false
     permissions:
       actions: read
+      issues: read
       contents: read
       id-token: write
       pull-requests: write
@@ -42,6 +43,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: agoodkind/tofu-workflows/actions/terrakube-queue@main
+        env:
+          TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID: ${{ vars.TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID }}
+          TERRAKUBE_REVIEWED_APPLY_TEMPLATE_ID: ${{ vars.TERRAKUBE_REVIEWED_APPLY_TEMPLATE_ID }}
         with:
           comment-pr: 'true'
           commit-status: 'true'
