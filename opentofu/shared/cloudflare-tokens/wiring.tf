@@ -44,6 +44,19 @@ locals {
   ssl_read_permission_name_encoded      = urlencode(local.ssl_read_permission_name)
   r2_item_write_permission_name_encoded = urlencode(local.r2_item_write_permission_name)
   r2_item_read_permission_name_encoded  = urlencode(local.r2_item_read_permission_name)
+  waf_read_permission_name_encoded      = urlencode(local.waf_read_permission_name)
+  waf_write_permission_name_encoded     = urlencode(local.waf_write_permission_name)
+
+  waf_permission_groups = [
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.waf_read.result).id },
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.waf_write.result).id },
+  ]
+
+  silver_flare_policy_resources = jsonencode({
+    (format(local.zone_resource_scope_format, module.contracts.cloudflare_zones.silver_flare_com.id)) = local.resource_scope_wildcard
+  })
+
+  silver_flare_waf_payload = jsonencode({ value = cloudflare_account_token.silver_flare_waf.value })
 
   tunnel_permission_groups = [
     { id = one(data.cloudflare_account_api_token_permission_groups_list.tunnel_write.result).id },
