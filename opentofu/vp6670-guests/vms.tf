@@ -4,7 +4,7 @@ locals {
   network_data_format = "local:snippets/%s"
   # Set per-VM capacity changes here. Each empty entry uses inventory sizing.
   capacity = {
-    tack-k3s-1    = {}
+    tack-k3s-1    = { memory_mib = 15360 }
     tack-k3s-2    = {}
     tack-k3s-3    = {}
     storage-k3s-3 = {}
