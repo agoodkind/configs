@@ -375,6 +375,7 @@
       "deployments": [
         {
           "name": "tack-prod",
+          "environment": "production",
           "root": "opentofu/tack/prod",
           "workspace_id": "0d98c466-dea8-4bc9-8fb1-ad7c56ae5dac",
           "enabled": true,
@@ -385,6 +386,7 @@
         },
         {
           "name": "tack-qa",
+          "environment": "qa",
           "root": "opentofu/tack/qa",
           "workspace_id": "36a23497-1731-496c-8ba1-b8b8513388be",
           "enabled": true,
