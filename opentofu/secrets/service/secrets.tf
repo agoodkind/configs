@@ -16,6 +16,10 @@ locals {
   unseal_env_name         = "OPENBAO_STATIC_CURRENT_KEY"
   unseal_revision_key     = "secrets.goodkind.io/unseal-version"
   storage_size            = "5Gi"
+  audit_storage_size      = "2Gi"
+  audit_rotation_name     = "secrets-audit-rotation"
+  audit_rotation_script   = "rotate-audit.sh"
+  audit_rotation_format   = "%s/files/%s"
   local_storage_class     = "local-path"
   raft_replicas           = 3
   raft_join_address       = "http://secrets-active.secrets.svc.cluster.local:8200"
@@ -41,6 +45,15 @@ resource "kubernetes_secret_v1" "unseal_key" {
   data_wo_revision = local.unseal_secret_revision
 }
 
+resource "kubernetes_config_map_v1" "audit_rotation" {
+  metadata {
+    name      = local.audit_rotation_name
+    namespace = local.namespace
+  }
+
+  data = local.audit_rotation_data
+}
+
 resource "helm_release" "secrets" {
   name       = local.secrets_release_name
   namespace  = local.namespace
@@ -50,5 +63,5 @@ resource "helm_release" "secrets" {
   skip_crds  = local.secrets_skip_crds
   values     = local.secrets_helm_values
 
-  depends_on = [kubernetes_secret_v1.unseal_key]
+  depends_on = [kubernetes_secret_v1.unseal_key, kubernetes_config_map_v1.audit_rotation]
 }
