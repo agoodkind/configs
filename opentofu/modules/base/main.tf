@@ -8,14 +8,6 @@ terraform {
       source  = "registry.tf.infra.goodkind.io/goodkind/pveguest"
       version = ">= 0.1.1"
     }
-    random = {
-      source  = "hashicorp/random"
-      version = ">= 3.9.1"
-    }
-    smtp2go = {
-      source  = "registry.tf.infra.goodkind.io/goodkind/smtp2go"
-      version = ">= 0.1.0"
-    }
   }
 }
 
@@ -124,18 +116,6 @@ variable "networkd_wait_online_enabled" {
   default     = false
 }
 
-variable "mail_relay" {
-  description = "The guest mail relay uses this username, host, port, from address, and password_version. A null value omits the mail relay resource."
-  type = object({
-    username         = string
-    host             = string
-    port             = number
-    from             = string
-    password_version = number
-  })
-  default = null
-}
-
 variable "local_recipient" {
   description = "Email address that sets LOCAL_RECIPIENT in /etc/send-email/mail.env."
   type        = string
@@ -216,8 +196,6 @@ locals {
       mode    = "0644"
     }
   }
-
-  mail_relays = { for relay in var.mail_relay[*] : "smtp2go" => relay }
 
   scripts_dir           = "/opt/scripts"
   scripts_update_script = "/usr/local/sbin/scripts-update.sh"
@@ -643,43 +621,6 @@ resource "pveguest_systemd_unit" "package_updater_timer" {
   depends_on = [pveguest_file.package_updater]
 }
 
-ephemeral "random_password" "smtp" {
-  length  = 32
-  special = false
-}
-
-resource "smtp2go_user" "smtp" {
-  for_each = local.mail_relays
-
-  username            = each.value.username
-  password_wo         = ephemeral.random_password.smtp.result
-  password_wo_version = each.value.password_version
-}
-
-resource "pveguest_file" "msmtprc" {
-  for_each = local.mail_relays
-
-  node = var.node
-  vmid = var.vmid
-  kind = var.kind
-
-  path = "/etc/msmtprc"
-  mode = "0600"
-  content_wo = templatefile("${path.module}/files/msmtprc.tftpl", {
-    host     = each.value.host
-    port     = each.value.port
-    from     = each.value.from
-    username = each.value.username
-    password = ephemeral.random_password.smtp.result
-  })
-  content_wo_version = each.value.password_version
-
-  depends_on = [
-    pveguest_apt_packages.base,
-    smtp2go_user.smtp,
-  ]
-}
-
 resource "pveguest_file" "mail_env" {
   node = var.node
   vmid = var.vmid
@@ -727,8 +668,6 @@ resource "pveguest_file" "revision" {
     pveguest_link.localtime,
     pveguest_file.package_updater,
     pveguest_systemd_unit.package_updater_timer,
-    smtp2go_user.smtp,
-    pveguest_file.msmtprc,
     pveguest_file.mail_env,
   ]
 }
