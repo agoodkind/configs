@@ -10,7 +10,7 @@ locals {
   prometheus_operator_release_name     = "prometheus-operator"
   prometheus_operator_chart_repository = "oci://ghcr.io/prometheus-community/charts"
   prometheus_operator_chart_name       = "kube-prometheus-stack"
-  prometheus_operator_chart_version    = "96.14.1"
+  prometheus_operator_chart_version    = "97.3.1"
   prometheus_operator_helm_timeout     = 600
 }
 
