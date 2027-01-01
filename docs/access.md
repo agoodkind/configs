@@ -5,8 +5,7 @@ Use SSH to connect to routed hosts.
 ## Connect directly
 
 Use the fully qualified domain name when private DNS resolves it. Otherwise,
-look up the host's IPv6 address in its
-[native feature configuration](../../../opentofu/modules).
+look up the host's IPv6 address in [host inventory](../opentofu/hosts/).
 Both paths connect directly.
 
 ```bash
@@ -46,8 +45,8 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@<host>
 
 ## SSH from automation
 
-Quote a remote command in single quotes so the local shell passes it
-verbatim:
+Wrap a remote command in single quotes to pass it verbatim through the local
+shell:
 
 ```bash
 ssh host 'somecommand --flag=value[index]'
