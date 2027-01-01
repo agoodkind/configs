@@ -1,12 +1,6 @@
-# This file defines maintenance inspection mode and script template path that Terrakube execution templates embed.
+# This file defines reviewed Terrakube templates that stay available until hook-free default templates finish applying.
 
 locals {
-  maintenance_mode     = "enforce"
-  maintenance_template = "${path.module}/files/maintenance.sh.tftpl"
-}
-
-locals {
-  reviewed_mode = "report"
   reviewed_templates = {
     plan = {
       name        = "reviewed-plan-only"
@@ -28,7 +22,7 @@ resource "terrakube_organization_template" "reviewed" {
   name            = each.value.name
   description     = each.value.description
   version         = "1.0.0"
-  content         = templatefile(each.value.template, { maintenance_script = local.reviewed_script })
+  content         = file(each.value.template)
 
   depends_on = [terrakube_team.admin]
 }

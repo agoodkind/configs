@@ -22,29 +22,7 @@ module "sso_contracts" {
   source = "../../modules/contracts/sso-oidc"
 }
 
-module "maintenance" {
-  source = "../../modules/contracts/maintenance"
-}
-
 locals {
-  maintenance_roles  = module.maintenance.protected_workspaces
-  maintenance_guests = module.maintenance.protected_guests
-
-  maintenance_policy = base64encode(jsonencode({
-    workspaces = local.maintenance_roles
-    guests     = local.maintenance_guests
-  }))
-
-  maintenance_script = templatefile(local.maintenance_template, {
-    mode   = local.maintenance_mode
-    policy = local.maintenance_policy
-  })
-
-  reviewed_script = templatefile(local.maintenance_template, {
-    mode   = local.reviewed_mode
-    policy = local.maintenance_policy
-  })
-
   reviewed_template_ids = {
     for key, template in terrakube_organization_template.reviewed : key => template.id
   }
