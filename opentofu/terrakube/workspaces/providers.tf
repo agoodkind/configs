@@ -3,7 +3,7 @@
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    terrakube = { source = "azbuilder/terrakube", version = ">= 0.35.1" }
+    terrakube = { source = "azbuilder/terrakube", version = ">= 0.36.0" }
     vault     = { source = "hashicorp/vault", version = ">= 5.14.0" }
   }
 }
