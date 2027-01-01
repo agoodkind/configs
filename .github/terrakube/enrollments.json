@@ -317,6 +317,7 @@
           "enabled": true,
           "shared_inputs": [],
           "depends_on": [
+            "shared-apt",
             "shared-cloudflare-tokens"
           ]
         },

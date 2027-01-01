@@ -1,8 +1,11 @@
-# This workspace tracks both Codex cache buckets and manages upload cleanup only for test builds.
+# This workspace manages Codex cache buckets and serves APT packages at apt.goodkind.io.
 
 locals {
   codex_sccache_bucket_name        = "codex-sccache"
   goodkind_apt_bucket_name         = "goodkind-apt"
+  goodkind_apt_domain              = "apt.goodkind.io"
+  goodkind_apt_domain_enabled      = true
+  goodkind_apt_min_tls             = "1.2"
   multipart_abort_rule_id          = "abort-incomplete-multipart-uploads"
   multipart_abort_rule_enabled     = true
   multipart_abort_condition_prefix = ""
@@ -18,6 +21,15 @@ resource "cloudflare_r2_bucket" "codex_sccache" {
 resource "cloudflare_r2_bucket" "goodkind_apt" {
   account_id = local.cloudflare_account_id
   name       = local.goodkind_apt_bucket_name
+}
+
+resource "cloudflare_r2_custom_domain" "goodkind_apt" {
+  account_id  = local.cloudflare_account_id
+  bucket_name = cloudflare_r2_bucket.goodkind_apt.name
+  domain      = local.goodkind_apt_domain
+  enabled     = local.goodkind_apt_domain_enabled
+  min_tls     = local.goodkind_apt_min_tls
+  zone_id     = local.goodkind_io_zone_id
 }
 
 resource "cloudflare_r2_bucket_lifecycle" "goodkind_apt" {

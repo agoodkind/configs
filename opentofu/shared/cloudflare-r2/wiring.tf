@@ -15,6 +15,7 @@ module "secrets_contracts" {
 
 locals {
   cloudflare_account_id   = module.contracts.cloudflare_account_id
+  goodkind_io_zone_id     = module.contracts.cloudflare_zones.goodkind_io.id
   secrets_kv_mount        = module.secrets_contracts.kv_mount
   vault_role_id           = trimspace(var.vault_role_id)
   vault_secret_id         = trimspace(var.vault_secret_id)
