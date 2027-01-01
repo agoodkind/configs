@@ -30,9 +30,10 @@ resource "linux_file" "vm_network" {
 
 locals {
   optional_interfaces = {
-    tack-k3s-4 = true
-    tack-k3s-5 = true
-    tack-k3s-6 = true
+    tack-k3s-4    = true
+    tack-k3s-5    = true
+    tack-k3s-6    = true
+    storage-k3s-1 = true
   }
   default_optional = null
 }
