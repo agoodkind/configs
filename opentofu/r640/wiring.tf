@@ -173,16 +173,18 @@ module "base" {
   kind = each.value.kind
   name = each.key
 
-  public_keys                  = local.guest_public_keys
-  authorized_key_lines         = local.guest_authorized_key_lines
-  restricted_key_lines         = local.guest_restricted_key_lines
-  ssh_ca_public_key            = module.sso_ssh.gateway_ssh_ca_public_key
-  networkd_wait_online_enabled = local.guest_networkd_wait_online_enabled
-  timezone                     = local.guest_timezone
-  login_dir                    = local.shared_vars.login_dir
-  local_recipient              = local.mail_local_recipient
-  revision                     = local.shared_vars.guest_prep_revision
-  revision_file                = local.shared_vars.guest_prep_revision_file
+  public_keys          = local.guest_public_keys
+  authorized_key_lines = local.guest_authorized_key_lines
+  restricted_key_lines = local.guest_restricted_key_lines
+  ssh_ca_public_key    = module.sso_ssh.gateway_ssh_ca_public_key
+  networkd_wait_online_enabled = one([
+    for name in keys(local.inventory.lxc) : local.guest_networkd_wait_online_enabled if name == each.key
+  ])
+  timezone        = local.guest_timezone
+  login_dir       = local.shared_vars.login_dir
+  local_recipient = local.mail_local_recipient
+  revision        = local.shared_vars.guest_prep_revision
+  revision_file   = local.shared_vars.guest_prep_revision_file
 
   scripts_updater_activation_run           = local.scripts_updater_activation_run
   scripts_updater_randomized_delay_seconds = local.scripts_updater_randomized_delay_seconds
