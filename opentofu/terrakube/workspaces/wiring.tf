@@ -54,6 +54,48 @@ locals {
     name => workspace.id
   }
 
+  policy_set_ids = {
+    (local.policy_common_guardrails_key)    = terrakube_policy_set.common_guardrails.id
+    (local.policy_critical_graph_key)       = terrakube_policy_set.protected_critical_graph.id
+    (local.policy_additive_credentials_key) = terrakube_policy_set.protected_additive_credentials.id
+  }
+
+  policy_set_parameters = merge(
+    {
+      for param_id, entry in local.policy_parameter_inputs :
+      param_id => {
+        policy_set_id = lookup(local.policy_set_ids, entry.bundle_key, local.lookup_default)
+        key           = entry.key
+        value         = jsonencode(entry.value)
+        description   = entry.description
+      }
+      if entry.encode_json
+    },
+    {
+      for param_id, entry in local.policy_parameter_inputs :
+      param_id => {
+        policy_set_id = lookup(local.policy_set_ids, entry.bundle_key, local.lookup_default)
+        key           = entry.key
+        value         = entry.value
+        description   = entry.description
+      }
+      if !entry.encode_json
+    },
+  )
+
+  workspace_policy_attachments = {
+    for name, workspace in local.workspaces :
+    name => {
+      policy_set_id = lookup(
+        local.policy_set_ids,
+        lookup(workspace, local.policy_bundle_key, local.policy_bundle_default),
+        local.lookup_default,
+      )
+      workspace_id = lookup(local.workspace_ids, name, local.lookup_default)
+    }
+    if lookup(workspace, local.policy_bundle_key, local.policy_bundle_default) != local.policy_bundle_default
+  }
+
   workspace_state_keys = {
     for name, id in local.workspace_ids :
     name => format(local.state_key_format, terrakube_organization.goodkind_io.id, id)

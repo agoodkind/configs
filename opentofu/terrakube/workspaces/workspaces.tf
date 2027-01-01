@@ -6,26 +6,32 @@ locals {
   tofu_version           = "1.13.14"
   secrets_access_key     = "secrets_access"
   secrets_access_default = false
+  policy_bundle_key      = "policy_bundle"
+  policy_bundle_default  = ""
   env_variable_category  = "ENV"
 
   workspaces = {
     kubernetes-infra-collingwood = {
-      folder      = "/opentofu/kubernetes/infra/collingwood"
-      description = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
+      folder        = "/opentofu/kubernetes/infra/collingwood"
+      policy_bundle = "critical_graph"
+      description   = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
     }
     proxmox-access-vp6670 = {
       folder         = "/opentofu/proxmox/access/vp6670"
       token_version  = 1
       secrets_access = true
+      policy_bundle  = "critical_graph"
       description    = "Proxmox automation user, resource pools, and scoped API tokens on vp6670"
     }
     secrets-config = {
-      folder      = "/opentofu/secrets/config"
-      description = "OpenBao KV v2 mount, Dex OIDC login, AppRole auth, and per-workspace RBAC policies"
+      folder        = "/opentofu/secrets/config"
+      policy_bundle = "additive_credentials"
+      description   = "OpenBao KV v2 mount, Dex OIDC login, AppRole auth, and per-workspace RBAC policies"
     }
     secrets-service = {
-      folder      = "/opentofu/secrets/service"
-      description = "OpenBao secrets server, Raft storage, static auto-unseal, and Cloudflare Tunnel on Collingwood control-plane K3s"
+      folder        = "/opentofu/secrets/service"
+      policy_bundle = "critical_graph"
+      description   = "OpenBao secrets server, Raft storage, static auto-unseal, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
     secrets-workspaces = {
       folder         = "/opentofu/secrets/workspaces"
@@ -43,21 +49,25 @@ locals {
       folder         = "/opentofu/terrakube/service"
       token_version  = 1
       secrets_access = true
+      policy_bundle  = "critical_graph"
       description    = "Terrakube service, PostgreSQL, Dex, OpenLDAP, nginx proxy, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
     terrakube-workspaces = {
-      folder      = "/opentofu/terrakube/workspaces"
-      description = "Terrakube organization, templates, workspaces, and OpenBao AppRole environment variables"
+      folder        = "/opentofu/terrakube/workspaces"
+      policy_bundle = "additive_credentials"
+      description   = "Terrakube organization, templates, workspaces, and OpenBao AppRole environment variables"
     }
     vp6670 = {
       folder         = "/opentofu/vp6670"
       token_version  = 1
       secrets_access = true
+      policy_bundle  = "critical_graph"
       description    = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
     }
     vp6670-infra = {
-      folder      = "/opentofu/vp6670-infra"
-      description = "Collingwood infrastructure K3s virtual machines on vp6670"
+      folder        = "/opentofu/vp6670-infra"
+      policy_bundle = "critical_graph"
+      description   = "Collingwood infrastructure K3s virtual machines on vp6670"
     }
   }
 }
