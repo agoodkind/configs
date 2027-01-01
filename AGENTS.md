@@ -2,8 +2,7 @@
 
 Implement deployments through OpenTofu using the existing shared providers and primitives. When a capability is missing, implement it at the appropriate generic boundary.
 
-Read
-[docs/README.md](docs/README.md) for area pages and operator runbooks.
+Read operator runbooks under [docs/](docs/).
 
 Keep secret values out of chat, logs, and committed files.
 
@@ -16,9 +15,32 @@ Keep secret values out of chat, logs, and committed files.
   or dummy logs.
 - Keep types tight and reuse existing types that already own the data.
 - Preserve unrelated user changes, and do not revert work you did not make.
+- Treat IPv6 connectivity as P0, prefer `[::1]` and `[::]` over IPv4 literals in configuration files and bindings, and test IPv6 connectivity before IPv4.
 - Verify with the real project gates when the change warrants it, and state what
   ran and what did not.
 - Report what changed, what was verified, and what residual risk remains.
+
+### Local validation
+
+Install OpenTofu, TFLint, and Go before running these checks from the repository root. These commands validate configuration without accessing OpenBao, R2 state, or host infrastructure.
+
+1. Check OpenTofu formatting:
+
+   ```bash
+   tofu fmt -check -recursive opentofu
+   ```
+
+2. Run TFLint across all OpenTofu directories:
+
+   ```bash
+   TFLINT_CONFIG_FILE="$PWD/.tflint.hcl" tflint --chdir=opentofu --recursive
+   ```
+
+3. Validate all runnable OpenTofu workspaces (`tofu-workflows` downloads the latest `pveguest` provider release into a temporary local mirror, initializes each workspace without a backend, and runs `tofu validate`):
+
+   ```bash
+   go run github.com/agoodkind/tofu-workflows/cmd/tofu-workflows@main workspace validate --directory opentofu --provider-mirror registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest
+   ```
 
 ## Configuration rules
 
@@ -510,7 +532,7 @@ Keep secret values out of chat, logs, and committed files.
       }
       ```
 
-    - **Good** Check `opentofu/shared/cloudflare-waf` for the new hostname and add a scoped path skip rule when automated clients, webhooks, or service-to-service OIDC requests call it.
+    - **Good** Check `opentofu/shared/cloudflare-waf` for the new hostname and add a scoped path skip rule when automated clients, webhooks, or service-to-service OIDC requests target that hostname.
 
       ```hcl
       locals {

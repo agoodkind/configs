@@ -1,10 +1,10 @@
 # Manage OpenBao secrets
 
-Terrakube workspaces read and write runtime secrets through OpenBao running in namespace `secrets` on the [kubernetes/infra/collingwood](../../../opentofu/kubernetes/infra/collingwood) cluster. Workspaces connect over the cluster internal address `http://secrets.secrets.svc.cluster.local:8200`, and operators sign in over HTTPS at `https://secrets.infra.goodkind.io`.
+Terrakube workspaces read and write runtime secrets through OpenBao running in namespace `secrets` on the [kubernetes/infra/collingwood](../opentofu/kubernetes/infra/collingwood) cluster. Workspaces connect over the cluster internal address `http://secrets.secrets.svc.cluster.local:8200`, and operators sign in over HTTPS at `https://secrets.infra.goodkind.io`.
 
 Routine workspaces authenticate with scoped AppRole credentials. Foundational workspaces that provision the cluster, deploy OpenBao, or distribute workspace variables read bootstrap credentials directly from sensitive Terrakube environment variables to avoid a circular dependency during disaster recovery.
 
-The table below compares the two workspace authentication modes in [workspaces.tf](../../../opentofu/terrakube/workspaces/workspaces.tf).
+The table below compares the two workspace authentication modes in [workspaces.tf](../opentofu/terrakube/workspaces/workspaces.tf).
 
 Workspace authentication modes:
 
@@ -30,9 +30,9 @@ Onboard a routine workspace in three ordered pull requests so each apply reads o
        - shared-cloudflare-tokens # Writes Cloudflare service API token minted for example-service.
    ```
 
-2. Open and merge the pull request. Applying [secrets/config](../../../opentofu/secrets/config) creates the HCL policy, AppRole role, and AppRole credentials under `secret/terrakube_workspaces/<workspace>`.
-3. Set `secrets_access = true` and `token_version = 1` for that workspace in `workspaces.tf`, then open and merge the second pull request. Applying `terrakube-workspaces` writes `VAULT_ADDR`, `TF_VAR_vault_role_id`, and `TF_VAR_vault_secret_id` to the Terrakube workspace.
-4. Configure the `hashicorp/vault` provider with `skip_child_token = true`, declare ephemeral `vault_role_id` and `vault_secret_id` variables, and read secrets with `ephemeral "vault_kv_secret_v2"` in the third pull request. Setting `skip_child_token = true` prevents the provider from calling `POST /v1/auth/token/create`, which least-privilege AppRole policies deny.
+2. Open and merge the pull request. A Terrakube apply of [secrets/config](../opentofu/secrets/config) creates the HCL policy, AppRole role, and AppRole credentials under `secret/terrakube_workspaces/<workspace>`.
+3. Set `secrets_access = true` and `token_version = 1` for that workspace in `workspaces.tf`, then open and merge the second pull request. A Terrakube apply of `terrakube-workspaces` writes `VAULT_ADDR`, `TF_VAR_vault_role_id`, and `TF_VAR_vault_secret_id` to the Terrakube workspace.
+4. Configure the `hashicorp/vault` provider with `skip_child_token = true`, declare ephemeral `vault_role_id` and `vault_secret_id` variables, and read secrets with `ephemeral "vault_kv_secret_v2"` in the third pull request. That `skip_child_token = true` setting prevents the provider from calling `POST /v1/auth/token/create`, which least-privilege AppRole policies deny.
 
 ## Sign in as an operator
 
@@ -48,7 +48,7 @@ OpenBao authenticates human operators through Dex OIDC behind Cloudflare Zero Tr
 
 ## Verify and restore Raft snapshots
 
-A Kubernetes CronJob in [secrets/service](../../../opentofu/secrets/service) uploads encrypted OpenBao Raft snapshots to `s3://tofu-state/openbao-snapshots/` on Cloudflare R2.
+A Kubernetes CronJob in [secrets/service](../opentofu/secrets/service) uploads encrypted OpenBao Raft snapshots to `s3://tofu-state/openbao-snapshots/` on Cloudflare R2.
 
 1. Inspect recent snapshot job runs in namespace `secrets`:
 
