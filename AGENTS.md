@@ -224,7 +224,7 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
      }
      ```
 
-7. Validate Configs changes with lint, OpenTofu validation, and a plan for each affected workspace, and keep automated tests out of Configs.
+7. Validate OpenTofu changes with lint, OpenTofu validation, and a plan for each affected workspace, and keep automated OpenTofu tests out of Configs (generic Rego policy tests under `policies/` follow Rule 18).
 
    - **Bad** Add a Configs test that searches for `8192`, skip planning, and edit a lint baseline to hide a finding.
 
@@ -539,6 +539,30 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
         service_api_expression = "(http.host eq \"api.example.com\" and starts_with(http.request.uri.path, \"/v1/\"))"
       }
       ```
+
+18. Keep OPA Rego policies and Rego unit tests under `policies/` provider-agnostic and free of real hostnames, site names, workspace names, VM IDs, bucket names, or repository URLs. Inject concrete provider rules, safe-update attributes, protected resource values, and runbook links through `terrakube_policy_set_parameter` wiring, and write Rego tests only with fictional generic resources such as `example_vm` or `example_policy`.
+
+    - **Bad** Hardcode a real host, bucket, or provider resource inside a Rego bundle or `*_test.rego` fixture.
+
+      ```rego
+      test_prod_host_pauses if {
+        plan := {"resource_changes": [{"address": "proxmox_virtual_environment_vm.host_a_129"}]}
+      }
+      ```
+
+    - **Good** Read provider rules from `data.terrakube.inputs` and test pure policy behavior with fictional `example_*` resources.
+
+      ```rego
+      test_critical_node_pauses if {
+        plan := {"resource_changes": [{"address": "module.compute[\"node-1\"].example_vm.node"}]}
+      }
+      ```
+
+19. When a Terrakube plan or apply pauses in `waitingApproval` under an OPA policy, never override the pause, weaken `output "maintenance_critical_resources"`, or add a `terrakube_policy_exemption` without the operator's explicit authorization. Inspect the flagged resource, dependency root, and maintenance class, read [docs/maintenance.md](docs/maintenance.md), verify that every command and target in the matching procedure is accurate for the current change and live cluster state, and work with the operator to execute those verified steps before approving the run.
+
+    - **Bad** Click Approve on a paused `soft_mandatory` apply or add a policy exemption automatically so a deployment finishes without operator coordination.
+
+    - **Good** Report the paused resource and maintenance class, verify the drain, approval, health-check, and resume steps from [docs/maintenance.md](docs/maintenance.md) against current state, and coordinate with the operator to complete maintenance safely.
 
 ## Workspace scope
 

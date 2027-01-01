@@ -64,3 +64,39 @@ jobs:
             registry.tf.infra.goodkind.io/goodkind/linux=agoodkind/terraform-provider-linux
             registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest
             registry.tf.infra.goodkind.io/goodkind/smtp2go=agoodkind/terraform-provider-smtp2go
+
+  policy-lint:
+    name: Policy lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: open-policy-agent/setup-regal@v2.0.0
+        with:
+          version: v0.45.0
+      - name: Lint Rego policies with Regal
+        run: regal lint -c policies/.regal/config.yaml policies
+
+  policy-test:
+    name: Policy test (${{ matrix.bundle }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle:
+          - lib
+          - bundles/common/guardrails
+          - bundles/protected/critical_graph
+          - bundles/protected/additive_credentials
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: v1.23.3
+      - name: Check Rego formatting
+        run: opa fmt --list --fail policies/${{ matrix.bundle }}
+      - name: Run OPA unit tests
+        run: opa test policies/lib policies/${{ matrix.bundle }} -v
