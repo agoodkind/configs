@@ -107,12 +107,22 @@ resource "proxmox_virtual_environment_vm" "server" {
   }
 }
 
+locals {
+  optional_interfaces = {
+    tack-k3s-1 = true
+    tack-k3s-2 = true
+    tack-k3s-3 = true
+  }
+  default_optional = null
+}
+
 resource "pveguest_network_interface" "vm_eth0" {
   for_each    = local.guests
   node        = local.host.name
   vmid        = each.value.vmid
   kind        = each.value.kind
   backend     = "netplan"
+  optional    = lookup(local.optional_interfaces, each.key, local.default_optional)
   name        = "eth0"
   mac         = each.value.mac
   phase       = "active"
@@ -132,6 +142,6 @@ resource "pveguest_systemd_unit" "networkd_wait_online" {
   name       = "systemd-networkd-wait-online.service"
   enabled    = false
   active     = false
-  masked     = true
-  depends_on = [proxmox_virtual_environment_vm.server]
+  masked     = !contains(keys(local.optional_interfaces), each.key)
+  depends_on = [pveguest_network_interface.vm_eth0]
 }
