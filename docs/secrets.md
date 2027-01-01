@@ -46,6 +46,17 @@ OpenBao authenticates human operators through Dex OIDC behind Cloudflare Zero Tr
    bao login -method=oidc role=admin
    ```
 
+## Retire duplicate OpenBao secrets
+
+Use this procedure only for copies that OpenTofu no longer manages. A soft delete hides one version from normal reads and preserves its data for recovery.
+
+1. Check workspace configuration and live policies for the old path. Verify audit coverage before comparing values. Record the request IDs of comparison reads to distinguish them from client activity.
+2. Compare both complete data objects in memory without printing secret values. Record the old path and version in the change request. Stop if the values differ or a client still uses the old path.
+3. After approval, run `bao kv metadata get -mount=secret OLD_PATH` for each old key. Stop if the current version differs from the approved version. Repeat the data comparison before each deletion.
+4. Run `bao kv delete -mount=secret -versions=VERSION OLD_PATH` with the approved version number and path relative to the mount.
+5. Confirm that the old version has a deletion timestamp and the replacement still serves the expected data. Check the affected service before continuing.
+6. If a client fails, stop and run `bao kv undelete -mount=secret -versions=VERSION OLD_PATH` for the affected version. Verify that the client can read it again.
+
 ## Verify and restore Raft snapshots
 
 A Kubernetes CronJob in [secrets/service](../opentofu/secrets/service) uploads encrypted OpenBao Raft snapshots to `s3://tofu-state/openbao-snapshots/` on Cloudflare R2.
@@ -82,8 +93,8 @@ A Kubernetes CronJob in [secrets/service](../opentofu/secrets/service) uploads e
    local audit file. After rotation, verify that new events appear in the
    current file. Restrict access to both copies because records include request
    paths and caller information.
-4. Before retiring a prefix, review seven continuous days of events across all
-   replicas, including rotated files. Match the exact prefix and its descendants
+4. Before retiring a prefix, review events across all replicas for the approved
+   observation period, including rotated files. Match the exact prefix and its descendants
    under both `secret/data/` and `secret/metadata/`. Check reads and lists,
    including denied attempts. Count each request ID once across both copies.
 5. Investigate any matching client before retiring the prefix. If neither
