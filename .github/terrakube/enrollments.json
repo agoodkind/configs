@@ -316,7 +316,9 @@
           "workspace_id": "14a8e324-fe97-489d-bbee-00b820bb2446",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": []
+          "depends_on": [
+            "shared-cloudflare-tokens"
+          ]
         },
         {
           "name": "shared-cloudflare-tokens",
@@ -324,9 +326,7 @@
           "workspace_id": "d5edb3d7-db77-4dc5-b6e2-f05da26024d7",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": [
-            "shared-cloudflare-r2"
-          ]
+          "depends_on": []
         },
         {
           "name": "shared-cloudflare-waf",

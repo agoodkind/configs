@@ -36,20 +36,22 @@ locals {
     }
   }
 
-  secrets_kv_mount                      = module.secrets_contracts.kv_mount
-  vault_role_id                         = trimspace(var.vault_role_id)
-  vault_secret_id                       = trimspace(var.vault_secret_id)
-  cloudflare_account_token_minter       = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_account_token_minter.data.value))
-  tunnel_write_permission_name_encoded  = urlencode(local.tunnel_write_permission_name)
-  tunnel_read_permission_name_encoded   = urlencode(local.tunnel_read_permission_name)
-  dns_write_permission_name_encoded     = urlencode(local.dns_write_permission_name)
-  dns_read_permission_name_encoded      = urlencode(local.dns_read_permission_name)
-  ssl_write_permission_name_encoded     = urlencode(local.ssl_write_permission_name)
-  ssl_read_permission_name_encoded      = urlencode(local.ssl_read_permission_name)
-  r2_item_write_permission_name_encoded = urlencode(local.r2_item_write_permission_name)
-  r2_item_read_permission_name_encoded  = urlencode(local.r2_item_read_permission_name)
-  waf_read_permission_name_encoded      = urlencode(local.waf_read_permission_name)
-  waf_write_permission_name_encoded     = urlencode(local.waf_write_permission_name)
+  secrets_kv_mount                         = module.secrets_contracts.kv_mount
+  vault_role_id                            = trimspace(var.vault_role_id)
+  vault_secret_id                          = trimspace(var.vault_secret_id)
+  cloudflare_account_token_minter          = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflare_account_token_minter.data.value))
+  tunnel_write_permission_name_encoded     = urlencode(local.tunnel_write_permission_name)
+  tunnel_read_permission_name_encoded      = urlencode(local.tunnel_read_permission_name)
+  dns_write_permission_name_encoded        = urlencode(local.dns_write_permission_name)
+  dns_read_permission_name_encoded         = urlencode(local.dns_read_permission_name)
+  ssl_write_permission_name_encoded        = urlencode(local.ssl_write_permission_name)
+  ssl_read_permission_name_encoded         = urlencode(local.ssl_read_permission_name)
+  r2_item_write_permission_name_encoded    = urlencode(local.r2_item_write_permission_name)
+  r2_item_read_permission_name_encoded     = urlencode(local.r2_item_read_permission_name)
+  r2_storage_write_permission_name_encoded = urlencode(local.r2_storage_write_permission_name)
+  r2_storage_read_permission_name_encoded  = urlencode(local.r2_storage_read_permission_name)
+  waf_read_permission_name_encoded         = urlencode(local.waf_read_permission_name)
+  waf_write_permission_name_encoded        = urlencode(local.waf_write_permission_name)
 
   waf_permission_groups = [
     { id = one(data.cloudflare_account_api_token_permission_groups_list.waf_read.result).id },
@@ -99,6 +101,11 @@ locals {
     { id = one(data.cloudflare_account_api_token_permission_groups_list.r2_item_read.result).id },
   ]
 
+  r2_storage_permission_groups = [
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.r2_storage_write.result).id },
+    { id = one(data.cloudflare_account_api_token_permission_groups_list.r2_storage_read.result).id },
+  ]
+
   account_policy_resources = jsonencode({
     (format(local.account_resource_scope_format, module.contracts.cloudflare_account_id)) = local.resource_scope_wildcard
   })
@@ -118,6 +125,10 @@ locals {
   codex_test_sccache_credentials = jsonencode({
     access_key_id     = cloudflare_account_token.codex_test_sccache_r2.id
     secret_access_key = sha256(cloudflare_account_token.codex_test_sccache_r2.value)
+  })
+
+  cloudflare_r2_payload = jsonencode({
+    value = cloudflare_account_token.cloudflare_r2.value
   })
 
   service_token_payloads = {
