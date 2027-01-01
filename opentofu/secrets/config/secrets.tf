@@ -106,6 +106,9 @@ resource "vault_kubernetes_auth_backend_role" "snapshot" {
 resource "vault_policy" "workspace" {
   for_each = local.workspace_access
 
+  # Deny ordinary automation access to protected names before creating their policies.
+  depends_on = [vault_policy.workspace_manager, vault_policy.terrakube_deployments]
+
   name   = each.value.policy_name
   policy = lookup(local.workspace_policies, each.key, local.lookup_default)
 }

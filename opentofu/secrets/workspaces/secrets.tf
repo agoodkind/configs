@@ -1,6 +1,17 @@
 # This file defines OpenBao RBAC policies, AppRoles, secret IDs, and KV credential entries that secrets/workspaces manages for ordinary workspaces.
 
 locals {
+  # Keep current AppRoles available while OpenBao prepares credentials for new workspace names.
+  workspace_aliases = {
+    collingwood-r640-1-host     = "r640"
+    collingwood-r640-1-access   = "proxmox-access-r640"
+    collingwood-vp6670-1-guests = "vp6670-guests"
+    collingwood-xr11-1-host     = "xr11"
+    collingwood-xr11-1-access   = "proxmox-access-xr11"
+    suburban-p8z68-1-host       = "p8z68"
+    suburban-p8z68-1-access     = "proxmox-access-p8z68"
+  }
+
   approle_backend_path           = "approle"
   workspace_policy_template      = "files/workspace-policy.hcl.tftpl"
   access_root_relative           = "../.."

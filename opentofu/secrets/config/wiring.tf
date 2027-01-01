@@ -63,13 +63,21 @@ locals {
     entry.workspace => entry.prefix...
   }
 
-  workspace_access = {
+  workspace_manifests = {
     for config in values(local.access_configs) :
-    config.workspace => {
+    config.workspace => config
+  }
+
+  workspace_access = {
+    for workspace, config in merge(local.workspace_manifests, {
+      for alias, source in module.maintenance.protected_approle_aliases :
+      alias => lookup(local.workspace_manifests, source, local.lookup_default)
+    }) :
+    workspace => {
       read              = sort(distinct(config.read))
       write             = sort(distinct(concat(config.write, lookup(local.delegated_writes_by_workspace, config.workspace, local.empty_list))))
-      policy_name       = format(local.workspace_policy_prefix_format, config.workspace)
-      secret_id_version = lookup(local.secret_id_version_overrides, config.workspace, local.default_secret_id_version)
+      policy_name       = format(local.workspace_policy_prefix_format, workspace)
+      secret_id_version = lookup(local.secret_id_version_overrides, workspace, local.default_secret_id_version)
     }
   }
 
