@@ -1,0 +1,7 @@
+# This file configures Regal for runtime policy input data that Terrakube injects under data.terrakube.inputs.
+rules:
+  imports:
+    unresolved-reference:
+      except-paths:
+        - data.terrakube
+        - data.terrakube.inputs.*
