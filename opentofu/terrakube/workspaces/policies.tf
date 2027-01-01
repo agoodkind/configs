@@ -2,10 +2,8 @@
 
 locals {
   opa_version                        = "1.23.3"
-  policy_common_enforcement_level    = "advisory"
-  policy_common_shadow_level         = "hard_mandatory"
-  policy_protected_enforcement_level = "advisory"
-  policy_protected_shadow_level      = "soft_mandatory"
+  policy_common_enforcement_level    = "hard_mandatory"
+  policy_protected_enforcement_level = "soft_mandatory"
 
   policy_common_guardrails_key    = "common_guardrails"
   policy_common_guardrails_name   = "common-guardrails"
@@ -80,51 +78,48 @@ locals {
 }
 
 resource "terrakube_policy_set" "common_guardrails" {
-  organization_id          = terrakube_organization.goodkind_io.id
-  name                     = local.policy_common_guardrails_name
-  description              = local.policy_common_guardrails_desc
-  enforcement_level        = local.policy_common_enforcement_level
-  shadow_enforcement_level = local.policy_common_shadow_level
-  global                   = true
-  vcs_id                   = terrakube_vcs.github.id
-  repository               = local.repository_url
-  branch                   = local.repository_branch
-  folder                   = local.policy_common_guardrails_folder
-  opa_version              = local.opa_version
+  organization_id   = terrakube_organization.goodkind_io.id
+  name              = local.policy_common_guardrails_name
+  description       = local.policy_common_guardrails_desc
+  enforcement_level = local.policy_common_enforcement_level
+  global            = true
+  vcs_id            = terrakube_vcs.github.id
+  repository        = local.repository_url
+  branch            = local.repository_branch
+  folder            = local.policy_common_guardrails_folder
+  opa_version       = local.opa_version
 
   depends_on = [terrakube_team.admin, terrakube_team.infra_admins]
 }
 
 resource "terrakube_policy_set" "protected_critical_graph" {
-  organization_id          = terrakube_organization.goodkind_io.id
-  name                     = local.policy_critical_graph_name
-  description              = local.policy_critical_graph_desc
-  enforcement_level        = local.policy_protected_enforcement_level
-  shadow_enforcement_level = local.policy_protected_shadow_level
-  override_team            = module.sso_contracts.admin_group
-  global                   = false
-  vcs_id                   = terrakube_vcs.github.id
-  repository               = local.repository_url
-  branch                   = local.repository_branch
-  folder                   = local.policy_critical_graph_folder
-  opa_version              = local.opa_version
+  organization_id   = terrakube_organization.goodkind_io.id
+  name              = local.policy_critical_graph_name
+  description       = local.policy_critical_graph_desc
+  enforcement_level = local.policy_protected_enforcement_level
+  override_team     = module.sso_contracts.admin_group
+  global            = false
+  vcs_id            = terrakube_vcs.github.id
+  repository        = local.repository_url
+  branch            = local.repository_branch
+  folder            = local.policy_critical_graph_folder
+  opa_version       = local.opa_version
 
   depends_on = [terrakube_team.admin, terrakube_team.infra_admins]
 }
 
 resource "terrakube_policy_set" "protected_additive_credentials" {
-  organization_id          = terrakube_organization.goodkind_io.id
-  name                     = local.policy_additive_credentials_name
-  description              = local.policy_additive_credentials_desc
-  enforcement_level        = local.policy_protected_enforcement_level
-  shadow_enforcement_level = local.policy_protected_shadow_level
-  override_team            = module.sso_contracts.admin_group
-  global                   = false
-  vcs_id                   = terrakube_vcs.github.id
-  repository               = local.repository_url
-  branch                   = local.repository_branch
-  folder                   = local.policy_additive_credentials_folder
-  opa_version              = local.opa_version
+  organization_id   = terrakube_organization.goodkind_io.id
+  name              = local.policy_additive_credentials_name
+  description       = local.policy_additive_credentials_desc
+  enforcement_level = local.policy_protected_enforcement_level
+  override_team     = module.sso_contracts.admin_group
+  global            = false
+  vcs_id            = terrakube_vcs.github.id
+  repository        = local.repository_url
+  branch            = local.repository_branch
+  folder            = local.policy_additive_credentials_folder
+  opa_version       = local.opa_version
 
   depends_on = [terrakube_team.admin, terrakube_team.infra_admins]
 }

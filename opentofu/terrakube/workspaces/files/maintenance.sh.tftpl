@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# Terrakube checks saved plans for changes that could interrupt active jobs.
-set -euo pipefail
-/usr/local/bin/tofu show -json terraformLibrary.tfPlan | /usr/local/bin/tofu-workflows maintenance inspect "$workspaceName" '${policy}' '${mode}'
