@@ -103,7 +103,7 @@ locals {
       folder         = "/opentofu/shared/apt"
       token_version  = 2
       secrets_access = true
-      description    = "Cloudflare Pages project and DNS records for apt.goodkind.io"
+      description    = "Cloudflare Pages retirement for apt.goodkind.io"
     }
     shared-cloudflare-dns = {
       folder         = "/opentofu/shared/cloudflare-dns"
@@ -115,7 +115,7 @@ locals {
       folder         = "/opentofu/shared/cloudflare-r2"
       token_version  = 2
       secrets_access = true
-      description    = "Cloudflare R2 buckets and lifecycle policies"
+      description    = "Cloudflare R2 buckets, custom domains, and lifecycle policies"
     }
     shared-cloudflare-tokens = {
       folder         = "/opentofu/shared/cloudflare-tokens"
