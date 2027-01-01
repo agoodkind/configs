@@ -9,6 +9,10 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
+module "executor_placement" {
+  source = "../../modules/contracts/kubernetes/infra-executors"
+}
+
 module "cloudflared" {
   source = "../../modules/platform/cloudflared-k8s"
 
@@ -39,6 +43,10 @@ locals {
     (local.unseal_secret_key) = trimspace(var.secrets_unseal_key)
   }
 
+  audit_rotation_data = {
+    (local.audit_rotation_script) = file(format(local.audit_rotation_format, path.module, local.audit_rotation_script))
+  }
+
   secrets_helm_values = [
     trimspace(templatefile(format(local.template_path_format, path.module, local.secrets_values_template), {
       fullname_override       = local.secrets_fullname
@@ -49,8 +57,13 @@ locals {
       unseal_revision_key     = local.unseal_revision_key
       unseal_secret_revision  = tostring(local.unseal_secret_revision)
       storage_size            = local.storage_size
+      audit_storage_size      = local.audit_storage_size
+      audit_rotation_name     = local.audit_rotation_name
+      audit_rotation_revision = sha256(jsonencode(local.audit_rotation_data))
       local_storage_class     = local.local_storage_class
       raft_replicas           = local.raft_replicas
+      raft_join_address       = local.raft_join_address
+      executor_worker         = module.executor_placement.worker
       secrets_hostname        = local.secrets_hostname
       snapshot_schedule       = local.snapshot_schedule
       snapshot_s3_host        = local.snapshot_s3_host

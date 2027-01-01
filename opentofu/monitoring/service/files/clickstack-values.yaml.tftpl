@@ -6,12 +6,25 @@ global:
         otlp/hyperdx:
           protocols:
             grpc:
-              endpoint: "[::]:4317"
+              endpoint: "[::]:${grpc_tls_port}"
+              tls: &telemetry_tls
+                cert_file: /etc/telemetry/tls.crt
+                key_file: /etc/telemetry/tls.key
+                reload_interval: 5m
             http:
-              endpoint: "[::]:4318"
+              endpoint: "[::]:${http_tls_port}"
+              tls: *telemetry_tls
+      processors:
+        batch:
+          send_batch_size: 4096
+          send_batch_max_size: 8192
       exporters:
         prometheusremotewrite/local:
           endpoint: "${prometheus_remote_write_url}"
+          remote_write_queue:
+            num_consumers: 1
+            queue_size: 64
+          max_batch_request_parallelism: 1
           resource_to_telemetry_conversion:
             enabled: true
       service:
@@ -130,9 +143,39 @@ clickhouse:
 
 otel-collector:
   enabled: true
+  extraVolumes:
+    - name: custom-config
+      configMap:
+        name: clickstack-otel-custom-config
+    - name: telemetry-tls
+      secret:
+        secretName: ${tls_secret}
+  extraVolumeMounts:
+    - name: custom-config
+      mountPath: /etc/otelcol-contrib/custom
+      readOnly: true
+    - name: telemetry-tls
+      mountPath: /etc/telemetry
+      readOnly: true
+  ports:
+    otlp:
+      enabled: false
+    otlp-http:
+      enabled: false
+    otlp-grpc-tls:
+      enabled: true
+      containerPort: ${grpc_tls_port}
+      servicePort: ${grpc_tls_port}
+      protocol: TCP
+      appProtocol: grpc
+    otlp-http-tls:
+      enabled: true
+      containerPort: ${http_tls_port}
+      servicePort: ${http_tls_port}
+      protocol: TCP
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
+      cpu: 500m
       memory: 1Gi
+    limits:
+      memory: 2Gi

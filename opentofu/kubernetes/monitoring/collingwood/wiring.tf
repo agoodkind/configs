@@ -47,6 +47,32 @@ module "k3s" {
   oidc                 = local.k3s_oidc
 }
 
+module "cert_manager" {
+  source = "../../../modules/kubernetes/cert-manager"
+
+  depends_on = [kubernetes_config_map_v1.coredns_custom]
+}
+
+module "monitoring_contracts" {
+  source      = "../../../modules/contracts/monitoring"
+  root_domain = module.contracts.root_domain
+}
+
+module "certificate_issuer" {
+  source = "../../../modules/kubernetes/cert-manager/cloudflare-issuer"
+
+  namespace      = module.cert_manager.namespace
+  email          = module.contracts.cloudflare_owner_email
+  dns_names      = [module.monitoring_contracts.otel_hostname]
+  dns_token      = trimspace(ephemeral.vault_kv_secret_v2.acme_dns.data.value)
+  token_revision = local.acme_token_revision
+}
+
+locals {
+  acme_manifest   = jsondecode(file(format(local.acme_path_format, path.module, local.acme_manifest_file)))
+  acme_token_path = format(local.acme_path_format, local.acme_manifest.vault, local.acme_token_item)
+}
+
 module "otel_agent" {
   source = "../../../modules/kubernetes/otel-agent"
 

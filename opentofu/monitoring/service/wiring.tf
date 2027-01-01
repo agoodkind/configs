@@ -4,6 +4,22 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "monitoring" {
+  source      = "../../modules/contracts/monitoring"
+  root_domain = module.contracts.root_domain
+}
+
+module "telemetry_tls" {
+  source = "../../modules/contracts/telemetry-tls"
+}
+
+locals {
+  telemetry_hostname = module.monitoring.otel_hostname
+  grpc_tls_port      = module.telemetry_tls.grpc_port
+  http_tls_port      = module.telemetry_tls.http_port
+  syslog_tls_port    = module.telemetry_tls.syslog_port
+}
+
 module "site" {
   source      = "../../sites/collingwood"
   root_domain = module.contracts.root_domain

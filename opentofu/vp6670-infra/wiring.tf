@@ -87,6 +87,20 @@ module "base" {
   revision                     = module.contracts.shared_vars.guest_prep_revision
   revision_file                = module.contracts.shared_vars.guest_prep_revision_file
 
+  scripts_updater_activation_run           = local.base_updater_run
+  scripts_updater_randomized_delay_seconds = local.base_updater_delay
+
+  depends_on = [pveguest_network_interface.vm_eth0, module.vm]
+}
+
+module "guest_mail" {
+  source   = "../modules/guest-mail"
+  for_each = local.inventory.guests
+
+  node = local.host.name
+  vmid = each.value.vmid
+  kind = each.value.kind
+
   mail_relay = {
     username         = each.value.mail_username
     host             = module.contracts.shared_vars.smtp_host
@@ -95,10 +109,7 @@ module "base" {
     password_version = local.base_password_version
   }
 
-  scripts_updater_activation_run           = local.base_updater_run
-  scripts_updater_randomized_delay_seconds = local.base_updater_delay
-
-  depends_on = [pveguest_network_interface.vm_eth0, module.vm]
+  depends_on = [module.base]
 }
 
 locals {

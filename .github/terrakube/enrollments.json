@@ -25,6 +25,13 @@
     },
     {
       "type": "file",
+      "file": "cloudflare-acme.json",
+      "requires": [
+        "shared-cloudflare-tokens"
+      ]
+    },
+    {
+      "type": "file",
       "file": "cloudflare-token.json",
       "requires": [
         "shared-cloudflare-tokens"
@@ -62,7 +69,7 @@
           "vp6670-infra"
         ],
         "opentofu/hosts/collingwood/vp6670/guests": [
-          "vp6670",
+          "vp6670-guests",
           "proxmox-access-vp6670"
         ],
         "opentofu/hosts/collingwood/r640/guests": [
@@ -320,6 +327,14 @@
           "depends_on": []
         },
         {
+          "name": "shared-cloudflare-waf-silver-flare",
+          "root": "opentofu/shared/cloudflare-waf-silver-flare",
+          "workspace_id": "9fed2581-f92c-42d8-ac1c-b1871c240827",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "shared-cloudflare-zero-trust",
           "root": "opentofu/shared/cloudflare-zero-trust",
           "workspace_id": "252a0d38-c03c-49b5-ac2b-91a4a7a45f59",
@@ -383,6 +398,17 @@
           "depends_on": [
             "proxmox-access-vp6670",
             "secrets-config"
+          ]
+        },
+        {
+          "name": "vp6670-guests",
+          "root": "opentofu/vp6670-guests",
+          "workspace_id": "96b1f0d1-0a07-4363-801a-ef04376f10c5",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "vp6670",
+            "proxmox-access-vp6670"
           ]
         },
         {

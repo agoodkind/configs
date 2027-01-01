@@ -2,7 +2,7 @@
 
 Homelab infrastructure configuration managed with OpenTofu and Terrakube.
 
-Read [docs/README.md](docs/README.md) for area documentation and operator runbooks, and [AGENTS.md](AGENTS.md) for OpenTofu configuration rules and credential boundaries.
+Read operator runbooks under [docs/](docs/), and [AGENTS.md](AGENTS.md) for OpenTofu configuration rules and credential boundaries.
 
 ## Workspace layout
 

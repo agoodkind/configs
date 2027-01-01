@@ -15,8 +15,6 @@ locals {
   clickstack_frontend_url     = "https://logs.infra.goodkind.io"
   prometheus_remote_write_url = "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
   otel_tcp_lb_name            = "monitoring-otel-tcp-lb"
-  otlp_grpc_port              = 4317
-  otlp_http_port              = 4318
   otel_collector_pod_selector = {
     "app.kubernetes.io/name"     = "otel-collector"
     "app.kubernetes.io/instance" = "clickstack"
@@ -43,6 +41,9 @@ resource "helm_release" "clickstack" {
       mongodb_data_storage_size   = local.mongodb_data_storage_size
       mongodb_logs_storage_size   = local.mongodb_logs_storage_size
       prometheus_remote_write_url = local.prometheus_remote_write_url
+      tls_secret                  = local.telemetry_tls_secret
+      grpc_tls_port               = local.grpc_tls_port
+      http_tls_port               = local.http_tls_port
     }),
   ]
 
@@ -66,7 +67,7 @@ resource "helm_release" "clickstack" {
   ]
   set_wo_revision = local.clickstack_secret_revision
 
-  depends_on = [helm_release.prometheus]
+  depends_on = [helm_release.prometheus, kubernetes_manifest.telemetry_certificate]
 }
 
 resource "kubernetes_service_v1" "otel_tcp_lb" {
@@ -82,16 +83,16 @@ resource "kubernetes_service_v1" "otel_tcp_lb" {
     selector         = local.otel_collector_pod_selector
 
     port {
-      name        = "otlp-grpc"
-      port        = local.otlp_grpc_port
-      target_port = local.otlp_grpc_port
+      name        = "otlp-grpc-tls"
+      port        = local.grpc_tls_port
+      target_port = local.grpc_tls_port
       protocol    = "TCP"
     }
 
     port {
-      name        = "otlp-http"
-      port        = local.otlp_http_port
-      target_port = local.otlp_http_port
+      name        = "otlp-http-tls"
+      port        = local.http_tls_port
+      target_port = local.http_tls_port
       protocol    = "TCP"
     }
   }

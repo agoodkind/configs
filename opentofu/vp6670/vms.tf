@@ -1,44 +1,7 @@
-# This file defines cloud images, network snippets, and virtual machines that vp6670 provisions for cluster guests.
-
+# Proxmox reads host-managed image and boot files for workload VMs.
 locals {
-  empty_data_disks     = {}
-  vm_datastore_id      = "local-lvm"
-  vm_image_datastore   = "local"
-  vm_snippet_datastore = "local"
-  vm_snippet_dir       = "/var/lib/vz/snippets"
-  vm_snippet_id_format = "%s:snippets/%s"
-  vm_cloud_image       = null
-  vm_public_keys       = []
-  vm_packages          = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
-  vm_data_disks = [
-    {
-      vmid         = 124
-      interface    = "scsi1"
-      datastore_id = "local-lvm"
-      size_gib     = 100
-      serial       = "vm124-storage"
-      backup       = true
-      replicate    = false
-    },
-    {
-      vmid         = 127
-      interface    = "scsi1"
-      datastore_id = "local-lvm"
-      size_gib     = 100
-      serial       = "vm127-storage"
-      backup       = true
-      replicate    = false
-    },
-    {
-      vmid         = 128
-      interface    = "scsi1"
-      datastore_id = "local-lvm"
-      size_gib     = 100
-      serial       = "vm128-storage"
-      backup       = true
-      replicate    = false
-    },
-  ]
+  vm_snippet_dir = "/var/lib/vz/snippets"
+  vm_packages    = ["qemu-guest-agent", "curl", "iptables", "conntrack", "perl"]
 }
 
 resource "proxmox_download_file" "debian" {
@@ -59,31 +22,14 @@ resource "linux_file" "vm_network" {
   content        = each.value.netplan_yaml
 }
 
-resource "pveguest_network_interface" "vm_eth0" {
-  for_each    = local.inventory.qemu
-  node        = local.host.name
-  vmid        = each.value.vmid
-  kind        = each.value.kind
-  backend     = "netplan"
-  name        = "eth0"
-  mac         = each.value.mac
-  phase       = "active"
-  dhcp4       = false
-  slaac       = false
-  addresses   = [each.value.cidr]
-  gateway6    = each.value.ipv6_gateway
-  dns_servers = each.value.dns_servers
-  depends_on  = [module.vm]
-}
-
-resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each   = local.inventory.qemu
-  node       = local.host.name
-  vmid       = each.value.vmid
-  kind       = each.value.kind
-  name       = "systemd-networkd-wait-online.service"
-  enabled    = false
-  active     = false
-  masked     = true
-  depends_on = [module.vm]
+resource "linux_file" "cloud_init" {
+  for_each       = local.inventory.qemu
+  path           = "${local.vm_snippet_dir}/${each.key}-${each.value.vmid}-cloud-init.yaml"
+  mode           = "0644"
+  create_parents = true
+  content = templatefile("${path.module}/files/cloud-init.yaml.tftpl", {
+    name     = each.key
+    hostname = each.value.hostname
+    packages = local.vm_packages
+  })
 }

@@ -113,6 +113,18 @@ alertmanager:
             send_resolved: true
 
 additionalPrometheusRulesMap:
+  openbao-storage:
+    groups:
+      - name: OpenBaoStorage
+        rules:
+          - alert: OpenBaoNodeDiskPressure
+            expr: k8s_node_filesystem_usage_bytes{k8s_cluster_name="infra-collingwood"} / k8s_node_filesystem_capacity_bytes{k8s_cluster_name="infra-collingwood"} > 0.80
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: OpenBao node filesystem exceeds 80% usage
+              description: Check local audit rotation and Raft disk space on {{ $labels.k8s_node_name }}.
   tidb-log-backup:
     groups:
       - name: PiTR
