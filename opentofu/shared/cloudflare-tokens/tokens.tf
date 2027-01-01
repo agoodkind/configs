@@ -31,6 +31,10 @@ locals {
   codex_test_sccache_token_name    = "codex-test-sccache-r2"
   codex_test_sccache_secret_path   = "codex_test_sccache/r2-credentials"
   codex_test_sccache_key_version   = 1
+  goodkind_apt_bucket_name         = "goodkind-apt"
+  goodkind_apt_token_name          = "goodkind-apt-r2"
+  goodkind_apt_secret_path         = "goodkind_apt/r2-credentials"
+  goodkind_apt_key_version         = 1
   service_key_separator            = "_"
   token_name_separator             = "-"
   service_token_item_title         = "cloudflare-service-api-token"
@@ -169,4 +173,24 @@ resource "vault_kv_secret_v2" "cloudflare_r2" {
   name                 = local.cloudflare_r2_secret_path
   data_json_wo         = local.cloudflare_r2_payload
   data_json_wo_version = local.cloudflare_r2_key_version
+}
+
+resource "cloudflare_account_token" "goodkind_apt_r2" {
+  account_id = module.contracts.cloudflare_account_id
+  name       = local.goodkind_apt_token_name
+
+  policies = [
+    {
+      effect            = local.token_policy_effect
+      permission_groups = local.r2_item_permission_groups
+      resources         = local.goodkind_apt_bucket_policy_resources
+    },
+  ]
+}
+
+resource "vault_kv_secret_v2" "goodkind_apt_r2" {
+  mount                = local.secrets_kv_mount
+  name                 = local.goodkind_apt_secret_path
+  data_json_wo         = local.goodkind_apt_credentials
+  data_json_wo_version = local.goodkind_apt_key_version
 }

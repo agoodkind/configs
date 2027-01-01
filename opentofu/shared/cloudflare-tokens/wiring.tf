@@ -127,6 +127,15 @@ locals {
     secret_access_key = sha256(cloudflare_account_token.codex_test_sccache_r2.value)
   })
 
+  goodkind_apt_bucket_policy_resources = jsonencode({
+    (format(local.r2_bucket_resource_scope_format, module.contracts.cloudflare_account_id, local.goodkind_apt_bucket_name)) = local.resource_scope_wildcard
+  })
+
+  goodkind_apt_credentials = jsonencode({
+    access_key_id     = cloudflare_account_token.goodkind_apt_r2.id
+    secret_access_key = sha256(cloudflare_account_token.goodkind_apt_r2.value)
+  })
+
   cloudflare_r2_payload = jsonencode({
     value = cloudflare_account_token.cloudflare_r2.value
   })
