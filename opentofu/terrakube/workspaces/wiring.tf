@@ -94,8 +94,8 @@ locals {
   }
 
   workspace_approle_paths = {
-    for name in keys(local.secrets_enabled_workspaces) :
-    name => format(local.approle_secret_path_format, name)
+    for name, workspace in local.secrets_enabled_workspaces :
+    name => format(local.approle_secret_path_format, workspace.secrets_tier, name)
   }
 
   workspace_approle_role_ids = {

@@ -11,169 +11,169 @@ locals {
   workspaces = {
     idrac-proxy-service = {
       folder         = "/opentofu/idrac-proxy/service"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare Access JWT reverse proxy for Collingwood Dell iDRAC consoles"
     }
     kubernetes-monitoring-collingwood = {
       folder         = "/opentofu/kubernetes/monitoring/collingwood"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Collingwood dedicated IPv6-only observability K3s cluster for ClickStack, Grafana, and Prometheus"
     }
     kubernetes-storage-collingwood = {
       folder         = "/opentofu/kubernetes/storage/collingwood"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Collingwood dedicated storage K3s cluster for SeaweedFS"
     }
     kubernetes-storage-suburban = {
       folder         = "/opentofu/kubernetes/storage/suburban"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Suburban dedicated storage K3s cluster for SeaweedFS"
     }
     kubernetes-tack-prod-collingwood = {
       folder         = "/opentofu/kubernetes/tack-prod/collingwood"
-      token_version  = 3
+      token_version  = 4
       secrets_access = true
       description    = "Collingwood production Tack K3s cluster and namespace deployer credentials"
     }
     kubernetes-tack-qa-suburban = {
       folder         = "/opentofu/kubernetes/tack-qa/suburban"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Suburban QA Tack K3s cluster and namespace deployer credentials"
     }
     monitoring-service = {
       folder         = "/opentofu/monitoring/service"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Homelab observability workloads (ClickStack, Grafana, Prometheus, Alertmanager) on Collingwood monitoring K3s"
     }
     p8z68 = {
       folder         = "/opentofu/p8z68"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Proxmox host, networking, ACME, and guests on p8z68"
     }
     proxmox-access-p8z68 = {
       folder         = "/opentofu/proxmox/access/p8z68"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
     }
     proxmox-access-r640 = {
       folder         = "/opentofu/proxmox/access/r640"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Proxmox automation user, resource pools, and scoped API tokens on r640"
     }
     proxmox-access-xr11 = {
       folder         = "/opentofu/proxmox/access/xr11"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Proxmox automation user and scoped API tokens on xr11"
     }
     r640 = {
       folder         = "/opentofu/r640"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Proxmox host, networking, and base setup on r640"
     }
     seaweedfs-collingwood = {
       folder         = "/opentofu/seaweedfs/collingwood"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "SeaweedFS S3 storage services in Collingwood (vp6670 and r640)"
     }
     seaweedfs-suburban = {
       folder         = "/opentofu/seaweedfs/suburban"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "SeaweedFS S3 storage service in Suburban (p8z68)"
     }
     secrets-sso = {
       folder         = "/opentofu/secrets/sso"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "OpenBao Cloudflare Access OIDC login configuration"
     }
     shared-apt = {
       folder         = "/opentofu/shared/apt"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare Pages retirement for apt.goodkind.io"
     }
     shared-cloudflare-dns = {
       folder         = "/opentofu/shared/cloudflare-dns"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare DNS zones, records, and certificate packs"
     }
     shared-cloudflare-r2 = {
       folder         = "/opentofu/shared/cloudflare-r2"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare R2 buckets, custom domains, and lifecycle policies"
     }
     shared-cloudflare-tokens = {
       folder         = "/opentofu/shared/cloudflare-tokens"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Scoped Cloudflare service API tokens minted into service vaults"
     }
     shared-cloudflare-waf = {
       folder         = "/opentofu/shared/cloudflare-waf"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare WAF rulesets for goodkind.io"
     }
     shared-cloudflare-waf-silver-flare = {
       folder         = "/opentofu/shared/cloudflare-waf-silver-flare"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare firewall rules for the macOS runner broker on silver-flare.com"
     }
     shared-cloudflare-zero-trust = {
       folder         = "/opentofu/shared/cloudflare-zero-trust"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Cloudflare Tunnels, routes, and Zero Trust Access applications"
     }
     shared-google-workspace = {
       folder         = "/opentofu/shared/google-workspace"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Google Workspace Cloud Identity groups and memberships for infrastructure SSO"
     }
     shared-tailscale = {
       folder         = "/opentofu/shared/tailscale"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Tailscale access rules and router enrollment for Terrakube"
     }
     tack-prod = {
       folder         = "/opentofu/tack/prod"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Tack production K3s cluster and workloads on vp6670"
     }
     tack-qa = {
       folder         = "/opentofu/tack/qa"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Tack QA K3s workloads on p8z68"
     }
     vp6670-guests = {
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
       folder         = "/opentofu/vp6670-guests"
       description    = "Ordinary virtual machines and guest base setup on vp6670"
     }
     xr11 = {
       folder         = "/opentofu/xr11"
-      token_version  = 2
+      token_version  = 3
       secrets_access = true
       description    = "Proxmox host, networking, ACME, and base setup on xr11"
     }

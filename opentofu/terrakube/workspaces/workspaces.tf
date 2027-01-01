@@ -18,8 +18,9 @@ locals {
     }
     proxmox-access-vp6670 = {
       folder         = "/opentofu/proxmox/access/vp6670"
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
+      secrets_tier   = "protected"
       policy_bundle  = "critical_graph"
       description    = "Proxmox automation user, resource pools, and scoped API tokens on vp6670"
     }
@@ -30,8 +31,9 @@ locals {
     }
     secrets-protected = {
       folder         = "/opentofu/secrets/protected"
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
+      secrets_tier   = "control"
       policy_bundle  = "additive_credentials"
       description    = "OpenBao RBAC policies and AppRole credentials for protected infrastructure workspaces"
     }
@@ -42,20 +44,23 @@ locals {
     }
     secrets-workspaces = {
       folder         = "/opentofu/secrets/workspaces"
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
+      secrets_tier   = "control"
       description    = "OpenBao per-workspace RBAC policies and AppRole credentials for ordinary workspaces"
     }
     terrakube-deployments = {
       folder         = "/opentofu/terrakube/deployments"
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
+      secrets_tier   = "control"
       description    = "Terrakube VCS workspaces, OpenBao AppRole variables, and schedules for ordinary workspaces"
     }
     terrakube-service = {
       folder         = "/opentofu/terrakube/service"
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
+      secrets_tier   = "protected"
       policy_bundle  = "critical_graph"
       description    = "Terrakube service, PostgreSQL, Dex, OpenLDAP, nginx proxy, and Cloudflare Tunnel on Collingwood control-plane K3s"
     }
@@ -66,8 +71,9 @@ locals {
     }
     vp6670 = {
       folder         = "/opentofu/vp6670"
-      token_version  = 1
+      token_version  = 2
       secrets_access = true
+      secrets_tier   = "protected"
       policy_bundle  = "critical_graph"
       description    = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
     }
