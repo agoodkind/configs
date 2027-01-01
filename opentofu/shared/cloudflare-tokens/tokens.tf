@@ -23,6 +23,9 @@ locals {
   service_token_name_format       = "configs-%s-cloudflare"
   codex_sccache_bucket_name       = "codex-sccache"
   codex_sccache_token_name        = "codex-sccache-r2"
+  codex_test_sccache_token_name   = "codex-test-sccache-r2"
+  codex_test_sccache_secret_path  = "codex_test_sccache/r2-credentials"
+  codex_test_sccache_key_version  = 1
   service_key_separator           = "_"
   token_name_separator            = "-"
   service_token_item_title        = "cloudflare-service-api-token"
@@ -111,4 +114,24 @@ resource "cloudflare_account_token" "codex_sccache_r2" {
       resources         = local.codex_sccache_bucket_policy_resources
     },
   ]
+}
+
+resource "cloudflare_account_token" "codex_test_sccache_r2" {
+  account_id = module.contracts.cloudflare_account_id
+  name       = local.codex_test_sccache_token_name
+
+  policies = [
+    {
+      effect            = local.token_policy_effect
+      permission_groups = local.r2_item_permission_groups
+      resources         = local.codex_test_sccache_bucket_policy_resources
+    },
+  ]
+}
+
+resource "vault_kv_secret_v2" "codex_test_sccache_r2" {
+  mount                = local.secrets_kv_mount
+  name                 = local.codex_test_sccache_secret_path
+  data_json_wo         = local.codex_test_sccache_credentials
+  data_json_wo_version = local.codex_test_sccache_key_version
 }

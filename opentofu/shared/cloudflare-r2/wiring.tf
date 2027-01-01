@@ -4,6 +4,10 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "codex_test_cache" {
+  source = "../../modules/contracts/codex-test-cache"
+}
+
 module "secrets_contracts" {
   source      = "../../modules/contracts/secrets"
   root_domain = module.contracts.root_domain

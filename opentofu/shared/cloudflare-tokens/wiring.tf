@@ -4,6 +4,10 @@ module "contracts" {
   source = "../../modules/contracts/global"
 }
 
+module "codex_test_cache" {
+  source = "../../modules/contracts/codex-test-cache"
+}
+
 module "secrets_contracts" {
   source      = "../../modules/contracts/secrets"
   root_domain = module.contracts.root_domain
@@ -105,6 +109,15 @@ locals {
 
   codex_sccache_bucket_policy_resources = jsonencode({
     (format(local.r2_bucket_resource_scope_format, module.contracts.cloudflare_account_id, local.codex_sccache_bucket_name)) = local.resource_scope_wildcard
+  })
+
+  codex_test_sccache_bucket_policy_resources = jsonencode({
+    (format(local.r2_bucket_resource_scope_format, module.contracts.cloudflare_account_id, module.codex_test_cache.bucket_name)) = local.resource_scope_wildcard
+  })
+
+  codex_test_sccache_credentials = jsonencode({
+    access_key_id     = cloudflare_account_token.codex_test_sccache_r2.id
+    secret_access_key = sha256(cloudflare_account_token.codex_test_sccache_r2.value)
   })
 
   service_token_payloads = {
