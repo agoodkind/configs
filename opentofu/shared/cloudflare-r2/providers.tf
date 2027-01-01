@@ -2,7 +2,7 @@
 
 locals {
   approle_login_path       = "auth/approle/login"
-  cloudflare_r2_token_path = "cloudflare_shared/r2-api-token"
+  cloudflare_r2_token_path = "cloudflare_r2/api-token"
 }
 
 provider "vault" {
