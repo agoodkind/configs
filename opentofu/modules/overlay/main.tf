@@ -76,6 +76,7 @@ locals {
       "patches/pve-access-control-70-kernel-modules.patch",
       "patches/pve-access-control-80-host-artifacts.patch",
       "patches/pve-access-control-90-sriov.patch",
+      "patches/pve-access-control-96-openid-sigchld.patch",
     ]
     "patches/pve-container.patch" = [
       "patches/pve-container-10-features.patch",
