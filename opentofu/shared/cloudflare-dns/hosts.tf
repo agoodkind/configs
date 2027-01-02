@@ -1,4 +1,4 @@
-# This file defines Cloudflare DNS records for Proxmox management endpoints and guest hostnames.
+# This file defines Cloudflare DNS records for Proxmox management endpoints, Dell iDRAC interfaces, and guest hostnames.
 
 resource "cloudflare_dns_record" "vp6670_management" {
   provider = cloudflare.dns
@@ -69,6 +69,16 @@ resource "cloudflare_dns_record" "xr11_management" {
   proxied = false
 }
 
+resource "cloudflare_dns_record" "xr11_idrac" {
+  provider = cloudflare.dns
+  zone_id  = module.contracts.cloudflare_zones.goodkind_io.id
+  name     = module.xr11_host.idrac_fqdn
+  type     = "AAAA"
+  content  = module.xr11_host.idrac_ipv6
+  ttl      = 1
+  proxied  = false
+}
+
 resource "cloudflare_dns_record" "r640_management" {
   provider = cloudflare.dns
   for_each = {
@@ -82,6 +92,16 @@ resource "cloudflare_dns_record" "r640_management" {
   content = each.value
   ttl     = 1
   proxied = false
+}
+
+resource "cloudflare_dns_record" "r640_idrac" {
+  provider = cloudflare.dns
+  zone_id  = module.contracts.cloudflare_zones.goodkind_io.id
+  name     = module.r640_host.idrac_fqdn
+  type     = "AAAA"
+  content  = module.r640_host.idrac_ipv6
+  ttl      = 1
+  proxied  = false
 }
 
 resource "cloudflare_dns_record" "r640_guest" {

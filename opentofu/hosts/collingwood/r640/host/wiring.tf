@@ -9,10 +9,12 @@ locals {
   guest_domain      = format(local.host_formats.domain, local.host.guest_network, local.host.site, local.host.domain)
   management_domain = format(local.host_formats.domain, local.host.management_network, local.host.site, local.host.domain)
   management_fqdn   = format(local.host_formats.fqdn, local.host.name, local.management_domain)
+  idrac_fqdn        = format(local.host_formats.idrac_fqdn, local.host.name, local.management_domain)
   public_pve_fqdn   = format(local.host_formats.public_pve_fqdn, local.global_id, local.host.domain)
   public_idrac_fqdn = format(local.host_formats.public_idrac_fqdn, local.global_id, local.host.domain)
   management_ipv4   = cidrhost(module.addressing.networks.management.ipv4_cidr, local.host.management_ipv4_host)
   management_ipv6   = format(local.host_formats.ipv6_host, module.addressing.networks.management.base, local.host.management_ipv6_host)
+  idrac_ipv6        = format(local.host_formats.ipv6_host, module.addressing.networks.management.base, local.host.idrac_ipv6_host)
   guest_port_sysctls = {
     for port in local.host.guest_ports :
     format(local.host_formats.guest_port_sysctl_key, port) => {
@@ -53,6 +55,14 @@ output "management_domain" {
 
 output "management_fqdn" {
   value = local.management_fqdn
+}
+
+output "idrac_fqdn" {
+  value = local.idrac_fqdn
+}
+
+output "idrac_ipv6" {
+  value = local.idrac_ipv6
 }
 
 output "public_pve_fqdn" {
