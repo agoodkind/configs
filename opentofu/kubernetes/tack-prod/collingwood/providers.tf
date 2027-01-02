@@ -56,9 +56,4 @@ provider "helm" {
     client_certificate     = local.cluster_admin_client_certificate
     client_key             = local.cluster_admin_client_key
   }
-  registries = [{
-    url      = local.ghcr_registry_url
-    username = local.k3s_registry_username
-    password = local.ghcr_pull_token
-  }]
 }

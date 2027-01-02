@@ -29,9 +29,7 @@ locals {
   }
   k3s_snapshot_credentials_version = 1
   k3s_server_token_version         = 1
-  k3s_registry_username            = "agoodkind"
-  k3s_registry_credentials_version = 1
-  ghcr_registry_url                = "oci://ghcr.io"
+  k3s_registry_credentials_version = 2
   deployer_token_title             = "k8s-deployer-token-collingwood"
   tidb_operator_chart_version      = "1.7.0-alpha.14-sha.de49a43dc464fd62f9f76f0a6e127fc601c90a07"
   fdb_backup = {
