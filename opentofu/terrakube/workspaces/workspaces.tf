@@ -28,6 +28,13 @@ locals {
       policy_bundle = "additive_credentials"
       description   = "OpenBao KV v2 mount, Dex OIDC login, AppRole auth, and per-workspace RBAC policies"
     }
+    secrets-protected = {
+      folder         = "/opentofu/secrets/protected"
+      token_version  = 1
+      secrets_access = true
+      policy_bundle  = "additive_credentials"
+      description    = "OpenBao RBAC policies and AppRole credentials for protected infrastructure workspaces"
+    }
     secrets-service = {
       folder        = "/opentofu/secrets/service"
       policy_bundle = "critical_graph"

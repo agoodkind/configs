@@ -9,15 +9,10 @@ module "secrets_contracts" {
   root_domain = module.contracts.root_domain
 }
 
-module "maintenance" {
-  source = "../../modules/contracts/maintenance"
-}
-
 locals {
-  kv_mount                   = module.secrets_contracts.kv_mount
-  vault_role_id              = trimspace(var.vault_role_id)
-  vault_secret_id            = trimspace(var.vault_secret_id)
-  restricted_workspace_names = module.maintenance.restricted_workspace_names
+  kv_mount        = module.secrets_contracts.kv_mount
+  vault_role_id   = trimspace(var.vault_role_id)
+  vault_secret_id = trimspace(var.vault_secret_id)
 
   access_root  = format(local.path_join_format, path.module, local.access_root_relative)
   access_files = fileset(local.access_root, local.access_yaml_glob)
@@ -47,12 +42,15 @@ locals {
   workspace_access = {
     for config in values(local.access_configs) :
     config.workspace => {
-      read              = sort(distinct(config.read))
-      write             = sort(distinct(concat(config.write, lookup(local.delegated_writes_by_workspace, config.workspace, local.empty_list))))
-      policy_name       = format(local.workspace_policy_prefix_format, config.workspace)
-      secret_id_version = lookup(local.secret_id_version_overrides, config.workspace, local.default_secret_id_version)
+      read                       = sort(distinct(config.read))
+      write                      = sort(distinct(concat(config.write, lookup(local.delegated_writes_by_workspace, config.workspace, local.empty_list))))
+      policy_name                = format(local.workspace_policy_prefix_format, config.workspace)
+      ordinary_policy_name       = format(local.ordinary_policy_prefix_format, config.workspace)
+      ordinary_role_name         = format(local.ordinary_role_prefix_format, config.workspace)
+      secret_id_version          = lookup(local.secret_id_version_overrides, config.workspace, local.default_secret_id_version)
+      ordinary_secret_id_version = local.ordinary_secret_id_version
     }
-    if !contains(local.restricted_workspace_names, config.workspace)
+    if lookup(config, local.tier_key, local.tier_default) == local.managed_tier
   }
 
   workspace_policies = {
@@ -97,6 +95,42 @@ locals {
 
   workspace_secret_ids = {
     for workspace, secret_id in vault_approle_auth_backend_role_secret_id.workspace :
+    workspace => secret_id.secret_id
+  }
+
+  ordinary_workspace_policy_names = {
+    for workspace, policy in vault_policy.ordinary :
+    workspace => policy.name
+  }
+
+  ordinary_workspace_token_policies = {
+    for workspace in keys(local.workspace_access) :
+    workspace => concat(
+      [lookup(local.ordinary_workspace_policy_names, workspace, local.lookup_default)],
+      lookup(local.workspace_extra_policy_names, workspace, local.empty_list),
+    )
+  }
+
+  ordinary_workspace_role_names = {
+    for workspace, role in vault_approle_auth_backend_role.ordinary :
+    workspace => role.role_name
+  }
+
+  ordinary_workspace_approle_paths = {
+    for workspace in keys(local.workspace_access) :
+    workspace => format(local.ordinary_approle_secret_format, workspace)
+  }
+
+  ordinary_workspace_approle_payloads = {
+    for workspace, role in vault_approle_auth_backend_role.ordinary :
+    workspace => jsonencode({
+      role_id   = role.role_id
+      secret_id = lookup(local.ordinary_workspace_secret_ids, workspace, local.lookup_default)
+    })
+  }
+
+  ordinary_workspace_secret_ids = {
+    for workspace, secret_id in vault_approle_auth_backend_role_secret_id.ordinary :
     workspace => secret_id.secret_id
   }
 }
