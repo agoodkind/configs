@@ -6,7 +6,7 @@ locals {
   tunnel_fallback             = "http_status:404"
   tunnel_warp_routing         = false
   tunnel_domain_suffix        = ".cfargotunnel.com"
-  origin_service_url          = "http://idrac-proxy.idrac-proxy.svc.cluster.local:8080"
+  origin_service_url          = "http://idrac-proxy-app.idrac-proxy.svc.cluster.local:8080"
   dns_record_type             = "CNAME"
   dns_ttl                     = 1
   dns_proxied                 = true

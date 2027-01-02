@@ -1,0 +1,9 @@
+# This file declares idrac-proxy target settings that idrac-proxy/service reads for collingwood-xr11-1 iDRAC.
+key: xr11_idrac
+public_host: collingwood-xr11-1-idrac.infra.goodkind.io
+upstream_url: https://idrac.xr11.management.collingwood.goodkind.io
+username: root
+password_secret_path: idrac_proxy/xr11-idrac-password
+password_env: XR11_IDRAC_PASSWORD
+ui_flavor: idrac9_angular
+insecure_skip_verify: true
