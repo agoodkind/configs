@@ -54,5 +54,4 @@ locals {
   vault_role_id      = trimspace(var.vault_role_id)
   vault_secret_id    = trimspace(var.vault_secret_id)
   k8s_deployer_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.k8s_deployer_token.data.value))
-  ghcr_pull_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
 }

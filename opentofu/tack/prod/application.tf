@@ -1,8 +1,6 @@
 # This file defines production Tack application inputs for module.workloads.
 
 locals {
-  ghcr_registry_url         = "oci://ghcr.io"
-  ghcr_username             = "agoodkind"
   tack_chart_repository     = "oci://ghcr.io/agoodkind"
   tack_chart_version        = "0.1.0-sha.${local.release.commit}"
   tack_namespace            = module.tack_application_contract.identity.namespace
