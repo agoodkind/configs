@@ -22,7 +22,7 @@ Keep secret values out of chat, logs, and committed files.
 
 ### Local validation
 
-Install OpenTofu, TFLint, and Go before running these checks from the repository root. These commands validate configuration without accessing OpenBao, R2 state, or host infrastructure.
+Install OpenTofu, TFLint, Go, OPA, and Regal before running these checks from the repository root. These commands validate configuration without accessing OpenBao, R2 state, or host infrastructure.
 
 1. Check OpenTofu formatting:
 
@@ -36,10 +36,25 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
    TFLINT_CONFIG_FILE="$PWD/.tflint.hcl" tflint --chdir=opentofu --recursive
    ```
 
-3. Validate all runnable OpenTofu workspaces (`tofu-workflows` downloads the latest `pveguest` provider release into a temporary local mirror, initializes each workspace without a backend, and runs `tofu validate`):
+3. Validate all runnable OpenTofu workspaces (`tofu-workflows` downloads the latest custom provider releases into a temporary local mirror, initializes each workspace without a backend, and runs `tofu validate`):
 
    ```bash
-   go run github.com/agoodkind/tofu-workflows/cmd/tofu-workflows@main workspace validate --directory opentofu --provider-mirror registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest
+   go run github.com/agoodkind/tofu-workflows/cmd/tofu-workflows@main workspace validate \
+     --directory opentofu \
+     --provider-mirror registry.tf.infra.goodkind.io/goodkind/linux=agoodkind/terraform-provider-linux \
+     --provider-mirror registry.tf.infra.goodkind.io/goodkind/pveguest=agoodkind/terraform-provider-pveguest \
+     --provider-mirror registry.tf.infra.goodkind.io/goodkind/smtp2go=agoodkind/terraform-provider-smtp2go
+   ```
+
+4. When editing `policies/`, check Rego formatting, run Regal, and run OPA unit tests for each affected bundle:
+
+   ```bash
+   opa fmt --list --fail policies
+   regal lint -c policies/.regal/config.yaml policies
+   opa test policies/lib -v
+   opa test policies/lib policies/bundles/common/guardrails -v
+   opa test policies/lib policies/bundles/protected/critical_graph -v
+   opa test policies/lib policies/bundles/protected/additive_credentials -v
    ```
 
 ## Configuration rules
@@ -540,7 +555,15 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
       }
       ```
 
-18. Keep OPA Rego policies and Rego unit tests under `policies/` provider-agnostic and free of real hostnames, site names, workspace names, VM IDs, bucket names, or repository URLs. Inject concrete provider rules, safe-update attributes, protected resource values, and runbook links through `terrakube_policy_set_parameter` wiring, and write Rego tests only with fictional generic resources such as `example_vm` or `example_policy`.
+18. Prefer isolating blast radius through workspace boundaries, updating `output "maintenance_critical_resources"`, or updating `terrakube_policy_set_parameter` inputs (`protected_deletes`, `safe_updates`, `maintenance_guidance`, `guidance`) before adding new Rego rules. Write Rego under `policies/` only for reusable plan-time governance across workspaces, and never duplicate OpenTofu formatting, TFLint, validation, or provider schema checks.
+
+    - Use `import rego.v1` and start every `.rego` file with a one-sentence header comment (Rule 5) plus short plain-English comments explaining each section and rule.
+    - Place shared plan and dependency-graph helpers under `policies/lib/plan` (`package lib.plan`), and place each Terrakube bundle at `policies/bundles/<tier>/<name>/terraform/analysis/rules.rego` (`package terraform.analysis`).
+    - Export `deny` (for `hard_mandatory` bundles) or `soft_mandatory` (for `soft_mandatory` bundles) as a set of violation objects containing `rule_id`, `resource`, and `message`, and annotate the entry rule with `# METADATA` and `# entrypoint: true`.
+    - Fail closed when required plan data or declarations are missing, and read concrete provider types, safe-update attributes, protected values, and runbook links from `data.terrakube.inputs` via `terrakube_policy_set_parameter` in `opentofu/terrakube/workspaces/policies.tf`.
+    - Keep every `.rego` file and `*_test.rego` fixture provider-agnostic and free of real hostnames, site names, workspace names, VM IDs, bucket names, or repository URLs; write tests only with fictional generic resources such as `example_vm` or `example_policy`.
+    - When adding a new bundle directory, add it to the `policy-test` matrix in `.github/workflows/ci.yml` and wire its `terrakube_policy_set` in `opentofu/terrakube/workspaces/policies.tf`.
+    - Run `opa fmt --list --fail policies`, `regal lint -c policies/.regal/config.yaml policies`, and `opa test` locally before committing.
 
     - **Bad** Hardcode a real host, bucket, or provider resource inside a Rego bundle or `*_test.rego` fixture.
 
@@ -558,7 +581,7 @@ Install OpenTofu, TFLint, and Go before running these checks from the repository
       }
       ```
 
-19. When a Terrakube plan or apply pauses in `waitingApproval` under an OPA policy, never override the pause, weaken `output "maintenance_critical_resources"`, or add a `terrakube_policy_exemption` without the operator's explicit authorization. Inspect the flagged resource, dependency root, and maintenance class, read [docs/maintenance.md](docs/maintenance.md), verify that every command and target in the matching procedure is accurate for the current change and live cluster state, and work with the operator to execute those verified steps before approving the run.
+19. Pull request previews (`plan-only`) report `soft_mandatory` policy warnings without requiring approval in Terrakube, and post-merge apply submission automatically rejects stale `plan-only` `waitingApproval` jobs. When a post-merge Terrakube apply pauses in `waitingApproval` under an OPA policy, never override the pause, weaken `output "maintenance_critical_resources"`, or add a `terrakube_policy_exemption` without the operator's explicit authorization. Inspect the flagged resource, dependency root, and maintenance class, read [docs/maintenance.md](docs/maintenance.md), verify that every command and target in the matching procedure is accurate for the current change and live cluster state, and work with the operator to execute those verified steps before approving the run.
 
     - **Bad** Click Approve on a paused `soft_mandatory` apply or add a policy exemption automatically so a deployment finishes without operator coordination.
 
