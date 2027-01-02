@@ -4,7 +4,7 @@ locals {
   terrakube_api_token_path      = "terrakube_workspaces/terrakube-api-token"
   terrakube_api_endpoint_format = "https://%s"
   approle_login_path            = "auth/approle/login"
-  approle_secret_path_format    = "terrakube_workspaces/%s"
+  approle_secret_path_format    = "terrakube_workspaces/ordinary/%s"
   lookup_default                = null
 }
 
