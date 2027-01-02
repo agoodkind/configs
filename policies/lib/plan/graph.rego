@@ -1,4 +1,4 @@
-# This file defines OpenTofu configuration graph helpers that policy bundles use to trace upstream dependencies.
+# This file defines contract helpers that policy bundles use to resolve declared critical resources.
 package lib.plan
 
 import rego.v1
@@ -54,6 +54,13 @@ expression_references(expr_obj) := {ref |
 	is_string(ref)
 }
 
+# Return true when a normalized node address identifies a child module call rather than a resource.
+is_module_node(node) if {
+	parts := split(node, ".")
+	count(parts) >= 2
+	parts[count(parts) - 2] == "module"
+}
+
 # -----------------------------------------------------------------------------
 # Recursive module discovery
 # -----------------------------------------------------------------------------
@@ -93,101 +100,66 @@ module_prefix_from_path(path) := concat(".", segments) if {
 	]
 }
 
+# Map each discovered module prefix ("" for root) to its configuration object.
+module_by_prefix[entry.prefix] := entry.module if {
+	some entry in module_entries
+}
+
 # -----------------------------------------------------------------------------
-# Dependency graph construction and traversal
+# Explicit critical contract resolution
 # -----------------------------------------------------------------------------
 
-# Edge: managed resource -> explicit depends_on target.
-graph_edges contains [from_node, to_node] if {
-	some entry in module_entries
-	some res in object.get(entry.module, "resources", [])
-	from_node := prefix_address(entry.prefix, normalize_address(res.address))
-	some raw_ref in object.get(res, "depends_on", [])
-	to_node := reference_node(entry.prefix, raw_ref)
-	to_node != from_node
-}
-
-# Edge: managed resource -> implicit expression reference.
-graph_edges contains [from_node, to_node] if {
-	some entry in module_entries
-	some res in object.get(entry.module, "resources", [])
-	from_node := prefix_address(entry.prefix, normalize_address(res.address))
-	some raw_ref in expression_references(object.get(res, "expressions", {}))
-	to_node := reference_node(entry.prefix, raw_ref)
-	to_node != from_node
-}
-
-# Edge: module call -> explicit depends_on target.
-graph_edges contains [from_node, to_node] if {
-	some entry in module_entries
-	some name, call in object.get(entry.module, "module_calls", {})
-	from_node := prefix_address(entry.prefix, $"module.{name}")
-	some raw_ref in object.get(call, "depends_on", [])
-	to_node := reference_node(entry.prefix, raw_ref)
-	to_node != from_node
-}
-
-# Edge: module call -> implicit input expression reference.
-graph_edges contains [from_node, to_node] if {
-	some entry in module_entries
-	some name, call in object.get(entry.module, "module_calls", {})
-	from_node := prefix_address(entry.prefix, $"module.{name}")
-	some raw_ref in expression_references(object.get(call, "expressions", {}))
-	to_node := reference_node(entry.prefix, raw_ref)
-	to_node != from_node
-}
-
-# Edge: module call -> every resource declared directly inside that child module.
-graph_edges contains [from_node, to_node] if {
-	some entry in module_entries
-	some name, call in object.get(entry.module, "module_calls", {})
-	is_object(call.module)
-	from_node := prefix_address(entry.prefix, $"module.{name}")
-	some res in object.get(call.module, "resources", [])
-	to_node := prefix_address(from_node, normalize_address(res.address))
-}
-
-# Edge: module call -> every grandchild module call declared inside that child module.
-graph_edges contains [from_node, to_node] if {
-	some entry in module_entries
-	some name, call in object.get(entry.module, "module_calls", {})
-	is_object(call.module)
-	from_node := prefix_address(entry.prefix, $"module.{name}")
-	some child_name, _ in object.get(call.module, "module_calls", {})
-	to_node := prefix_address(from_node, $"module.{child_name}")
-}
-
-# Include both source and target vertices so leaf nodes remain present in graph.reachable.
-graph_nodes contains node if {
-	some [node, _] in graph_edges
-}
-
-graph_nodes contains node if {
-	some [_, node] in graph_edges
-}
-
-# Adjacency map consumed by OPA built-in graph.reachable.
-config_graph[node] := targets if {
-	some node in graph_nodes
-	targets := {target |
-		some [src, target] in graph_edges
-		src == node
-	}
-}
-
-# Extract every resource or module node referenced by a root output's depends_on or expression.
-output_root_nodes(output_name) := nodes if {
-	out := input.configuration.root_module.outputs[output_name]
+# Extract every resource or child-module target declared by output_name inside module_prefix.
+module_output_targets(module_prefix, output_name) := nodes if {
+	mod := module_by_prefix[module_prefix]
+	out := mod.outputs[output_name]
 	dep_nodes := {node |
 		some raw_ref in object.get(out, "depends_on", [])
-		node := reference_node("", raw_ref)
+		node := reference_node(module_prefix, raw_ref)
 	}
 	expr_nodes := {node |
 		some raw_ref in expression_references(object.get(out, "expression", {}))
-		node := reference_node("", raw_ref)
+		node := reference_node(module_prefix, raw_ref)
 	}
 	nodes := dep_nodes | expr_nodes
 } else := set()
 
-# Return every root plus every upstream dependency reachable from those roots.
-reachable_from(roots) := roots | graph.reachable(config_graph, roots)
+# Extract every direct resource or child-module target declared by the root output.
+output_root_nodes(output_name) := module_output_targets("", output_name)
+
+# Build a contract-only adjacency map linking each module prefix to targets declared in its output_name.
+contract_graph(output_name) := graph_map if {
+	edges := {[entry.prefix, target] |
+		some entry in module_entries
+		some target in module_output_targets(entry.prefix, output_name)
+	}
+	vertices := {src | some [src, _] in edges} | {dst | some [_, dst] in edges}
+	graph_map := {node: targets |
+		some node in vertices
+		targets := {dst |
+			some [src, dst] in edges
+			src == node
+		}
+	}
+}
+
+# Collect every resource and child module declared by the root output and recursively by declared child modules.
+contract_nodes(output_name) := graph.reachable(contract_graph(output_name), {""}) - {""}
+
+# Collect only the leaf resource addresses declared directly or exported by declared child modules.
+contract_resources(output_name) := {node |
+	some node in contract_nodes(output_name)
+	not is_module_node(node)
+}
+
+# Collect every child module address declared directly or nested inside another declared child module.
+contract_modules(output_name) := {node |
+	some node in contract_nodes(output_name)
+	is_module_node(node)
+}
+
+# Collect declared child modules that omit output_name or export zero targets.
+missing_module_contracts(output_name) := {mod_addr |
+	some mod_addr in contract_modules(output_name)
+	count(module_output_targets(mod_addr, output_name)) == 0
+}

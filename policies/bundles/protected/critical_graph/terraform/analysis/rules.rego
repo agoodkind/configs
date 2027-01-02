@@ -1,4 +1,4 @@
-# This file defines provider-agnostic dependency-graph rules for protected workspaces.
+# This file defines provider-agnostic critical-resource contract rules for protected workspaces.
 package terraform.analysis
 
 import rego.v1
@@ -70,22 +70,23 @@ instance_prefixes := raw if {
 	is_array(raw)
 }
 
-# Whole-resource and module roots declared via depends_on or expression references.
+# Direct resources and child modules declared in the root output.
 critical_roots := plan.output_root_nodes(output_name)
 
-# Full upstream dependency closure computed from critical_roots.
-critical_nodes := plan.reachable_from(critical_roots)
+# Exact set of declared critical resources across root and child-module contracts.
+critical_resources := plan.contract_resources(output_name)
 
-# Identify one deterministic critical root responsible for a changed node.
-matching_root_for(norm_addr) := norm_addr if {
-	norm_addr in critical_roots
-} else := root if {
-	roots := sort([r |
-		some r in critical_roots
-		norm_addr in plan.reachable_from({r})
+# Declared child modules that lack their own output "maintenance_critical_resources" contract.
+missing_module_contracts := plan.missing_module_contracts(output_name)
+
+# Identify one deterministic child module contract that exported a changed resource.
+exporting_module_for(norm_addr) := mod_addr if {
+	mods := sort([m |
+		some m in plan.contract_modules(output_name)
+		norm_addr in plan.module_output_targets(m, output_name)
 	])
-	count(roots) > 0
-	root := roots[0]
+	count(mods) > 0
+	mod_addr := mods[0]
 }
 
 # Identify one deterministic instance prefix matching a changed address.
@@ -101,13 +102,14 @@ matching_prefix_for(addr) := prefix if {
 }
 
 # Explain why a planned resource change belongs to this workspace's critical scope.
-critical_match_reason(rc) := $"directly declared as critical root {norm_addr}" if {
+critical_match_reason(rc, roots, resources) := $"directly declared as critical root {norm_addr}" if {
 	norm_addr := plan.normalize_address(rc.address)
-	norm_addr in critical_roots
-} else := $"upstream dependency of critical root {root}" if {
+	norm_addr in roots
+	norm_addr in resources
+} else := $"exported by critical module {mod_addr}" if {
 	norm_addr := plan.normalize_address(rc.address)
-	norm_addr in critical_nodes
-	root := matching_root_for(norm_addr)
+	norm_addr in resources
+	mod_addr := exporting_module_for(norm_addr)
 } else := $"matches critical instance prefix {prefix}" if {
 	prefix := matching_prefix_for(rc.address)
 }
@@ -160,6 +162,20 @@ soft_mandatory contains violation if {
 	}
 }
 
+# Fail closed when a declared child module omits output "maintenance_critical_resources" or exports zero targets.
+soft_mandatory contains violation if {
+	has_declaration
+	some mod_addr in missing_module_contracts
+	violation := {
+		"rule_id": "critical_graph_missing_module_contract",
+		"resource": mod_addr,
+		"message": concat("", [
+			$"Critical module {mod_addr} does not declare output {output_name} with critical targets. ",
+			$"Add output {output_name} in {mod_addr} or remove {mod_addr} from root output {output_name}.",
+		]),
+	}
+}
+
 # Pause for review whenever a plan updates or deletes output "maintenance_critical_resources".
 soft_mandatory contains violation if {
 	has_declaration
@@ -183,7 +199,7 @@ soft_mandatory contains violation if {
 	guidance := guidance_for(maintenance_class)
 	some rc in plan.active_changes
 	not plan.safe_in_place_update(rc, configured_safe_updates)
-	reason := critical_match_reason(rc)
+	reason := critical_match_reason(rc, critical_roots, critical_resources)
 	violation := {
 		"rule_id": "critical_graph_resource_change",
 		"resource": rc.address,

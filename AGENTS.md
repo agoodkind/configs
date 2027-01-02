@@ -555,7 +555,7 @@ Install OpenTofu, TFLint, Go, OPA, and Regal before running these checks from th
       }
       ```
 
-18. Prefer isolating blast radius through workspace boundaries, updating `output "maintenance_critical_resources"`, or updating `terrakube_policy_set_parameter` inputs (`protected_deletes`, `safe_updates`, `maintenance_guidance`, `guidance`) before adding new Rego rules. Write Rego under `policies/` only for reusable plan-time governance across workspaces, and never duplicate OpenTofu formatting, TFLint, validation, or provider schema checks.
+18. Prefer isolating blast radius through workspace boundaries, declaring exact runtime-critical resources in `output "maintenance_critical_resources"` (in each protected workspace and each critical reusable child module), or updating `terrakube_policy_set_parameter` inputs (`protected_deletes`, `safe_updates`, `maintenance_guidance`, `guidance`) before adding new Rego rules. Keep resource `depends_on` strictly for OpenTofu creation ordering; `protected/critical_graph` resolves only explicit workspace and child-module `maintenance_critical_resources` contracts and fails closed when a declared child module omits that output. Write Rego under `policies/` only for reusable plan-time governance across workspaces, and never duplicate OpenTofu formatting, TFLint, validation, or provider schema checks.
 
     - Use `import rego.v1` and start every `.rego` file with a one-sentence header comment (Rule 5) plus short plain-English comments explaining each section and rule.
     - Place shared plan and dependency-graph helpers under `policies/lib/plan` (`package lib.plan`), and place each Terrakube bundle at `policies/bundles/<tier>/<name>/terraform/analysis/rules.rego` (`package terraform.analysis`).

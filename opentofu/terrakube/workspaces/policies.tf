@@ -42,7 +42,6 @@ locals {
       encode_json = true
       value = {
         proxmox_virtual_environment_vm = ["tags"]
-        pveguest_download              = ["*"]
       }
     }
     "critical_graph/maintenance_guidance" = {
