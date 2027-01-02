@@ -39,6 +39,12 @@ locals {
       secrets_access = true
       description    = "Proxmox host, networking, ACME, and base setup on xr11"
     }
+    idrac-collingwood = {
+      folder         = "/opentofu/idrac/collingwood"
+      token_version  = 1
+      secrets_access = true
+      description    = "Dell iDRAC9 Redfish settings for Collingwood servers"
+    }
     idrac-proxy-service = {
       folder         = "/opentofu/idrac-proxy/service"
       token_version  = 3
