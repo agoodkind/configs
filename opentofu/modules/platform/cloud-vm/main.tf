@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.11"
   required_providers {
     linux   = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
-    proxmox = { source = "bpg/proxmox", version = "0.127.0" }
+    proxmox = { source = "bpg/proxmox", version = "0.127.1" }
   }
 }
 
