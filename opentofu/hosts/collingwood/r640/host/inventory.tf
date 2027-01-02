@@ -13,6 +13,7 @@ locals {
     management_ipv4_prefix = 24
     management_ipv6_host   = "f252"
     management_ipv6_prefix = 64
+    idrac_ipv6_host        = "e252"
     ssh_host_key           = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBMJRs7lIiylIzZ2+1SihP3pHpxs0xak717ectbipywdfnzfmKmsn978AIeaveamQ6BKchRKGfJRbYmL7bK8WBPbSnuwdGvZsY8HAapyeqAwiXTVnsfO+IxQNVPPSrfQKnw=="
     dns_servers            = ["45.90.28.0", "2a07:a8c0::7d:698e"]
     guest_ports            = ["eno1np0", "eno2np1"]
@@ -24,6 +25,7 @@ locals {
   host_formats = {
     domain                = "%s.%s.%s"
     fqdn                  = "pve.%s.%s"
+    idrac_fqdn            = "idrac.%s.%s"
     global_id             = "%s-%s-%d"
     public_pve_fqdn       = "%s-pve.infra.%s"
     public_idrac_fqdn     = "%s-idrac.infra.%s"
