@@ -4,7 +4,7 @@ locals {
   prometheus_release_name     = "prometheus"
   prometheus_chart_repository = "oci://ghcr.io/prometheus-community/charts"
   prometheus_chart_name       = "kube-prometheus-stack"
-  prometheus_chart_version    = "96.14.1"
+  prometheus_chart_version    = "97.3.1"
   prometheus_helm_timeout     = 600
   prometheus_storage_size     = "10Gi"
   alertmanager_storage_size   = "2Gi"
