@@ -38,9 +38,4 @@ provider "helm" {
     cluster_ca_certificate = module.cluster_contract.cluster_ca_certificate
     token                  = local.k8s_deployer_token
   }
-  registries = [{
-    url      = local.ghcr_registry_url
-    username = local.ghcr_username
-    password = local.ghcr_pull_token
-  }]
 }

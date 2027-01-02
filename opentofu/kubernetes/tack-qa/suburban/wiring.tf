@@ -38,7 +38,6 @@ locals {
   s3_access_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_access_key.data.value))
   s3_secret_key                    = trimspace(tostring(ephemeral.vault_kv_secret_v2.s3_secret_key.data.value))
   k3s_server_token                 = trimspace(tostring(ephemeral.vault_kv_secret_v2.k3s_server_token.data.value))
-  ghcr_pull_token                  = trimspace(tostring(ephemeral.vault_kv_secret_v2.ghcr_pull_token.data.value))
   cluster_admin_client_certificate = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_certificate.data.value)
   cluster_admin_client_key         = tostring(ephemeral.vault_kv_secret_v2.cluster_admin_client_key.data.value)
   k3s_snapshot_endpoint            = format(local.k3s_snapshot_endpoint_format, module.seaweedfs_contract.hostname, local.k3s_snapshot_port)
@@ -65,10 +64,6 @@ module "k3s" {
   snapshot_credentials_version = local.k3s_snapshot_credentials_version
   server_token                 = local.k3s_server_token
   server_token_version         = local.k3s_server_token_version
-  registry_credentials = {
-    username = local.k3s_registry_username
-    token    = local.ghcr_pull_token
-  }
   registry_credentials_version = local.k3s_registry_credentials_version
 }
 

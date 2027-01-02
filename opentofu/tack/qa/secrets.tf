@@ -4,7 +4,6 @@ locals {
   k8s_deployer_token_path         = "kubernetes_tack_qa/k8s-deployer-token-suburban"
   search_password_path            = "tack_qa/search-password"
   search_cursor_key_path          = "tack_qa/search-cursor-key"
-  ghcr_pull_token_path            = "tack_qa/ghcr-pull-token"
   tack_tidb_qa_s3_access_key_path = "seaweedfs_qa/tack-tidb-qa-s3-access-key"
   tack_tidb_qa_s3_secret_key_path = "seaweedfs_qa/tack-tidb-qa-s3-secret-key"
   tidb_app_dsn_path               = "tack_qa/tidb-app-dsn"
@@ -26,11 +25,6 @@ ephemeral "vault_kv_secret_v2" "search_password" {
 ephemeral "vault_kv_secret_v2" "search_cursor_key" {
   mount = local.secrets_kv_mount
   name  = local.search_cursor_key_path
-}
-
-ephemeral "vault_kv_secret_v2" "ghcr_pull_token" {
-  mount = local.secrets_kv_mount
-  name  = local.ghcr_pull_token_path
 }
 
 ephemeral "vault_kv_secret_v2" "tack_tidb_qa_s3_access_key" {
