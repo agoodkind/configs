@@ -1,6 +1,0 @@
-# This file defines an APT repository source that p8z68 uses to install Tailscale from pkgs.tailscale.com.
-Types: deb
-URIs: https://pkgs.tailscale.com/stable/debian
-Suites: trixie
-Components: main
-Signed-By: /usr/share/keyrings/tailscale-archive-keyring.asc

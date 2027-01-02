@@ -1,7 +1,0 @@
-# This file defines Tayga stateless NAT64 settings that p8z68 uses to translate IPv6 traffic destined for 64:ff9b::/96 to IPv4.
-tun-device nat64
-ipv4-addr ${nat64_ipv4_addr}
-ipv6-addr ${nat64_base}::1
-prefix 64:ff9b::/96
-dynamic-pool ${nat64_ipv4_pool}
-data-dir /var/spool/tayga
