@@ -93,7 +93,7 @@ resource "helm_release" "seaweedfs" {
         }
       }
       filer = {
-        replicas     = 1
+        replicas     = 2
         ipBind       = local.seaweedfs_ip_bind
         nodeSelector = local.seaweedfs_r640_node_selector_yaml
         data = {
