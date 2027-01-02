@@ -9,7 +9,7 @@ terraform {
 }
 
 locals {
-  overlay_version = "v0.0.7"
+  overlay_version = "v0.0.8"
   patch_sources = [
     "pve-access-control-95-host-network.patch",
     "pve-manager-50-host-network.patch",
