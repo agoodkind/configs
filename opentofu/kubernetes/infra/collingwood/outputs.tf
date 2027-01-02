@@ -22,6 +22,7 @@ output "maintenance_critical_resources" {
 
   depends_on = [
     module.k3s,
+    pveguest_file.storage_unit,
     kubernetes_node_taint.control_plane,
     kubernetes_config_map_v1.coredns_custom,
     kubernetes_cluster_role_binding_v1.sso_cluster_admin,

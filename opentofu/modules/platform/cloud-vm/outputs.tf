@@ -41,3 +41,12 @@ output "build_uuid" {
   description = "Proxmox SMBIOS UUID of this VM build when smbios_family is configured."
   value       = var.smbios_family == null ? null : one(proxmox_virtual_environment_vm.server.smbios).uuid
 }
+
+output "maintenance_critical_resources" {
+  description = "Runtime-critical virtual machine resource owned by modules/platform/cloud-vm."
+  value       = true
+
+  depends_on = [
+    proxmox_virtual_environment_vm.server,
+  ]
+}
