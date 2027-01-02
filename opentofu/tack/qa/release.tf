@@ -12,5 +12,5 @@ locals {
   server_image     = "ghcr.io/agoodkind/tack-server@${local.release.server_digest}"
   ops_image        = "ghcr.io/agoodkind/tack-ops@${local.release.ops_digest}"
   consumer_image   = "ghcr.io/agoodkind/tack-audit-consumer@${local.release.consumer_digest}"
-  opensearch_image = "ghcr.io/agoodkind/tack-opensearch@${local.release.opensearch_digest}"
+  opensearch_image = "ghcr.io/agoodkind/tack-opensearch-server@${local.release.opensearch_digest}"
 }
