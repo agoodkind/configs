@@ -1,0 +1,9 @@
+# This file declares idrac-proxy target settings that idrac-proxy/service reads for collingwood-r640-1 iDRAC.
+key: r640_idrac
+public_host: collingwood-r640-1-idrac.infra.goodkind.io
+upstream_url: https://idrac.r640.management.collingwood.goodkind.io
+username: root
+password_secret_path: idrac_proxy/r640-idrac-password
+password_env: R640_IDRAC_PASSWORD
+ui_flavor: idrac9_legacy
+insecure_skip_verify: true

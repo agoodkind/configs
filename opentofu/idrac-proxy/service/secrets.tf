@@ -5,13 +5,9 @@ locals {
   k8s_deployer_token_path           = "idrac_proxy/k8s-deployer-token"
   cloudflare_service_api_token_path = "idrac_proxy/cloudflare-service-api-token"
   cloudflare_access_aud_path        = "idrac_proxy/cloudflare-access-aud"
-  r640_idrac_cred_path              = "idrac_proxy/r640-idrac-password"
-  xr11_idrac_cred_path              = "idrac_proxy/xr11-idrac-password"
   secret_name                       = "idrac-proxy-credentials"
   secret_revision                   = "1"
   secret_revision_number            = 1
-  r640_env_key                      = "R640_IDRAC_PASSWORD"
-  xr11_env_key                      = "XR11_IDRAC_PASSWORD"
 }
 
 ephemeral "vault_kv_secret_v2" "k8s_cluster_ca" {
@@ -35,14 +31,11 @@ data "vault_kv_secret_v2" "cloudflare_access_aud" {
   name  = local.cloudflare_access_aud_path
 }
 
-ephemeral "vault_kv_secret_v2" "r640_idrac_password" {
-  mount = local.secrets_kv_mount
-  name  = local.r640_idrac_cred_path
-}
+ephemeral "vault_kv_secret_v2" "idrac_password" {
+  for_each = local.idrac_targets
 
-ephemeral "vault_kv_secret_v2" "xr11_idrac_password" {
   mount = local.secrets_kv_mount
-  name  = local.xr11_idrac_cred_path
+  name  = each.value.password_secret_path
 }
 
 resource "kubernetes_secret_v1" "idrac_proxy" {
