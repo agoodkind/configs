@@ -35,7 +35,6 @@ module "k3s" {
   snapshots_enabled            = local.k3s_snapshots_enabled
   server_token                 = local.k3s_server_token
   server_token_version         = local.k3s_server_token_version
-  registry_credentials         = local.k3s_registry_credentials
   registry_credentials_version = local.k3s_registry_credentials_version
   oidc                         = local.k3s_oidc
 }
@@ -118,11 +117,6 @@ locals {
   }
 
   k3s_server_token = trimspace(var.k3s_server_token)
-
-  k3s_registry_credentials = {
-    username = local.k3s_registry_username
-    token    = trimspace(var.ghcr_pull_token)
-  }
 
   tenant_root  = format(local.tenant_path_format, path.module, local.tenant_root_relative)
   tenant_files = fileset(local.tenant_root, local.tenant_glob)

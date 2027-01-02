@@ -12,12 +12,6 @@ variable "k3s_server_token" {
   ephemeral = true
 }
 
-variable "ghcr_pull_token" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-}
-
 variable "cluster_ca_certificate" {
   type      = string
   sensitive = true
