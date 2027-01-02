@@ -9,7 +9,7 @@ terraform {
   required_providers {
     http     = { source = "hashicorp/http", version = ">= 3.0" }
     linux    = { source = "registry.tf.infra.goodkind.io/goodkind/linux", version = ">= 1.3.5" }
-    proxmox  = { source = "bpg/proxmox", version = "0.127.0" }
+    proxmox  = { source = "bpg/proxmox", version = "0.127.1" }
     pveguest = { source = "registry.tf.infra.goodkind.io/goodkind/pveguest", version = ">= 0.1.18" }
     random   = { source = "hashicorp/random", version = ">= 3.9.1" }
     smtp2go  = { source = "registry.tf.infra.goodkind.io/goodkind/smtp2go", version = ">= 0.1.0" }
