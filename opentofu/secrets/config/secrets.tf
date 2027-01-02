@@ -29,14 +29,11 @@ locals {
   tier_key                          = "tier"
   tier_default                      = "ordinary"
   control_tier                      = "control"
-  legacy_managed_tiers              = ["control", "protected"]
   writers_key                       = "writers"
   empty_map                         = {}
   empty_list                        = []
   path_join_format                  = "%s/%s"
-  approle_secret_path_format        = "terrakube_workspaces/%s"
   control_approle_secret_format     = "terrakube_workspaces/control/%s"
-  workspace_policy_prefix_format    = "workspace-%s"
   control_policy_prefix_format      = "control-%s"
   control_role_prefix_format        = "control-%s"
   default_secret_id_version         = 1
@@ -106,37 +103,6 @@ resource "vault_kubernetes_auth_backend_role" "snapshot" {
   bound_service_account_names      = local.snapshot_service_accounts
   bound_service_account_namespaces = local.snapshot_namespaces
   token_policies                   = [vault_policy.snapshot.name]
-}
-
-resource "vault_policy" "workspace" {
-  for_each = local.workspace_access
-
-  name   = each.value.policy_name
-  policy = lookup(local.workspace_policies, each.key, local.lookup_default)
-}
-
-resource "vault_approle_auth_backend_role" "workspace" {
-  for_each = local.workspace_access
-
-  backend        = vault_auth_backend.approle.path
-  role_name      = each.key
-  token_policies = lookup(local.workspace_token_policies, each.key, local.lookup_default)
-}
-
-resource "vault_approle_auth_backend_role_secret_id" "workspace" {
-  for_each = local.workspace_access
-
-  backend   = vault_auth_backend.approle.path
-  role_name = lookup(local.workspace_role_names, each.key, local.lookup_default)
-}
-
-resource "vault_kv_secret_v2" "workspace_approle" {
-  for_each = local.workspace_access
-
-  mount                = vault_mount.secret.path
-  name                 = lookup(local.workspace_approle_paths, each.key, local.lookup_default)
-  data_json_wo         = lookup(local.workspace_approle_payloads, each.key, local.lookup_default)
-  data_json_wo_version = each.value.secret_id_version
 }
 
 resource "vault_policy" "control" {
