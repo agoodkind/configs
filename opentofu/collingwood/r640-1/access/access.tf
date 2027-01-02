@@ -42,21 +42,6 @@ locals {
       role_id   = "ScopedSRIOV"
       propagate = false
     }
-    root_acme_cert = {
-      path      = "/"
-      role_id   = "ScopedAcmeCertificate"
-      propagate = true
-    }
-    acme_account = {
-      path      = "/acme/accounts/default"
-      role_id   = "ScopedAcmeAccount"
-      propagate = true
-    }
-    acme_plugin = {
-      path      = "/acme/plugins/cf"
-      role_id   = "ScopedAcmePlugin"
-      propagate = true
-    }
     node_acme_cert = {
       path      = "/nodes/r640"
       role_id   = "ScopedAcmeCertificate"
