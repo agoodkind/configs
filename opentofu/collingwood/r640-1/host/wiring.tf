@@ -24,8 +24,6 @@ module "overlay" {
     proxmox = proxmox.access
   }
 
-  ssh_host          = local.host.management_fqdn
-  ssh_private_key   = local.deployment_ssh_key
   automation_user   = local.automation_user
   automation_tokens = local.automation_tokens
   acme_account      = local.acme_account
@@ -39,8 +37,6 @@ module "network_access" {
     proxmox = proxmox.access
   }
 
-  ssh_host          = local.host.management_fqdn
-  ssh_private_key   = local.deployment_ssh_key
   automation_user   = local.automation_user
   automation_tokens = local.automation_tokens
   ethernet_interfaces = {
@@ -64,8 +60,6 @@ module "overlay_sriov" {
 module "overlay_grub" {
   source = "../../../modules/overlay/grub"
 
-  ssh_host              = local.host.management_fqdn
-  ssh_private_key       = local.deployment_ssh_key
   cmdline_linux_default = local.grub_cmdline_linux_default
 }
 

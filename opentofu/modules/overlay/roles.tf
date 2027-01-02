@@ -71,7 +71,7 @@ resource "proxmox_virtual_environment_role" "role" {
   role_id    = each.key
   privileges = each.value.privileges
 
-  depends_on = [terraform_data.apply]
+  depends_on = [linux_command.apply]
 }
 
 resource "proxmox_acl" "role" {

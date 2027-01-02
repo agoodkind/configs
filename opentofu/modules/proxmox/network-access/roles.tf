@@ -33,7 +33,7 @@ resource "proxmox_virtual_environment_role" "ethernet" {
   role_id    = "ScopedEthernet"
   privileges = ["Sys.Ethernet.Audit", "Sys.Ethernet.Modify"]
 
-  depends_on = [terraform_data.apply]
+  depends_on = [linux_command.apply]
 }
 
 resource "proxmox_acl" "ethernet" {
@@ -58,7 +58,7 @@ resource "proxmox_virtual_environment_role" "dns" {
   role_id    = "ScopedDNS"
   privileges = ["Sys.DNS.Audit", "Sys.DNS.Modify"]
 
-  depends_on = [terraform_data.apply]
+  depends_on = [linux_command.apply]
 }
 
 resource "proxmox_acl" "dns" {

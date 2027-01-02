@@ -8,23 +8,15 @@ terraform {
   }
 }
 
-variable "ssh_host" {
-  type = string
-}
-
-variable "ssh_private_key" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-}
-
 locals {
   overlay_version = "v0.0.7"
   patch_sources = [
     "pve-access-control-95-host-network.patch",
     "pve-manager-50-host-network.patch",
   ]
-  patch_separator = ""
+  patch_separator   = ""
+  apply_command     = "/usr/local/sbin/pve-overlay apply"
+  patch_trigger_key = "patch"
 }
 
 data "http" "patch" {
@@ -41,17 +33,10 @@ resource "linux_file" "network" {
   group   = "root"
 }
 
-resource "terraform_data" "apply" {
-  triggers_replace = sha256(linux_file.network.content)
+resource "linux_command" "apply" {
+  create   = local.apply_command
+  update   = local.apply_command
+  triggers = local.apply_triggers
 
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  provisioner "remote-exec" {
-    inline = ["/usr/local/sbin/pve-overlay apply"]
-  }
+  depends_on = [linux_file.network]
 }

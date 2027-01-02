@@ -9,21 +9,15 @@ terraform {
   }
 }
 
-variable "ssh_host" {
-  description = "Host name or address of a hypervisor for root SSH."
-  type        = string
-}
-
-variable "ssh_private_key" {
-  description = "OpenSSH private key for root SSH access to a hypervisor."
-  type        = string
-  sensitive   = true
-  ephemeral   = true
-}
-
 variable "cmdline_linux_default" {
   description = "Kernel command line written to GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub.d/boot-messages.cfg."
   type        = string
+}
+
+locals {
+  path_join_format         = "%s/%s"
+  grub_refresh_script_path = "files/refresh-grub.sh"
+  grub_trigger_key         = "boot_messages"
 }
 
 resource "linux_file" "grub_boot_messages" {
@@ -34,19 +28,10 @@ resource "linux_file" "grub_boot_messages" {
   group   = "root"
 }
 
-resource "terraform_data" "grub_refresh" {
-  triggers_replace = [
-    sha256(linux_file.grub_boot_messages.content),
-  ]
+resource "linux_command" "grub_refresh" {
+  create   = local.grub_refresh_script
+  update   = local.grub_refresh_script
+  triggers = local.grub_refresh_triggers
 
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  provisioner "remote-exec" {
-    script = "${path.module}/files/refresh-grub.sh"
-  }
+  depends_on = [linux_file.grub_boot_messages]
 }
