@@ -5,7 +5,7 @@ locals {
   proxmox_acme_token_path    = "proxmox_collingwood_xr11_1/opentofu-acme-token"
   proxmox_access_token_path  = "proxmox_collingwood_xr11_1/access-api-token"
   acme_cloudflare_token_path = "proxmox_collingwood_xr11_1/acme-cloudflare-token"
-  deployment_key_path        = "proxmox_collingwood_xr11_1/deployment-ssh-p384"
+  deployment_key_path        = "proxmox_collingwood_xr11_1/deployment-ssh-mldsa44-ed25519"
   cloudflared_token_path     = "proxmox_collingwood_xr11_1/cloudflared-tunnel-token"
   smtp2go_api_key_path       = "smtp2go_shared/api-key"
   token_separator            = "="
