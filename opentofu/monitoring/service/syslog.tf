@@ -4,7 +4,7 @@ locals {
   syslog_release_name     = "syslog-collector"
   syslog_chart_repository = "oci://ghcr.io/open-telemetry/opentelemetry-helm-charts"
   syslog_chart_name       = "opentelemetry-collector"
-  syslog_chart_version    = "0.185.1"
+  syslog_chart_version    = "0.185.2"
   syslog_image_repository = "otel/opentelemetry-collector-contrib"
   syslog_helm_timeout     = 600
   syslog_otlp_endpoint    = "clickstack-otel-collector.monitoring.svc.cluster.local:14317"
