@@ -53,6 +53,13 @@ provider "proxmox" {
 }
 
 provider "proxmox" {
+  alias     = "acme"
+  endpoint  = local.host.api_endpoint
+  api_token = local.acme_api_token
+  insecure  = true
+}
+
+provider "proxmox" {
   alias     = "sriov"
   endpoint  = local.host.api_endpoint
   api_token = local.sriov_api_token

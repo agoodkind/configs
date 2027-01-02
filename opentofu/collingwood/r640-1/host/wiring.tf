@@ -228,8 +228,10 @@ locals {
   vault_role_id            = trimspace(var.vault_role_id)
   vault_secret_id          = trimspace(var.vault_secret_id)
   api_token                = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_api_token.data.value))
+  acme_api_token           = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_acme_api_token.data.value))
   sriov_api_token          = trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_sriov_api_token.data.value))
   access_api_token         = "${module.contracts.proxmox_access_token_principal}${local.token_separator}${trimspace(tostring(ephemeral.vault_kv_secret_v2.proxmox_access_api_token.data.value))}"
+  acme_cloudflare_token    = trimspace(tostring(ephemeral.vault_kv_secret_v2.acme_cloudflare_token.data.value))
   deployment_ssh_key       = trimspace(tostring(ephemeral.vault_kv_secret_v2.deployment_ssh_key.data.value))
   smtp2go_api_key          = trimspace(tostring(ephemeral.vault_kv_secret_v2.smtp2go_api_key.data.value))
   cloudflared_tunnel_token = trimspace(tostring(ephemeral.vault_kv_secret_v2.cloudflared_tunnel_token.data.value))
