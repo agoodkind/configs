@@ -11,7 +11,7 @@ Workspace authentication modes:
 | Mode | Workspaces | Terrakube variables |
 | --- | --- | --- |
 | AppRole (`secrets_access = true`) | All routine host, cluster, shared, and service workspaces | `VAULT_ADDR`, `TF_VAR_vault_role_id`, `TF_VAR_vault_secret_id` |
-| Bootstrap (`secrets_access` omitted) | `vp6670-infra`, `kubernetes-infra-collingwood`, `secrets-service`, `secrets-config`, `terrakube-workspaces` | Workspace-specific `TF_VAR_*` inputs |
+| Bootstrap (`secrets_access` omitted) | `collingwood-vp6670-1-bootstrap`, `kubernetes-infra-collingwood`, `secrets-service`, `secrets-config`, `terrakube-workspaces` | Workspace-specific `TF_VAR_*` inputs |
 
 ## Grant a workspace OpenBao access
 

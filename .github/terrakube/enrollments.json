@@ -68,19 +68,19 @@
       "require_mapped": true,
       "modules": {
         "opentofu/hosts/collingwood/vp6670/infra-guests": [
-          "vp6670-infra"
+          "collingwood-vp6670-1-bootstrap"
         ],
         "opentofu/hosts/collingwood/vp6670/guests": [
-          "vp6670-guests",
-          "proxmox-access-vp6670"
+          "collingwood-vp6670-1-guests",
+          "collingwood-vp6670-1-access"
         ],
         "opentofu/hosts/collingwood/r640/guests": [
-          "r640",
-          "proxmox-access-r640"
+          "collingwood-r640-1-host",
+          "collingwood-r640-1-access"
         ],
         "opentofu/hosts/suburban/p8z68": [
-          "p8z68",
-          "proxmox-access-p8z68"
+          "suburban-p8z68-1-host",
+          "suburban-p8z68-1-access"
         ]
       }
     },
@@ -126,6 +126,79 @@
       "name": "configs",
       "repository": "agoodkind/configs",
       "deployments": [
+        {
+          "name": "collingwood-r640-1-access",
+          "root": "opentofu/collingwood/r640-1/access",
+          "workspace_id": "1c4cb289-4fcd-4264-ac71-86a284ef9e6c",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
+          "name": "collingwood-r640-1-host",
+          "root": "opentofu/collingwood/r640-1/host",
+          "workspace_id": "b3326332-d733-44ea-897b-a47cd810039c",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "collingwood-r640-1-access"
+          ]
+        },
+        {
+          "name": "collingwood-vp6670-1-access",
+          "root": "opentofu/collingwood/vp6670-1/access",
+          "workspace_id": "4160227e-fde5-42d9-8509-07f13cc893b9",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
+          "name": "collingwood-vp6670-1-bootstrap",
+          "root": "opentofu/collingwood/vp6670-1/bootstrap",
+          "workspace_id": "a1dd558d-7a5f-45b6-9815-efed0b1fee91",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
+          "name": "collingwood-vp6670-1-guests",
+          "root": "opentofu/collingwood/vp6670-1/guests",
+          "workspace_id": "96b1f0d1-0a07-4363-801a-ef04376f10c5",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "collingwood-vp6670-1-host",
+            "collingwood-vp6670-1-access"
+          ]
+        },
+        {
+          "name": "collingwood-vp6670-1-host",
+          "root": "opentofu/collingwood/vp6670-1/host",
+          "workspace_id": "3e2e49f8-3857-46fe-83f3-1b5fc6217327",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "collingwood-vp6670-1-access"
+          ]
+        },
+        {
+          "name": "collingwood-xr11-1-access",
+          "root": "opentofu/collingwood/xr11-1/access",
+          "workspace_id": "c29410b8-3a2a-4380-9b89-175ab1b85e46",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
+          "name": "collingwood-xr11-1-host",
+          "root": "opentofu/collingwood/xr11-1/host",
+          "workspace_id": "37637377-2ec4-4c63-9f6b-ac542274222b",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "collingwood-xr11-1-access"
+          ]
+        },
         {
           "name": "idrac-proxy-service",
           "root": "opentofu/idrac-proxy/service",
@@ -189,58 +262,6 @@
           "enabled": true,
           "shared_inputs": [],
           "depends_on": []
-        },
-        {
-          "name": "p8z68",
-          "root": "opentofu/p8z68",
-          "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": [
-            "proxmox-access-p8z68"
-          ]
-        },
-        {
-          "name": "proxmox-access-p8z68",
-          "root": "opentofu/proxmox/access/p8z68",
-          "workspace_id": "5eaeabc3-e3d4-4342-87d3-69d0e49c5498",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": []
-        },
-        {
-          "name": "proxmox-access-r640",
-          "root": "opentofu/proxmox/access/r640",
-          "workspace_id": "1c4cb289-4fcd-4264-ac71-86a284ef9e6c",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": []
-        },
-        {
-          "name": "proxmox-access-vp6670",
-          "root": "opentofu/proxmox/access/vp6670",
-          "workspace_id": "4160227e-fde5-42d9-8509-07f13cc893b9",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": []
-        },
-        {
-          "name": "proxmox-access-xr11",
-          "root": "opentofu/proxmox/access/xr11",
-          "workspace_id": "c29410b8-3a2a-4380-9b89-175ab1b85e46",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": []
-        },
-        {
-          "name": "r640",
-          "root": "opentofu/r640",
-          "workspace_id": "b3326332-d733-44ea-897b-a47cd810039c",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": [
-            "proxmox-access-r640"
-          ]
         },
         {
           "name": "seaweedfs-collingwood",
@@ -376,6 +397,24 @@
           "depends_on": []
         },
         {
+          "name": "suburban-p8z68-1-access",
+          "root": "opentofu/suburban/p8z68-1/access",
+          "workspace_id": "5eaeabc3-e3d4-4342-87d3-69d0e49c5498",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
+          "name": "suburban-p8z68-1-host",
+          "root": "opentofu/suburban/p8z68-1/host",
+          "workspace_id": "8d46f02e-ef6b-4308-8271-e27fa7881cda",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": [
+            "suburban-p8z68-1-access"
+          ]
+        },
+        {
           "name": "terrakube-deployments",
           "root": "opentofu/terrakube/deployments",
           "workspace_id": "8afdf428-9430-41c9-9a49-df85f81b5829",
@@ -401,45 +440,6 @@
           "shared_inputs": [],
           "depends_on": [
             "secrets-protected"
-          ]
-        },
-        {
-          "name": "vp6670",
-          "root": "opentofu/vp6670",
-          "workspace_id": "3e2e49f8-3857-46fe-83f3-1b5fc6217327",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": [
-            "proxmox-access-vp6670"
-          ]
-        },
-        {
-          "name": "vp6670-guests",
-          "root": "opentofu/vp6670-guests",
-          "workspace_id": "96b1f0d1-0a07-4363-801a-ef04376f10c5",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": [
-            "vp6670",
-            "proxmox-access-vp6670"
-          ]
-        },
-        {
-          "name": "vp6670-infra",
-          "root": "opentofu/vp6670-infra",
-          "workspace_id": "a1dd558d-7a5f-45b6-9815-efed0b1fee91",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": []
-        },
-        {
-          "name": "xr11",
-          "root": "opentofu/xr11",
-          "workspace_id": "37637377-2ec4-4c63-9f6b-ac542274222b",
-          "enabled": true,
-          "shared_inputs": [],
-          "depends_on": [
-            "proxmox-access-xr11"
           ]
         }
       ]

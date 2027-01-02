@@ -9,6 +9,36 @@ locals {
   env_variable_category  = "ENV"
 
   workspaces = {
+    collingwood-r640-1-access = {
+      folder         = "/opentofu/collingwood/r640-1/access"
+      token_version  = 4
+      secrets_access = true
+      description    = "Proxmox automation user, resource pools, and scoped API tokens on r640"
+    }
+    collingwood-r640-1-host = {
+      folder         = "/opentofu/collingwood/r640-1/host"
+      token_version  = 4
+      secrets_access = true
+      description    = "Proxmox host, networking, and base setup on r640"
+    }
+    collingwood-vp6670-1-guests = {
+      folder         = "/opentofu/collingwood/vp6670-1/guests"
+      token_version  = 3
+      secrets_access = true
+      description    = "Ordinary virtual machines and guest base setup on vp6670"
+    }
+    collingwood-xr11-1-access = {
+      folder         = "/opentofu/collingwood/xr11-1/access"
+      token_version  = 4
+      secrets_access = true
+      description    = "Proxmox automation user and scoped API tokens on xr11"
+    }
+    collingwood-xr11-1-host = {
+      folder         = "/opentofu/collingwood/xr11-1/host"
+      token_version  = 4
+      secrets_access = true
+      description    = "Proxmox host, networking, ACME, and base setup on xr11"
+    }
     idrac-proxy-service = {
       folder         = "/opentofu/idrac-proxy/service"
       token_version  = 3
@@ -50,36 +80,6 @@ locals {
       token_version  = 3
       secrets_access = true
       description    = "Homelab observability workloads (ClickStack, Grafana, Prometheus, Alertmanager) on Collingwood monitoring K3s"
-    }
-    p8z68 = {
-      folder         = "/opentofu/p8z68"
-      token_version  = 3
-      secrets_access = true
-      description    = "Proxmox host, networking, ACME, and guests on p8z68"
-    }
-    proxmox-access-p8z68 = {
-      folder         = "/opentofu/proxmox/access/p8z68"
-      token_version  = 3
-      secrets_access = true
-      description    = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
-    }
-    proxmox-access-r640 = {
-      folder         = "/opentofu/proxmox/access/r640"
-      token_version  = 3
-      secrets_access = true
-      description    = "Proxmox automation user, resource pools, and scoped API tokens on r640"
-    }
-    proxmox-access-xr11 = {
-      folder         = "/opentofu/proxmox/access/xr11"
-      token_version  = 3
-      secrets_access = true
-      description    = "Proxmox automation user and scoped API tokens on xr11"
-    }
-    r640 = {
-      folder         = "/opentofu/r640"
-      token_version  = 3
-      secrets_access = true
-      description    = "Proxmox host, networking, and base setup on r640"
     }
     seaweedfs-collingwood = {
       folder         = "/opentofu/seaweedfs/collingwood"
@@ -153,6 +153,18 @@ locals {
       secrets_access = true
       description    = "Tailscale access rules and router enrollment for Terrakube"
     }
+    suburban-p8z68-1-access = {
+      folder         = "/opentofu/suburban/p8z68-1/access"
+      token_version  = 4
+      secrets_access = true
+      description    = "Proxmox automation user, resource pools, and scoped API tokens on p8z68"
+    }
+    suburban-p8z68-1-host = {
+      folder         = "/opentofu/suburban/p8z68-1/host"
+      token_version  = 4
+      secrets_access = true
+      description    = "Proxmox host, networking, ACME, and guests on p8z68"
+    }
     tack-prod = {
       folder         = "/opentofu/tack/prod"
       token_version  = 3
@@ -164,18 +176,6 @@ locals {
       token_version  = 3
       secrets_access = true
       description    = "Tack QA K3s workloads on p8z68"
-    }
-    vp6670-guests = {
-      token_version  = 2
-      secrets_access = true
-      folder         = "/opentofu/vp6670-guests"
-      description    = "Ordinary virtual machines and guest base setup on vp6670"
-    }
-    xr11 = {
-      folder         = "/opentofu/xr11"
-      token_version  = 3
-      secrets_access = true
-      description    = "Proxmox host, networking, ACME, and base setup on xr11"
     }
   }
 }
