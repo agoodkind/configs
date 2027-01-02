@@ -34,6 +34,7 @@ locals {
     tack-k3s-5    = true
     tack-k3s-6    = true
     storage-k3s-1 = true
+    storage-k3s-2 = true
   }
   default_optional = null
 }
