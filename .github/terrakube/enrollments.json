@@ -9,19 +9,21 @@
   },
   "dependency_rules": [
     {
-      "type": "file",
+      "type": "yaml_field_requires",
       "file": "secrets-access.yaml",
-      "exclude_workspaces": [
-        "proxmox-access-vp6670",
-        "secrets-workspaces",
-        "terrakube-deployments",
-        "terrakube-service",
-        "terrakube-workspaces",
-        "vp6670"
-      ],
-      "requires": [
-        "secrets-workspaces"
-      ]
+      "field": "tier",
+      "default_value": "ordinary",
+      "values": {
+        "ordinary": [
+          "secrets-workspaces"
+        ],
+        "protected": [
+          "secrets-protected"
+        ],
+        "control": [
+          "secrets-config"
+        ]
+      }
     },
     {
       "type": "file",
@@ -220,9 +222,7 @@
           "workspace_id": "4160227e-fde5-42d9-8509-07f13cc893b9",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": [
-            "secrets-config"
-          ]
+          "depends_on": []
         },
         {
           "name": "proxmox-access-xr11",
@@ -269,6 +269,14 @@
           ]
         },
         {
+          "name": "secrets-protected",
+          "root": "opentofu/secrets/protected",
+          "workspace_id": "dd16ecb6-1217-47b1-ad8a-10738c59b3ef",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "secrets-service",
           "root": "opentofu/secrets/service",
           "workspace_id": "bdcc1e1e-ff00-4b3f-ab3c-56bd99241ed8",
@@ -290,9 +298,7 @@
           "workspace_id": "eea637fd-babc-485e-b2c1-ec17a13ee1f8",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": [
-            "secrets-config"
-          ]
+          "depends_on": []
         },
         {
           "name": "shared-apt",
@@ -376,7 +382,6 @@
           "enabled": true,
           "shared_inputs": [],
           "depends_on": [
-            "secrets-config",
             "terrakube-workspaces"
           ]
         },
@@ -386,9 +391,7 @@
           "workspace_id": "95060ea7-46d9-45db-8a42-e128639e8545",
           "enabled": true,
           "shared_inputs": [],
-          "depends_on": [
-            "secrets-config"
-          ]
+          "depends_on": []
         },
         {
           "name": "terrakube-workspaces",
@@ -397,7 +400,7 @@
           "enabled": true,
           "shared_inputs": [],
           "depends_on": [
-            "secrets-config"
+            "secrets-protected"
           ]
         },
         {
@@ -407,8 +410,7 @@
           "enabled": true,
           "shared_inputs": [],
           "depends_on": [
-            "proxmox-access-vp6670",
-            "secrets-config"
+            "proxmox-access-vp6670"
           ]
         },
         {
