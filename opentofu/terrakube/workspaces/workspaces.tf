@@ -11,18 +11,31 @@ locals {
   env_variable_category  = "ENV"
 
   workspaces = {
-    kubernetes-infra-collingwood = {
-      folder        = "/opentofu/kubernetes/infra/collingwood"
-      policy_bundle = "critical_graph"
-      description   = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
-    }
-    proxmox-access-vp6670 = {
-      folder         = "/opentofu/proxmox/access/vp6670"
-      token_version  = 2
+    collingwood-vp6670-1-access = {
+      folder         = "/opentofu/collingwood/vp6670-1/access"
+      token_version  = 3
       secrets_access = true
       secrets_tier   = "protected"
       policy_bundle  = "critical_graph"
       description    = "Proxmox automation user, resource pools, and scoped API tokens on vp6670"
+    }
+    collingwood-vp6670-1-bootstrap = {
+      folder        = "/opentofu/collingwood/vp6670-1/bootstrap"
+      policy_bundle = "critical_graph"
+      description   = "Collingwood infrastructure K3s virtual machines on vp6670"
+    }
+    collingwood-vp6670-1-host = {
+      folder         = "/opentofu/collingwood/vp6670-1/host"
+      token_version  = 3
+      secrets_access = true
+      secrets_tier   = "protected"
+      policy_bundle  = "critical_graph"
+      description    = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
+    }
+    kubernetes-infra-collingwood = {
+      folder        = "/opentofu/kubernetes/infra/collingwood"
+      policy_bundle = "critical_graph"
+      description   = "Collingwood control-plane K3s cluster and tenant namespace RBAC credentials"
     }
     secrets-config = {
       folder        = "/opentofu/secrets/config"
@@ -68,19 +81,6 @@ locals {
       folder        = "/opentofu/terrakube/workspaces"
       policy_bundle = "additive_credentials"
       description   = "Terrakube organization, templates, workspaces, and OpenBao AppRole environment variables"
-    }
-    vp6670 = {
-      folder         = "/opentofu/vp6670"
-      token_version  = 2
-      secrets_access = true
-      secrets_tier   = "protected"
-      policy_bundle  = "critical_graph"
-      description    = "Proxmox host, SR-IOV networking, base setup, and guests on vp6670"
-    }
-    vp6670-infra = {
-      folder        = "/opentofu/vp6670-infra"
-      policy_bundle = "critical_graph"
-      description   = "Collingwood infrastructure K3s virtual machines on vp6670"
     }
   }
 }

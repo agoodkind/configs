@@ -1,0 +1,23 @@
+# This unit runs Tayga stateless NAT64 service that p8z68 uses to maintain nat64 tunnel device and routes.
+[Unit]
+Description=Tayga stateless NAT64 translator
+After=network-online.target nftables.service
+Wants=network-online.target nftables.service
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/mkdir -p /var/spool/tayga
+ExecStartPre=-/usr/sbin/tayga --rmtun --config /etc/tayga.conf
+ExecStartPre=/usr/sbin/tayga --mktun --config /etc/tayga.conf
+ExecStartPre=/usr/sbin/ip link set nat64 up
+ExecStartPre=/usr/sbin/ip -4 addr replace ${nat64_ipv4_peer}/30 dev nat64
+ExecStartPre=/usr/sbin/ip -6 addr replace ${nat64_base}::2/126 dev nat64
+ExecStartPre=/usr/sbin/ip -4 route replace ${nat64_ipv4_pool} dev nat64
+ExecStartPre=/usr/sbin/ip -6 route replace 64:ff9b::/96 dev nat64
+ExecStart=/usr/sbin/tayga --nodetach --config /etc/tayga.conf
+ExecStopPost=-/usr/sbin/tayga --rmtun --config /etc/tayga.conf
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
