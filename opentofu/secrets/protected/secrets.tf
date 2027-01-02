@@ -17,11 +17,7 @@ locals {
   workspace_role_prefix_format   = "protected-%s"
   default_secret_id_version      = 1
   secret_id_version_overrides    = {}
-  workspace_aliases = {
-    proxmox-access-vp6670 = "collingwood-vp6670-1-access"
-    vp6670                = "collingwood-vp6670-1-host"
-  }
-  lookup_default = null
+  lookup_default                 = null
 }
 
 resource "vault_policy" "protected" {
