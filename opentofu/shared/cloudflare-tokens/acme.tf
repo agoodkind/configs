@@ -1,7 +1,7 @@
-# Each cluster opts into a separate Cloudflare token for DNS validation.
+# Workspaces opt into separate Cloudflare tokens for ACME DNS validation.
 
 locals {
-  acme_token_glob           = "kubernetes/*/*/cloudflare-acme.json"
+  acme_token_glob           = "*/**/cloudflare-acme.json"
   acme_token_name_format    = "configs-%s"
   acme_token_item           = "dns-token"
   zone_read_permission_name = "Zone Read"
