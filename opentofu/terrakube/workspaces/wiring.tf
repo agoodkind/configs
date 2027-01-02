@@ -23,10 +23,6 @@ module "sso_contracts" {
 }
 
 locals {
-  reviewed_template_ids = {
-    for key, template in terrakube_organization_template.reviewed : key => template.id
-  }
-
   workspace_ids = {
     for name, workspace in terrakube_workspace_vcs.workspace :
     name => workspace.id

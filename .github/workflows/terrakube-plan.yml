@@ -22,7 +22,6 @@ jobs:
       id-token: write
       pull-requests: write
     env:
-      TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID: ${{ vars.TERRAKUBE_REVIEWED_PLAN_TEMPLATE_ID }}
       TERRAKUBE_MAINTENANCE_LABEL: requires-maintenance
     runs-on: ubuntu-24.04
     timeout-minutes: 60
