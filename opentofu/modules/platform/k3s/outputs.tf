@@ -15,3 +15,14 @@ output "cluster" {
     configuration_sha256 = sha256(yamlencode(local.cluster_configurations))
   }
 }
+
+output "maintenance_critical_resources" {
+  description = "Runtime-critical K3s systemd units owned by modules/platform/k3s."
+  value       = true
+
+  depends_on = [
+    pveguest_systemd_unit.server,
+    pveguest_systemd_unit.agent,
+    pveguest_systemd_unit.agent_disable_server,
+  ]
+}

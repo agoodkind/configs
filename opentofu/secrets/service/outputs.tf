@@ -9,6 +9,8 @@ output "maintenance_critical_resources" {
 
   depends_on = [
     helm_release.secrets,
+    kubernetes_secret_v1.unseal_key,
+    kubernetes_config_map_v1.audit_rotation,
     module.cloudflared,
     cloudflare_zero_trust_tunnel_cloudflared.secrets,
     cloudflare_zero_trust_tunnel_cloudflared_config.secrets,
