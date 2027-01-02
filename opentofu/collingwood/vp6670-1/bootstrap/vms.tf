@@ -25,15 +25,3 @@ resource "pveguest_network_interface" "vm_eth0" {
   dns_servers = each.value.dns_servers
   depends_on  = [module.vm]
 }
-
-resource "pveguest_systemd_unit" "networkd_wait_online" {
-  for_each   = local.inventory.qemu
-  node       = local.host.name
-  vmid       = each.value.vmid
-  kind       = each.value.kind
-  name       = "systemd-networkd-wait-online.service"
-  enabled    = false
-  active     = false
-  masked     = false
-  depends_on = [pveguest_network_interface.vm_eth0]
-}
