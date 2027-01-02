@@ -1,0 +1,2 @@
+# This file defines Git attributes that GitHub uses to collapse wiring.tf diffs in pull requests.
+wiring.tf linguist-generated=true
