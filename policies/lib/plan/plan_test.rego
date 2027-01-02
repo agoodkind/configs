@@ -39,27 +39,54 @@ test_safe_in_place_update_checks_listed_and_unknown_attributes if {
 	not plan.safe_in_place_update(unknown_field, safe_map)
 }
 
-test_graph_walks_modules_and_depends_on if {
+test_contract_resolution_excludes_depends_on_and_non_critical_module_helpers if {
 	sample_plan := {"configuration": {"root_module": {
 		"outputs": {"maintenance_critical_resources": {
 			"expression": {"constant_value": {"maintenance_class": "host_or_vm"}},
-			"depends_on": ["module.compute"],
+			"depends_on": ["module.service", "example_resource.primary"],
 		}},
 		"resources": [
-			{"address": "example_file.network"},
-			{"address": "example_file.unrelated"},
+			{"address": "example_resource.primary", "depends_on": ["example_helper.prereq"]},
+			{"address": "example_helper.prereq"},
+			{"address": "example_helper.unrelated"},
 		],
-		"module_calls": {"compute": {
-			"depends_on": ["example_file.network"],
-			"module": {"resources": [{"address": "example_vm.node"}]},
+		"module_calls": {"service": {
+			"depends_on": ["example_helper.prereq"],
+			"module": {
+				"outputs": {"maintenance_critical_resources": {
+					"expression": {"constant_value": true},
+					"depends_on": ["example_vm.instance"],
+				}},
+				"resources": [
+					{"address": "example_vm.instance"},
+					{"address": "example_helper.asset"},
+				],
+			},
 		}},
 	}}}
 
-	roots := plan.output_root_nodes("maintenance_critical_resources") with input as sample_plan
-	reachable := plan.reachable_from(roots) with input as sample_plan
+	resources := plan.contract_resources("maintenance_critical_resources") with input as sample_plan
 
-	"module.compute" in reachable
-	"module.compute.example_vm.node" in reachable
-	"example_file.network" in reachable
-	not "example_file.unrelated" in reachable
+	"example_resource.primary" in resources
+	"module.service.example_vm.instance" in resources
+	not "module.service.example_helper.asset" in resources
+	not "example_helper.prereq" in resources
+	not "example_helper.unrelated" in resources
+	missing := plan.missing_module_contracts("maintenance_critical_resources") with input as sample_plan
+	count(missing) == 0
+}
+
+test_missing_child_module_contract_is_reported if {
+	sample_plan := {"configuration": {"root_module": {
+		"outputs": {"maintenance_critical_resources": {
+			"expression": {"constant_value": {"maintenance_class": "host_or_vm"}},
+			"depends_on": ["module.service"],
+		}},
+		"module_calls": {"service": {
+			"module": {"resources": [{"address": "example_vm.instance"}]},
+		}},
+	}}}
+
+	missing := plan.missing_module_contracts("maintenance_critical_resources") with input as sample_plan
+	missing == {"module.service"}
 }
