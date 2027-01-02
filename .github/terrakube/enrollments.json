@@ -200,6 +200,14 @@
           ]
         },
         {
+          "name": "idrac-collingwood",
+          "root": "opentofu/idrac/collingwood",
+          "workspace_id": "9086e291-7755-4ecb-b208-b03c2d0d732e",
+          "enabled": true,
+          "shared_inputs": [],
+          "depends_on": []
+        },
+        {
           "name": "idrac-proxy-service",
           "root": "opentofu/idrac-proxy/service",
           "workspace_id": "b3704273-52ec-40a8-a0dd-953c9dcb4ef3",
