@@ -39,7 +39,7 @@ locals {
     entry.workspace => entry.prefix...
   }
 
-  discovered_workspace_access = {
+  workspace_access = {
     for config in values(local.access_configs) :
     config.workspace => {
       read              = sort(distinct(config.read))
@@ -50,36 +50,6 @@ locals {
     }
     if lookup(config, local.tier_key, local.tier_default) == local.managed_tier
   }
-
-  forward_alias_workspace_access = {
-    for source_name, alias_name in local.workspace_aliases :
-    alias_name => {
-      read              = lookup(local.discovered_workspace_access, source_name, local.empty_map).read
-      write             = lookup(local.discovered_workspace_access, source_name, local.empty_map).write
-      policy_name       = format(local.workspace_policy_prefix_format, alias_name)
-      role_name         = format(local.workspace_role_prefix_format, alias_name)
-      secret_id_version = lookup(local.secret_id_version_overrides, alias_name, local.default_secret_id_version)
-    }
-    if contains(keys(local.discovered_workspace_access), source_name) && !contains(keys(local.discovered_workspace_access), alias_name)
-  }
-
-  reverse_alias_workspace_access = {
-    for source_name, alias_name in local.workspace_aliases :
-    source_name => {
-      read              = lookup(local.discovered_workspace_access, alias_name, local.empty_map).read
-      write             = lookup(local.discovered_workspace_access, alias_name, local.empty_map).write
-      policy_name       = format(local.workspace_policy_prefix_format, source_name)
-      role_name         = format(local.workspace_role_prefix_format, source_name)
-      secret_id_version = lookup(local.secret_id_version_overrides, source_name, local.default_secret_id_version)
-    }
-    if contains(keys(local.discovered_workspace_access), alias_name) && !contains(keys(local.discovered_workspace_access), source_name)
-  }
-
-  workspace_access = merge(
-    local.discovered_workspace_access,
-    local.forward_alias_workspace_access,
-    local.reverse_alias_workspace_access,
-  )
 
   workspace_policies = {
     for workspace, config in local.workspace_access :
