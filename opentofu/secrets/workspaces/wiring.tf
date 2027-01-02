@@ -44,11 +44,9 @@ locals {
     config.workspace => {
       read                       = sort(distinct(config.read))
       write                      = sort(distinct(concat(config.write, lookup(local.delegated_writes_by_workspace, config.workspace, local.empty_list))))
-      policy_name                = format(local.workspace_policy_prefix_format, config.workspace)
       ordinary_policy_name       = format(local.ordinary_policy_prefix_format, config.workspace)
       ordinary_role_name         = format(local.ordinary_role_prefix_format, config.workspace)
-      secret_id_version          = lookup(local.secret_id_version_overrides, config.workspace, local.default_secret_id_version)
-      ordinary_secret_id_version = local.ordinary_secret_id_version
+      ordinary_secret_id_version = lookup(local.secret_id_version_overrides, config.workspace, local.ordinary_secret_id_version)
     }
     if lookup(config, local.tier_key, local.tier_default) == local.managed_tier
   }
@@ -60,42 +58,6 @@ locals {
       read     = config.read
       write    = config.write
     }))
-  }
-
-  workspace_policy_names = {
-    for workspace, policy in vault_policy.workspace :
-    workspace => policy.name
-  }
-
-  workspace_token_policies = {
-    for workspace in keys(local.workspace_access) :
-    workspace => concat(
-      [lookup(local.workspace_policy_names, workspace, local.lookup_default)],
-      lookup(local.workspace_extra_policy_names, workspace, local.empty_list),
-    )
-  }
-
-  workspace_role_names = {
-    for workspace, role in vault_approle_auth_backend_role.workspace :
-    workspace => role.role_name
-  }
-
-  workspace_approle_paths = {
-    for workspace in keys(local.workspace_access) :
-    workspace => format(local.approle_secret_path_format, workspace)
-  }
-
-  workspace_approle_payloads = {
-    for workspace, role in vault_approle_auth_backend_role.workspace :
-    workspace => jsonencode({
-      role_id   = role.role_id
-      secret_id = lookup(local.workspace_secret_ids, workspace, local.lookup_default)
-    })
-  }
-
-  workspace_secret_ids = {
-    for workspace, secret_id in vault_approle_auth_backend_role_secret_id.workspace :
-    workspace => secret_id.secret_id
   }
 
   ordinary_workspace_policy_names = {
