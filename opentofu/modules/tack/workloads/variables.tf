@@ -204,21 +204,6 @@ variable "opensearch_maintenance_password" {
   ephemeral   = true
 }
 
-variable "seaweedfs_backup" {
-  description = "Optional SeaweedFS backup release configuration."
-  type = object({
-    release_name     = optional(string, "tack-seaweedfs-backup")
-    chart_name       = optional(string, "tack-seaweedfs-backup")
-    source_filer     = string
-    source_path      = optional(string, "/")
-    destination_grpc = string
-    destination_path = optional(string, "/backup")
-    initial_snapshot = optional(bool, false)
-    security_secret  = optional(string, "")
-  })
-  default = null
-}
-
 variable "application" {
   description = "Tack application, consumer, and migration Helm release configuration."
   type = object({

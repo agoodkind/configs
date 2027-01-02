@@ -120,12 +120,6 @@ locals {
     local.opensearch_ca_values,
   )
 
-  seaweedfs_backup_releases = {
-    for release in [var.seaweedfs_backup] :
-    release.release_name => release
-    if release != null
-  }
-
   app_pod_annotations = {
     for versions in compact([local.app.secret_versions_json]) :
     local.annotation_keys.secret_versions => versions
@@ -182,13 +176,12 @@ locals {
   }
 
   release_names = {
-    tidb             = one(values(helm_release.tidb)[*].name)
-    tidb_restore     = one(values(helm_release.tidb_restore)[*].name)
-    kafka            = one(values(helm_release.kafka)[*].name)
-    foundationdb     = one(values(helm_release.foundationdb)[*].name)
-    opensearch       = one(values(helm_release.opensearch)[*].name)
-    seaweedfs_backup = one(values(helm_release.seaweedfs_backup)[*].name)
-    tack             = helm_release.tack.name
+    tidb         = one(values(helm_release.tidb)[*].name)
+    tidb_restore = one(values(helm_release.tidb_restore)[*].name)
+    kafka        = one(values(helm_release.kafka)[*].name)
+    foundationdb = one(values(helm_release.foundationdb)[*].name)
+    opensearch   = one(values(helm_release.opensearch)[*].name)
+    tack         = helm_release.tack.name
   }
 
   foundationdb_config_map_name = one([

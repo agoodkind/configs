@@ -222,26 +222,3 @@ resource "helm_release" "foundationdb" {
 
   depends_on = [kubernetes_secret_v1.foundationdb_backup]
 }
-
-resource "helm_release" "seaweedfs_backup" {
-  for_each = local.seaweedfs_backup_releases
-
-  name       = each.value.release_name
-  namespace  = var.namespace
-  repository = var.chart_repository
-  chart      = each.value.chart_name
-  version    = var.chart_version
-  atomic     = true
-  wait       = true
-
-  values = [
-    yamlencode({
-      sourceFiler     = each.value.source_filer
-      sourcePath      = each.value.source_path
-      destinationGrpc = each.value.destination_grpc
-      destinationPath = each.value.destination_path
-      initialSnapshot = each.value.initial_snapshot
-      securitySecret  = each.value.security_secret
-    })
-  ]
-}
