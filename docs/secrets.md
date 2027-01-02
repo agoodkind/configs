@@ -20,8 +20,9 @@ Onboard a routine workspace in three ordered pull requests so each apply reads o
 1. Add a `secrets-access.yaml` manifest in the workspace directory listing the workspace name, read-only KV prefixes, write KV prefixes, and any shared workspaces permitted to write into prefixes this workspace accesses:
 
    ```yaml
-   # This file defines OpenBao KV access rules that secrets/config applies to example-service.
+   # This file defines OpenBao KV access rules for example-service.
    workspace: example-service
+   tier: ordinary
    read:
      - example_service
    write: []
@@ -30,8 +31,10 @@ Onboard a routine workspace in three ordered pull requests so each apply reads o
        - shared-cloudflare-tokens # Writes Cloudflare service API token minted for example-service.
    ```
 
-2. Open and merge the pull request. A Terrakube apply of [secrets/config](../opentofu/secrets/config) creates the HCL policy, AppRole role, and AppRole credentials under `secret/terrakube_workspaces/<workspace>`.
-3. Set `secrets_access = true` and `token_version = 1` for that workspace in `workspaces.tf`, then open and merge the second pull request. A Terrakube apply of `terrakube-workspaces` writes `VAULT_ADDR`, `TF_VAR_vault_role_id`, and `TF_VAR_vault_secret_id` to the Terrakube workspace.
+   Omit `tier` or set `tier: ordinary` for routine workspaces, set `tier: protected` for foundational infrastructure workspaces, and set `tier: control` for OpenBao and Terrakube governance workspaces (see [workspaces.md](workspaces.md)).
+
+2. Open and merge the pull request. The matching secrets workspace (`secrets/workspaces` for `ordinary`, `secrets/protected` for `protected`, or `secrets/config` for `control`) creates the HCL policy, AppRole role, and AppRole credentials under `secret/terrakube_workspaces/<tier>/<workspace>`.
+3. Set `secrets_access = true` and `token_version = 1` for that workspace in the owning Terrakube workspace definition (`terrakube/deployments` for ordinary workspaces or `terrakube/workspaces` for protected and control workspaces), then open and merge the second pull request. A Terrakube apply writes `VAULT_ADDR`, `TF_VAR_vault_role_id`, and `TF_VAR_vault_secret_id` to the Terrakube workspace.
 4. Configure the `hashicorp/vault` provider with `skip_child_token = true`, declare ephemeral `vault_role_id` and `vault_secret_id` variables, and read secrets with `ephemeral "vault_kv_secret_v2"` in the third pull request. That `skip_child_token = true` setting prevents the provider from calling `POST /v1/auth/token/create`, which least-privilege AppRole policies deny.
 
 ## Sign in as an operator
