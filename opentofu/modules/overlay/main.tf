@@ -17,24 +17,6 @@ terraform {
   }
 }
 
-variable "ssh_host" {
-  description = "Host name or address of a hypervisor for root SSH."
-  type        = string
-}
-
-variable "ssh_port" {
-  description = "TCP port for root SSH access to a hypervisor."
-  type        = number
-  default     = 22
-}
-
-variable "ssh_private_key" {
-  description = "OpenSSH private key for root SSH access to a hypervisor."
-  type        = string
-  sensitive   = true
-  ephemeral   = true
-}
-
 variable "automation_user" {
   description = "Optional Proxmox user that receives scoped overlay roles."
   type        = string
@@ -68,6 +50,7 @@ locals {
   overlay_version = "v0.0.7"
   source          = "https://raw.githubusercontent.com/agoodkind/proxmox-overlays/${local.overlay_version}"
   script          = "/usr/local/sbin/pve-overlay"
+  apply_command   = "/usr/local/sbin/pve-overlay apply"
 
   template_directory = "/usr/local/share/pve-overlay/templates"
   template_sources = toset([
@@ -156,23 +139,19 @@ resource "linux_file" "patches" {
   depends_on = [linux_file.templates]
 }
 
-resource "terraform_data" "apply" {
-  triggers_replace = local.overlay_hashes
+resource "linux_command" "apply" {
+  create   = local.apply_command
+  update   = local.apply_command
+  triggers = local.overlay_triggers
 
-  connection {
-    type        = "ssh"
-    host        = var.ssh_host
-    port        = var.ssh_port
-    user        = "root"
-    private_key = var.ssh_private_key
-  }
-
-  provisioner "remote-exec" {
-    inline = ["${local.script} apply"]
-  }
+  depends_on = [
+    linux_file.templates,
+    linux_file.script,
+    linux_file.patches,
+  ]
 }
 
 output "apply_id" {
   description = "Identifier that tracks completed overlay patch runs."
-  value       = terraform_data.apply.id
+  value       = linux_command.apply.id
 }

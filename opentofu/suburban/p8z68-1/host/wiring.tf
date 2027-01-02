@@ -30,8 +30,6 @@ module "overlay" {
     proxmox = proxmox.access
   }
 
-  ssh_host          = each.value.ssh_host
-  ssh_private_key   = local.deployment_ssh_key
   host_network_node = module.inventory.host.proxmox_node
   acme_account      = local.acme_account
   acme_plugin       = local.acme_plugin

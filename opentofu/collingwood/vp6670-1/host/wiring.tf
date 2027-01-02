@@ -24,10 +24,8 @@ module "overlay" {
     proxmox = proxmox.access
   }
 
-  ssh_host        = local.host.management_fqdn
-  ssh_private_key = local.deployment_ssh_key
-  acme_account    = local.acme_account
-  acme_plugin     = local.acme_plugin
+  acme_account = local.acme_account
+  acme_plugin  = local.acme_plugin
 }
 
 module "network_access" {
@@ -37,8 +35,6 @@ module "network_access" {
     proxmox = proxmox.access
   }
 
-  ssh_host        = local.host.management_fqdn
-  ssh_private_key = local.deployment_ssh_key
   ethernet_interfaces = {
     (local.host.name) = concat([local.host.management_interface], local.host.guest_ports)
   }

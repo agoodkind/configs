@@ -42,9 +42,9 @@ locals {
     for target, sources in local.patch_sources :
     target => join(local.patch_separator, [for source in sources : data.http.files[source].response_body])
   }
-  overlay_hashes = concat(
-    [for file in linux_file.patches : sha256(file.content)],
-    [sha256(linux_file.script.content)],
-    [for file in linux_file.templates : sha256(file.content)],
+  overlay_triggers = merge(
+    { for key, file in linux_file.patches : key => sha256(file.content) },
+    { for key, file in linux_file.templates : key => sha256(file.content) },
+    { (local.script_source) = sha256(linux_file.script.content) },
   )
 }
