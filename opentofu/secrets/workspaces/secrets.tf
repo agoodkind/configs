@@ -17,6 +17,15 @@ locals {
   ordinary_role_prefix_format    = "ordinary-%s"
   ordinary_secret_id_version     = 1
   secret_id_version_overrides    = {}
+  workspace_aliases = {
+    p8z68                = "suburban-p8z68-1-host"
+    proxmox-access-p8z68 = "suburban-p8z68-1-access"
+    proxmox-access-r640  = "collingwood-r640-1-access"
+    proxmox-access-xr11  = "collingwood-xr11-1-access"
+    r640                 = "collingwood-r640-1-host"
+    vp6670-guests        = "collingwood-vp6670-1-guests"
+    xr11                 = "collingwood-xr11-1-host"
+  }
   workspace_extra_policy_names = {
     secrets-sso = ["oidc-config"]
   }
