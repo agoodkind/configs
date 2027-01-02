@@ -6,7 +6,7 @@ locals {
   proxmox_acme_token_path            = "proxmox_suburban_p8z68_1/opentofu-acme-token"
   proxmox_access_token_path          = "proxmox_suburban_p8z68_1/access-api-token"
   proxmox_acme_cloudflare_token_path = "proxmox_suburban_p8z68_1/acme-cloudflare-token"
-  deployment_ssh_key_path            = "proxmox_suburban_p8z68_1/deployment-ssh-p384"
+  deployment_ssh_key_path            = "proxmox_suburban_p8z68_1/deployment-ssh-mldsa44-ed25519"
   cloudflared_token_path             = "proxmox_suburban_p8z68_1/cloudflared-tunnel-token"
   smtp2go_api_key_path               = "smtp2go_shared/api-key"
 }
